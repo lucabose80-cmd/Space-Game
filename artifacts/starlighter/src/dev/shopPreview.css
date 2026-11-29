@@ -1,0 +1,19 @@
+.shop-review #game-shell { padding: 108px 16px 20px; }
+.shop-review #viewport-frame { width: min(100%, calc((100dvh - 128px) * 16 / 9)); }
+.shop-review #title-overlay, .shop-review #hud-layer, .shop-review #touch-deck { display: none; }
+.shop-review-bar { position: fixed; inset: 0 0 auto; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 24px; padding: 12px 20px; background: #111a27; border-bottom: 1px solid #344655; z-index: 20; font: 14px 'Chakra Petch', sans-serif; }
+.shop-review-bar strong { letter-spacing: .12em; color: #f9d28a; font-size: 13px; }
+.shop-review-bar p { margin-top: 3px; color: #b1becb; font-size: 12px; }
+.shop-review-bar nav { display: flex; flex-wrap: wrap; gap: 7px; margin-left: auto; }
+.shop-review-bar button, .shop-review-bar a { border: 1px solid #405564; border-radius: 4px; background: #1d2a37; color: #e6edf5; padding: 8px 12px; font: inherit; cursor: pointer; text-decoration: none; }
+.shop-review-bar button[aria-pressed=true] { border-color: #e9bd6b; color: #f9d28a; background: #352d21; }
+.shop-review-bar button:focus-visible, .shop-review-bar a:focus-visible { outline: 2px solid #68ded4; outline-offset: 3px; }
+.shop-review-bar small { color: #94a9bb; font-size: 11px; }
+.shop-review-bar [data-status] { color: #77d6ca; }
+@media (max-width: 800px) {
+  .shop-review-bar { padding: 8px; gap: 5px; }
+  .shop-review-bar nav { margin-left: 0; }
+  .shop-review-bar button, .shop-review-bar a { padding: 6px 8px; font-size: 12px; }
+  .shop-review #game-shell { padding: 165px 6px 6px; }
+  .shop-review #viewport-frame { width: min(100%, calc((100dvh - 175px) * 16 / 9)); }
+}

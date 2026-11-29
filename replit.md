@@ -1,6 +1,15 @@
-# [Project name]
+# STARLIGHTER
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Cozy retro sci-fi canvas action RPG with salvage runs, an upgradeable space shop, local save slots and optional Firebase cloud features.
+
+## Current project constraints
+
+- The imported source, extensive game/art documentation, scripts and original tests are retained in `.migration-backup/`.
+- The runnable game is `artifacts/starlighter/`; it retains the original canvas engine, not a React rewrite.
+- Start the managed workflow `artifacts/starlighter: web`. Build with `pnpm --filter @workspace/starlighter run build`; resolution tests with `pnpm --filter @workspace/starlighter test`.
+- `/?shoppreview` is an isolated, save-locked visual study. Its new background has not replaced production art. See `artifacts/starlighter/docs/shop-fullhd.md`.
+- The optional shared API/database scaffold is not the game's persistence layer. Do not replace the existing local/Firebase save system as part of graphics work.
+- Image-generation credentials belong only in offline/server tooling, never in `VITE_*` variables or browser bundles.
 
 ## Run & Operate
 
