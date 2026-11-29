@@ -1,31 +1,19 @@
 {
-  "name": "space-game",
-  "private": true,
-  "version": "1.4.0",
-  "type": "module",
+  "name": "workspace",
+  "version": "0.0.0",
+  "license": "MIT",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "build:single": "tsc && vite build -c vite.single.config.ts",
-    "preview": "vite preview",
-    "test": "node tests/run.cjs",
-    "check:invariants": "node scripts/check-invariants.mjs",
-    "check:sprites": "node scripts/check-sprites.mjs",
-    "verify": "npm run build && npm run check:invariants && npm run check:sprites && npm test",
-    "art:import": "python3 scripts/art-import.py",
-    "art:check": "python3 scripts/art-check.py",
-    "art:gen": "python3 scripts/gen-sheet.py",
-    "ship": "bash scripts/ship.sh"
+    "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
+    "build": "pnpm run typecheck && pnpm -r --if-present run build",
+    "typecheck:libs": "tsc --build",
+    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
+  },
+  "private": true,
+  "dependencies": {
+    "@replit/connectors-sdk": "^0.7.0"
   },
   "devDependencies": {
-    "typescript": "~7.0.2",
-    "vite": "^8.3.6",
-    "playwright": "1.63.0"
-  },
-  "dependencies": {
-    "firebase": "^13.4.0"
-  },
-  "engines": {
-    "node": ">=22"
+    "prettier": "^3.9.10",
+    "typescript": "~5.9.3"
   }
 }
