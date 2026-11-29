@@ -29,8 +29,12 @@ Vercel bleibt das Hosting. Lokale Saves und Firebase bleiben unverändert.
   `/?shoppreview&walk=1` startet den Laufzyklus direkt.
 - `/?hdlab`: ausschließlich Originale gegen aktuelle Studien:
   Laden + Spieler, Dungeonkarte, Spielfigur, Gegner, Dungeon + Kampf,
-  vier Blickrichtungen unter `/?hdlab&scene=hero-directions`.
+  vier Blickrichtungen unter `/?hdlab&scene=hero-directions` und Full-HD/4K
+  unter `/?hdlab&scene=shop-4k`.
 - Full-HD-Raumgrafiken 1920×1080; transparente Figurenstudien auf 512×512.
+  Zusätzlich liegt eine echte 4K-Ladenstudie als 3840×2160-WebP vor; sie kann
+  mit `/?shoppreview&background=4k&resolution=4k&geometry=1` gegen die
+  existierenden Laden-Laufwege geprüft werden.
 - Vier Astronaut-Posen (vorn, Rücken, Profil links/rechts) mit blickdichtem
   Visier und geschlossenen Handschuhen sowie vier-frame Laufzyklen. Die Profile
   sind nach Blickrichtung benannt; links wird aus dem geprüften rechten Profil

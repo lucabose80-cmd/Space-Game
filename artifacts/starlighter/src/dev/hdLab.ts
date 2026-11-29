@@ -1,5 +1,5 @@
 // BEHELFSMÄSSIGES HD-Vergleichslabor (Entwicklungs-/Test-Werkzeug): Aufruf NUR über die Adresse mit `?hdlab`.
-// Zeigt nur Originale und aktuelle Full-HD-Studien — Laden, Dungeon, Figur, Gegner.
+// Zeigt nur Originale und aktuelle PC-Redesign-Studien — Laden, Dungeon, Figur, Gegner.
 // Modi: ALT · NEU · Schieber · Blinken. Fasst das Spiel/den Spielstand nicht an
 // (reine DOM-Ansicht über dem Canvas). Wird vor einem Release wieder entfernt (siehe handoff/hd_lab.md).
 
@@ -22,6 +22,7 @@ const SCENES: LabScene[] = [
   { id: 'drone', label: 'Gegner', kind: 'sprite', key: '4', newTag: 'GEGNER-STUDIE', oldUrl: '/art/sprites/enemy_shield_drone.png', newUrl: '/art/studies/enemy-detail.png', oldInfo: '52×54 px · Original', newInfo: '512×512 px · freigestellte Detailstudie' },
   { id: 'dungeon-encounter', label: 'Dungeon + Kampf', kind: 'bg', key: '5', newTag: 'DUNGEON-STUDIE', oldUrl: '/art/studies/dungeon-encounter-original.webp', newUrl: '/art/studies/dungeon-encounter-study.webp', oldInfo: 'Originalkarte + Originalfigur + Originalgegner', newInfo: 'Neue Karte + neue Figur + neuer Gegner' },
   { id: 'hero-directions', label: '4 Blickrichtungen', kind: 'bg', key: '6', newTag: 'POSEN-STUDIE', oldUrl: '/art/studies/hero-directions-original.webp', newUrl: '/art/studies/hero-directions-study.webp', oldInfo: 'Original: vorn · Rücken · links · rechts', newInfo: 'Neue verhüllte Posen · gleiche Reihenfolge' },
+  { id: 'shop-4k', label: 'Laden 4K', kind: 'bg', key: '7', newTag: 'ECHTE 4K-KUNST', oldUrl: '/art/studies/shop-fullhd.webp', newUrl: '/art/studies/shop-4k.webp', oldInfo: '1920×1080 px · Full-HD-Studie', newInfo: '3840×2160 px · 4K-Studie' },
 ];
 type Mode = 'old' | 'new' | 'split' | 'blink';
 
@@ -33,6 +34,8 @@ const CSS = `
 #hdlab h1{margin:0 6px 0 0;font:700 15px 'Silkscreen',monospace;color:#fbbf24;letter-spacing:.5px}
 #hdlab button{min-height:36px;min-width:36px;padding:4px 12px;border:1px solid #3a4c70;background:#1b2740;color:#e6edf7;border-radius:6px;font:inherit;cursor:pointer}
 #hdlab button:hover{background:#25355a}
+#hdlab a.hl-preview{min-height:36px;display:inline-flex;align-items:center;padding:4px 12px;border:1px solid #3a4c70;background:#123a43;color:#c7f7ff;border-radius:6px;text-decoration:none;font:inherit}
+#hdlab a.hl-preview:hover{background:#18525d}
 #hdlab button.on{background:#fbbf24;border-color:#fbbf24;color:#1a1200}
 #hdlab label{display:flex;gap:6px;align-items:center}
 #hdlab .hl-info{padding:6px 12px;background:#0f1626;border-bottom:1px solid #2b3a57;font-weight:500;color:#9fb0cc;display:flex;flex-wrap:wrap;gap:4px 18px}
@@ -100,6 +103,7 @@ export function startHdLab(): void {
           ${(scene.kind === 'bg' ? [1, 2, 4] : [1, 2, 4]).map((z) => `<button data-zoom="${z}" class="${z === zoom ? 'on' : ''}">${z}×</button>`).join('')}
           <label><input type="checkbox" data-crisp ${crisp ? 'checked' : ''}> NEU pixel-scharf</label>
         </div>
+        <a class="hl-preview" href="${import.meta.env.BASE_URL}?shoppreview&background=4k&resolution=4k&geometry=1">Interaktive Ladenprobe</a>
       </div>
       <div class="hl-info">
         <span><b>ORIGINAL:</b> ${scene.oldInfo}</span>
@@ -110,7 +114,7 @@ export function startHdLab(): void {
         <div class="hl-layer hl-old-layer"><img class="hl-old" alt="Original: ${scene.label}" src="${scene.oldUrl}"></div><div class="hl-layer hl-new-layer"><img class="hl-new" alt="Neue Studie: ${scene.label}" src="${scene.newUrl}"></div>
         <span class="hl-tag" id="hl-tag-old" style="left:6px">ORIGINAL</span><span class="hl-tag" id="hl-tag-new" style="right:6px">${scene.newTag}</span>
         <div class="hl-handle" id="hl-handle"></div></div></div>
-      <div class="hl-hint">Statische Stilvorschauen – noch keine Animationen oder Kollisionsprüfung. Tasten: 1 Laden + Spieler · 2 Dungeonkarte · 3 Spielfigur · 4 Gegner · 5 Dungeon + Kampf · 6 vier Blickrichtungen · A Original · N Studie · S Schieber · B blinken. F11 = Vollbild.</div>`;
+      <div class="hl-hint">Statische Stilvorschauen – noch keine Animationen oder Kollisionsprüfung. Tasten: 1 Laden + Spieler · 2 Dungeonkarte · 3 Spielfigur · 4 Gegner · 5 Dungeon + Kampf · 6 vier Blickrichtungen · 7 Full-HD / 4K-Laden · A Original · N Studie · S Schieber · B blinken. Interaktiver Renderer mit Laufwegen: „Interaktive Ladenprobe“ · F11 = Vollbild.</div>`;
     layout();
     bind();
     if (mode === 'blink') blinkTimer = window.setInterval(() => { blinkNew = !blinkNew; applyMode(); }, 900);

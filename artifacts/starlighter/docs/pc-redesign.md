@@ -29,22 +29,27 @@ Mehr dazu in [shop-fullhd.md](shop-fullhd.md).
 
 Der ursprüngliche 960×540-Hintergrund begrenzt weiterhin die Detaildichte
 des Produktionsladens. Ein größerer Renderpuffer erfindet keine Bilddetails.
-Die separate 1920×1080-Ladenstudie wurde deshalb als eigenes Asset erstellt.
-`/?shoppreview` zeigt diese im echten Ladenrenderer mit save-locked Zustand,
-ohne vorhandene Spielstände, Login oder Cloud-Synchronisierung zu laden.
-Originalfigur und neue Vier-Pose-Studie lassen sich dort unabhängig vom
-Hintergrund umschalten. Der optionale Laufzyklus schaltet beim Bewegen vier
-Frames je Richtung um. Er wirkt ausschließlich in dieser save-locked Vorschau;
+Die separate 1920×1080-Ladenstudie und eine echte 3840×2160-Studie wurden
+deshalb als eigene Assets erstellt. `/?shoppreview` zeigt sie im echten
+Ladenrenderer mit save-locked Zustand, ohne vorhandene Spielstände, Login oder
+Cloud-Synchronisierung zu laden. Originalraum, Full-HD- und 4K-Hintergrund
+lassen sich dort direkt vergleichen. Mit
+`/?shoppreview&background=4k&resolution=4k&geometry=1` startet die 4K-Studie
+mit 4K-Renderpuffer und Laufweg-Overlay.
+Originalfigur und neue Vier-Pose-Studie lassen sich unabhängig vom Hintergrund
+umschalten. Der optionale Laufzyklus schaltet beim Bewegen vier Frames je
+Richtung um. Er wirkt ausschließlich in dieser save-locked Vorschau;
 Produktionsgrafiken und normale Spielanimationen bleiben unberührt.
-Mit `/?shoppreview&walk=1` startet der Zyklus direkt, um die Bewegung ohne
-vorherigen Tastendruck zu begutachten.
+Mit `/?shoppreview&walk=1` startet der Zyklus direkt.
 Mit `/?shoppreview&geometry=1` oder der Schaltfläche „Geometrie“ lassen sich
 zusätzlich die exakten Laufgrenzen, Hindernisse und Interaktionsorte aus
 `ShopScene` direkt auf der Hintergrundstudie einblenden.
 Auf Desktop kann der Renderpuffer mit `/?shoppreview&resolution=4k` oder der
 Schaltfläche „Renderpuffer“ auf exakt 3840×2160 festgesetzt werden. Das ändert
-nicht die 480×270-Spielkoordinaten und erzeugt keine Details, die im Quellbild
-nicht vorhanden sind. Die 4K-Probe ist auf schmalen Mobilansichten verborgen.
+nicht die 480×270-Spielkoordinaten. Bei Auswahl des 4K-Hintergrunds wird die
+3840×2160-Quelle direkt gerendert; mit den kleineren Hintergründen erzeugt der
+Renderpuffer allein keine zusätzlichen Bilddetails. Die 4K-Probe ist auf
+schmalen Mobilansichten verborgen.
 
 ### Gemeinsame Art-Studien
 
@@ -91,12 +96,17 @@ Aktiver Einstieg: `/?hdlab`, Code: `src/dev/hdLab.ts`.
 | 4 | Original-Schilddrohne / neue Drohne |
 | 5 | Original-Dungeon + Originalfiguren / neue Karte + neue Figur + neue Drohne |
 | 6 | Vierer-Posenvergleich: vorn · Rücken · links · rechts |
+| 7 | Full-HD-Ladenstudie / echte 3840×2160-4K-Ladenstudie |
 
 Startansicht: **Dungeon + Kampf**, Modus **Studie**.
 `A` Original, `N` Studie, `S` Schieber, `B` Blinken; Zoom 1×/2×/4×.
 Für die direkte Ansicht: `/?hdlab&scene=hero-directions`.
 Bei transparenten Einzelmotiven werden beide Vergleichsebenen auf Bühnenebene
 gegenseitig beschnitten, damit keine Originalfigur durch die neue hindurchscheint.
+
+Die 4K-Ansicht `/?hdlab&scene=shop-4k` vergleicht die Full-HD- mit der
+nativen 4K-Kunst. Der Link „Interaktive Ladenprobe“ öffnet den echten
+Shop-Renderer mit Spieler, Laufwegen und 4K-Renderpuffer.
 
 Die älteren `art/hdtest/`-Experimente wurden aus der Auswahl entfernt, nicht
 aus dem Archiv gelöscht. Das Labor zeigt jetzt nur Originale und die aktuellen
@@ -110,6 +120,7 @@ Alle folgenden Pfade sind relativ zu `artifacts/starlighter/`:
 | Datei | Zweck |
 | --- | --- |
 | `public/art/studies/shop-fullhd.webp` | neue Ladenstudie, 1920×1080 |
+| `public/art/studies/shop-4k.webp` | neue Ladenstudie, 3840×2160 |
 | `public/art/studies/dungeon-fullhd.webp` | neue Dungeonstudie, 1920×1080 |
 | `public/art/studies/hero-detail.png` | verhüllter Astronaut, transparenter 512×512-Canvas |
 | `public/art/studies/enemy-detail.png` | Drohnenstudie, transparenter 512×512-Canvas |
@@ -124,9 +135,12 @@ Alle folgenden Pfade sind relativ zu `artifacts/starlighter/`:
 | `scripts/prepare-hero-directions.py` | teilt den 2×2-Generierungsbogen in vier freigestellte Posen |
 | `scripts/generate-hero-walk-strips.py` | erstellt Referenzstreifen mit `GEMINI_API_KEY` aus Replit Secrets |
 | `scripts/prepare-hero-walk-strips.py` | entfernt Weiß, richtet den Fußpunkt aus und spiegelt das Seitenprofil |
+| `scripts/generate-shop-4k.py` | erzeugt mit Gemini eine referenzgestützte 4K-Version des Ladens |
+| `scripts/prepare-shop-4k.py` | normalisiert die Bildgröße auf 3840×2160 und WebP |
 | `scripts/test-sealed-astronaut.py` | Regressionstests der Visierkorrektur |
 | `scripts/test-hero-directions.py` | Abmessungen, Alphakanal und Hauttöne in den Helmbereichen prüfen |
 | `scripts/test-hero-walk-cycles.py` | prüft 16 Frames, Transparenz, Fußlinie, Profilspiegelung und Hauttöne |
+| `scripts/test-shop-4k.py` | prüft native Abmessungen und komprimierte 4K-Dateigröße |
 
 Ursprüngliche Bilder bleiben unter `public/art/shop_bg.png`,
 `public/art/dungeon_bg.png` und `public/art/sprites/` unangetastet.
@@ -205,6 +219,31 @@ eingecheckt. Der vierbildige Zyklus ist ausschließlich in `/?shoppreview`
 aktivierbar und bleibt eine save-locked Grafikprüfung. Die Produktionsfiguren
 und normale Spielanimationen verwenden weiterhin die bisherigen Assets.
 
+### 4K-Ladenstudie
+
+Die echte 4K-Version wurde mit `gemini-nano-banana-2.1` aus zwei
+Referenzen erzeugt: zuerst die genehmigte Full-HD-Studie als verbindliche
+Komposition, danach das Original als Identitäts- und Architekturhinweis.
+Das Modell lieferte 5504×3072 Pixel; `prepare-shop-4k.py` passt das gesamte
+Bild auf 3840×2160 an, ohne den Rand abzuschneiden, damit vorhandene
+Laufwege und Interaktionspunkte nicht seitlich verschoben werden. Ergebnis:
+`public/art/studies/shop-4k.webp`, WebP-Qualität 96.
+
+Aufbereitung und Prüfung ab Repository-Wurzel:
+
+```sh
+python3 artifacts/starlighter/scripts/generate-shop-4k.py
+python3 artifacts/starlighter/scripts/prepare-shop-4k.py
+python3 artifacts/starlighter/scripts/test-shop-4k.py
+```
+
+Der Generator liest `GEMINI_API_KEY` ausschließlich aus der Umgebung; der
+Schlüsselwert bleibt aus Skript-Ausgabe, App-Bundle und Git heraus. Das Rohbild
+liegt in ignoriertem `generated-artifacts/shop/`. Die fertige 4K-Studie ist
+weiterhin **Vorschaukunst**, kein Ersatz für das Vercel-Produktionsasset.
+Mit `/?shoppreview&background=4k&resolution=4k&geometry=1` Laufwege und
+Hindernisse direkt prüfen, bevor irgendeine Grafik ins Spiel übernommen wird.
+
 ### Bildaufbereitung und Raumkomposition
 
 ```sh
@@ -244,6 +283,7 @@ Die Kompositionen prüfen vor allem Detaildichte, Größenverhältnisse und Pale
 python3 artifacts/starlighter/scripts/test-sealed-astronaut.py
 python3 artifacts/starlighter/scripts/test-hero-directions.py
 python3 artifacts/starlighter/scripts/test-hero-walk-cycles.py
+python3 artifacts/starlighter/scripts/test-shop-4k.py
 pnpm --filter @workspace/starlighter test
 pnpm --filter @workspace/starlighter run build
 pnpm --filter @workspace/starlighter typecheck

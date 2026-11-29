@@ -92,11 +92,12 @@ export async function startShopPreview(): Promise<void> {
   const panel = document.createElement('aside');
   panel.className = 'shop-review-bar';
   panel.innerHTML = `
-    <div><strong>ASTRO-BARTER · FULL-HD-STUDIE</strong>
+    <div><strong>ASTRO-BARTER · FULL-HD / 4K-STUDIE</strong>
       <p>Originalraum im echten Renderer · keine Spielstände werden geladen oder gespeichert</p></div>
     <nav aria-label="Grafikvergleich">
        <button data-art="original">Original-Hintergrund</button>
-       <button data-art="study" aria-pressed="true">Neue Detailstudie</button>
+       <button data-art="study" aria-pressed="true">Full-HD-Studie</button>
+       <button data-art="study4k" aria-pressed="false">4K-Detailstudie</button>
        <button data-time>Abendlicht</button>
        <button data-hero aria-pressed="true">Figur: Neue Vier-Pose-Studie</button>
        <button data-walk aria-pressed="false">Laufzyklus: Aus</button>
@@ -119,6 +120,8 @@ export async function startShopPreview(): Promise<void> {
   const originalWalkFrames = art.heroWalkFrames;
   const study = new Image();
   study.src = `${import.meta.env.BASE_URL}art/studies/shop-fullhd.webp`;
+  const study4k = new Image();
+  study4k.src = `${import.meta.env.BASE_URL}art/studies/shop-4k.webp`;
   const status = panel.querySelector('[data-status]')!;
   let available = true;
   try {
@@ -128,6 +131,15 @@ export async function startShopPreview(): Promise<void> {
     const studyButton = panel.querySelector<HTMLButtonElement>('[data-art="study"]')!;
     studyButton.disabled = true;
     studyButton.textContent = 'Detailstudie nicht verfügbar';
+  }
+  let available4k = true;
+  try {
+    await study4k.decode();
+  } catch {
+    available4k = false;
+    const study4kButton = panel.querySelector<HTMLButtonElement>('[data-art="study4k"]')!;
+    study4kButton.disabled = true;
+    study4kButton.textContent = '4K-Studie nicht verfügbar';
   }
   const original = art.shopBg;
   const state = new GameState();
@@ -144,9 +156,11 @@ export async function startShopPreview(): Promise<void> {
   // Start on the open center floor used by the static HD-lab composition.
   scene.playerX = 240;
   scene.playerY = 194;
-  let useStudy = available;
-  let useStudyHero = true;
   const previewParams = new URLSearchParams(window.location.search);
+  let use4kStudy = available4k && previewParams.get('background') === '4k';
+  let useStudy = available;
+  if (use4kStudy) useStudy = true;
+  let useStudyHero = true;
   let useWalkCycle = previewParams.get('walk') === '1';
   let showGeometry = previewParams.get('geometry') === '1';
   let force4k = window.innerWidth > 800 && previewParams.get('resolution') === '4k';
@@ -162,13 +176,19 @@ export async function startShopPreview(): Promise<void> {
     canvas.height = Math.round(270 * scale);
   };
   const selectArt = (): void => {
+    const activeBackground = use4kStudy ? 'study4k' : useStudy ? 'study' : 'original';
     for (const button of panel.querySelectorAll<HTMLButtonElement>('[data-art]')) {
-      button.setAttribute('aria-pressed', String((button.dataset.art === 'study') === useStudy));
+      button.setAttribute('aria-pressed', String(button.dataset.art === activeBackground));
     }
     resize();
   };
   panel.querySelectorAll<HTMLButtonElement>('[data-art]').forEach((button) => {
-    button.addEventListener('click', () => { useStudy = available && button.dataset.art === 'study'; selectArt(); });
+    button.addEventListener('click', () => {
+      const choice = button.dataset.art;
+      use4kStudy = choice === 'study4k' && available4k;
+      useStudy = choice !== 'original' && (choice === 'study4k' ? available4k : available);
+      selectArt();
+    });
   });
   panel.querySelector('[data-time]')!.addEventListener('click', (event) => {
     night = !night;
@@ -236,7 +256,7 @@ export async function startShopPreview(): Promise<void> {
     ctx.imageSmoothingEnabled = false;
     // Override only for this draw; no production asset or save is replaced.
     const reviewArt = getHDArt();
-    reviewArt.shopBg = useStudy ? study : original;
+     reviewArt.shopBg = use4kStudy ? study4k : useStudy ? study : original;
     const hero = useStudyHero ? studyHero : originalHero;
     reviewArt.heroDown = hero.down;
     reviewArt.heroUp = hero.up;
@@ -251,7 +271,10 @@ export async function startShopPreview(): Promise<void> {
     getHDArt().heroLeft = originalHero.left;
     getHDArt().heroRight = originalHero.right;
     getHDArt().heroWalkFrames = originalWalkFrames;
-    const message = `${useStudy ? 'Detailstudie · Full-HD-Quelle' : 'Original · 960 × 540'} · Figur: ${useStudyHero ? 'Vier-Pose-Studie' : 'Original'} · Renderpuffer ${force4k && window.innerWidth > 800 ? '4K-Test' : 'automatisch'} · Zeichenfläche ${canvas.width} × ${canvas.height} · Spielkoordinaten unverändert`;
+     const backgroundLabel = use4kStudy
+       ? 'Detailstudie · 4K-Quelle 3840 × 2160'
+       : useStudy ? 'Detailstudie · Full-HD-Quelle' : 'Original · 960 × 540';
+     const message = `${backgroundLabel} · Figur: ${useStudyHero ? 'Vier-Pose-Studie' : 'Original'} · Renderpuffer ${force4k && window.innerWidth > 800 ? '4K-Test' : 'automatisch'} · Zeichenfläche ${canvas.width} × ${canvas.height} · Spielkoordinaten unverändert`;
     if (message !== lastStatus) { status.textContent = message; lastStatus = message; }
     requestAnimationFrame(frame);
   };
