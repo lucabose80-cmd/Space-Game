@@ -47,6 +47,7 @@ const SCENES: LabScene[] = [
   { id: 'port-closed-buildings', label: 'Geschlossene Gebäude', kind: 'bg', key: '', newTag: 'GESCHLOSSENE GEBÄUDE', oldUrl: '/art/hub_bg.png', newUrl: '/art/studies/port-closed-buildings-fullhd.webp', movementCapable: false, oldInfo: '960×540 px · geöffneter Hub', newInfo: '1920×1080 px · geschlossene Ladenfronten' },
   { id: 'port-shop-tiers', label: 'Port-Shops Tier 2/3', kind: 'bg', key: '', newTag: '4 GESCHÄFTSTYPEN · TIER 2/3', oldUrl: '/art/studies/port-shop-tiers-original.webp', newUrl: '/art/studies/port-shop-tiers-fullhd.webp', movementCapable: false, oldInfo: 'Vier Shop-Typen · vorhandene Tier-1/2-Sprites', newInfo: '1920×1080 px · oben Tier 2, unten Tier 3 · Schmiede, Medizin, Technik, Astro-Barter' },
   { id: 'spaceport-ships', label: 'Schiffe und Hafenverkehr', kind: 'bg', key: '', newTag: 'SCHIFFE · HAFENVERKEHR', oldUrl: '/art/studies/spaceport-ships-original.webp', newUrl: '/art/studies/spaceport-ships-fullhd.webp', movementCapable: false, oldInfo: 'Dockschiffe und Verkehrssprites · vergrößert', newInfo: '1920×1080 px · Schiffs-Studientafel' },
+  { id: 'object-studies', label: 'Objekte und Truhen', kind: 'bg', key: '', newTag: 'OBJEKTSTUDIEN · FULL HD', oldUrl: '/art/studies/objects-original.webp', newUrl: '/art/studies/objects-study.webp', movementCapable: false, oldInfo: 'Originale Truhen, Frachtkiste und Verkaufskiste', newInfo: '1920×1080 px · vier transparente Objektstudien' },
 ];
 const SPECIAL_ROOM_TYPES: { id: SpecialRoomKind; label: string }[] = [
   { id: 'spring', label: 'Heilquelle' },

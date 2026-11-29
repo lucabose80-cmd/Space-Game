@@ -435,6 +435,39 @@ nicht bewegbar. Erst nach Sichtprüfung dürfen einzelne Studien als Grundlage
 für spätere Produktionsassets dienen. Türen, Laufwege, Text und Sprite-Maßstab
 müssen vor einer Integration weiterhin im echten Renderer geprüft werden.
 
+### Truhen, Kisten und Verkaufsobjekte · Full-HD-Studien
+
+Das erste Objektpaket vergleicht geschlossene/geöffnete Truhen, die
+prozedurale Frachtkiste und die Verkaufskiste. Originalsprites bleiben
+unverändert; die vier neuen 512×512-PNGs liegen getrennt unter
+`public/art/studies/props/`. Die Vorher-/Studientafeln unter
+`/?hdlab&scene=object-studies` zeigen sowohl Detailvergrößerungen als auch den
+ungefähren Full-HD-Spielmaßstab. Die Freisteller sind nicht in `artLoader`
+registriert und ändern weder Beute noch Kollisionen.
+
+Reproduzierbare Vorbereitung, nachdem die Rohbilder aus
+`generated-artifacts/object-studies/` vorliegen:
+
+```sh
+cd artifacts/starlighter
+python3 scripts/prepare-object-studies.py
+python3 scripts/test-object-studies.py
+```
+
+Die Motive und Bildvorgaben sind in `docs/art-prompts/object-studies.md`
+dokumentiert. Der Procedural-Crate-Referenzsprite wird vom Skript direkt aus
+`src/assets/sprites.ts` und `BASE_PAL` rekonstruiert. Die Editorausgaben können
+ein Schachbrett als echte Bildpixel enthalten; deshalb entfernt die
+Vorbereitung randverbundene neutrale Pixel und kontrolliert anschließend
+512×512-RGBA, sichtbare Transparenz, Bildgrenzen und Full-HD-Tafeln.
+
+Die Truhenstudien haben ähnliche Materialien, aber noch keine exakt
+übereinstimmenden Fußpunkte und Perspektivmaße. Sie sind visuelle
+Designrichtungen, kein freizugebender Produktions-Patch. Vor einer
+Renderer-Integration müssten geschlossen/geöffnet als sauberes
+Animations-/Zustandspaar ausgerichtet und die Frachtkiste mit realen
+Dungeon-Hindernismaßen verglichen werden.
+
 ## 4. Prüfung und ehrliche Grenzen
 
 ```sh
@@ -444,6 +477,7 @@ python3 artifacts/starlighter/scripts/test-hero-walk-cycles.py
 python3 artifacts/starlighter/scripts/test-shop-4k.py
 python3 artifacts/starlighter/scripts/test-dungeon-4k.py
 python3 artifacts/starlighter/scripts/test-dungeon-fhd-variants.py
+python3 artifacts/starlighter/scripts/test-object-studies.py
 pnpm --filter @workspace/starlighter test
 pnpm --filter @workspace/starlighter run build
 pnpm --filter @workspace/starlighter typecheck

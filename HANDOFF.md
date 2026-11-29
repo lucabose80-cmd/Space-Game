@@ -53,6 +53,13 @@ Vercel bleibt das Hosting. Lokale Saves und Firebase bleiben unverändert.
   die vier Schiffstypen mit Rampen zu/offen sowie alle sechs Hafenverkehrs-
   Sprites. Bewegung auf den drei Hintergrundstudien ist nur ein visueller
   Maßstabstest ohne Kollisionen.
+- `/?hdlab&scene=object-studies` vergleicht Originale und Full-HD-Studien für
+  geschlossene/geöffnete Truhe, Frachtkiste und Verkaufskiste. Die neuen
+  512×512-RGBA-PNGs liegen unter `artifacts/starlighter/public/art/studies/props/`;
+  sie sind nicht in den Produktionsrenderer eingebunden. Vorbereitung, Tests,
+  Bildfreistellung und Designvorgaben stehen in
+  `artifacts/starlighter/docs/art-prompts/object-studies.md` und
+  `artifacts/starlighter/docs/pc-redesign.md`.
 - Vier Astronaut-Posen (vorn, Rücken, Profil links/rechts) mit blickdichtem
   Visier und geschlossenen Handschuhen sowie vier-frame Laufzyklen. Die Profile
   sind nach Blickrichtung benannt; links wird aus dem geprüften rechten Profil
