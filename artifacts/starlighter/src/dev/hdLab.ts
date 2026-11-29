@@ -1,6 +1,6 @@
 // BEHELFSMÄSSIGES HD-Vergleichslabor (Entwicklungs-/Test-Werkzeug): Aufruf NUR über die Adresse mit `?hdlab`.
-// Zeigt die heutigen Spielbilder (ALT) neben per `art:gen` neu erzeugten 4K-Fassungen (NEU, `public/art/hdtest/`) —
-// Laden, Dungeon, Astronaut, Drohne. Modi: ALT · NEU · Schieber · Blinken. Fasst das Spiel/den Spielstand nicht an
+// Zeigt Originale neben neuen Full-HD-/4K-Studien — Laden, Dungeon, Astronaut, Drohne.
+// Modi: ALT · NEU · Schieber · Blinken. Fasst das Spiel/den Spielstand nicht an
 // (reine DOM-Ansicht über dem Canvas). Wird vor einem Release wieder entfernt (siehe handoff/hd_lab.md).
 
 interface LabScene {
@@ -11,13 +11,16 @@ interface LabScene {
   newUrl: string;
   oldInfo: string;
   newInfo: string;
+  newTag: string;
+  key: string;
 }
 
 const SCENES: LabScene[] = [
-  { id: 'shop', label: 'Laden', kind: 'bg', oldUrl: '/art/shop_bg.png', newUrl: '/art/hdtest/shop_4k.webp', oldInfo: '960×540 px', newInfo: '3840×2160 px (aus 5504×3072)' },
-  { id: 'dungeon', label: 'Dungeon', kind: 'bg', oldUrl: '/art/dungeon_bg.png', newUrl: '/art/hdtest/dungeon_4k.webp', oldInfo: '960×540 px', newInfo: '3840×2160 px (aus 5504×3072)' },
-  { id: 'hero', label: 'Astronaut', kind: 'sprite', oldUrl: '/art/sprites/hero_down.png', newUrl: '/art/hdtest/hero_4k.png', oldInfo: '48×56 px', newInfo: '612×1024 px (aus 4096×4096)' },
-  { id: 'drone', label: 'Drohne', kind: 'sprite', oldUrl: '/art/sprites/enemy_shield_drone.png', newUrl: '/art/hdtest/enemy_4k.png', oldInfo: '52×54 px', newInfo: '918×1024 px (aus 4096×4096)' },
+  { id: 'shop', label: 'Laden 4K', kind: 'bg', key: '1', newTag: 'NEU 4K', oldUrl: '/art/shop_bg.png', newUrl: '/art/hdtest/shop_4k.webp', oldInfo: '960×540 px', newInfo: '3840×2160 px (aus 5504×3072)' },
+  { id: 'shop-fhd', label: 'Laden Full HD', kind: 'bg', key: '5', newTag: 'NEU FULL HD', oldUrl: '/art/shop_bg.png', newUrl: '/art/studies/shop-fullhd.webp', oldInfo: '960×540 px', newInfo: '1920×1080 px · Full-HD-Detailstudie' },
+  { id: 'dungeon', label: 'Dungeon', kind: 'bg', key: '2', newTag: 'NEU 4K', oldUrl: '/art/dungeon_bg.png', newUrl: '/art/hdtest/dungeon_4k.webp', oldInfo: '960×540 px', newInfo: '3840×2160 px (aus 5504×3072)' },
+  { id: 'hero', label: 'Astronaut', kind: 'sprite', key: '3', newTag: 'NEU 4K', oldUrl: '/art/sprites/hero_down.png', newUrl: '/art/hdtest/hero_4k.png', oldInfo: '48×56 px', newInfo: '612×1024 px (aus 4096×4096)' },
+  { id: 'drone', label: 'Drohne', kind: 'sprite', key: '4', newTag: 'NEU 4K', oldUrl: '/art/sprites/enemy_shield_drone.png', newUrl: '/art/hdtest/enemy_4k.png', oldInfo: '52×54 px', newInfo: '918×1024 px (aus 4096×4096)' },
 ];
 type Mode = 'old' | 'new' | 'split' | 'blink';
 
@@ -57,7 +60,7 @@ export function startHdLab(): void {
   document.head.appendChild(style);
   document.body.appendChild(root);
 
-  let scene = SCENES[0];
+  let scene = SCENES.find((candidate) => candidate.id === 'shop-fhd') ?? SCENES[0];
   let mode: Mode = 'split';
   let zoom = 1;
   let spriteH = 0; // 0 = automatisch (Spielgröße)
@@ -81,10 +84,10 @@ export function startHdLab(): void {
     const bar = `
       <div class="hl-bar">
         <h1>HD-VERGLEICHSLABOR</h1>
-        <div class="hl-grp" data-g="scene">${SCENES.map((s, i) => `<button data-scene="${s.id}" class="${s.id === scene.id ? 'on' : ''}" title="Taste ${i + 1}">${s.label}</button>`).join('')}</div>
+        <div class="hl-grp" data-g="scene" aria-label="Vergleichsmotiv">${SCENES.map((s) => `<button data-scene="${s.id}" class="${s.id === scene.id ? 'on' : ''}" title="Taste ${s.key}" aria-pressed="${s.id === scene.id}">${s.label}</button>`).join('')}</div>
         <div class="hl-grp" data-g="mode">
           <button data-mode="old" class="${mode === 'old' ? 'on' : ''}" title="Taste A">ALT</button>
-          <button data-mode="new" class="${mode === 'new' ? 'on' : ''}" title="Taste N">NEU 4K</button>
+          <button data-mode="new" class="${mode === 'new' ? 'on' : ''}" title="Taste N">NEU</button>
           <button data-mode="split" class="${mode === 'split' ? 'on' : ''}" title="Taste S">Schieber</button>
           <button data-mode="blink" class="${mode === 'blink' ? 'on' : ''}" title="Taste B">Blinken</button>
         </div>
@@ -100,9 +103,9 @@ export function startHdLab(): void {
       </div>`;
     root.innerHTML = `${bar}<div class="hl-scroll"><div class="hl-stage ${scene.kind}${crisp ? ' crisp' : ''}" id="hl-stage">
         <img class="hl-old" alt="ALT" src="${scene.oldUrl}"><img class="hl-new" alt="NEU" src="${scene.newUrl}">
-        <span class="hl-tag" id="hl-tag-old" style="left:6px">ALT</span><span class="hl-tag" id="hl-tag-new" style="right:6px">NEU 4K</span>
+        <span class="hl-tag" id="hl-tag-old" style="left:6px">ALT</span><span class="hl-tag" id="hl-tag-new" style="right:6px">${scene.newTag}</span>
         <div class="hl-handle" id="hl-handle"></div></div></div>
-      <div class="hl-hint">Tasten: 1–4 Szene · A alt · N neu · S Schieber · B blinken · Zoom 1×/2×/4× (Scrollen = Verschieben). Tipp: Browserfenster auf Vollbild (F11) und Zoom 100 %, dann siehst du es so wie im Spiel.</div>`;
+      <div class="hl-hint">Tasten: 1–5 Motiv (1 Laden 4K · 5 Laden Full HD · 2 Dungeon · 3 Astronaut · 4 Drohne) · A alt · N neu · S Schieber · B blinken · Zoom 1×/2×/4× (Scrollen = Verschieben). Tipp: Browserfenster auf Vollbild (F11) und Zoom 100 %, dann siehst du es so wie im Spiel.</div>`;
     layout();
     bind();
     if (mode === 'blink') blinkTimer = window.setInterval(() => { blinkNew = !blinkNew; applyMode(); }, 900);
@@ -180,8 +183,8 @@ export function startHdLab(): void {
   window.addEventListener('keydown', (e) => {
     if (!document.getElementById('hdlab')) return;
     const k = e.key.toLowerCase();
-    const idx = '1234'.indexOf(k);
-    if (idx >= 0 && idx < SCENES.length) { scene = SCENES[idx]; render(); }
+    const nextScene = SCENES.find((candidate) => candidate.key === k);
+    if (nextScene) { scene = nextScene; render(); }
     else if (k === 'a') { mode = 'old'; render(); }
     else if (k === 'n') { mode = 'new'; render(); }
     else if (k === 's') { mode = 'split'; render(); }

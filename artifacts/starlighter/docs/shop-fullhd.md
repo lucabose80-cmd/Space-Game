@@ -11,8 +11,10 @@ Gradients are resolution independent, so they render smoothly at any buffer scal
 
 Open `/?shoppreview`. This runs the actual `ShopScene` against a fresh, save-locked in-memory state. It does not construct the main game, load saved progress, initialize sign-in or run cloud synchronization. Movement works; transactions and exits are deliberately inert.
 
+The image-only `/?hdlab` comparison now opens on **Laden Full HD** by default. Choose **Laden 4K** to compare the earlier 4K experiment, or press **5** for the new 1920×1080 study.
+
 - **Original-Hintergrund:** original source and original 960×540 backing buffer.
-- **Neue Detailstudie:** a new 1920×1080 WebP source drawn with a viewport/DPR-aware backing buffer capped at 3840×2160.
+- **Neue Detailstudie:** the same new 1920×1080 WebP source, reviewed in the image-only lab and rendered with real game actors in `?shoppreview`; the latter uses a viewport/DPR-aware backing buffer capped at 3840×2160.
 - Day/evening lighting is switchable.
 
 The new study was generated with Google AI Studio using the original room as its reference. It is intentionally **not** installed as a production background: small furniture/architectural differences still need alignment with collision boundaries. Original backgrounds, tier upgrades, and all save formats remain intact. This is a first visual review, not a claim of finished Moonlighter-level art or validated 4K performance.

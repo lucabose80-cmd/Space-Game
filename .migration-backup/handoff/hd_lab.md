@@ -4,6 +4,8 @@
 
 **Aufruf:** `/?hdlab` · Szenen: Laden, Dungeon, Astronaut, Drohne · Modi: ALT / NEU 4K / Schieber / Blinken · Zoom 1×/2×/4× · „NEU pixel-scharf“ · Tasten 1–4, A, N, S, B. Fasst Spielstand nicht an (`saveLocked`).
 
+**STARLIGHTER Full-HD-Ladenstudie:** Die Replit-Arbeitsversion enthält unter `public/art/studies/shop-fullhd.webp` einen separaten 1920×1080-Entwurf. Im HD-Labor ist „Laden Full HD“ die Startansicht; die Tastenfolge ist weiterhin `1` Laden 4K, `2` Dungeon, `3` Astronaut, `4` Drohne und neu `5` Laden Full HD. „Laden 4K“ bleibt als eigener Vergleich erhalten. Der Entwurf ersetzt keine Produktionsgrafik. Für einen Vergleich mit Figuren, Vitrinen und echten Raumdetails `/?shoppreview` öffnen; das Werkzeug lädt keine Spielstände.
+
 **Dateien:** `src/dev/hdLab.ts` (+ `startHdLab` in `main.ts`), `public/art/hdtest/` (shop/dungeon WebP 3840×2160, hero/enemy PNG freigestellt, ~2,3 MB), `scripts/hdlab-prep.py` (Aufbereitung), `tests/t11_hdlab.cjs`.
 
 ## Checkliste
