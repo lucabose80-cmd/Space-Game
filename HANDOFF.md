@@ -2,29 +2,26 @@
 
 Stand: 2026-11-29. Werkzeugneutraler Einstieg für die nächste KI/Sitzung.
 
-## Neue Priorität: eigenständiger Grafik-Neustart
+## Aktueller Stand: ?hdlab entfernt, Original-Astronaut wieder aktiv
 
-**Die folgenden älteren Abschnitte beschreiben das Altmaterial, nicht mehr die
-aktive Grafiklinie.** Der Nutzer hat den vollständigen grafischen Neubeginn
-bestätigt, während Idee, Story, Spielmechanik und Vercel erhalten bleiben.
-`?hdlab` öffnet jetzt eine eigene spielbare Ladenprobe statt eines
-Original-/Studienvergleichs. Der normale Spieleinstieg bleibt unverändert.
+Der Nutzer hat den Grafik-Neustart-Prototyp abgelehnt und die Entfernung von
+`?hdlab` sowie die Wiederherstellung des Astronauten vor den Remastern verlangt.
+Das Bild- und Feedbackarchiv soll erhalten bleiben. Der normale Spielstart
+entfernt `?hdlab` und `?shoppreview` aus der URL; keines davon öffnet eine
+Testoberfläche. Der aktive Asset-Loader verwendet die ursprünglichen
+`hero_down`, `hero_up` und `hero_right` Sprites; linke Ansicht ist gespiegelt.
+Neue und alte Studien-/Laufbilder werden nicht geladen. Der lokale Feedback-
+Speicherschlüssel wird nicht gelöscht.
 
-Einstieg für die Weiterarbeit:
-- `artifacts/starlighter/docs/restart-game-lab.md` — neuer Prototyp, Grenzen und Steuerung.
-- `artifacts/starlighter/docs/legacy-art-archive.md` — alter Bestand und Erhaltungsregeln.
-- `artifacts/starlighter/src/dev/spaceStationArt/README.md` — neue Rig- und Bildquellen.
+Aktuelle Dokumentation:
+- `artifacts/starlighter/docs/legacy-art-archive.md` — erhaltene Bild- und Feedbackquellen.
+- `artifacts/starlighter/docs/restart-game-lab.md` — als verworfen markierter Prototyp.
+- `artifacts/starlighter/src/dev/legacyArtManifest.json` — 973 Bildpfade mit Prüfsummen.
 
-Das Altmaterial-Verzeichnis erfasst **973 unveränderte Bilddateien** inklusive
-SHA-256-Prüfsummen: 281 Originale, 252 Studien und 440 alte Rigbilder.
-Im neuen Labor können diese gesucht und einzeln betrachtet werden. Frühere
-Browserbewertungen werden nur gelesen/gesichert, nicht überschrieben.
-
-Die neue Szene ist **ein erster spielbarer Entwurf, keine grafische
-Endfreigabe**. Neue Figuren benutzen keine alten Laufbilder; Gelenke und
-Fußkontakte werden aus einem neuen 2D-Rig berechnet. PC, Full-HD-Ausgabe,
-Flüssigkeit und Spielgefühl zuerst. Kein Ladebildschirm und keine neuen
-Gegner-/Dungeon-Arbeiten nebenher. Nicht automatisch nach `main` pushen.
+Keine Bilder, lokalen Bewertungen, Spielstände oder Vercel-Einstellungen
+löschen. Keine Änderungen nach `main` pushen ohne ausdrückliche Aufforderung.
+Die späteren Abschnitte in diesem Dokument enthalten frühere Labor-URLs und
+gelten als historische Wegweiser, nicht als aktiver App-Zugang.
 
 ## Verbindliche Richtung
 

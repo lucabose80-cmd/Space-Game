@@ -1,15 +1,14 @@
-# Altmaterial-Archiv: Grafik vor dem Neustart
+# Altmaterial-Archiv: Originalgrafiken und Remaster-Studien
 
-Stand vor der neuen Spielumgebung: `cb20a3e`  
-Aktive Testgrafik: `src/dev/spaceStationArt/`  
-Einziger Testzugang: `?hdlab`
+Ausgangsstand: `cb20a3e`
+**Das Labor ist nicht mehr über `?hdlab` erreichbar.**
 
 ## Zweck
 
-Diese Seite trennt die bisherige Grafikarbeit von der neuen, rigging-orientierten
-Spielumgebung. Sie ist ein Wegweiser und ein Schutz vor versehentlichem
-Austausch, keine Abnahme- oder Vergleichsoberfläche. Die bestehende Spielidee,
-Story, Spielmechanik, Codebasis und Vercel-Bereitstellung bleiben erhalten.
+Diese Seite hält bisherige Originalgrafiken, Remaster, Studien und
+Bewertungsdaten auffindbar. Der abgelehnte Neustart-Prototyp wird nicht mehr
+gestartet. Nutzerbewertungen und die vorhandenen Bilddateien bleiben erhalten;
+es wird nichts automatisch gelöscht oder überschrieben.
 
 ## Was als Altmaterial gilt
 
@@ -33,25 +32,25 @@ Laufzeitpfade bleiben dadurch intakt. Dieses Inventar ist der zentrale Einstieg,
 um frühere Dateien und Entscheidungen zu finden. Es ist **keine Aussage, dass
 alte Einzelstudien zur neuen Gestaltung passen oder freigegeben sind**.
 
-## Regeln für die neue Linie
+## Aktueller Laufzeitstand
 
-1. Neue Testassets bleiben separat unter `src/dev/spaceStationArt/`;
-   bestehende Produktions- und Studienpfade bleiben unverändert. Eine spätere
-   Produktionsübernahme erhält erst nach Freigabe einen eigenen Assetpfad.
-2. Neue Figuren und animierbare Elemente werden für eine wiederverwendbare
-   2D-Rig-Pipeline gebaut. Größe, Pivot/Fußpunkt, Gelenke, Timing und
-   pixelstabile Darstellung werden mit dokumentiert.
-3. `?hdlab` zeigt als Standard eine eigenständige, spielbare Szene. Es wird
-   nicht als Original/Remaster-Vergleich aufgebaut.
-4. Das Altmaterial bleibt außerhalb der aktiven neuen Szene. Es darf erst nach
-   ausdrücklicher Freigabe wieder in die Produktionsgrafik übernommen werden.
-5. Vercel bleibt Hosting; in diesem Archivschritt wird nichts veröffentlicht
-   oder umgestellt.
+1. `?hdlab` und der alte `?shoppreview`-Alias starten kein Labor mehr. Beide
+   Parameter werden beim App-Start entfernt; das normale Spiel startet.
+2. Die Spielfigur lädt wieder `public/art/sprites/hero_down.png`,
+   `hero_up.png` und `hero_right.png`. Links wird aus dem ursprünglichen
+   rechten Sprite gespiegelt. Die HD-Studien und Remaster-Laufbilder werden
+   nicht mehr als Spielerquelle geladen.
+3. Die alte Vergleichsoberfläche und die Abnahmefunktionen bleiben als
+   Quellarchiv im Projekt, sind aber nicht in den aktiven Spielstart
+   eingebunden. Der verworfene neue Prototyp samt eigens dafür erzeugten
+   Bildern und Rig-Dateien wurde entfernt. Der lokale Bewertungsschlüssel wird
+   nicht verändert.
+4. Alle übrigen Produktionsgrafiken, Spielstände und das Vercel-Hosting bleiben
+   von dieser Änderung unberührt.
 
-## Erster neuer Prüfpunkt
+## Wiederherstellung der Spielerfigur
 
-Ein heruntergekommener Laden auf einer Raumstation, vom vollständig
-verhüllten Spieler übernommen. Die Bildsprache darf eine eigenständige
-Space-Variante der klaren, stimmigen Moonlighter-Qualität entwickeln, ohne
-Moonlighter-Assets oder konkrete Szenen zu kopieren. Keine Ladebildschirme,
-Dungeons, Gegner oder Bosse in diesem ersten Schritt.
+Die vorhandenen Original-Sprites in `public/art/sprites/` bleiben bestehen und
+werden wieder für alle Szenen verwendet. Studienbilder in `public/art/studies/`
+bleiben zur späteren Referenz erhalten, sind aber keine aktiven
+Spieleranimationen.

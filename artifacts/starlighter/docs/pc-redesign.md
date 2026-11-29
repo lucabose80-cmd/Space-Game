@@ -1,10 +1,9 @@
 # PC-Redesign und HD-Labor — technische und gestalterische Übergabe
 
-> **Historischer Stand vor dem Grafik-Neustart.** `?hdlab` startet inzwischen
-> eine getrennte spielbare Ladenprobe. Für die aktive Linie siehe
-> [restart-game-lab.md](restart-game-lab.md), für den erhaltenen Bestand
-> [legacy-art-archive.md](legacy-art-archive.md). Die folgenden Studien und
-> Vergleichslinks gelten nicht als neue Grafikfreigabe.
+> **Historisches Dokument.** `?hdlab` wurde auf Wunsch des Nutzers deaktiviert;
+> der normale Spielstart nutzt wieder die ursprünglichen Astronaut-Sprites.
+> Bilder, Studien und frühere Rückmeldungen bleiben im Archiv erhalten. Siehe
+> [legacy-art-archive.md](legacy-art-archive.md).
 
 Stand: 2026-11-29. Aktiver Stand, nicht die älteren 4K-Experimente.
 
