@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" shape-rendering="crispEdges">
+  <title>Front-view torso — hip pivot (128, 224)</title>
+  <metadata>Front/down view. Fully sealed stationkeeper suit. Pivot 128,224.</metadata>
+  <path d="M92 32h24v-8h24v8h24v12h16v16h12v28h-12v20h8v72h-8v20h-16v12h-24v12h-48v-12H88v-12H72v-20h-8v-72h8V88H60V60h12V44h20z" fill="#202c34" stroke="#17232b" stroke-width="4"/>
+  <path d="M96 40h20v-4h24v4h20v12h16v16h8v20h-12v16h8v64h-8v20h-16v8h-24v12h-40v-12H88v-8H72v-20h-4v-64h8v-16H64V68h8V52h24z" fill="#b9b196"/>
+  <path d="M96 64h64v12h12v24h-12v60h12v20h-16v8h-56v-8H84v-20h12v-60H84V76h12z" fill="#657771"/>
+  <path d="M100 72h56v8h12v12h-12v12h-56V92H88V80h12z" fill="#d1c39f"/>
+  <path d="M112 88h32v12h8v44h-8v12h-32v-12h-8v-44h8z" fill="#263a42" stroke="#d2c19a" stroke-width="4"/>
+  <path d="M116 100h24v8h-24zm0 16h24v8h-24zm0 16h16v8h-16z" fill="#c27a4e"/>
+  <path d="M88 156h24v16h-24zm56 0h24v16h-24z" fill="#d0c09c"/>
+  <path d="M104 188h48v24h-48z" fill="#a86246" stroke="#344148" stroke-width="4"/>
+  <path d="M112 192h32v8h-32z" fill="#d3a05e"/>
+  <path d="M124 160h8v8h-8zm-52-68h8v8h-8zm124 0h8v8h-8z" fill="#dfb76d"/>
+</svg>

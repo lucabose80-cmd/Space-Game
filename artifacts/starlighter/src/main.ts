@@ -428,9 +428,17 @@ class StarlighterGame {
     });
   }
 
-  // ==================== BEHELF: HD-VERGLEICHSLABOR (?hdlab) ====================
-  /** Reine DOM-Ansicht (Test von 4K-Bildern per art:gen), fasst Spielstand/Szene nicht an. */
+  // ==================== NEUE SPIELUMGEBUNG (?hdlab) ====================
   private startHdLab(): void {
+    this.ui.hideTitle();
+    this.state.saveLocked = true;
+    this.input.setEnabled(false);
+    void import('./dev/restartPlayLab').then(({ startRestartPlayLab }) => startRestartPlayLab());
+  }
+
+  // ==================== ARCHIV: BISHERIGE HD-VERGLEICHSANSICHT ===============
+  /** Unverändertes Altmaterial; nicht mehr Standardansicht unter ?hdlab. */
+  private startArchivedHdCompare(): void {
     this.ui.hideTitle();
     this.state.saveLocked = true;
     this.input.setEnabled(false);

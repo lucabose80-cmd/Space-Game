@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" shape-rendering="crispEdges">
+  <title>Life-support pack — torso attachment (128, 120)</title>
+  <metadata>Separate rear layer. Center attachment anchor 128,120. Pixel-step profile.</metadata>
+  <path d="M76 48h20V40h64v8h20v16h8v96h-8v16h-20v12H96v-12H76v-16h-8V64h8z" fill="#19262e" stroke="#111c23" stroke-width="4"/>
+  <path d="M84 56h16v-8h56v8h16v12h8v84h-8v12h-16v12h-56v-12H84v-12h-8V68h8z" fill="#70503d"/>
+  <path d="M92 68h72v12H92zm0 60h72v12H92z" fill="#bd8952"/>
+  <path d="M100 84h56v36h-56z" fill="#3f5759" stroke="#27343a" stroke-width="4"/>
+  <path d="M108 92h40v20h-40z" fill="#7d704e"/>
+  <path d="M116 96h24v12h-24z" fill="#d28a50"/>
+  <path d="M80 76h-16v52h16zm96 0h16v52h-16z" fill="#c0ae87"/>
+  <path d="M104 168h48v20h-48z" fill="#394b4e" stroke="#1e2b31" stroke-width="4"/>
+  <path d="M112 188h8v20h-8zm24 0h8v20h-8z" fill="#a96948"/>
+  <path d="M88 148h8v8h-8zm72 0h8v8h-8z" fill="#e0b766"/>
+</svg>

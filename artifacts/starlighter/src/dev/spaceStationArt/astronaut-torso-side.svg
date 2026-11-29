@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" shape-rendering="crispEdges">
+  <title>Right-facing side torso — hip pivot (128,224)</title>
+  <metadata>Right-facing profile with forward chest plane and rear pack harness. Fully sealed; mirror horizontally for left. Pivot 128,224.</metadata>
+  <path d="M96 36h32v-8h24v8h20v12h16v20h12v24h-12v20h8v72h-8v20h-16v12h-24v12h-40v-12H92v-12H76v-20h-8v-72h8V88H64V64h12V48h20z" fill="#1d2a32" stroke="#111c24" stroke-width="4"/>
+  <path d="M100 44h28v-4h20v4h20v12h12v16h8v16h-12v16h8v64h-8v20h-16v8h-20v12h-32v-12H96v-8H80v-20h-4v-64h8V92H72V68h8V56h20z" fill="#b8b096"/>
+  <path d="M112 64h44v12h16v20h-12v20h8v48h-8v20h-12v8h-32v-8h-8v-20h8v-52h-8V96h8V76h-4z" fill="#667970"/>
+  <path d="M136 72h20v8h16v16h-12v16h8v40h-8v12h-16v8h-20v-8h-8v-16h8v-48h-8V88h8V80h12z" fill="#d0c29d"/>
+  <path d="M148 88h20v12h-12v16h8v24h-8v12h-20v-12h-8v-36h8v-8h12z" fill="#273b43" stroke="#d0c19b" stroke-width="4"/>
+  <path d="M152 100h16v8h-12v8h-4zm0 20h16v8h-16z" fill="#c37b4c"/>
+  <path d="M92 80h16v76H92z" fill="#a8a58c"/>
+  <path d="M84 96h12v40H84z" fill="#3d5152" stroke="#28363d" stroke-width="4"/>
+  <path d="M96 164h20v16H96z" fill="#d1c29c"/>
+  <path d="M112 188h40v24h-40z" fill="#a96145" stroke="#344148" stroke-width="4"/>
+  <path d="M120 192h24v8h-24z" fill="#d5ad68"/>
+  <path d="M96 68h12v8H96zm64 88h12v8h-12z" fill="#d8b66d"/>
+</svg>

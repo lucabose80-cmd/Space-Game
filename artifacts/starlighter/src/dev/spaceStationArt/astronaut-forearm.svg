@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" shape-rendering="crispEdges">
+  <title>Forearm and glove — elbow pivot (128,36), wrist (128,216)</title>
+  <metadata>Shared directional limb. Elbow pivot 128,36; wrist 128,216. Sealed glove.</metadata>
+  <path d="M104 40h16v-8h16v8h16v16h8v16h-8v76h8v16h-8v12h8v20h-8v20h-16v12h-16v-12h-16v-16h-8v-20h8v-12h-8v-16h8V72h-8V56h8z" fill="#1b2830" stroke="#111c23" stroke-width="4"/>
+  <path d="M108 48h12v-8h16v8h12v12h8v12h-8v68h8v16h-8v12h8v16h-8v16h-12v12h-16v-12h-12v-12h-8v-16h8v-12h-8v-16h8V72h-8V60h8z" fill="#b9b097"/>
+  <path d="M108 76h40v60h-40z" fill="#697b75"/>
+  <path d="M104 72h48v16h-48z" fill="#d4c6a2"/>
+  <path d="M108 136h40v20h-40z" fill="#a96647"/>
+  <path d="M124 96h8v28h-8z" fill="#cbb98e"/>
+  <path d="M104 164h48v28h-48z" fill="#4b5a5b" stroke="#243139" stroke-width="4"/>
+  <path d="M108 176h40v12h-40z" fill="#d1c19d"/>
+  <path d="M116 44h24v16h-24z" fill="#4b5b5b"/>
+  <path d="M120 48h16v8h-16z" fill="#d5c39d"/>
+</svg>
