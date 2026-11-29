@@ -83,6 +83,7 @@ export async function startShopPreview(): Promise<void> {
        <button data-time>Abendlicht</button>
        <button data-hero aria-pressed="true">Figur: Neue Vier-Pose-Studie</button>
        <button data-geometry aria-pressed="false">Geometrie: Aus</button>
+       <button data-resolution aria-pressed="false">Renderpuffer: 4K testen</button>
        <a href="${import.meta.env.BASE_URL}">Zum Spiel</a>
     </nav>
     <small data-status role="status">Grafiken werden geladen …</small>
@@ -125,12 +126,15 @@ export async function startShopPreview(): Promise<void> {
   let useStudy = available;
   let useStudyHero = true;
   let showGeometry = new URLSearchParams(window.location.search).get('geometry') === '1';
+  let force4k = window.innerWidth > 800 && new URLSearchParams(window.location.search).get('resolution') === '4k';
   let night = false;
   let scale = 4;
   let lastStatus = '';
   const resize = (): void => {
     const rect = canvas.getBoundingClientRect();
-    scale = useStudy ? shopRenderScale(rect.width, rect.height, window.devicePixelRatio) : 2;
+    scale = force4k && window.innerWidth > 800
+      ? 8
+      : useStudy ? shopRenderScale(rect.width, rect.height, window.devicePixelRatio) : 2;
     canvas.width = Math.round(480 * scale);
     canvas.height = Math.round(270 * scale);
   };
@@ -163,6 +167,18 @@ export async function startShopPreview(): Promise<void> {
     updateGeometryButton();
   });
   updateGeometryButton();
+  const resolutionButton = panel.querySelector<HTMLButtonElement>('[data-resolution]')!;
+  const updateResolutionButton = (): void => {
+    const active = force4k && window.innerWidth > 800;
+    resolutionButton.textContent = active ? 'Renderpuffer: Automatisch' : 'Renderpuffer: 4K testen';
+    resolutionButton.setAttribute('aria-pressed', String(active));
+  };
+  resolutionButton.addEventListener('click', () => {
+    force4k = !force4k;
+    updateResolutionButton();
+    resize();
+  });
+  updateResolutionButton();
   new ResizeObserver(resize).observe(canvas);
   new ResizeObserver(() => {
     const barHeight = Math.ceil(panel.getBoundingClientRect().height);
@@ -196,7 +212,7 @@ export async function startShopPreview(): Promise<void> {
     getHDArt().heroUp = originalHero.up;
     getHDArt().heroLeft = originalHero.left;
     getHDArt().heroRight = originalHero.right;
-    const message = `${useStudy ? 'Detailstudie · Full-HD-Quelle' : 'Original · 960 × 540'} · Figur: ${useStudyHero ? 'Vier-Pose-Studie' : 'Original'} · Zeichenfläche ${canvas.width} × ${canvas.height} · Spielkoordinaten unverändert`;
+    const message = `${useStudy ? 'Detailstudie · Full-HD-Quelle' : 'Original · 960 × 540'} · Figur: ${useStudyHero ? 'Vier-Pose-Studie' : 'Original'} · Renderpuffer ${force4k && window.innerWidth > 800 ? '4K-Test' : 'automatisch'} · Zeichenfläche ${canvas.width} × ${canvas.height} · Spielkoordinaten unverändert`;
     if (message !== lastStatus) { status.textContent = message; lastStatus = message; }
     requestAnimationFrame(frame);
   };

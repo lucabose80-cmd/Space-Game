@@ -23,7 +23,8 @@ Vercel bleibt das Hosting. Lokale Saves und Firebase bleiben unverändert.
   `/?shoppreview`. Dort kann zwischen Originalfigur und neuer Vier-Pose-Studie
   umgeschaltet werden. Mit `/?shoppreview&geometry=1` lassen sich Laufbereich,
   Hindernisse und Interaktionsorte einblenden. Save-locked, ohne Laden
-  vorhandener Spielstände.
+  vorhandener Spielstände. Für einen festen 4K-Renderpuffer auf Desktop:
+  `/?shoppreview&resolution=4k`; die Weltkoordinaten bleiben gleich.
 - `/?hdlab`: ausschließlich Originale gegen aktuelle Studien:
   Laden + Spieler, Dungeonkarte, Spielfigur, Gegner, Dungeon + Kampf,
   vier Blickrichtungen unter `/?hdlab&scene=hero-directions`.

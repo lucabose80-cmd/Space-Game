@@ -14,6 +14,7 @@
   .shop-review-bar { padding: 8px; gap: 5px; }
   .shop-review-bar nav { margin-left: 0; }
   .shop-review-bar button, .shop-review-bar a { padding: 6px 8px; font-size: 12px; }
+   .shop-review-bar [data-resolution] { display: none; }
    .shop-review #game-shell { padding: calc(var(--shop-review-bar-height, 120px) + 16px) 6px 6px; }
    .shop-review #viewport-frame { width: min(100%, calc((100dvh - var(--shop-review-bar-height, 120px) - 24px) * 16 / 9)); }
 }

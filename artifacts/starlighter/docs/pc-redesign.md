@@ -39,6 +39,10 @@ der Sprite nicht überdeckt wird. Das wirkt ausschließlich in dieser Vorschau.
 Mit `/?shoppreview&geometry=1` oder der Schaltfläche „Geometrie“ lassen sich
 zusätzlich die exakten Laufgrenzen, Hindernisse und Interaktionsorte aus
 `ShopScene` direkt auf der Hintergrundstudie einblenden.
+Auf Desktop kann der Renderpuffer mit `/?shoppreview&resolution=4k` oder der
+Schaltfläche „Renderpuffer“ auf exakt 3840×2160 festgesetzt werden. Das ändert
+nicht die 480×270-Spielkoordinaten und erzeugt keine Details, die im Quellbild
+nicht vorhanden sind. Die 4K-Probe ist auf schmalen Mobilansichten verborgen.
 
 ### Gemeinsame Art-Studien
 
