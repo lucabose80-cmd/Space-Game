@@ -4266,6 +4266,11 @@ export class DungeonRenderer {
             : this.scene.facing === 'left'
               ? art.heroLeft
               : art.heroDown;
+    const walkFrames = art.heroWalkFrames?.[this.scene.facing];
+    const playerSprite =
+      this.scene.playerFlashTimer <= 0 && this.scene.walkAnim > 0 && walkFrames?.length
+        ? walkFrames[Math.floor(this.scene.walkAnim / 1.7) % walkFrames.length]
+        : hdSpr;
 
     const poolSpr = art.heroPool;
     if (poolSpr && this.scene.springHealing > 0) {
@@ -4284,12 +4289,12 @@ export class DungeonRenderer {
       ctx.globalAlpha = 1;
       return;
     }
-    if (hdSpr) {
+    if (playerSprite) {
       ctx.save();
       ctx.translate(this.scene.playerX + lungeX, this.scene.playerY + 10 - bob + lungeY);
       ctx.rotate(tilt);
       ctx.scale(scaleX, scaleY);
-      ctx.drawImage(hdSpr, -12, -26, 24, 28);
+      ctx.drawImage(playerSprite, -12, -26, 24, 28);
       ctx.restore();
     } else {
       const frame = Math.floor(this.scene.walkAnim) % 2;

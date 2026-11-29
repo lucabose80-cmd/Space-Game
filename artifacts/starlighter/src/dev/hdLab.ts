@@ -6,10 +6,40 @@
 import { preloadHDArt } from '../assets/artLoader';
 import { ARENAS } from '../data/arenas';
 import { ARENA_WALL, renderArenaFloor } from '../dungeon/arenaFloor';
+import inventoryData from './hdAssetInventory.json';
+import { CUTSCENE_CATALOG, type ReplayableCutsceneId } from '../scenes/StoryPanelCutscene';
 import { ROOM_LEFT, ROOM_TOP, type DungeonRoom } from '../world/dungeonGen';
+import type { UpgradeCutsceneConfig } from '../scenes/UpgradeCutsceneOverlay';
+import type { SectorId } from '../types';
 
 type SpecialRoomKind = 'spring' | 'cell' | 'cell_open' | 'secret' | 'rift' | 'boss_arena' | 'boss_vault';
 type PlayerDirection = 'up' | 'down' | 'left' | 'right';
+
+interface InventoryEntry {
+  id: string;
+  label: string;
+  category: string;
+  source: string;
+  sourceSize: string;
+  remaster: string | null;
+  remasterSize: string | null;
+  status: 'study' | 'missing' | 'procedural';
+  runtimeUsage: string;
+  labEntry: string;
+}
+
+interface HdLabHost {
+  replayCutscene?: (id: ReplayableCutsceneId) => void;
+  playUpgradeCutscene?: (config: UpgradeCutsceneConfig) => void;
+  playApproach?: (sector: SectorId) => void;
+  playReturn?: (mode: 'extract' | 'rescue', sector: SectorId) => void;
+  playShift?: (mode: 'open' | 'close') => void;
+  playBackroomWakeup?: () => void;
+  previewProcedural?: (id: string) => (() => void) | undefined;
+  isCutsceneActive?: () => boolean;
+}
+
+const INVENTORY = inventoryData.assets as InventoryEntry[];
 
 interface LabScene {
   id: string;
@@ -25,6 +55,9 @@ interface LabScene {
   specialSector?: number;
   movementBackground?: string;
   movementCapable?: boolean;
+  inventoryCategory?: string;
+  status?: 'study' | 'missing' | 'procedural';
+  runtimeUsage?: string;
 }
 
 const SCENES: LabScene[] = [
@@ -106,9 +139,43 @@ const SPECIAL_SCENES: LabScene[] = [
     newInfo: 'Spielrenderer · 1920×1080 px · ohne Boss und Gegner',
   })),
 ];
-const ALL_SCENES = [...SCENES, ...SPECIAL_SCENES];
+const INVENTORY_SCENES: LabScene[] = INVENTORY.map((entry) => {
+    const wide = entry.source.startsWith('/art/') && /\.(webp|png|jpe?g)$/i.test(entry.source) &&
+      (entry.sourceSize.includes('×') &&
+        Number(entry.sourceSize.split('×')[0]) / Number(entry.sourceSize.split('×')[1]) > 1.45);
+    return {
+      id: `inventory-${entry.id}`,
+      label: entry.label,
+      kind: wide ? 'bg' : 'sprite',
+      key: '',
+      oldUrl: entry.source.startsWith('/art/') ? entry.source : '',
+      newUrl: entry.remaster ?? entry.source,
+      oldInfo: `${entry.sourceSize} · ${entry.source}`,
+      newInfo: entry.remaster
+        ? `${entry.remasterSize ?? 'Größe wird geladen'} · ${entry.remaster}`
+        : entry.status === 'procedural'
+          ? 'Prozedurale Vorschau · Original bleibt unverändert'
+          : 'Keine Full-HD-Remaster-Quelle vorhanden · Original bleibt unverändert',
+      newTag: entry.remaster ? 'HD-STUDIE' : entry.status === 'procedural' ? 'RUNTIME-VORSCHAU' : 'NOCH OHNE HD-STUDIE',
+      inventoryCategory: entry.category,
+      status: entry.status,
+      runtimeUsage: entry.runtimeUsage,
+      movementCapable: false,
+    } satisfies LabScene;
+  });
+const ALL_SCENES = [...SCENES, ...SPECIAL_SCENES, ...INVENTORY_SCENES];
 type Mode = 'old' | 'new' | 'split' | 'blink';
 type Zoom = number | 'native';
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[character] ?? character);
+}
 
 const CSS = `
 #hdlab{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:#0b0f18;color:#e6edf7;font:600 14px 'Chakra Petch',system-ui,sans-serif}
@@ -161,10 +228,24 @@ const CSS = `
 #hdlab .hl-handle::before{content:'';position:absolute;left:-1px;top:0;bottom:0;width:2px;background:#fbbf24}
 #hdlab .hl-handle::after{content:'↔';position:absolute;left:-17px;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:50%;background:#fbbf24;color:#1a1200;text-align:center;line-height:34px;font-size:18px}
 #hdlab .hl-hint{padding:4px 12px 8px;color:#7d8fae;font-weight:500;font-size:12px}
+#hdlab .hl-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px;width:100%}
+#hdlab .hl-catalog details{min-width:0;border:1px solid #2b3a57;border-radius:5px;background:#0c1321}
+#hdlab .hl-catalog summary{padding:6px 8px;cursor:pointer;color:#d5e2f7}
+#hdlab .hl-catalog-list{display:flex;flex-wrap:wrap;gap:4px;padding:5px;max-height:250px;overflow:auto}
+#hdlab .hl-catalog button{min-height:30px;padding:4px 7px;font-size:11px;text-align:left}
+#hdlab .hl-catalog button.missing{border-color:#805a38;color:#f4c58c}
+#hdlab .hl-catalog button.on{background:#fbbf24;color:#1a1200}
+#hdlab .hl-catalog-search{min-width:220px;min-height:36px;padding:5px 8px;border:1px solid #3a4c70;background:#1b2740;color:#e6edf7;border-radius:6px;font:inherit}
+#hdlab .hl-missing{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:10%;background:linear-gradient(135deg,#141a29,#222b3b);color:#ffd38a;text-align:center;z-index:1}
+#hdlab .hl-missing small{max-width:620px;color:#bac7dc;font-weight:500;line-height:1.5}
+#hdlab .hl-source-card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:10%;background:linear-gradient(135deg,#151d2e,#243247);color:#9ee8e0;text-align:center}
+#hdlab .hl-source-card small{max-width:620px;color:#bac7dc;font-weight:500;line-height:1.5}
+#hdlab .hl-event-list{display:flex;flex-wrap:wrap;gap:5px}
+#hdlab .hl-event-list button{font-size:11px}
 @media (max-width:700px){#hdlab .hl-bar{max-height:52vh;gap:4px;padding:6px 8px}#hdlab button{padding:4px 9px}#hdlab .hl-brand{align-items:flex-start;flex-direction:column;gap:4px}#hdlab .hl-menu,#hdlab .hl-menu[open]{flex:1 0 100%;min-width:0}}
 `;
 
-export function startHdLab(): void {
+export function startHdLab(host: HdLabHost = {}): void {
   document.getElementById('hdlab')?.remove();
   const style = document.createElement('style');
   style.textContent = CSS;
@@ -202,6 +283,7 @@ export function startHdLab(): void {
   let movementRaf = 0;
   const movementHeld = new Set<PlayerDirection>();
   const openMenus = new Set<string>(movementEnabled ? ['movement'] : []);
+  let eventPollTimer = 0;
 
   const fitWidth = (): number => {
     const sc = root.querySelector('.hl-scroll') as HTMLElement | null;
@@ -359,6 +441,51 @@ export function startHdLab(): void {
     const dpr = window.devicePixelRatio || 1;
     const specialKind = scene.specialKind ?? 'spring';
     const isBossRoom = specialKind === 'boss_arena' || specialKind === 'boss_vault';
+    const inventoryCategories = [...new Set(INVENTORY.map((entry) => entry.category))];
+    const inventoryMenu = `
+      <details class="hl-menu" data-menu="catalog" ${openMenus.has('catalog') ? 'open' : ''}>
+        <summary>Asset-Inventar · ${INVENTORY.length} Produktionsquellen</summary>
+        <div class="hl-panel-body" style="width:100%">
+          <input class="hl-catalog-search" type="search" data-inventory-search placeholder="Assets suchen …" aria-label="Asset-Inventar durchsuchen">
+          <span class="hl-move-note">${INVENTORY.filter((entry) => entry.status === 'study').length} statische Remaster · ${INVENTORY.filter((entry) => entry.status === 'procedural').length} prozedurale Vorschauen · ${INVENTORY.filter((entry) => entry.status === 'missing').length} offene Quellen</span>
+          <div class="hl-catalog">${inventoryCategories.map((category) => {
+            const entries = INVENTORY.filter((entry) => entry.category === category);
+            return `<details><summary>${escapeHtml(category)} · ${entries.length}</summary><div class="hl-catalog-list">${entries.map((entry) =>
+              `<button type="button" class="${entry.status === 'missing' ? 'missing' : ''}${scene.id === `inventory-${entry.id}` ? ' on' : ''}" data-inventory-id="${escapeHtml(entry.id)}" title="${escapeHtml(entry.labEntry)} · ${escapeHtml(entry.sourceSize)}">${escapeHtml(entry.label)}${entry.status === 'missing' ? ' · offen' : entry.status === 'procedural' ? ' · Vorschau' : ''}</button>`,
+            ).join('')}</div></details>`;
+          }).join('')}
+          <details><summary>Gegner und Bosse · ausdrücklich zurückgestellt · ${inventoryData.deferred.length}</summary>
+            <div class="hl-catalog-list">${inventoryData.deferredCategories.map((item) =>
+              `<span class="hl-move-note">${escapeHtml(item.category)} · ${item.count} Quellen</span>`,
+            ).join('')}</div>
+          </details>
+          </div>
+        </div>
+      </details>`;
+    const cutsceneEvents = `
+      <details class="hl-menu" data-menu="events" ${openMenus.has('events') ? 'open' : ''}>
+        <summary>Animationen und Cutscene-Wiedergabe</summary>
+        <div class="hl-panel-body" style="width:100%">
+          <p class="hl-move-note">Spielstand ist gesperrt. Laufzyklen werden im Bewegungstest abgespielt; Szenen laufen über denselben Spielrenderer.</p>
+          <div class="hl-event-list">
+            ${CUTSCENE_CATALOG.map((entry) => `<button type="button" data-event-story="${entry.id}">${entry.icon} ${escapeHtml(entry.title)}</button>`).join('')}
+            <button type="button" data-event-upgrade="weapon_kael">Waffe · Kael</button>
+            <button type="button" data-event-upgrade="weapon_mina">Waffe · Kael + Mina</button>
+            <button type="button" data-event-upgrade="shop">Laden-Ausbau</button>
+            <button type="button" data-event-upgrade="quarters">Quartier-Ausbau</button>
+            <button type="button" data-event-upgrade="med_step">Med-Bay-Umbau</button>
+            <button type="button" data-event-upgrade="ship">Schiff-Enthüllung</button>
+            <button type="button" data-event-upgrade="forge_step">Schmiede-Stufe</button>
+            <button type="button" data-event-upgrade="tech_step">Tech-Modul</button>
+            ${[1, 2, 3, 4, 5].map((sector) => `<button type="button" data-event-approach="${sector}">Anflug S${sector}</button>`).join('')}
+            <button type="button" data-event-return="extract">Rückflug · Extraktion</button>
+            <button type="button" data-event-return="rescue">Rückflug · Med-Evac</button>
+            <button type="button" data-event-wakeup>Aufwachen in der Koje</button>
+            <button type="button" data-event-shift="open">Ladenöffnung</button>
+            <button type="button" data-event-shift="close">Ladenschluss</button>
+          </div>
+        </div>
+      </details>`;
     const bar = `
       <div class="hl-bar">
         <div class="hl-brand"><h1>HD-LABOR · ORIGINAL / STUDIEN</h1><span>Alle Ansichten bleiben auf ?hdlab</span></div>
@@ -366,6 +493,8 @@ export function startHdLab(): void {
           <summary>Ansichten · ${scene.label}</summary>
           <div class="hl-panel-body"><div class="hl-grp" data-g="scene" aria-label="Ansichten">${SCENES.map((s) => `<button type="button" data-scene="${s.id}" class="${s.id === scene.id ? 'on' : ''}" title="${s.key ? `Taste ${s.key}` : 'Ansicht auswählen'}" aria-pressed="${s.id === scene.id}">${s.label}</button>`).join('')}</div></div>
         </details>
+        ${inventoryMenu}
+        ${cutsceneEvents}
         <details class="hl-menu" data-menu="rooms" ${openMenus.has('rooms') ? 'open' : ''}>
           <summary>Räume und Sonderzustände</summary>
           <div class="hl-panel-body">
@@ -408,6 +537,7 @@ export function startHdLab(): void {
       <div class="hl-info">
         <span><b>ORIGINAL:</b> ${scene.oldInfo}</span>
         <span><b>STUDIE:</b> ${scene.newInfo}</span>
+        ${scene.runtimeUsage ? `<span><b>LAUFZEIT:</b> ${escapeHtml(scene.runtimeUsage)}</span>` : ''}
         <span><b>Dein Bildschirm:</b> ${window.innerWidth}×${window.innerHeight} CSS-px × ${dpr} = ${Math.round(window.innerWidth * dpr)}×${Math.round(window.innerHeight * dpr)} Geräte-px</span>
       </div>`;
     const actor = movementEnabled && scene.kind === 'bg'
@@ -423,8 +553,16 @@ export function startHdLab(): void {
           <p class="loading-screen-fallback">Falls das Ladebild fehlt, bleibt diese Meldung lesbar. Danach erscheint der vorhandene Startbildschirm.</p>
         </div>`
       : '';
-    root.innerHTML = `${bar}<div class="hl-scroll"><div class="hl-stage ${scene.kind}${crisp ? ' crisp' : ''}${movementEnabled ? ' moving' : ''}" id="hl-stage" tabindex="0" aria-label="${scene.label}">
-        <div class="hl-layer hl-old-layer"><img class="hl-old" alt="Original: ${scene.label}" src="${scene.oldUrl}"></div><div class="hl-layer hl-new-layer"><img class="hl-new" alt="Neue Studie: ${scene.label}" src="${backgroundUrl}">${loadingPreview}</div>
+    const oldLayer = scene.inventoryCategory && !scene.oldUrl.startsWith('/art/')
+      ? `<div class="hl-source-card"><strong>Prozedurale Runtime-Quelle</strong><small>${escapeHtml(scene.oldInfo)}<br>${escapeHtml(scene.runtimeUsage ?? '')}</small></div>`
+      : `<img class="hl-old" alt="Original: ${escapeHtml(scene.label)}" src="${scene.oldUrl}">`;
+    const newLayer = scene.status === 'missing'
+      ? `<div class="hl-missing"><strong>Für diese Quelle fehlt noch ein Full-HD-Remaster.</strong><small>${escapeHtml(scene.runtimeUsage ?? '')}</small></div>${loadingPreview}`
+      : scene.status === 'procedural'
+        ? `<div class="hl-source-card"><strong>Prozedurale Runtime-Vorschau</strong><small>${escapeHtml(scene.runtimeUsage ?? '')}</small><button type="button" data-proc-preview="${escapeHtml(scene.id.replace(/^inventory-/, ''))}">Vorschau öffnen</button></div>${loadingPreview}`
+      : `<img class="hl-new" alt="Neue Studie: ${escapeHtml(scene.label)}" src="${backgroundUrl}">${loadingPreview}`;
+    root.innerHTML = `${bar}<div class="hl-scroll"><div class="hl-stage ${scene.kind}${crisp ? ' crisp' : ''}${movementEnabled ? ' moving' : ''}" id="hl-stage" tabindex="0" aria-label="${escapeHtml(scene.label)}">
+        <div class="hl-layer hl-old-layer">${oldLayer}</div><div class="hl-layer hl-new-layer">${newLayer}</div>
         <span class="hl-tag" id="hl-tag-old" style="left:6px">ORIGINAL</span><span class="hl-tag" id="hl-tag-new" style="right:6px">${scene.newTag}</span>
         ${actor}
         <div class="hl-handle" id="hl-handle"></div></div></div>
@@ -556,6 +694,214 @@ export function startHdLab(): void {
       }
       render();
     }));
+    root.querySelectorAll<HTMLButtonElement>('[data-inventory-id]').forEach((button) =>
+      button.addEventListener('click', () => {
+        const selected = INVENTORY_SCENES.find((candidate) =>
+          candidate.id === `inventory-${button.dataset.inventoryId}`,
+        );
+        if (!selected) return;
+        scene = selected;
+        if (movementEnabled) setMovement(false);
+        else render();
+      }),
+    );
+    root.querySelector<HTMLInputElement>('[data-inventory-search]')?.addEventListener('input', (event) => {
+      const query = (event.target as HTMLInputElement).value.trim().toLocaleLowerCase();
+      root.querySelectorAll<HTMLElement>('.hl-catalog details').forEach((category) => {
+        const buttons = [...category.querySelectorAll<HTMLButtonElement>('[data-inventory-id]')];
+        let visible = 0;
+        for (const button of buttons) {
+          const entry = INVENTORY.find((item) => item.id === button.dataset.inventoryId);
+          const matches = !query || `${entry?.label ?? ''} ${entry?.source ?? ''} ${entry?.runtimeUsage ?? ''}`
+            .toLocaleLowerCase()
+            .includes(query);
+          button.hidden = !matches;
+          if (matches) visible += 1;
+        }
+        category.hidden = visible === 0;
+      });
+    });
+    const playAndRevealLab = (action: (() => void) | undefined): void => {
+      if (!action) return;
+      root.style.display = 'none';
+      if (eventPollTimer) window.clearInterval(eventPollTimer);
+      let sawPlayback = false;
+      const startedAt = performance.now();
+      action();
+      eventPollTimer = window.setInterval(() => {
+        const active = host.isCutsceneActive?.() ?? false;
+        if (active) sawPlayback = true;
+        if ((sawPlayback && !active) || (!sawPlayback && performance.now() - startedAt > 1800)) {
+          window.clearInterval(eventPollTimer);
+          eventPollTimer = 0;
+          if (root.isConnected) root.style.display = 'flex';
+        }
+      }, 120);
+    };
+    const showLabPreview = (sceneId: string, withMovement = false): void => {
+      const preview = ALL_SCENES.find((candidate) => candidate.id === sceneId);
+      if (!preview) return;
+      setMovement(false);
+      scene = preview;
+      mode = 'new';
+      render();
+      if (withMovement) setMovement(true);
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-proc-preview]').forEach((button) =>
+      button.addEventListener('click', () => {
+        const id = button.dataset.procPreview;
+        if (!id) return;
+        if (id === 'procedural-dungeon-tiles') {
+          showLabPreview('dungeon-map');
+        } else if (id === 'procedural-room-effects') {
+          showLabPreview('special-rift-s1');
+        } else if (id === 'procedural-loading-ui') {
+          showLabPreview('loading-screen');
+        } else if (id === 'procedural-player-walk' || id === 'procedural-player-effects') {
+          showLabPreview('shop-player', true);
+        } else if (id === 'procedural-story-panels') {
+          playAndRevealLab(() => host.replayCutscene?.('intro_arrival'));
+        } else if (id === 'procedural-rescue-scenes') {
+          playAndRevealLab(() => host.replayCutscene?.('rescue_mina'));
+        } else if (id === 'procedural-upgrade-scenes') {
+          playAndRevealLab(() => host.playUpgradeCutscene?.({
+            kind: 'shop',
+            title: 'ASTRO-BARTER AUSBAU',
+            subtitle: 'Stufe II · Vorschau',
+            accent: '#fbbf24',
+            major: true,
+            room: 'shop',
+            fromTier: 0,
+            toTier: 1,
+          }));
+        } else if (id === 'procedural-travel-scenes') {
+          playAndRevealLab(() => host.playApproach?.(1));
+        } else if (id === 'procedural-shop-shift') {
+          playAndRevealLab(() => host.playShift?.('open'));
+        } else {
+          const cleanup = host.previewProcedural?.(id);
+          if (!cleanup) return;
+          root.style.display = 'none';
+          window.setTimeout(() => {
+            cleanup();
+            if (root.isConnected) {
+              root.style.display = 'flex';
+              render();
+            }
+          }, 5000);
+        }
+      }),
+    );
+    root.querySelectorAll<HTMLButtonElement>('[data-event-story]').forEach((button) =>
+      button.addEventListener('click', () =>
+        playAndRevealLab(() => host.replayCutscene?.(button.dataset.eventStory as ReplayableCutsceneId)),
+      ),
+    );
+    root.querySelectorAll<HTMLButtonElement>('[data-event-upgrade]').forEach((button) =>
+      button.addEventListener('click', () => {
+        const type = button.dataset.eventUpgrade;
+        const upgrades: Record<string, UpgradeCutsceneConfig> = {
+          weapon_kael: {
+            kind: 'weapon',
+            title: 'PLASMA-KLINGE',
+            subtitle: 'Neu geschmiedet · Vorschau',
+            accent: '#38e8d4',
+            major: true,
+            minaPresent: false,
+            building: 'forge',
+            fromTier: 0,
+            toTier: 1,
+          },
+          weapon_mina: {
+            kind: 'weapon',
+            title: 'SONNEN-HAMMER',
+            subtitle: 'Gemeinsam geschmiedet · Vorschau',
+            accent: '#fb923c',
+            major: true,
+            minaPresent: true,
+            building: 'forge',
+            fromTier: 1,
+            toTier: 2,
+          },
+          shop: {
+            kind: 'shop',
+            title: 'ASTRO-BARTER AUSBAU',
+            subtitle: 'Stufe II · Vorschau',
+            accent: '#fbbf24',
+            major: true,
+            room: 'shop',
+            fromTier: 0,
+            toTier: 1,
+          },
+          quarters: {
+            kind: 'quarters',
+            title: 'QUARTIER-AUSBAU',
+            subtitle: 'Stufe II · Vorschau',
+            accent: '#fbbf24',
+            major: true,
+            room: 'backroom',
+            fromTier: 0,
+            toTier: 1,
+          },
+          med_step: {
+            kind: 'tech_step',
+            title: 'BIO-REGENERATION',
+            subtitle: 'Med-Bay-Umbau · Vorschau',
+            accent: '#34d399',
+            major: true,
+            building: 'med',
+            fromTier: 0,
+            toTier: 1,
+          },
+          ship: {
+            kind: 'ship',
+            title: 'KRISTALL-GLEITER',
+            subtitle: 'Forschungsschiff · Vorschau',
+            accent: '#c084fc',
+            major: true,
+            shipKey: 'shipCrystal',
+          },
+          forge_step: {
+            kind: 'forge_step',
+            title: 'EXO-PANZERUNG',
+            subtitle: 'Schmiedestufe · Vorschau',
+            accent: '#fb923c',
+            major: false,
+            building: 'forge',
+            fromTier: 1,
+            toTier: 1,
+          },
+          tech_step: {
+            kind: 'tech_step',
+            title: 'FRACHT-RUCKSACK',
+            subtitle: 'Tech-Modul · Vorschau',
+            accent: '#38bdf8',
+            major: false,
+          },
+        };
+        const config = type ? upgrades[type] : undefined;
+        if (!config) return;
+        playAndRevealLab(() => host.playUpgradeCutscene?.(config));
+      }),
+    );
+    root.querySelectorAll<HTMLButtonElement>('[data-event-approach]').forEach((button) =>
+      button.addEventListener('click', () =>
+        playAndRevealLab(() => host.playApproach?.(Number(button.dataset.eventApproach) as SectorId)),
+      ),
+    );
+    root.querySelectorAll<HTMLButtonElement>('[data-event-return]').forEach((button) =>
+      button.addEventListener('click', () =>
+        playAndRevealLab(() => host.playReturn?.(button.dataset.eventReturn === 'rescue' ? 'rescue' : 'extract', 1)),
+      ),
+    );
+    root.querySelectorAll<HTMLButtonElement>('[data-event-shift]').forEach((button) =>
+      button.addEventListener('click', () =>
+        playAndRevealLab(() => host.playShift?.(button.dataset.eventShift === 'close' ? 'close' : 'open')),
+      ),
+    );
+    root.querySelector<HTMLButtonElement>('[data-event-wakeup]')?.addEventListener('click', () =>
+      playAndRevealLab(() => host.playBackroomWakeup?.()),
+    );
     root.querySelector<HTMLSelectElement>('[data-special-kind]')?.addEventListener('change', (event) => {
       const kind = (event.target as HTMLSelectElement).value;
       const sector = root.querySelector<HTMLSelectElement>('[data-special-sector]');

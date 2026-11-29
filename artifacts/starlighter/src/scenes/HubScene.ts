@@ -1118,12 +1118,17 @@ export class HubScene {
           : this.facing === 'left'
             ? art.heroLeft
             : art.heroDown;
+    const walkFrames = art.heroWalkFrames?.[this.facing];
+    const playerSprite =
+      walking && walkFrames?.length
+        ? walkFrames[Math.floor(this.walkAnim / 1.7) % walkFrames.length]
+        : hdSpr;
 
-    if (hdSpr) {
+    if (playerSprite) {
       ctx.save();
       ctx.translate(this.playerX, this.playerY + 10 - bob);
       ctx.rotate(tilt);
-      ctx.drawImage(hdSpr, -12, -26, 24, 28);
+      ctx.drawImage(playerSprite, -12, -26, 24, 28);
       ctx.restore();
     } else {
       const frame = Math.floor(this.walkAnim) % 2;
