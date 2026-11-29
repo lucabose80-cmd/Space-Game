@@ -434,7 +434,88 @@ class StarlighterGame {
     this.ui.hideTitle();
     this.state.saveLocked = true;
     this.input.setEnabled(false);
-    void import('./dev/hdLab').then(({ startHdLab }) => startHdLab());
+    void import('./dev/hdLab').then(({ startHdLab }) => startHdLab({
+      replayCutscene: (id) => this.replayCutscene(id),
+      playUpgradeCutscene: (config) => this.playUpgradeCutscene(config),
+      playApproach: (sector) => this.launchSectorWithCutscene(sector, false),
+      playReturn: (mode, sector) => {
+        this.lastReturnedSector = sector;
+        const summary: RunSummary = {
+          victory: mode === 'extract',
+          reason: mode === 'rescue' ? 'defeat' : 'warp',
+          sector,
+          floorReached: 3,
+          roomsCleared: 8,
+          enemiesDefeated: 12,
+          itemsSaved: 4,
+          itemsLost: mode === 'rescue' ? 2 : 0,
+          warpedToChest: [],
+          shatteredItems: [],
+        };
+        this.pendingReturnSummary = summary;
+        this.startSpaceReturnCutscene(summary);
+      },
+      playShift: (mode) => {
+        const play = (): void => this.playShiftCutscene(
+          mode === 'open'
+            ? { mode }
+            : { mode, itemsSold: 7, credits: 1240, nextLabel: 'MORGEN BRICHT AN · TAG 4' },
+        );
+        if (this.activeScene === 'shop') play();
+        else {
+          this.transitionDir = 0;
+          this.transitionAlpha = 0;
+          this.transitionTo('shop', this.activeScene, play);
+        }
+      },
+      playBackroomWakeup: () => {
+        this.activeScene = 'backroom';
+        this.ui.currentScene = 'backroom';
+        this.backroomScene.onEnter('rescue');
+        this.ui.renderHud();
+        this.syncTouch();
+      },
+      previewProcedural: (id) => {
+        const previousScene = this.activeScene;
+        const previousTitle = this.ui.titleVisible;
+        const returnToLabScene = (): void => {
+          this.activeScene = previousScene;
+          this.ui.currentScene = previousScene;
+          if (previousTitle) this.ui.showTitle();
+          else this.ui.hideTitle();
+          this.ui.renderHud();
+          this.syncTouch();
+        };
+        if (id === 'procedural-title-parallax') {
+          this.ui.showTitle();
+          return returnToLabScene;
+        }
+        if (
+          id === 'procedural-station-traffic' ||
+          id === 'procedural-hub-evolution' ||
+          id === 'procedural-ui'
+        ) {
+          this.ui.hideTitle();
+          this.activeScene = 'hub';
+          this.ui.currentScene = 'hub';
+          this.hubScene.onEnter('shop');
+          this.ui.renderHud();
+          this.syncTouch();
+          return returnToLabScene;
+        }
+        if (id === 'procedural-shop-effects') {
+          this.ui.hideTitle();
+          this.activeScene = 'shop';
+          this.ui.currentScene = 'shop';
+          this.shopScene.onEnter('default');
+          this.ui.renderHud();
+          this.syncTouch();
+          return returnToLabScene;
+        }
+        return undefined;
+      },
+      isCutsceneActive: () => this.hasActiveCutscene(),
+    }));
   }
 
   // ==================== BEHELF: BOSS-LABOR (?bosslab) ====================

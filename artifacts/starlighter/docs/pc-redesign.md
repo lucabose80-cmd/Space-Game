@@ -91,10 +91,11 @@ Aktiver Einstieg: `/?hdlab`, Code: `src/dev/hdLab.ts`.
 | R | Original / Full-HD-Spiralstudie |
 
 Startansicht: **Dungeon + Kampf**, Modus **Studie**.
-Alle vier Menüs sind beim Öffnen geschlossen, damit die Vergleichsbilder
-zunächst möglichst groß dargestellt werden. `Ansichten`, `Räume und
-Sonderzustände`, `Vergleich und Zoom` sowie `Bewegungstest` lassen sich einzeln
-aufklappen; beim Öffnen oder Schließen wird die Bildfläche neu eingepasst.
+Die Menüs starten geschlossen, damit Vergleichsbilder möglichst groß
+dargestellt werden. `Ansichten`, `Asset-Inventar`, `Animationen und
+Cutscene-Wiedergabe`, `Räume und Sonderzustände`, `Vergleich und Zoom` sowie
+`Bewegungstest` lassen sich einzeln aufklappen; beim Öffnen oder Schließen wird
+die Bildfläche neu eingepasst.
 `Einpassen` zeigt das vollständige Bild so groß wie möglich im freien
 Laborbereich. `Pixel 1:1` zeigt die aktuell sichtbare Quelle in ihrer echten
 Pixelauflösung und stellt bei Bedarf Scrollleisten bereit. In Original- oder
@@ -141,6 +142,38 @@ vollständig im Raumanzug. Die Bewegung verändert weder den Spielstand noch die
 Spielsteuerung und hat keine Kollisionen; alle Hintergründe bleiben statische
 Stilvorschauen. Zum direkten Prüfen lässt sich dieselbe Ansicht mit
 `/?hdlab&scene=dungeon-map&move=1` öffnen.
+
+### Vollständiges Full-HD-Inventar und Cutscene-Abnahme
+
+Task 12 ergänzt eine vollständige Assetliste aus `public/art/` und den
+Runtime-Verweisen. Das Inventar hat 214 Einträge: 199 statische
+Produktionsquellen mit zugeordneter Remaster-Studie sowie 15 prozedurale
+Szenen- und Animationsgruppen. Die Suche und die einklappbaren Kategorien in
+`?hdlab` zeigen je Quelle Originalgröße, Laufzeit-Verwendung, Remaster-Status
+und Vorschau. Story, Intros, Befreiungen, Upgrades, Sektoranflüge/-rückflüge
+und Ladenereignisse lassen sich über die echten Szenenrenderer testen; der
+Laborstart sperrt Spielstände.
+
+Die 518 Gegner- und Bossdateien sind als zurückgestellt ausgewiesen und werden
+nicht remastered. Leere Bossarena-Hintergründe gelten als Umgebungen und sind
+weiterhin enthalten. Vollbildhintergründe benötigen eine echte 1920×1080-Quelle;
+Sprites, UI und Animationsbilder erhalten passende scharfe Quelldimensionen.
+Eine größere Canvas-Ausgabe allein zählt nicht als Remaster.
+
+Die generierten Remaster befinden sich unter
+`public/art/studies/generated/` und sind Abnahmestudien im Labor, noch keine
+allgemeine Ersetzung der Produktionshintergründe. Bereits vorhandene
+versiegelte Astronaut-Richtungsposen und 16 Laufbilder sind dagegen in Shop,
+Quartier, Hub, Markt, Hangar und Dungeon als Runtime-Art eingebunden; bei
+fehlenden optionalen Dateien bleiben die alten Richtungs-Sprites verfügbar.
+
+Der reproduzierbare Inventarstand und die Abnahmeregeln stehen in
+[hd-remaster-inventory.md](hd-remaster-inventory.md). Aktualisieren und prüfen:
+
+```sh
+node artifacts/starlighter/scripts/build-hd-inventory.mjs
+python3 artifacts/starlighter/scripts/test-hdlab-inventory.py
+```
 
 ## 3. Dateien und Reproduktion
 
@@ -266,9 +299,10 @@ python3 artifacts/starlighter/scripts/test-hero-walk-cycles.py
 ```
 
 Rohstreifen bleiben unter `generated-artifacts/hero-walk/` und werden nicht
-eingecheckt. Der vierbildige Zyklus ist ausschließlich in `/?shoppreview`
-aktivierbar und bleibt eine save-locked Grafikprüfung. Die Produktionsfiguren
-und normale Spielanimationen verwenden weiterhin die bisherigen Assets.
+eingecheckt. Die 16 vorbereiteten Laufbilder und vier Richtungsposen werden
+jetzt über `artLoader.ts` von Shop, Quartier, Hub, Markt, Hangar und Dungeon
+verwendet; die bisherigen Sprites bleiben als Fallback verfügbar. Der isolierte
+Bewegungstest bleibt save-locked und ist über `/?hdlab` erreichbar.
 
 ### 4K-Ladenstudie
 

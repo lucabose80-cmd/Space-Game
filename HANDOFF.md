@@ -86,18 +86,29 @@ solchen Push erst den lokalen Build und die HD-Laboransicht prüfen.
   und Tests stehen in
   `artifacts/starlighter/docs/art-prompts/loading-screen-fullhd.txt`,
   `artifacts/starlighter/scripts/` und `artifacts/starlighter/docs/pc-redesign.md`.
+- `?hdlab` besitzt jetzt ein vollständiges, durchsuchbares Asset-Inventar mit
+  einklappbaren Kategorien, Original-/Studienvergleich, Quellabmessungen,
+  Laufzeit-Verweisen und Runtime-Vorschauen. Es umfasst 214 Einträge:
+  199 statische Produktionsquellen mit zugeordneter Remaster-Studie und
+  15 prozedurale Szenen-/Animationsgruppen. 518 Gegner- und Bossdateien werden
+  gezählt, aber ausdrücklich zurückgestellt; leere Arenahintergründe bleiben
+  als Umgebungen enthalten.
+- `?hdlab` enthält außerdem die Story-, Intro-, Befreiungs-, Upgrade-, Anflug-,
+  Rückflug-, Ladenöffnungs- und Ladenschluss-Wiedergaben. Die Vorschausteuerung
+  nutzt die echten Szenenrenderer, sperrt Saves und bietet Such- und
+  Kategorienavigation; alle Testansichten bleiben auf `?hdlab`.
+- Die neuen Remaster-Quellen liegen unter
+  `artifacts/starlighter/public/art/studies/generated/` und bleiben
+  Abnahmestudien im Labor. Sie ersetzen nicht automatisch alle
+  Produktionshintergründe. Ausnahme: die bereits vorhandenen, blickdichten
+  Astronaut-Richtungsposen und 16 Laufbilder werden von Shop, Quartier, Hub,
+  Markt, Hangar und Dungeon verwendet; bei fehlenden Bildern greifen die
+  bisherigen Richtungs-Sprites als Fallback.
 - `python3 artifacts/starlighter/scripts/test-hdlab-inventory.py` prüft die
-  HD-Labor-Szenen, Bilddateien, Sonderräume, einklappbaren Menüs, Bildanpassung
-  und den Zugriff über den bestehenden `?hdlab`-Einstieg. Der aktuelle Umfang
-  umfasst 25 Hauptansichten plus 22 Sonderraumzustände; geprüft werden 48
-  feste Bildverweise und alle dynamisch zusammengesetzten Sonderraumdateien.
-- Vier Astronaut-Posen (vorn, Rücken, Profil links/rechts) mit blickdichtem
-  Visier und geschlossenen Handschuhen sowie vier-frame Laufzyklen. Die Profile
-  sind nach Blickrichtung benannt; links wird aus dem geprüften rechten Profil
-  gespiegelt.
-- Der Laufzyklus ist nur in der save-locked Laden-Vorschau aktivierbar.
-  Produktionsfiguren und Produktionsraumgrafiken wurden nicht ersetzt.
-  Das ist noch kein spielbarer Grafikumbau.
+  199 statischen Remaster-Zuordnungen, alle 518 Zurückstellungen, 15
+  Runtime-Vorschauen, Bilddateien/-auflösungen, Save-Schutz und den einzelnen
+  `?hdlab`-Einstieg. Der vollständige Stand ist in
+  `artifacts/starlighter/docs/hd-remaster-inventory.md` dokumentiert.
 
 ## Vollständiger Arbeitsablauf und Fortsetzung
 
@@ -112,6 +123,7 @@ Wichtige Befehle ab Repository-Wurzel:
 python3 artifacts/starlighter/scripts/seal-astronaut-study.py
 python3 artifacts/starlighter/scripts/prepare-hero-directions.py --sheet generated-artifacts/hero-four-directions-raw.png
 python3 artifacts/starlighter/scripts/create-hd-lab-compositions.py
+node artifacts/starlighter/scripts/build-hd-inventory.mjs
 python3 artifacts/starlighter/scripts/test-hdlab-inventory.py
 python3 artifacts/starlighter/scripts/test-loading-screen-fullhd.py
 pnpm --filter @workspace/starlighter run build
@@ -124,21 +136,27 @@ nicht auf beliebig neu generierte Figuren.
 
 ## Grenzen / nächster sinnvoller Schritt
 
-Aktueller Laborcheck: `test-hdlab-inventory.py` bestätigt 25 Hauptansichten,
-48 feste Bildverweise, alle dynamischen Sonderraumdateien und den gemeinsamen
-`?hdlab`-Einstieg. Die Menüs starten geschlossen; Ein-/Ausklappen berechnet
-die Bildfläche neu. `Einpassen`, Pixel 1:1 und 2×/4× sind verfügbar. Der
-Produktionsbuild und die sieben JavaScript-Tests bestanden.
+Aktueller Task-12-Abnahmestand: `build-hd-inventory.mjs` erzeugt 214
+Inventareinträge (199 statische Remaster-Zuordnungen und 15 prozedurale
+Vorschauen); 518 Gegner-/Bossdateien sind separat zurückgestellt.
+`test-hdlab-inventory.py` prüft die vollständige Zuordnung, Dateien,
+Auflösungen, Szenensteuerungen, Save-Schutz und den einzelnen `?hdlab`-
+Einstieg. Die Inventar- und Cutscene-Menüs, der Suchfilter und die
+Runtime-Wiedergaben sind in [hd-remaster-inventory.md](artifacts/starlighter/docs/hd-remaster-inventory.md)
+beschrieben.
 
 Die PC-Redesign-Pakete für Dungeonräume, Port Solaris/Raumhafen,
 Ladebildschirm, Objekte/Truhen und Laden-/Kapitänsquartier-Tierstufen sind im
-aktuellen Code enthalten und auf `main`. Neue Produktionsgrafiken bleiben
-Studien, bis Geometrie, Türen, Kollisionen, Interaktionspunkte, einheitliche
-Pixelgröße und Figurenmaßstab geprüft und ihre Integration beauftragt wurde.
+aktuellen Code enthalten und auf `main`. Neue Remaster-Bilder bleiben
+Abnahmestudien im Labor, bis Geometrie, Türen, Kollisionen, Interaktionspunkte,
+einheitliche Pixelgröße und Figurenmaßstab geprüft und ihre Integration
+beauftragt wurde. Die Astronaut-Richtungsposen/Laufbilder sind
+bereits in den Produktionsrenderern eingebunden; fehlende Dateien verwenden
+die alten Posen als Fallback.
 Für weitere Arbeit die aktuelle Projektaufgabenliste verwenden, statt diese
 historische Übergabe als neue Aufgabenreihenfolge zu behandeln.
 
-Der aktuelle Projekt-Typecheck meldet weiterhin 101 Fehler in
+Der aktuelle Projekt-Typecheck meldet weiterhin 6 Fehler in
 `src/dungeon/bosses/leviathanArena.ts` (`never` bei Leviathan-Armen) und keine
 Fehler außerhalb dieser Datei. Der Gesamt-Typecheck ist daher nicht bestanden.
 
