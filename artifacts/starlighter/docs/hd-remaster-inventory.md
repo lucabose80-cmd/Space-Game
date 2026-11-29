@@ -2,8 +2,9 @@
 
 ## PC-Abnahmeliste verwenden
 
-Unter `?hdlab` das einklappbare Menü **Abnahmeliste · Bewertungen und Notizen**
-öffnen, alternativ direkt `?hdlab&review=1`. Die Liste umfasst die 214
+Unter dem normalen `?hdlab` das einklappbare Menü **Abnahmeliste · Bewertungen
+und Notizen** öffnen. Keine zusätzliche Seite oder Adresse erforderlich;
+`&review=1` ist lediglich ein optionaler Aufklapp-Parameter. Die Liste umfasst die 214
 Inventareinträge und die zusätzlichen Vergleichskompositionen/Sonderzustände.
 Die alte einzelne Gegnerstudie ist kein Prüfpunkt; Gegner und Bosse bleiben
 zurückgestellt. Historische Raumvergleiche mit der Drohne bleiben als
@@ -16,9 +17,14 @@ Kompositionsansichten verfügbar.
    bewertet jeweils das gesamte Motiv bzw. die Vorschaugruppe.
 3. Mit **Vorheriger/Nächster** die Liste durchgehen. Ein Zähler zeigt den
    Fortschritt. Das Öffnen eines Motivs markiert es nicht automatisch als gut.
-4. **Feedback als Text exportieren** erstellt eine Markdown-Liste mit allen
-   stabilen IDs, Bewertungen und Notizen zum Hochladen im Chat.
-5. **Sicherung als JSON exportieren** regelmäßig nutzen. Über **Sicherung
+4. Änderungen werden automatisch browserlokal gespeichert; **Im HD-Labor
+   speichern** bestätigt die Speicherung zusätzlich ausdrücklich.
+5. **JSON für KI-Chat exportieren** erstellt eine Datei mit Motivnamen,
+   Kategorien, stabilen Szenen-IDs, Original-/Studienpfaden, Bewertungen,
+   Notizen, Fortschrittszahlen und Übergabehinweisen für andere KI-Agenten.
+   Diese Datei direkt an einen KI-Chat anhängen. **Feedback als Text
+   exportieren** bietet zusätzlich eine lesbare Markdown-Liste.
+6. Die JSON-Datei ist zugleich eine Sicherung. Über **Sicherung
    zusammenführen** können fehlende Bewertungen in einem anderen Browser
    ergänzt werden; bei Konflikten bleibt die lokale Bewertung erhalten.
 
@@ -32,6 +38,29 @@ Oberfläche eine Warnung und bietet weiterhin den Export an.
 Implementierung: `src/dev/hdReview.ts`; Regressionstests:
 `tests/hd-review.test.mjs` (Statusvalidierung, Speicherung als JSON,
 vollständiger Textbericht).
+
+### JSON-Übergabe an andere KI-Agenten
+
+Formatkennung `starlighter-hdlab-feedback`, `version: 1`. `reviews` enthält die
+gespeicherten Bewertungen nach stabiler Szenen-ID. `entries` enthält alle
+Prüfpunkte samt Namen, Kategorie, Bildpfaden, optionalem Lab-Direktlink,
+Status und Notiz; `summary` zählt die Statuswerte. `agentGuide` und `scope`
+erklären den Kontext auch ohne vorherigen Chatverlauf.
+
+Beim Einlesen in einen KI-Chat: zuerst Zusammenfassung und Einträge mit
+`status: "rework"` auswerten, Notizen beachten und IDs mit `ALL_SCENES` in
+`src/dev/hdLab.ts` abgleichen. Inventar-Szenen heißen `inventory-<Asset-ID>`;
+die Asset-ID steht in `src/dev/hdAssetInventory.json`. `good` bedeutet positive
+optische Rückmeldung, nicht automatische Gameplay-Integration oder Erlaubnis
+zum Push/Deploy. `unreviewed` ist keine Ablehnung. Gruppenbewertungen sind
+keine Einzelabnahme jedes Animationsframes. Gegner/Bosse bleiben zurückgestellt,
+Vercel bleibt Hosting, PC-Redesign bleibt Priorität eins.
+
+Der Laborimport akzeptiert sowohl dieses vollständige Exportformat als auch
+die bisherigen JSON-Sicherungen (reine ID/Bewertungs-Map). Unbekannte
+Formatversionen/ungültige Statuswerte werden abgewiesen; bestehende lokale
+Bewertungen werden beim Zusammenführen nicht überschrieben. Hochladen im
+Chat verändert die Laborbewertung nicht automatisch.
 
 Das Inventar wird aus `public/art/` aufgebaut und im selben `?hdlab` wie die
 vorhandenen Vergleichsansichten angezeigt. Produktionsgrafiken unter
