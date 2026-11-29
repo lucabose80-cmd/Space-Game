@@ -1608,4 +1608,24 @@ if (initialUrl.searchParams.has('shoppreview')) {
   initialUrl.search = `?hdlab&scene=${scene}&move=1`;
   window.history.replaceState(null, '', initialUrl);
 }
-new StarlighterGame();
+if ([...initialUrl.searchParams.keys()].some((key) => key.toLowerCase() === 'hdlab')) {
+  // The new lab owns its loop/input and must not instantiate GameState, preload legacy
+  // graphics or launch the production scene behind it.
+  for (const id of ['game-shell', 'loading-screen']) {
+    const element = document.getElementById(id);
+    if (element) {
+      element.hidden = true;
+      element.inert = true;
+      element.style.display = 'none';
+    }
+  }
+  void import('./dev/restartPlayLab').then(({ startRestartPlayLab }) => startRestartPlayLab()).catch((error) => {
+    console.error('[STARLIGHTER] Spielumgebung konnte nicht gestartet werden.', error);
+    const message = document.createElement('p');
+    message.setAttribute('role', 'alert');
+    message.textContent = 'Die neue Spielumgebung konnte nicht starten. Bitte lade die Seite erneut.';
+    document.body.appendChild(message);
+  });
+} else {
+  new StarlighterGame();
+}

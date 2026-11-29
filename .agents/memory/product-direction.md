@@ -27,6 +27,12 @@ Das HD-Labor soll alle Tests und Ansichten unter `?hdlab` bündeln; keine separa
 
 **How to apply:** Neue HD-Labor-Ansichten und Teststeuerungen als einklappbare Bereiche derselben Ansicht ergänzen.
 
+`?hdlab` soll nach dem grafischen Neustart ausdrücklich keine Vergleichsseite mehr sein, sondern eine eigene spielbare Umgebung. Figuren und Animationen sollen von Grund auf neu und von Anfang an mit Blick auf Animation/Rigging entwickelt werden. Der Stil darf sich verändern, soll sich aber an Moonlighter in einem Space-Setting orientieren.
+
+**Why:** Der Nutzer hat den ersten Neustart-Plan entsprechend korrigiert; ein erneutes Nebeneinander von Vorher-/Nachher-Studien wäre nicht der gewünschte Neustart.
+
+**How to apply:** Neue Arbeit als spielbare zusammenhängende Szene zeigen, Altmaterial klar davon trennen und keine alten Animationsbilder als neue Pipeline ausgeben. Haut-/Gesichtsverhüllung, PC Full HD und Schutz des Produktionsstands bleiben verbindlich.
+
 Neu erzeugte Remaster-Studien bleiben zunächst im `?hdlab`; sie dürfen erst nach der Abnahme durch den Nutzer in die Gameplay-Renderer integriert werden. Die versiegelten Astronaut-Richtungsposen und Laufbilder sind bereits ausdrücklich in mehrere Gameplay-Renderer eingebunden und haben Fallbacks auf die alten Richtungssprites.
 
 **Why:** Der Nutzer verlangt die Prüfung aller neuen Quellen im bestehenden HD-Labor, bevor sie ins Spiel übernommen werden.

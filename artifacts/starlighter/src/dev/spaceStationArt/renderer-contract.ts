@@ -77,7 +77,9 @@ export function drawRigPart(
   ctx.rotate(rotation);
   ctx.scale(mirrorX ? -scale : scale, scale);
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(image, -pivot[0], -pivot[1]);
+  // Explicit source-space size: an SVG with only viewBox may decode as 300×300,
+  // which would change every joint anchor if we used the browser's natural size.
+  ctx.drawImage(image, -pivot[0], -pivot[1], 256, 256);
   ctx.restore();
 }
 

@@ -1,5 +1,11 @@
 # PC-Redesign und HD-Labor — technische und gestalterische Übergabe
 
+> **Historischer Stand vor dem Grafik-Neustart.** `?hdlab` startet inzwischen
+> eine getrennte spielbare Ladenprobe. Für die aktive Linie siehe
+> [restart-game-lab.md](restart-game-lab.md), für den erhaltenen Bestand
+> [legacy-art-archive.md](legacy-art-archive.md). Die folgenden Studien und
+> Vergleichslinks gelten nicht als neue Grafikfreigabe.
+
 Stand: 2026-11-29. Aktiver Stand, nicht die älteren 4K-Experimente.
 
 ## 1. Auftrag und Prioritäten

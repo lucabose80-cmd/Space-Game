@@ -2,12 +2,12 @@ import {
   SPACE_STATION_ART,
   drawAstronaut,
   drawStationBackground,
-  type AstronautPose,
   type DirectionalRigImages,
-  type FacingDirection,
 } from './spaceStationArt/renderer-contract';
-
-type Direction = FacingDirection;
+import { COLLIDERS, CONSOLE, FLOOR, makePlayer, nearConsole, interact, stepPlayer } from './restartMotion';
+import { astronautPose } from './restartRig';
+import { mountRestartArchive } from './restartArchive';
+import { drawRestartAmbience } from './restartAmbience';
 
 const SHARED_URLS = {
   backpack: new URL('./spaceStationArt/astronaut-backpack.svg', import.meta.url).href,
@@ -30,27 +30,9 @@ const VIEW_URLS = {
     torso: new URL('./spaceStationArt/astronaut-torso-side.svg', import.meta.url).href,
   },
 } as const;
-const BACKGROUND_URL = new URL(
-  SPACE_STATION_ART.background,
-  new URL('./spaceStationArt/', import.meta.url),
-).href;
+// Keep the literal so Vite includes and fingerprints the image in production builds.
+const BACKGROUND_URL = new URL('./spaceStationArt/station-shop-background-v3.png', import.meta.url).href;
 
-const OBSTACLES = [
-  { x: 110, y: 205, w: 445, h: 255 },
-  { x: 90, y: 465, w: 370, h: 305 },
-  { x: 1420, y: 205, w: 355, h: 245 },
-  { x: 1720, y: 465, w: 150, h: 310 },
-  { x: 110, y: 850, w: 350, h: 140 },
-  { x: 1340, y: 850, w: 270, h: 140 },
-];
-
-const SHOP_CONSOLE = { x: 510, y: 468 };
-const ARCHIVE_COPY = [
-  'Originale und Produktionsgrafik: public/art/',
-  'Bisherige HD-Studien und Varianten: public/art/studies/',
-  'Bewertungen und Quellenliste: src/dev/hdAssetInventory.json',
-  'Gestalterische Entscheidungen und Übergabe: docs/ und HANDOFF.md',
-];
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -59,89 +41,6 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     image.onerror = () => reject(new Error(`Neues Spielgrafik-Asset konnte nicht geladen werden: ${src}`));
     image.src = src;
   });
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
-}
-
-function approach(current: number, target: number, amount: number): number {
-  if (current < target) return Math.min(current + amount, target);
-  return Math.max(current - amount, target);
-}
-
-function circleTouchesRect(x: number, y: number, radius: number, rect: (typeof OBSTACLES)[number]): boolean {
-  const nearX = clamp(x, rect.x, rect.x + rect.w);
-  const nearY = clamp(y, rect.y, rect.y + rect.h);
-  return (x - nearX) ** 2 + (y - nearY) ** 2 < radius ** 2;
-}
-
-function drawPlayerRig(
-  ctx: CanvasRenderingContext2D,
-  images: DirectionalRigImages,
-  x: number,
-  y: number,
-  direction: Direction,
-  speed: number,
-  time: number,
-  interaction: number,
-): void {
-  const scale = 0.32;
-  const phase = speed > 8 ? time * 0.042 : Math.sin(time * 0.0022) * 0.08;
-  const stride = speed > 8 ? Math.sin(phase) : Math.sin(time * 0.0022) * 0.04;
-  const bob = speed > 8 ? Math.abs(Math.cos(phase)) * -4 : Math.sin(time * 0.0024) * 1.6;
-  const hipY = y - 100 + bob;
-  const shoulderY = hipY - 42;
-  const leftShoulder = { x: x - 27, y: shoulderY };
-  const rightShoulder = { x: x + 27, y: shoulderY };
-  const leftElbow = {
-    x: leftShoulder.x + Math.sin(-0.24 + stride * 0.42) * 144 * scale,
-    y: leftShoulder.y + Math.cos(-0.24 + stride * 0.42) * 144 * scale,
-  };
-  const rightElbow = {
-    x: rightShoulder.x + Math.sin(0.24 - stride * 0.42) * 144 * scale,
-    y: rightShoulder.y + Math.cos(0.24 - stride * 0.42) * 144 * scale,
-  };
-  const leftHip = { x: x - 12, y: hipY };
-  const rightHip = { x: x + 12, y: hipY };
-  const leftKnee = {
-    x: leftHip.x + Math.sin(stride * 0.58) * 140 * scale,
-    y: leftHip.y + Math.cos(stride * 0.58) * 140 * scale,
-  };
-  const rightKnee = {
-    x: rightHip.x + Math.sin(-stride * 0.58) * 140 * scale,
-    y: rightHip.y + Math.cos(-stride * 0.58) * 140 * scale,
-  };
-  const reach = interaction > 0 ? Math.sin((1 - interaction) * Math.PI) : 0;
-
-  const pose: AstronautPose = {
-    backpack: { x, y: hipY - 16, scale },
-    thigh: [
-      { x: leftHip.x, y: leftHip.y, rotation: stride * 0.58, scale },
-      { x: rightHip.x, y: rightHip.y, rotation: -stride * 0.58, scale },
-    ],
-    boot: [
-      { x: leftKnee.x, y: leftKnee.y, rotation: stride * 0.58, scale },
-      { x: rightKnee.x, y: rightKnee.y, rotation: -stride * 0.58, scale },
-    ],
-    upperArm: [
-      { x: leftShoulder.x, y: leftShoulder.y, rotation: -0.24 + stride * 0.42, scale },
-      {
-        x: rightShoulder.x + reach * 22, y: rightShoulder.y - reach * 8,
-        rotation: 0.24 - stride * 0.42 - reach * 0.8, scale,
-      },
-    ],
-    forearm: [
-      { x: leftElbow.x, y: leftElbow.y, rotation: -0.1 + stride * 0.2, scale },
-      {
-        x: rightElbow.x + reach * 34, y: rightElbow.y - reach * 16,
-        rotation: -0.2 + stride * 0.2 - reach * 0.8, scale,
-      },
-    ],
-    torso: { x, y: hipY, rotation: Math.sin(phase) * 0.025, scale },
-    helmet: { x, y: hipY - 61, rotation: Math.sin(phase) * 0.018, scale },
-  };
-  drawAstronaut(ctx, images, pose, direction);
 }
 
 export function startRestartPlayLab(): void {
@@ -165,8 +64,11 @@ export function startRestartPlayLab(): void {
       #restart-play-lab canvas{display:block;width:min(100%,calc((100vh - 118px)*1.7778));max-height:100%;aspect-ratio:16/9;object-fit:contain;image-rendering:pixelated;outline:none}
       #restart-play-lab .rp-status{position:absolute;left:24px;bottom:22px;max-width:min(620px,calc(100% - 48px));padding:12px 16px;border:1px solid #708078;border-radius:5px;background:rgba(8,17,20,.88);color:#eee2c7;box-shadow:0 8px 22px #0008}
       #restart-play-lab .rp-status b{display:block;margin-bottom:3px;color:#e8b56a}
-      #restart-play-lab .rp-help{color:#aebdb6;font-size:12px}
+      #restart-play-lab .rp-help{display:block;margin-top:6px;color:#aebdb6;font-size:12px}
       #restart-play-lab .rp-archive{position:absolute;top:18px;right:20px;width:min(430px,calc(100% - 40px));padding:0;border:1px solid #708078;background:#101a1c;box-shadow:0 12px 32px #000b}
+      #restart-play-lab .rp-archive[open]{z-index:4;max-height:calc(100% - 36px);overflow:auto}
+      #restart-play-lab .rp-archive input,#restart-play-lab .rp-archive select{display:block;max-width:100%;width:100%;margin:5px 0;padding:6px;color:#eee5ce;background:#26363a;border:1px solid #687f7a;font:inherit}
+      #restart-play-lab .rp-image-dialog::backdrop{background:#030a0ee8}
       #restart-play-lab .rp-archive summary{padding:10px 13px;color:#e8b56a;cursor:pointer}
       #restart-play-lab .rp-archive-content{padding:5px 14px 14px;color:#c8d0c3;font-size:13px;line-height:1.6}
       #restart-play-lab .rp-archive-content p{margin:7px 0}
@@ -177,7 +79,7 @@ export function startRestartPlayLab(): void {
     </style>
     <header class="rp-head">
       <h1>STARLIGHTER · Neue Spielumgebung</h1>
-      <span class="rp-sub">Raumstation K-7 · erste Schicht nach der Übernahme</span>
+      <span class="rp-sub">Erster spielbarer Entwurf · Raumstationsladen</span>
       <div class="rp-tools">
         <button type="button" data-reset>Position zurücksetzen</button>
         <button type="button" data-collision>Wege prüfen</button>
@@ -190,11 +92,7 @@ export function startRestartPlayLab(): void {
       <div class="rp-loading" role="status">Neue Szene und Astronauten-Rig werden geladen …</div>
       <details class="rp-archive">
         <summary>Altmaterial · getrennt von der neuen Grafik</summary>
-        <div class="rp-archive-content">
-          <p>Diese Spielumgebung zeigt keine Vorher/Nachher-Vergleiche. Frühere Originale, Studien und Rückmeldungen bleiben unverändert archiviert:</p>
-          ${ARCHIVE_COPY.map((line) => `<p>• ${line}</p>`).join('')}
-          <p>Die neue Szene ist eine separate Spielgrafik. Nichts hier ändert den Produktionsladen oder deinen Spielstand.</p>
-        </div>
+        <div class="rp-archive-content" data-archive-host></div>
       </details>
     </section>
     <footer class="rp-footer">WASD / Pfeiltasten bewegen · E testet die Übernahme-Konsole · Klick auf die Szene setzt den Eingabefokus · Nur PC-Full-HD-Spielgefühl, kein Produktionsspielstand · alles bleibt unter ?hdlab</footer>`;
@@ -206,6 +104,7 @@ export function startRestartPlayLab(): void {
   const fullscreenButton = root.querySelector<HTMLButtonElement>('[data-fullscreen]')!;
   const archiveButton = root.querySelector<HTMLButtonElement>('[data-archive-toggle]')!;
   const archive = root.querySelector<HTMLDetailsElement>('.rp-archive')!;
+  const destroyArchive = mountRestartArchive(root.querySelector<HTMLElement>('[data-archive-host]')!);
   let showCollisions = false;
   collisionButton.addEventListener('click', () => {
     showCollisions = !showCollisions;
@@ -213,20 +112,20 @@ export function startRestartPlayLab(): void {
     collisionButton.setAttribute('aria-pressed', String(showCollisions));
   });
   fullscreenButton.addEventListener('click', () => {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void root.requestFullscreen();
+    const request = document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.();
+    void request?.catch(() => {
+      statusHelp.textContent = 'Vollbild wird hier nicht unterstützt. Nutze F11 oder die Vorschau in einem eigenen Tab.';
+    });
   });
   archiveButton.addEventListener('click', () => { archive.open = !archive.open; });
   resetButton.addEventListener('click', () => {
-    player.x = 960;
-    player.y = 780;
-    player.vx = 0;
-    player.vy = 0;
+    Object.assign(player, makePlayer());
+    keys.clear();
     statusTitle.textContent = 'Erste Schicht';
     statusMessage.textContent = 'Du hast den Laden übernommen. Finde deinen Weg zur Stationenkonsole.';
   });
 
-  const player = { x: 960, y: 780, vx: 0, vy: 0, facing: 'down' as Direction, walkTime: 0, interaction: 0 };
+  const player = makePlayer();
   const keys = new Set<string>();
   const statusTitle = document.createElement('b');
   const statusMessage = document.createElement('span');
@@ -241,32 +140,31 @@ export function startRestartPlayLab(): void {
   stage.appendChild(status);
 
   const onKeyDown = (event: KeyboardEvent): void => {
+    if (!canvas || archive.open || document.hidden) return;
+    const target = event.target as HTMLElement;
+    if (target.closest('button,input,textarea,select,summary')) return;
     const key = event.key.toLowerCase();
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowleft', 'arrowdown', 'arrowright', ' '].includes(key)) {
       event.preventDefault();
       keys.add(key);
     }
     if (key === 'e' && !event.repeat) {
-      const distance = Math.hypot(player.x - SHOP_CONSOLE.x, player.y - SHOP_CONSOLE.y);
-      if (distance < 190) {
-        player.interaction = 1;
-        statusTitle.textContent = 'Konsole repariert';
-        statusMessage.textContent = 'Das Werkstattlicht springt an. Die erste Reparatur gehört dir.';
+      if (interact(player)) {
+        statusTitle.textContent = 'Konsole einschalten …';
+        statusMessage.textContent = 'Neue Interaktionspose · lokale Spielprobe, kein Story-Fortschritt.';
       } else {
         statusTitle.textContent = 'Noch zu weit entfernt';
         statusMessage.textContent = 'Geh zur Werkbank an der linken Stationswand und drücke E.';
       }
     }
-    if (key === 'escape') {
-      (document.activeElement as HTMLElement | null)?.blur?.();
-      canvas.focus({ preventScroll: true });
-    }
   };
   const onKeyUp = (event: KeyboardEvent): void => { keys.delete(event.key.toLowerCase()); };
-  const onBlur = (): void => { keys.clear(); };
+  const onBlur = (): void => { keys.clear(); player.vx = player.vy = 0; };
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('blur', onBlur);
+  document.addEventListener('visibilitychange', onBlur);
+  archive.addEventListener('toggle', onBlur);
 
   const imageLoads = Promise.all([
     loadImage(BACKGROUND_URL),
@@ -294,31 +192,12 @@ export function startRestartPlayLab(): void {
     previousTime = now;
     const inputX = Number(keys.has('d') || keys.has('arrowright')) - Number(keys.has('a') || keys.has('arrowleft'));
     const inputY = Number(keys.has('s') || keys.has('arrowdown')) - Number(keys.has('w') || keys.has('arrowup'));
-    const magnitude = Math.hypot(inputX, inputY);
-    const nx = magnitude > 0 ? inputX / magnitude : 0;
-    const ny = magnitude > 0 ? inputY / magnitude : 0;
-    const speed = 285;
-    const targetVx = nx * speed;
-    const targetVy = ny * speed;
-    const acceleration = magnitude > 0 ? 1750 : 2100;
-    player.vx = approach(player.vx, targetVx, acceleration * dt);
-    player.vy = approach(player.vy, targetVy, acceleration * dt);
-    const nextX = clamp(player.x + player.vx * dt, 90, 1830);
-    const nextY = clamp(player.y + player.vy * dt, 180, 990);
-    const radius = 32;
-    if (!OBSTACLES.some((rect) => circleTouchesRect(nextX, player.y, radius, rect))) player.x = nextX;
-    else player.vx = 0;
-    if (!OBSTACLES.some((rect) => circleTouchesRect(player.x, nextY, radius, rect))) player.y = nextY;
-    else player.vy = 0;
-    const actualSpeed = Math.hypot(player.vx, player.vy);
-    if (actualSpeed > 16) {
-      player.walkTime += dt * actualSpeed;
-      if (Math.abs(player.vx) > Math.abs(player.vy)) player.facing = player.vx < 0 ? 'left' : 'right';
-      else player.facing = player.vy < 0 ? 'up' : 'down';
+    if (!archive.open && !document.hidden) stepPlayer(player, inputX, inputY, dt);
+    if (player.repaired && statusTitle.textContent !== 'Konsole eingeschaltet') {
+      statusTitle.textContent = 'Konsole eingeschaltet';
+      statusMessage.textContent = 'Das Werkstattlicht ist an. Mit Zurücksetzen beginnt die Probe erneut.';
     }
-    player.interaction = Math.max(0, player.interaction - dt * 2.2);
-    const consoleDistance = Math.hypot(player.x - SHOP_CONSOLE.x, player.y - SHOP_CONSOLE.y);
-    if (consoleDistance < 190 && player.interaction <= 0) {
+    if (nearConsole(player) && player.interaction <= 0) {
       statusHelp.textContent = 'E drücken: Werkstattkonsole übernehmen.';
     } else if (statusTitle.textContent === 'Erste Schicht') {
       statusHelp.textContent = 'WASD oder Pfeiltasten bewegen; die Konsole steht an der linken Werkbank.';
@@ -330,34 +209,47 @@ export function startRestartPlayLab(): void {
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, SPACE_STATION_ART.width, SPACE_STATION_ART.height);
     drawStationBackground(ctx, background);
+    drawRestartAmbience(ctx, player.elapsed, player.repaired);
 
     // Soft contact shadow keeps the rig anchored to the floor.
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,0.42)';
     ctx.beginPath();
-    ctx.ellipse(player.x, player.y - 1, 50, 17, 0, 0, Math.PI * 2);
+    ctx.ellipse(player.x, player.y - 1, 26, 8, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
-    drawPlayerRig(ctx, rig, player.x, player.y, player.facing, actualSpeed, player.walkTime, player.interaction);
+    const pose = astronautPose(player);
+    drawAstronaut(ctx, rig, pose, player.facing);
     if (showCollisions) {
       ctx.save();
       ctx.strokeStyle = '#8ded8b';
       ctx.lineWidth = 3;
-      for (const obstacle of OBSTACLES) {
+      for (const obstacle of COLLIDERS) {
         ctx.strokeRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h);
       }
-      ctx.strokeRect(90, 120, 1740, 890);
+      ctx.strokeRect(FLOOR.left, FLOOR.top, FLOOR.right - FLOOR.left, FLOOR.bottom - FLOOR.top);
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, 17, 0, Math.PI * 2);
+      ctx.stroke();
       ctx.restore();
     }
 
     ctx.save();
-    ctx.globalAlpha = 0.8 + Math.sin(now * 0.004) * 0.2;
-    ctx.strokeStyle = '#e7b96b';
-    ctx.lineWidth = 4;
+    ctx.globalAlpha = nearConsole(player) ? 0.8 : 0.35;
+    ctx.strokeStyle = player.repaired ? '#79e7bb' : '#e7b96b';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(SHOP_CONSOLE.x, SHOP_CONSOLE.y - 10, 42, 0, Math.PI * 2);
+    ctx.ellipse(CONSOLE.x, CONSOLE.y, 26, 9, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
+    if (player.repaired) {
+      ctx.save();
+      ctx.fillStyle = '#7adebd';
+      ctx.shadowBlur = 22;
+      ctx.shadowColor = '#5fecc5';
+      ctx.fillRect(354, 260, 23, 8);
+      ctx.restore();
+    }
     fpsFrames += 1;
     if (now - fpsWindowStart >= 500) {
       const fps = Math.round((fpsFrames * 1000) / (now - fpsWindowStart));
@@ -419,6 +311,10 @@ export function startRestartPlayLab(): void {
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
     window.removeEventListener('blur', onBlur);
+    document.removeEventListener('visibilitychange', onBlur);
+    window.removeEventListener('pagehide', cleanup);
+    observer.disconnect();
+    destroyArchive();
   };
   window.addEventListener('pagehide', cleanup, { once: true });
   const observer = new MutationObserver(() => {
