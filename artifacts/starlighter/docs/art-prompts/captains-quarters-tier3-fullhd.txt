@@ -1,0 +1,7 @@
+Create a 16:9 Full-HD pixel-art redesign study of the existing STARLIGHTER Captain's Quarters at visible upgrade tier 3. Reference 1 is the exact active tier-3 layout. Reference 2 is the tier-2 room in the same layout. Reference 3 is only the approved grouped-pixel finish and color-quality guide.
+
+Preserve the exact camera, room outline, wall and floor boundaries, window, shelves, alcoves, doorway, walkable floor silhouette, and positions of every station from reference 1. Required landmarks: bunk bed at upper left, drone dock and its clear approach in the upper-left/center, trophy altar at upper center, jukebox upper right, weapon alcove at mid-left, chest/storage bay at mid-right, and the bottom-center exit arch back to the shop. Leave the central rug and all routes open. The player, drone, trophy, weapons, chest states, interaction markers and lighting effects are rendered separately: add no character, UI or extra furniture.
+
+Show the final flagship suite, clearly more refined than tier 2: elegant brass framing, rich but restrained gold detailing, jewel-like teal light, high-quality fabrics, polished dark wood and carefully grouped pixel texture. Do not move or replace the existing bed, drone dock, trophy altar, jukebox, weapon alcove, storage chests, doorway or walkway. No added rooms, blocked interactions, text, labels, logo, watermark, border or photorealism.
+
+Return one finished game-background image only. Do not include a comparison board or a second room.

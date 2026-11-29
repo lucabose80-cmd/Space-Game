@@ -1,5 +1,5 @@
-.shop-review #game-shell { padding: 108px 16px 20px; }
-.shop-review #viewport-frame { width: min(100%, calc((100dvh - 128px) * 16 / 9)); }
+.shop-review #game-shell { padding: calc(var(--shop-review-bar-height, 80px) + 16px) 16px 20px; }
+.shop-review #viewport-frame { width: min(100%, calc((100dvh - var(--shop-review-bar-height, 80px) - 40px) * 16 / 9)); }
 .shop-review #title-overlay, .shop-review #hud-layer, .shop-review #touch-deck { display: none; }
 .shop-review-bar { position: fixed; inset: 0 0 auto; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 24px; padding: 12px 20px; background: #111a27; border-bottom: 1px solid #344655; z-index: 20; font: 14px 'Chakra Petch', sans-serif; }
 .shop-review-bar strong { letter-spacing: .12em; color: #f9d28a; font-size: 13px; }
@@ -14,6 +14,7 @@
   .shop-review-bar { padding: 8px; gap: 5px; }
   .shop-review-bar nav { margin-left: 0; }
   .shop-review-bar button, .shop-review-bar a { padding: 6px 8px; font-size: 12px; }
-  .shop-review #game-shell { padding: 165px 6px 6px; }
-  .shop-review #viewport-frame { width: min(100%, calc((100dvh - 175px) * 16 / 9)); }
+   .shop-review-bar [data-resolution] { display: none; }
+   .shop-review #game-shell { padding: calc(var(--shop-review-bar-height, 120px) + 16px) 6px 6px; }
+   .shop-review #viewport-frame { width: min(100%, calc((100dvh - var(--shop-review-bar-height, 120px) - 24px) * 16 / 9)); }
 }

@@ -14,3 +14,15 @@ PC ist die primäre Zielplattform, Full HD beziehungsweise möglichst 4K; Handy 
 **Why:** Der Nutzer konnte zuletzt nur auf dem Handy testen und empfindet die Darstellung am PC als zu verpixelt.
 
 **How to apply:** Grafikentscheidungen zuerst an Desktopdarstellung und konsistenter Detaildichte ausrichten; Mobile nicht zum bestimmenden Qualitätslimit machen.
+
+Das HD-Labor soll alle Tests und Ansichten unter `?hdlab` bündeln; keine separaten Testseiten dafür anlegen.
+
+**Why:** Der Nutzer hat ausdrücklich verlangt: „alles soll bei ?hdlab erreichbar sein keine weiteren Seiten.“
+
+**How to apply:** Neue HD-Labor-Ansichten und Teststeuerungen als einklappbare Bereiche derselben Ansicht ergänzen.
+
+Gegnergrafiken sollen erst nach den übrigen Spielgrafiken überarbeitet werden.
+
+**Why:** Der Nutzer hat festgelegt, Gegner zuletzt anzugehen.
+
+**How to apply:** Full-HD-Arbeiten zuerst auf Cutscenes, Hintergründe, Spielfigur, NPCs, Objekte, Gebäude, Schiffe und UI ausrichten; Gegner und Bosse bis zum Abschluss dieser Bereiche zurückstellen.

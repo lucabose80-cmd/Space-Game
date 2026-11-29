@@ -7,7 +7,8 @@ from PIL import Image
 
 
 OUT = Path(__file__).resolve().parents[1] / "public/art/studies"
-DIRECTIONS = ("down", "up", "left", "right")
+# The model returned the two profile cells reversed; map by the visible visor direction.
+DIRECTIONS = ("down", "up", "right", "left")
 SIZE = 512
 PADDED_SIZE = 464
 SHEET_SIZE_TOLERANCE = 0.03

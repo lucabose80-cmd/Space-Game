@@ -1,0 +1,12 @@
+Re-render reference 1 as a 1920×1080 Full-HD pixel-art game background. Keep
+its exact room boundary, tiled floor, top/bottom/left/right exit openings,
+camera angle and open central combat floor. Reference 2 is the approved
+STARLIGHTER dungeon Full-HD study; match its pixel cluster size, outline
+weight, lighting, texture density and top-down RPG readability.
+
+This is the volcanic forge sector: retain the original dark iron, ember-orange
+lights, floor grates and industrial machinery. Keep clear paths from the
+center to each exit. Do not move, add, remove or enlarge room geometry, doors,
+grates or wall fixtures. Keep the center free of solid props, debris,
+characters, enemies, UI text, labels, borders and watermarks. Output only the
+background.

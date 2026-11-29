@@ -1,0 +1,12 @@
+Re-render reference 1 as a 1920×1080 Full-HD pixel-art game background. Keep
+its exact room boundary, tiled floor, top/bottom/left/right exit openings,
+camera angle and open central combat floor. Reference 2 is the approved
+STARLIGHTER dungeon Full-HD study; match its pixel cluster size, outline
+weight, lighting, texture density and top-down RPG readability.
+
+This is the astral temple sector: retain the original deep teal, restrained
+gold accents, luminous edge glyphs and four corner fixtures. Keep the central
+floor open for combat and preserve clear lanes to every exit. Do not move,
+add, remove or enlarge room geometry, doors, glyphs or fixtures. No solid
+props in the center, debris, characters, enemies, UI text, labels, borders or
+watermarks. Output only the background.

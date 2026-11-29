@@ -1,0 +1,29 @@
+Create a 4K 16:9 pixel-art background study of the existing overgrown
+spaceship dungeon using the supplied images in this order:
+
+1. The first image is the approved Full-HD dungeon study. Preserve its exact
+   room outline, top-down perspective, tile layout, palette, lighting, plant
+   placement, wall fixtures, doors and composition. This image is the primary
+   design reference.
+2. The second image is the original gameplay dungeon. Use it only to confirm
+   room identity, boundaries and doorway locations; do not reduce the detail
+   density or copy its older colors over the first image.
+
+Render the same room at native 4K detail, not by blurring or enlarging pixels.
+Keep the whole room inside the same 16:9 frame. Do not move, add, remove,
+rotate or resize any wall, doorway, floor tile, plant cluster, crystal, cable,
+machine, or other room feature. Keep all four exits in their current positions.
+
+Keep the center combat floor open, flat and readable. Do not put vegetation,
+rocks, decorative debris, shadows, enemies, the player, UI text or new objects
+in the central playable area. Maintain clear walkable paths from the center to
+the top, bottom, left and right exits.
+
+Keep the established STARLIGHTER pixel-art style: dark navy outlines, layered
+teal bioluminescence, muted warm stone and metal, crisp clustered pixels, and
+cozy top-down RPG readability. No photorealism, 3D render, soft focus,
+gradients, frame, watermark, cropped architecture or generated writing.
+
+Output only the empty dungeon background. Preserve the existing playable
+geometry so the current character/enemy composition remains aligned in the
+HD comparison lab. This is a visual study, not a production gameplay asset.

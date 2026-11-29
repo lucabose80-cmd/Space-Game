@@ -1,0 +1,7 @@
+Create a closed-business state study of the existing Port Solaris hub in 16:9 Full-HD pixel art.
+
+Reference 1 is authoritative for the complete scene layout. Preserve the camera, station walls, floor, central compass, exit, plant and lamp positions, shop footprints, and every walkable route exactly. Change only the business state: close the existing storefront shutters and service doors so it is clear the shops are not open. Do not turn walkable routes into barriers.
+
+Reference 2 sets the target quality: crisp grouped-pixel detail, warm wood and brass, charcoal station metal, teal technology accents, and controlled golden lighting. Closed shutters should look mechanically consistent with the existing buildings and remain visually distinct from the floor.
+
+Add no people, interface, new buildings, new shop counters, text, watermark, frame, or photorealism. Output only the background, using the first reference's exact 16:9 framing and geometry.

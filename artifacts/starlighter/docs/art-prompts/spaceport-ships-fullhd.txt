@@ -1,0 +1,5 @@
+Create one 16:9 Full-HD pixel-art study board for the STARLIGHTER spaceport ship collection.
+
+The first eight references are four docked ship types, each shown once with its boarding ramp closed and once open. Keep each closed/open pair adjacent, with its ramp state clearly distinct. The next six references are the small Port Solaris traffic ships. Preserve the identity and silhouette of every reference separately; do not merge them or turn them into one ship. Arrange the four larger docked ship pairs across the upper two-thirds and six smaller traffic ships across the lower row, each with clear spacing and no overlap. Keep docked ships visibly larger than the traffic craft.
+
+Use crisp, high-detail grouped-pixel art with warm brass and orange engine light, charcoal and navy hulls, and restrained teal highlights. The background is a clean dark navy station display, not a scene. Add no characters, labels, lettering, HUD, watermark, frame, or photorealism. Output only the 16:9 study board.

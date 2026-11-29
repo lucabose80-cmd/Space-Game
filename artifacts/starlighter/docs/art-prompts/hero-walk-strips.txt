@@ -1,0 +1,24 @@
+Use the four supplied STARLIGHTER astronaut images as identity, costume, palette,
+proportion, outline-weight, pixel-cluster and material references. Keep the same
+anonymous sealed astronaut; do not redesign the helmet, backpack or suit.
+
+Create a single horizontal sprite strip for the direction named in the prompt:
+exactly four equal square frames in one row, no gaps, no borders, no text. The
+whole strip must be 4:1. Keep the full astronaut centered at the same scale and
+on the same foot baseline in every frame. Use one consistent top-down three-
+quarter RPG view and crisp, hand-clustered retro pixel art.
+
+The four frames are a seamless repeating walk cycle: left-foot contact, passing
+pose, right-foot contact, passing pose. Alternate arm swing naturally. Keep the
+helmet, torso, backpack and suit details stable between frames; only move the
+legs, arms and small body bob needed for walking. Do not add weapons, tools,
+particles, shadows, scenery, floor, or extra characters.
+
+Mandatory in every frame: no visible face, eyes, mouth, hair, neck, ears, skin or
+human skin color. The helmet is fully opaque dark blue-teal glass with only
+clustered dark glass bands and crisp cyan reflections. The gloves and collar are
+sealed; no exposed skin.
+
+Use a pure flat white background so it can be removed by edge-connected flood
+fill. No gradients, antialiasing, labels, numbers, watermark, perspective
+changes, cropped limbs, extra limbs, duplicated bodies, or additional frames.

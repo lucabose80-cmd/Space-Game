@@ -146,6 +146,8 @@ export class ShopScene {
   public playerY = 194;
   private facing: Direction = 'down';
   private walkAnim = 0;
+  /** Used only by the isolated art preview to cycle frames while standing still. */
+  public previewWalkAnimation = false;
   private dashTimer = 0;
   private dashCooldown = 0;
   private dashVx = 0;
@@ -1664,6 +1666,73 @@ export class ShopScene {
     }
   }
 
+  /** Preview-only overlay that exposes the exact movement and interaction geometry. */
+  public renderReviewGeometry(ctx: CanvasRenderingContext2D): void {
+    ctx.save();
+    ctx.lineWidth = 0.7;
+    ctx.fillStyle = 'rgba(34, 211, 238, 0.10)';
+    ctx.strokeStyle = 'rgba(103, 232, 249, 0.95)';
+    ctx.setLineDash([2, 1.5]);
+    ctx.beginPath();
+    ctx.roundRect(FLOOR_LEFT, FLOOR_TOP, FLOOR_RIGHT - FLOOR_LEFT, FLOOR_BOTTOM - FLOOR_TOP, FLOOR_CORNER_R);
+    ctx.fill();
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = 'rgba(248, 113, 113, 0.23)';
+    ctx.strokeStyle = 'rgba(248, 113, 113, 0.95)';
+    for (const shape of SOLID_SHAPES) {
+      ctx.beginPath();
+      if (shape.kind === 'rrect') {
+        ctx.roundRect(shape.x, shape.y, shape.w, shape.h, shape.r);
+      } else {
+        ctx.arc(shape.x, shape.y, shape.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    const stations = [
+      { name: '1', ...WORKBENCH_POS },
+      { name: '2', ...BACKROOM_DOOR_POS },
+      { name: '3', ...SALE_BOX_POS },
+      { name: '4', ...BOUNTY_BOARD_POS },
+      { name: '5', ...WARP_GATE_POS },
+      { name: '6', ...SHOP_DOOR_POS },
+      { name: '7', ...CHECKOUT_SPOT },
+      { name: '8', ...COUNTER_GATE_POS },
+      { name: '9', ...CLERK_BOT_POS },
+    ];
+    ctx.font = 'bold 4px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const station of stations) {
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.95)';
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.95)';
+      ctx.beginPath();
+      ctx.arc(station.x, station.y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#111827';
+      ctx.fillText(station.name, station.x, station.y);
+    }
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '2.6px monospace';
+    ctx.fillStyle = 'rgba(8, 16, 28, 0.92)';
+    ctx.fillRect(7, 7, 140, 29);
+    ctx.fillStyle = '#a5f3fc';
+    ctx.fillText('TÜRKIS: LAUFBEREICH · ROT: HINDERNIS', 10, 11.5);
+    ctx.fillStyle = '#fde047';
+    ctx.fillText('GELB: AKTIONSORT-NUMMERN', 10, 16.5);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText('1 Werkbank · 2 Quartier · 3 Kiste', 10, 21.5);
+    ctx.fillText('4 Aufträge · 5 Promenade · 6 Tür', 10, 26.5);
+    ctx.fillText('7 Kasse · 8 Gitter · 9 Droide', 10, 31.5);
+    ctx.restore();
+  }
+
   /**
    * Visual-only: window light pool, wall/floor contact occlusion. Uses only
    * gradients aligned to existing FLOOR_* bounds so no layout or collision changes.
@@ -2254,9 +2323,10 @@ export class ShopScene {
   private renderPlayer(ctx: CanvasRenderingContext2D): void {
     const art = getHDArt();
     const atlas = getAtlas();
-    const walking = this.walkAnim > 0;
-    const bob = walking ? Math.abs(Math.sin(this.walkAnim)) * 2.2 : Math.sin(this.time * 3) * 0.4;
-    const tilt = walking ? Math.sin(this.walkAnim) * 0.05 : 0;
+    const walking = this.walkAnim > 0 || this.previewWalkAnimation;
+    const animationPhase = this.previewWalkAnimation ? this.time * 11 : this.walkAnim;
+    const bob = walking ? Math.abs(Math.sin(animationPhase)) * 2.2 : Math.sin(this.time * 3) * 0.4;
+    const tilt = walking ? Math.sin(animationPhase) * 0.05 : 0;
 
     drawPixelShadow(ctx, this.playerX, this.playerY + 11, 8, 3.2, 0.5);
 
@@ -2268,12 +2338,17 @@ export class ShopScene {
           : this.facing === 'left'
             ? art.heroLeft
             : art.heroDown;
+    const walkFrames = art.heroWalkFrames?.[this.facing];
+    const animatedHero =
+      walking && walkFrames?.length
+        ? walkFrames[Math.floor(animationPhase / 1.7) % walkFrames.length]
+        : hdSpr;
 
-    if (hdSpr) {
+    if (animatedHero) {
       ctx.save();
       ctx.translate(this.playerX, this.playerY + 10 - bob);
       ctx.rotate(tilt);
-      ctx.drawImage(hdSpr, -12, -26, 24, 28);
+      ctx.drawImage(animatedHero, -12, -26, 24, 28);
       ctx.restore();
     } else {
       const frame = Math.floor(this.walkAnim) % 2;

@@ -1,0 +1,7 @@
+Create a 16:9 Full-HD pixel-art background study for the existing STARLIGHTER spaceport hangar.
+
+Reference 1 is authoritative for composition and gameplay layout. Preserve the exact camera angle, 16:9 framing, four landing pads, center platform, floor lanes, back railing and lamps, side walls, plants, and bottom entrance. Do not move, add, remove, rotate, or resize them. Leave the landing pads clear; ships are compared separately in the HD lab.
+
+Reference 2 sets the target quality: crisp, high-detail pixel art with grouped pixels, warm brass light, charcoal station metal, subtle teal instrumentation, and clean floor-material variation. Add native-resolution surface detail while keeping the original geometry and central movement route clear.
+
+Add no characters, ships, interface, new objects, text, watermark, frame, or photorealism. Output only the background at 16:9, aligned to the first reference.

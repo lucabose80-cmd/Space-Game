@@ -1,0 +1,7 @@
+Create a 16:9 Full-HD pixel-art background study for the existing Port Solaris market terrace.
+
+Reference 1 is authoritative for composition and gameplay layout. Preserve the exact camera angle, 16:9 framing, central sliding door, red entry runner, clear wooden floor, side crates and barrels, wall fixtures, lamps, plants, lower railing, and visible starfield. Do not move, add, remove, rotate, or resize these elements. Keep the central floor route empty and readable.
+
+Reference 2 sets the target quality: crisp, high-detail pixel art with grouped pixels, warm wood, brass lamps, charcoal station metal, teal accents, and controlled golden lighting. Improve wood grain, metal seams, railing glass, and lamp details without changing the map.
+
+Add no characters, interface, new signage, readable text, watermark, frame, or photorealism. Output only the background at 16:9 with all layout anchors aligned to the first reference.

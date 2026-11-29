@@ -36,6 +36,7 @@ import type { StoryResult } from './ui/StoryModals';
 import type { MusicTrack, RunSummary, SceneId, SectorId, StoryNpcId, WeeklyTrialInfo } from './types';
 import { TouchControls } from './ui/TouchControls';
 import { UIManager } from './ui/UIManager';
+import { StartupLoadingScreen } from './ui/StartupLoadingScreen';
 
 const RENDER_SCALE = 2; // 960x540 native HD pixel-art backing buffer (2x logical 480x270)
 
@@ -46,6 +47,7 @@ class StarlighterGame {
   private state: GameState;
   private ui: UIManager;
   private touch: TouchControls;
+  private loadingScreen: StartupLoadingScreen;
   private shopScene: ShopScene;
   private backroomScene: BackroomScene;
   private hubScene: HubScene;
@@ -116,8 +118,18 @@ class StarlighterGame {
     window.addEventListener('resize', measureShop);
     measureShop();
 
+    const loadingScreenRoot = document.getElementById('loading-screen');
+    if (!loadingScreenRoot) throw new Error('Missing #loading-screen');
+    this.loadingScreen = new StartupLoadingScreen(loadingScreenRoot);
+    this.loadingScreen.begin();
+
     getAtlas();
     void preloadHDArt().then(() => {
+      this.ui.renderHud();
+      this.loadingScreen.complete();
+    }).catch((error: unknown) => {
+      console.error('[STARLIGHTER] Startup art preload failed; continuing with fallbacks.', error);
+      this.loadingScreen.fail();
       this.ui.renderHud();
     });
 
@@ -421,6 +433,7 @@ class StarlighterGame {
   private startHdLab(): void {
     this.ui.hideTitle();
     this.state.saveLocked = true;
+    this.input.setEnabled(false);
     void import('./dev/hdLab').then(({ startHdLab }) => startHdLab());
   }
 
@@ -1500,13 +1513,10 @@ class StarlighterGame {
   }
 }
 
-if (new URLSearchParams(window.location.search).has('shoppreview')) {
-  void import('./dev/shopPreview').then(({ startShopPreview }) => startShopPreview()).catch((error) => {
-    console.error('Die Ladenvorschau konnte nicht gestartet werden.', error);
-    const message = document.createElement('p');
-    message.textContent = 'Die Ladenvorschau konnte nicht geladen werden. Bitte lade die Seite neu.';
-    document.body.appendChild(message);
-  });
-} else {
-  new StarlighterGame();
+const initialUrl = new URL(window.location.href);
+if (initialUrl.searchParams.has('shoppreview')) {
+  const scene = initialUrl.searchParams.get('background') === '4k' ? 'shop-4k' : 'shop-player';
+  initialUrl.search = `?hdlab&scene=${scene}&move=1`;
+  window.history.replaceState(null, '', initialUrl);
 }
+new StarlighterGame();

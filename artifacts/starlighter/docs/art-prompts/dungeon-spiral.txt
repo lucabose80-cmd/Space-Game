@@ -1,0 +1,12 @@
+Re-render reference 1 as a 1920×1080 Full-HD pixel-art visual study. Keep its
+exact room boundary, tiled floor, top/bottom/left/right exit openings, camera
+angle and open central combat area. Reference 2 is the approved STARLIGHTER
+dungeon Full-HD study; match its pixel cluster size, outline weight, lighting,
+texture density and top-down RPG readability.
+
+This is the optional violet spiral-room study: retain the original purple
+energy palette, four crystal pylons, perimeter runes and the floor's central
+spiral motif. Keep the motif as a flat floor pattern, not an obstacle, and
+preserve the clear walk lanes to every exit. Do not move or add room geometry
+or props. No characters, enemies, UI text, labels, borders or watermarks.
+Output only the background; this image is not currently a live gameplay map.

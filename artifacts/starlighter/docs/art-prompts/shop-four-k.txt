@@ -1,0 +1,28 @@
+Create a 4K 16:9 pixel-art background for the STARLIGHTER Full-HD shop using
+the supplied images in this order:
+
+1. The first image is the approved Full-HD art study. Preserve its room layout,
+   camera angle, colors, lighting, furniture, materials and exact object
+   positions. This image is the primary visual design.
+2. The second image is the existing gameplay shop. Use it only to confirm the
+   intended room identity and gameplay architecture; do not copy its lower
+   detail density or rearrange the first image.
+
+Re-render the first image at native 4K detail, not by adding blur or enlarging
+pixels. Keep the same exact 16:9 framing and all object boundaries. Do not move,
+add, remove, rotate, resize or redesign any furniture, doors, windows, counter,
+pedestals, sale box, terminals, hologram displays, floor openings, crates,
+plants or wall fixtures. In particular, preserve the clear center player lane,
+the right-side route to the promenade, the bottom airlock, the counter opening
+and the left workbench access exactly as shown.
+
+Keep the existing warm wood, brass and charcoal space-station palette, dark
+navy outlines, teal holograms, crisp clustered pixel-art texture and cozy
+top-down three-quarter RPG perspective. Preserve the centered wooden
+"Astro-Barter" sign exactly; add no other writing, interface labels, characters,
+enemies, props, shadows over the floor, or new gameplay markers.
+
+Output only the background as a clean 16:9 image at 4K. Maintain the original
+composition so the existing Full-HD walk-area and collision overlay remains
+aligned. No photorealism, 3D render, soft focus, gradients, frame, watermark or
+cropped architecture.
