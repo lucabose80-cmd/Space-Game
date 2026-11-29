@@ -30,7 +30,9 @@ Vercel bleibt das Hosting. Lokale Saves und Firebase bleiben unverändert.
 - `/?hdlab`: ausschließlich Originale gegen aktuelle Studien:
   Laden + Spieler, Dungeonkarte, Spielfigur, Gegner, Dungeon + Kampf,
   vier Blickrichtungen unter `/?hdlab&scene=hero-directions` und Full-HD/4K
-  unter `/?hdlab&scene=shop-4k`.
+  unter `/?hdlab&scene=shop-4k`, `/?hdlab&scene=dungeon-4k` sowie
+  4K-Dungeon mit Astronaut und Gegner unter
+  `/?hdlab&scene=dungeon-encounter-4k`.
 - Full-HD-Raumgrafiken 1920×1080; transparente Figurenstudien auf 512×512.
   Zusätzlich liegt eine echte 4K-Ladenstudie als 3840×2160-WebP vor; sie kann
   mit `/?shoppreview&background=4k&resolution=4k&geometry=1` gegen die

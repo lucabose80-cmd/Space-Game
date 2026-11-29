@@ -97,6 +97,8 @@ Aktiver Einstieg: `/?hdlab`, Code: `src/dev/hdLab.ts`.
 | 5 | Original-Dungeon + Originalfiguren / neue Karte + neue Figur + neue Drohne |
 | 6 | Vierer-Posenvergleich: vorn · Rücken · links · rechts |
 | 7 | Full-HD-Ladenstudie / echte 3840×2160-4K-Ladenstudie |
+| 8 | Full-HD-Dungeonstudie / echte 3840×2160-4K-Dungeonstudie |
+| 9 | 4K-Dungeon mit verhülltem Astronaut und Schilddrohne |
 
 Startansicht: **Dungeon + Kampf**, Modus **Studie**.
 `A` Original, `N` Studie, `S` Schieber, `B` Blinken; Zoom 1×/2×/4×.
@@ -104,9 +106,11 @@ Für die direkte Ansicht: `/?hdlab&scene=hero-directions`.
 Bei transparenten Einzelmotiven werden beide Vergleichsebenen auf Bühnenebene
 gegenseitig beschnitten, damit keine Originalfigur durch die neue hindurchscheint.
 
-Die 4K-Ansicht `/?hdlab&scene=shop-4k` vergleicht die Full-HD- mit der
-nativen 4K-Kunst. Der Link „Interaktive Ladenprobe“ öffnet den echten
-Shop-Renderer mit Spieler, Laufwegen und 4K-Renderpuffer.
+Die 4K-Ansichten `/?hdlab&scene=shop-4k`,
+`/?hdlab&scene=dungeon-4k` und `/?hdlab&scene=dungeon-encounter-4k`
+vergleichen die Auflösungen und die 4K-Komposition. Der Link „Interaktive
+Ladenprobe“ öffnet den echten Shop-Renderer mit Spieler, Laufwegen und
+4K-Renderpuffer.
 
 Die älteren `art/hdtest/`-Experimente wurden aus der Auswahl entfernt, nicht
 aus dem Archiv gelöscht. Das Labor zeigt jetzt nur Originale und die aktuellen
@@ -122,6 +126,8 @@ Alle folgenden Pfade sind relativ zu `artifacts/starlighter/`:
 | `public/art/studies/shop-fullhd.webp` | neue Ladenstudie, 1920×1080 |
 | `public/art/studies/shop-4k.webp` | neue Ladenstudie, 3840×2160 |
 | `public/art/studies/dungeon-fullhd.webp` | neue Dungeonstudie, 1920×1080 |
+| `public/art/studies/dungeon-4k.webp` | neue Dungeonstudie, 3840×2160 |
+| `public/art/studies/dungeon-encounter-4k.webp` | 4K-Dungeon mit Astronaut und Schilddrohne |
 | `public/art/studies/hero-detail.png` | verhüllter Astronaut, transparenter 512×512-Canvas |
 | `public/art/studies/enemy-detail.png` | Drohnenstudie, transparenter 512×512-Canvas |
 | `public/art/studies/hero-direction-{down,up,left,right}.png` | vier Einzelposen, je transparenter 512×512-Canvas |
@@ -136,11 +142,17 @@ Alle folgenden Pfade sind relativ zu `artifacts/starlighter/`:
 | `scripts/generate-hero-walk-strips.py` | erstellt Referenzstreifen mit `GEMINI_API_KEY` aus Replit Secrets |
 | `scripts/prepare-hero-walk-strips.py` | entfernt Weiß, richtet den Fußpunkt aus und spiegelt das Seitenprofil |
 | `scripts/generate-shop-4k.py` | erzeugt mit Gemini eine referenzgestützte 4K-Version des Ladens |
+| `scripts/generate-dungeon-4k.py` | erzeugt mit Gemini eine referenzgestützte 4K-Dungeonkarte |
+| `scripts/generate_reference_4k.py` | gemeinsamer Gemini-Aufruf für referenzgestützte 4K-Studien |
 | `scripts/prepare-shop-4k.py` | normalisiert die Bildgröße auf 3840×2160 und WebP |
+| `scripts/prepare-dungeon-4k.py` | normalisiert die Dungeonkarte auf 3840×2160 |
+| `scripts/prepare_reference_4k.py` | gemeinsamer Größen- und WebP-Schritt ohne Zuschnitt |
+| `scripts/create-dungeon-4k-composition.py` | platziert Astronaut und Gegner in 4K |
 | `scripts/test-sealed-astronaut.py` | Regressionstests der Visierkorrektur |
 | `scripts/test-hero-directions.py` | Abmessungen, Alphakanal und Hauttöne in den Helmbereichen prüfen |
 | `scripts/test-hero-walk-cycles.py` | prüft 16 Frames, Transparenz, Fußlinie, Profilspiegelung und Hauttöne |
 | `scripts/test-shop-4k.py` | prüft native Abmessungen und komprimierte 4K-Dateigröße |
+| `scripts/test-dungeon-4k.py` | prüft Karte und Figurenkomposition in 3840×2160 |
 
 Ursprüngliche Bilder bleiben unter `public/art/shop_bg.png`,
 `public/art/dungeon_bg.png` und `public/art/sprites/` unangetastet.
@@ -244,6 +256,20 @@ weiterhin **Vorschaukunst**, kein Ersatz für das Vercel-Produktionsasset.
 Mit `/?shoppreview&background=4k&resolution=4k&geometry=1` Laufwege und
 Hindernisse direkt prüfen, bevor irgendeine Grafik ins Spiel übernommen wird.
 
+Auch der Dungeon hat eine native 4K-Studie. Die Full-HD-Karte ist die
+Kompositionsreferenz; das Original bestätigt Raumidentität und Ausgänge.
+`/?hdlab&scene=dungeon-4k` vergleicht Full HD direkt mit 4K.
+`/?hdlab&scene=dungeon-encounter-4k` zeigt Astronaut und Schilddrohne auf
+derselben 2×-Bühnenposition wie die Full-HD-Komposition. Diese Bilder sind
+Vergleichskunst; Dungeon-Gameplay und Produktionsgrafiken bleiben unverändert.
+
+```sh
+python3 artifacts/starlighter/scripts/generate-dungeon-4k.py
+python3 artifacts/starlighter/scripts/prepare-dungeon-4k.py
+python3 artifacts/starlighter/scripts/create-dungeon-4k-composition.py
+python3 artifacts/starlighter/scripts/test-dungeon-4k.py
+```
+
 ### Bildaufbereitung und Raumkomposition
 
 ```sh
@@ -284,6 +310,7 @@ python3 artifacts/starlighter/scripts/test-sealed-astronaut.py
 python3 artifacts/starlighter/scripts/test-hero-directions.py
 python3 artifacts/starlighter/scripts/test-hero-walk-cycles.py
 python3 artifacts/starlighter/scripts/test-shop-4k.py
+python3 artifacts/starlighter/scripts/test-dungeon-4k.py
 pnpm --filter @workspace/starlighter test
 pnpm --filter @workspace/starlighter run build
 pnpm --filter @workspace/starlighter typecheck

@@ -23,6 +23,8 @@ const SCENES: LabScene[] = [
   { id: 'dungeon-encounter', label: 'Dungeon + Kampf', kind: 'bg', key: '5', newTag: 'DUNGEON-STUDIE', oldUrl: '/art/studies/dungeon-encounter-original.webp', newUrl: '/art/studies/dungeon-encounter-study.webp', oldInfo: 'Originalkarte + Originalfigur + Originalgegner', newInfo: 'Neue Karte + neue Figur + neuer Gegner' },
   { id: 'hero-directions', label: '4 Blickrichtungen', kind: 'bg', key: '6', newTag: 'POSEN-STUDIE', oldUrl: '/art/studies/hero-directions-original.webp', newUrl: '/art/studies/hero-directions-study.webp', oldInfo: 'Original: vorn · Rücken · links · rechts', newInfo: 'Neue verhüllte Posen · gleiche Reihenfolge' },
   { id: 'shop-4k', label: 'Laden 4K', kind: 'bg', key: '7', newTag: 'ECHTE 4K-KUNST', oldUrl: '/art/studies/shop-fullhd.webp', newUrl: '/art/studies/shop-4k.webp', oldInfo: '1920×1080 px · Full-HD-Studie', newInfo: '3840×2160 px · 4K-Studie' },
+  { id: 'dungeon-4k', label: 'Dungeon 4K', kind: 'bg', key: '8', newTag: 'ECHTE 4K-KUNST', oldUrl: '/art/studies/dungeon-fullhd.webp', newUrl: '/art/studies/dungeon-4k.webp', oldInfo: '1920×1080 px · Full-HD-Studie', newInfo: '3840×2160 px · 4K-Studie' },
+  { id: 'dungeon-encounter-4k', label: 'Kampf 4K', kind: 'bg', key: '9', newTag: '4K MIT SPIELFIGUREN', oldUrl: '/art/studies/dungeon-encounter-study.webp', newUrl: '/art/studies/dungeon-encounter-4k.webp', oldInfo: 'Full-HD-Dungeon + Astronaut + Schilddrohne', newInfo: '4K-Dungeon + verhüllter Astronaut + Schilddrohne' },
 ];
 type Mode = 'old' | 'new' | 'split' | 'blink';
 
@@ -114,7 +116,7 @@ export function startHdLab(): void {
         <div class="hl-layer hl-old-layer"><img class="hl-old" alt="Original: ${scene.label}" src="${scene.oldUrl}"></div><div class="hl-layer hl-new-layer"><img class="hl-new" alt="Neue Studie: ${scene.label}" src="${scene.newUrl}"></div>
         <span class="hl-tag" id="hl-tag-old" style="left:6px">ORIGINAL</span><span class="hl-tag" id="hl-tag-new" style="right:6px">${scene.newTag}</span>
         <div class="hl-handle" id="hl-handle"></div></div></div>
-      <div class="hl-hint">Statische Stilvorschauen – noch keine Animationen oder Kollisionsprüfung. Tasten: 1 Laden + Spieler · 2 Dungeonkarte · 3 Spielfigur · 4 Gegner · 5 Dungeon + Kampf · 6 vier Blickrichtungen · 7 Full-HD / 4K-Laden · A Original · N Studie · S Schieber · B blinken. Interaktiver Renderer mit Laufwegen: „Interaktive Ladenprobe“ · F11 = Vollbild.</div>`;
+      <div class="hl-hint">Statische Stilvorschauen – noch keine Animationen oder Kollisionsprüfung. Tasten: 1 Laden + Spieler · 2 Dungeonkarte · 3 Spielfigur · 4 Gegner · 5 Dungeon + Kampf · 6 vier Blickrichtungen · 7 Full-HD / 4K-Laden · 8 Full-HD / 4K-Dungeon · 9 4K-Dungeon mit Astronaut + Gegner · A Original · N Studie · S Schieber · B blinken. Interaktiver Renderer mit Laufwegen: „Interaktive Ladenprobe“ · F11 = Vollbild.</div>`;
     layout();
     bind();
     if (mode === 'blink') blinkTimer = window.setInterval(() => { blinkNew = !blinkNew; applyMode(); }, 900);
