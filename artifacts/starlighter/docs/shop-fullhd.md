@@ -1,5 +1,10 @@
 # Shop Full HD render notes
 
+> **Archivnotiz:** Die hier beschriebenen Licht-/Vignetteneffekte und die
+> erhöhte Renderauflösung sind im normalen Spiel zurückgenommen. Sie bleiben
+> dokumentierte Studien; das Hauptspiel verwendet wieder seine ursprüngliche
+> feste Renderauflösung. Der isolierte Shop-Vergleich ist nicht erreichbar.
+
 Visual-only additions in `src/scenes/ShopScene.ts` (no gameplay, collision, y-sort or state changes):
 
 - `renderAmbientDepth`: faint window light pool (warm by day, cool at night) and a contact-occlusion band where the back wall meets the floor (aligned to `FLOOR_*` bounds). Drawn before entities, so characters stay on top.

@@ -1,54 +1,30 @@
-# Neue Spielumgebung unter `?hdlab`
+# Abgebrochener Grafik-Neustart
 
-## Ziel
+Der Nutzer hat den neuen Spielprototyp abgelehnt und ausdrücklich verlangt:
 
-`?hdlab` startet die eigenständige PC-Spielprobe für den Grafik-Neustart, keine
-Vorher/Nachher-Abnahme. Die bestehende Spielgrafik, Spielstände, Story,
-Spielmechanik und Vercel-Bereitstellung bleiben unberührt.
+- `?hdlab` entfernen.
+- Den Astronauten auf die ursprüngliche Darstellung vor den Remastern
+  zurückstellen.
+- Das bisherige Bild- und Feedbackarchiv behalten.
 
-## Aktueller Spielstand
+## Ergebnis
 
-- Eine neue 1920×1080-Pixel-Art-Szene zeigt den übernommenen,
-  heruntergekommenen Laden auf Raumstation K-7. Die mittlere Laufbahn bleibt
-  frei; der linke Reparatur-/Verkaufstresen, rechte Regale und Randlager bilden
-  vorläufige Kollisionen.
-- Der vollständig versiegelte Astronaut hat eigene Front-, Rücken- und
-  Seitenansichten. Links verwendet die Seitenansicht eine horizontale Spiegelung,
-  nicht eine gedrehte Frontfigur.
-- Helm, Rumpf, Rucksack, Oberarm, Unterarm/Handschuh, Oberschenkel und Stiefel
-  sind getrennte SVG-Rigteile mit dokumentierten Gelenk-/Fußpunkten. Gehen,
-  Idle, Richtungswechsel und Interaktions-Reach werden im Canvas aus diesen
-  Teilen zusammengesetzt.
-- Bewegung nutzt WASD/Pfeile, beschleunigt weich und stoppt nicht abrupt.
-  Diagonalbewegung ist normalisiert; die Bildrate wird im Testkopf angezeigt.
-- **E** aktiviert die Werkstattkonsole in der Nähe. Diese lokale Probe schreibt
-  nichts in den Spielstand.
-- **Position zurücksetzen** setzt die Probe zurück; **Wege prüfen** zeichnet
-  die derzeitigen Kollisionsflächen ein; **Vollbild** nutzt die Browser-
-  Vollbildfunktion.
-- Das eingeklappte **Altmaterial** nennt die bestehenden Quell- und
-  Dokumentationsbereiche. Es lädt keine Vorher-/Nachher-Bilder in die neue
-  Szene.
+- `?hdlab` und der frühere `?shoppreview`-Alias öffnen keine Laboroberfläche
+  mehr. Die Parameter werden aus der Adresse entfernt; das normale Spiel
+  startet.
+- Der aktive Asset-Loader verwendet wieder `hero_down.png`, `hero_up.png` und
+  `hero_right.png` aus `public/art/sprites/`. Links wird das Original rechts
+  gespiegelt. Neue Richtungs- und Laufstudien sind nicht mehr aktiv.
+- Alte Bilder, Studien, Labordokumentation und browserlokale Bewertungen
+  bleiben erhalten. Der Review-Speicherschlüssel wurde weder gelöscht noch
+  umgeschrieben.
+- Die spezifisch für den abgelehnten spielbaren Laden erzeugten Code- und
+  Grafikdateien wurden entfernt. Frühere Projektstände sind weiterhin im
+  Git-Verlauf verfügbar.
+- Andere Spielgrafik, Spielmechanik, Spielstände und Vercel-Konfiguration
+  wurden nicht geändert.
 
-## Quellen und Trennung
-
-- Neue aktive Spielprobe: `src/dev/restartPlayLab.ts`
-- Neue Art- und Rig-Quellen: `src/dev/spaceStationArt/`
-- Alte Vergleichsoberfläche: `src/dev/hdLab.ts` (bleibt als Quellmaterial im
-  Repository, ist nicht mehr die Standardroute).
-- Altmaterial-Index: `docs/legacy-art-archive.md`
-
-Die neue Szene bleibt im Entwicklungs-/Testmodul. Sie wird nicht in die
-Produktionsgrafik übernommen, bevor der Nutzer die gesamte Szene samt
-Animation und Spielgefühl abgenommen hat. Noch nicht Bestandteil dieser
-Spielprobe sind vollständige Spiellogik, Shop-Inventar, Kundschaft, Tagesablauf
-oder neue Story-Events.
-
-## Offene Abnahmefragen
-
-Dies ist ein erster rigging- und bewegungsfähiger Startpunkt, keine vollständige
-Endabnahme. Perspektive, Figurengröße, Gelenkbewegung, Laufgeschwindigkeit,
-Anhalten, Reibung, tatsächliche Kollisionen, Reichtum/Lesbarkeit der Ladendetails
-und die glaubwürdige Übernahme durch den Spieler müssen am PC geprüft und
-iterativ abgestimmt werden. Erst nach dieser Abnahme folgen weitere Figuren,
-Objekte oder Räume.
+Die sichtbaren alten Labor- und Feedbackmodule bleiben nur als
+Quellmaterial erhalten; es gibt keinen aktiven Einstieg. Zukünftige Arbeit
+an einem neuen Labor oder einer anderen Spielgrafik nur nach einem neuen
+ausdrücklichen Auftrag.

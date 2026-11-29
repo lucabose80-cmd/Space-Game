@@ -2,13 +2,41 @@
 
 Stand: 2026-11-29. Werkzeugneutraler Einstieg für die nächste KI/Sitzung.
 
+## Aktueller Stand: ?hdlab entfernt, Original-Astronaut wieder aktiv
+
+Der Nutzer hat den Grafik-Neustart-Prototyp abgelehnt und die Entfernung von
+`?hdlab` sowie die Wiederherstellung des Astronauten vor den Remastern verlangt.
+Das Bild- und Feedbackarchiv soll erhalten bleiben. Der normale Spielstart
+entfernt `?hdlab` und `?shoppreview` aus der URL; keines davon öffnet eine
+Testoberfläche. Der aktive Asset-Loader verwendet die ursprünglichen
+`hero_down`, `hero_up` und `hero_right` Sprites; linke Ansicht ist gespiegelt.
+Neue und alte Studien-/Laufbilder werden nicht geladen. Der lokale Feedback-
+Speicherschlüssel wird nicht gelöscht.
+
+Auf die weitere Bitte des Nutzers wurde auch der aktuelle PC-Redesign-Schritt
+aus dem Hauptspiel zurückgenommen: feste ursprüngliche Shop-Renderauflösung,
+keine zusätzlichen Shop-Licht-/Vignetteneffekte und kein Full-HD-
+Startbildschirm. Die älteren Produktionsgrafiken aus dem vorherigen Art-Overhaul
+(unter anderem Kapitänstafel, Quartier und Port) bleiben bestehen. Alle
+Remaster-Studien bleiben unberührt im Archiv.
+
+Aktuelle Dokumentation:
+- `artifacts/starlighter/docs/legacy-art-archive.md` — erhaltene Bild- und Feedbackquellen.
+- `artifacts/starlighter/docs/restart-game-lab.md` — als verworfen markierter Prototyp.
+- `artifacts/starlighter/src/dev/legacyArtManifest.json` — 973 Bildpfade mit Prüfsummen.
+
+Keine Bilder, lokalen Bewertungen, Spielstände oder Vercel-Einstellungen
+löschen. Keine Änderungen nach `main` pushen ohne ausdrückliche Aufforderung.
+Die späteren Abschnitte in diesem Dokument enthalten frühere Labor-URLs und
+gelten als historische Wegweiser, nicht als aktiver App-Zugang.
+
 ## Verbindliche Richtung
 
-**Das PC-Redesign steht jetzt an Stelle 1.** Zuerst eine überzeugende und
-stimmige Full-HD-Darstellung, mit dem Laden als Qualitätsmaßstab; danach
-4K-Darstellung. Mobile ist nachrangig. Bereits angelegte andere Roadmap-
-und historische Meilensteinthemen werden dadurch nicht automatisch beauftragt.
-Moonlighter ist die Qualitätsreferenz, kein Asset zum Kopieren.
+Die frühere PC-Redesign-Priorität und Bildvorgaben sind historische Leitlinien;
+der aktuelle Redesign-Stand ist nicht freigegeben und wurde aus dem Hauptspiel
+zurückgenommen. Keine neue Produktionsgrafik oder neue Szene integrieren, bis
+der Nutzer einen neuen Schritt beauftragt. Moonlighter bleibt eine Referenz,
+kein Asset zum Kopieren.
 
 **Astronaut:** kein sichtbares Gesicht und keine sichtbare Hautfarbe.
 Blickdichtes blau-türkises Visier, geschlossener Anzug und Handschuhe.
@@ -19,7 +47,11 @@ Vercel bleibt das Hosting. Lokale Saves und Firebase bleiben unverändert.
 auf `main` löst daher automatisch ein Produktionsdeployment aus. Vor jedem
 solchen Push erst den lokalen Build und die HD-Laboransicht prüfen.
 
-## Was vorliegt
+## Historische Details im Redesign-Archiv (nicht aktiv)
+
+Die folgenden Labor-URLs, Menüs und Remaster-Integrationen beschreiben frühere
+Teststände. Sie sind im aktuellen Spiel nicht erreichbar und keine Anweisung,
+sie wieder einzuschalten.
 
 - Aktive Canvas-App: `artifacts/starlighter/`; nicht React-neu geschrieben.
 - Alle HD-Grafikvergleiche und beweglichen Maßstabsproben liegen unter `/?hdlab`;

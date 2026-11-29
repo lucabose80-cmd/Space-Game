@@ -756,18 +756,6 @@ export type CutsceneSpriteKey = keyof typeof CUTSCENE_OPTIONAL_SPRITES;
 export async function preloadHDArt(): Promise<HDArtAssets> {
   if (art.loaded) return art;
 
-  const heroDirections = ['down', 'up', 'left', 'right'] as const;
-  const heroStudyPromise = Promise.all([
-    ...heroDirections.map((direction) =>
-      loadImage(`/art/studies/hero-direction-${direction}.png`),
-    ),
-    ...heroDirections.flatMap((direction) =>
-      [0, 1, 2, 3].map((frame) =>
-        loadImage(`/art/studies/hero-walk-${direction}-${frame}.png`),
-      ),
-    ),
-  ]);
-
   const [
     shopBg,
     shopBgT2,
@@ -943,42 +931,13 @@ export async function preloadHDArt(): Promise<HDArtAssets> {
   art.dungeonBgS3 = dungeonBgS3;
   art.dungeonBgS4 = dungeonBgS4;
 
-  const heroStudies = await heroStudyPromise;
-  const directionStudies = heroStudies.slice(0, heroDirections.length);
-  const walkStudies = heroStudies.slice(heroDirections.length);
-  const originalHeroByDirection = {
-    down: heroDownImg,
-    up: heroUpImg,
-    left: heroRightImg,
-    right: heroRightImg,
-  };
-  const heroByDirection = Object.fromEntries(
-    heroDirections.map((direction, index) => [
-      direction,
-      imgToCanvas(directionStudies[index]) ??
-        (direction === 'left'
-          ? (imgToCanvas(originalHeroByDirection.right)
-              ? flipCanvasHorizontal(imgToCanvas(originalHeroByDirection.right)!)
-              : null)
-          : imgToCanvas(originalHeroByDirection[direction])),
-    ]),
-  ) as Record<(typeof heroDirections)[number], HTMLCanvasElement | null>;
-  art.heroDown = heroByDirection.down;
-  art.heroUp = heroByDirection.up;
-  art.heroRight = heroByDirection.right;
-  art.heroLeft = heroByDirection.left;
-  const walkFrames = Object.fromEntries(
-    heroDirections.map((direction, directionIndex) => [
-      direction,
-      walkStudies
-        .slice(directionIndex * 4, directionIndex * 4 + 4)
-        .map(imgToCanvas)
-        .filter((frame): frame is HTMLCanvasElement => frame !== null),
-    ]),
-  ) as Record<Direction, HTMLCanvasElement[]>;
-  art.heroWalkFrames = heroDirections.every((direction) => walkFrames[direction].length === 4)
-    ? walkFrames
-    : null;
+  // Restore the pre-remaster player. The source images remain in public/art/sprites;
+  // new directional and walk-cycle studies are kept as archival material only.
+  art.heroDown = imgToCanvas(heroDownImg);
+  art.heroUp = imgToCanvas(heroUpImg);
+  art.heroRight = imgToCanvas(heroRightImg);
+  art.heroLeft = art.heroRight ? flipCanvasHorizontal(art.heroRight) : null;
+  art.heroWalkFrames = null;
   art.heroFlash = art.heroDown ? makeFlashSilhouette(art.heroDown, '#ffffff') : null;
 
   art.customers = [custAstroImg, custHornedImg, custGreenImg]

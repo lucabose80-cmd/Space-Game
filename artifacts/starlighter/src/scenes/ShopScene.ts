@@ -1460,9 +1460,6 @@ export class ShopScene {
       ctx.fillRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
     }
 
-    // Resolution-independent material depth (gradients stay smooth at any buffer scale)
-    this.renderAmbientDepth(ctx, isNight);
-
     // 2. Living Atmospheric Overlays on Top of Room Art
     // Subtle twinkling star glints inside the panoramic nebula window
     for (const s of this.windowStars) {
@@ -1634,9 +1631,6 @@ export class ShopScene {
     }
     ctx.globalAlpha = 1;
 
-    // Soft lens vignette: frames the room, keeps focus on the shop floor
-    this.renderEdgeVignette(ctx, isNight);
-
     // 6. Floating Credit & Thief Popups
     ctx.font = 'bold 7px Silkscreen, monospace';
     ctx.textAlign = 'center';
@@ -1731,46 +1725,6 @@ export class ShopScene {
     ctx.fillText('4 Aufträge · 5 Promenade · 6 Tür', 10, 26.5);
     ctx.fillText('7 Kasse · 8 Gitter · 9 Droide', 10, 31.5);
     ctx.restore();
-  }
-
-  /**
-   * Visual-only: window light pool, wall/floor contact occlusion. Uses only
-   * gradients aligned to existing FLOOR_* bounds so no layout or collision changes.
-   */
-  private renderAmbientDepth(ctx: CanvasRenderingContext2D, isNight: boolean): void {
-    ctx.save();
-    // Light pool spilling from the panoramic window onto the floor
-    const shaft = ctx.createLinearGradient(0, 78, 0, 168);
-    const tint = isNight ? '150, 200, 255' : '255, 226, 170';
-    shaft.addColorStop(0, `rgba(${tint}, ${isNight ? 0.07 : 0.09})`);
-    shaft.addColorStop(1, `rgba(${tint}, 0)`);
-    ctx.fillStyle = shaft;
-    ctx.beginPath();
-    ctx.moveTo(150, 78);
-    ctx.lineTo(332, 78);
-    ctx.lineTo(372, 168);
-    ctx.lineTo(110, 168);
-    ctx.closePath();
-    ctx.fill();
-
-    // Contact occlusion where the back wall meets the floor
-    const ao = ctx.createLinearGradient(0, FLOOR_TOP - 8, 0, FLOOR_TOP + 10);
-    ao.addColorStop(0, 'rgba(18, 12, 24, 0)');
-    ao.addColorStop(0.45, `rgba(18, 12, 24, ${isNight ? 0.22 : 0.14})`);
-    ao.addColorStop(1, 'rgba(18, 12, 24, 0)');
-    ctx.fillStyle = ao;
-    ctx.fillRect(FLOOR_LEFT, FLOOR_TOP - 8, FLOOR_RIGHT - FLOOR_LEFT, 18);
-    ctx.restore();
-  }
-
-  private renderEdgeVignette(ctx: CanvasRenderingContext2D, isNight: boolean): void {
-    const cx = VIRTUAL_WIDTH / 2;
-    const cy = (FLOOR_TOP + FLOOR_BOTTOM) / 2;
-    const g = ctx.createRadialGradient(cx, cy, VIRTUAL_HEIGHT * 0.42, cx, cy, VIRTUAL_WIDTH * 0.62);
-    g.addColorStop(0, 'rgba(20, 10, 18, 0)');
-    g.addColorStop(1, `rgba(20, 10, 18, ${isNight ? 0.34 : 0.22})`);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
   }
 
   private renderBackroomDoor(ctx: CanvasRenderingContext2D, pulse: number): void {

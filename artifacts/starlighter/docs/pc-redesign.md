@@ -1,6 +1,17 @@
 # PC-Redesign und HD-Labor — technische und gestalterische Übergabe
 
-Stand: 2026-11-29. Aktiver Stand, nicht die älteren 4K-Experimente.
+> **Historisches Dokument.** `?hdlab` wurde auf Wunsch des Nutzers deaktiviert;
+> der aktuelle PC-Redesign-Schritt wurde aus dem Hauptspiel zurückgenommen.
+> Astronaut, Shopauflösung, Shopbeleuchtung und Startablauf entsprechen wieder
+> dem Stand vor diesem Redesign. Bilder, Studien und frühere Rückmeldungen
+> bleiben im Archiv erhalten. Ältere Produktionsgrafiken wie Kapitänstafel,
+> Quartier und Port wurden ausdrücklich nicht zurückgesetzt. Siehe
+> [legacy-art-archive.md](legacy-art-archive.md).
+>
+> Sämtliche folgenden Labor-URLs, Menübeschreibungen und früheren
+> Produktionshinweise sind historisch und nicht aktiv.
+
+Stand: 2026-11-29. Historische Beschreibung der früheren PC-Redesign-Arbeit.
 
 ## 1. Auftrag und Prioritäten
 

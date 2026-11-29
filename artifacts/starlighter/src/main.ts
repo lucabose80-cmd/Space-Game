@@ -7,7 +7,6 @@ import { STORY_SCENES } from './data/story/storyScenes';
 import { CREW_DEFS, crewHintScene, SPRING_TUTORIAL } from './data/crew';
 import { sound } from './engine/audio';
 import { InputManager, VIRTUAL_HEIGHT, VIRTUAL_WIDTH } from './engine/input';
-import { shopRenderScale } from './engine/renderResolution';
 import { BackroomScene } from './scenes/BackroomScene';
 import type { DungeonScene } from './scenes/DungeonScene';
 import { HangarScene } from './scenes/HangarScene';
@@ -36,7 +35,6 @@ import type { StoryResult } from './ui/StoryModals';
 import type { MusicTrack, RunSummary, SceneId, SectorId, StoryNpcId, WeeklyTrialInfo } from './types';
 import { TouchControls } from './ui/TouchControls';
 import { UIManager } from './ui/UIManager';
-import { StartupLoadingScreen } from './ui/StartupLoadingScreen';
 
 const RENDER_SCALE = 2; // 960x540 native HD pixel-art backing buffer (2x logical 480x270)
 
@@ -47,7 +45,6 @@ class StarlighterGame {
   private state: GameState;
   private ui: UIManager;
   private touch: TouchControls;
-  private loadingScreen: StartupLoadingScreen;
   private shopScene: ShopScene;
   private backroomScene: BackroomScene;
   private hubScene: HubScene;
@@ -95,8 +92,6 @@ class StarlighterGame {
   private transitionDir: -1 | 0 | 1 = 0;
   private pendingTransition: (() => void) | null = null;
   private lastTime = 0;
-  private renderScale = RENDER_SCALE;
-  private shopScale = RENDER_SCALE;
 
   constructor() {
     const canvas = document.getElementById('game-canvas') as HTMLCanvasElement | null;
@@ -110,28 +105,9 @@ class StarlighterGame {
     this.canvas.tabIndex = 0;
     this.ctx = ctx;
     this.ctx.imageSmoothingEnabled = false;
-    const measureShop = (): void => {
-      const rect = this.canvas.getBoundingClientRect();
-      this.shopScale = shopRenderScale(rect.width, rect.height, window.devicePixelRatio);
-    };
-    new ResizeObserver(measureShop).observe(this.canvas);
-    window.addEventListener('resize', measureShop);
-    measureShop();
-
-    const loadingScreenRoot = document.getElementById('loading-screen');
-    if (!loadingScreenRoot) throw new Error('Missing #loading-screen');
-    this.loadingScreen = new StartupLoadingScreen(loadingScreenRoot);
-    this.loadingScreen.begin();
 
     getAtlas();
-    void preloadHDArt().then(() => {
-      this.ui.renderHud();
-      this.loadingScreen.complete();
-    }).catch((error: unknown) => {
-      console.error('[STARLIGHTER] Startup art preload failed; continuing with fallbacks.', error);
-      this.loadingScreen.fail();
-      this.ui.renderHud();
-    });
+    void preloadHDArt().then(() => this.ui.renderHud());
 
     this.input = new InputManager(this.canvas);
     this.state = new GameState();
@@ -363,7 +339,6 @@ class StarlighterGame {
     const urlKeys = [...new URLSearchParams(window.location.search).keys()].map((k) => k.toLowerCase());
     if (urlKeys.includes('bosslab')) this.startBossLab();
     else if (urlKeys.includes('cutscenelab')) this.startCutsceneLab();
-    else if (urlKeys.includes('hdlab')) this.startHdLab();
 
     this.canvas.addEventListener('pointerdown', () => {
       sound.unlock();
@@ -426,104 +401,6 @@ class StarlighterGame {
       this.dungeonScene = d;
       return d;
     });
-  }
-
-  // ==================== NEUE SPIELUMGEBUNG (?hdlab) ====================
-  private startHdLab(): void {
-    this.ui.hideTitle();
-    this.state.saveLocked = true;
-    this.input.setEnabled(false);
-    void import('./dev/restartPlayLab').then(({ startRestartPlayLab }) => startRestartPlayLab());
-  }
-
-  // ==================== ARCHIV: BISHERIGE HD-VERGLEICHSANSICHT ===============
-  /** Unverändertes Altmaterial; nicht mehr Standardansicht unter ?hdlab. */
-  private startArchivedHdCompare(): void {
-    this.ui.hideTitle();
-    this.state.saveLocked = true;
-    this.input.setEnabled(false);
-    void import('./dev/hdLab').then(({ startHdLab }) => startHdLab({
-      replayCutscene: (id) => this.replayCutscene(id),
-      playUpgradeCutscene: (config) => this.playUpgradeCutscene(config),
-      playApproach: (sector) => this.launchSectorWithCutscene(sector, false),
-      playReturn: (mode, sector) => {
-        this.lastReturnedSector = sector;
-        const summary: RunSummary = {
-          victory: mode === 'extract',
-          reason: mode === 'rescue' ? 'defeat' : 'warp',
-          sector,
-          floorReached: 3,
-          roomsCleared: 8,
-          enemiesDefeated: 12,
-          itemsSaved: 4,
-          itemsLost: mode === 'rescue' ? 2 : 0,
-          warpedToChest: [],
-          shatteredItems: [],
-        };
-        this.pendingReturnSummary = summary;
-        this.startSpaceReturnCutscene(summary);
-      },
-      playShift: (mode) => {
-        const play = (): void => this.playShiftCutscene(
-          mode === 'open'
-            ? { mode }
-            : { mode, itemsSold: 7, credits: 1240, nextLabel: 'MORGEN BRICHT AN · TAG 4' },
-        );
-        if (this.activeScene === 'shop') play();
-        else {
-          this.transitionDir = 0;
-          this.transitionAlpha = 0;
-          this.transitionTo('shop', this.activeScene, play);
-        }
-      },
-      playBackroomWakeup: () => {
-        this.activeScene = 'backroom';
-        this.ui.currentScene = 'backroom';
-        this.backroomScene.onEnter('rescue');
-        this.ui.renderHud();
-        this.syncTouch();
-      },
-      previewProcedural: (id) => {
-        const previousScene = this.activeScene;
-        const previousTitle = this.ui.titleVisible;
-        const returnToLabScene = (): void => {
-          this.activeScene = previousScene;
-          this.ui.currentScene = previousScene;
-          if (previousTitle) this.ui.showTitle();
-          else this.ui.hideTitle();
-          this.ui.renderHud();
-          this.syncTouch();
-        };
-        if (id === 'procedural-title-parallax') {
-          this.ui.showTitle();
-          return returnToLabScene;
-        }
-        if (
-          id === 'procedural-station-traffic' ||
-          id === 'procedural-hub-evolution' ||
-          id === 'procedural-ui'
-        ) {
-          this.ui.hideTitle();
-          this.activeScene = 'hub';
-          this.ui.currentScene = 'hub';
-          this.hubScene.onEnter('shop');
-          this.ui.renderHud();
-          this.syncTouch();
-          return returnToLabScene;
-        }
-        if (id === 'procedural-shop-effects') {
-          this.ui.hideTitle();
-          this.activeScene = 'shop';
-          this.ui.currentScene = 'shop';
-          this.shopScene.onEnter('default');
-          this.ui.renderHud();
-          this.syncTouch();
-          return returnToLabScene;
-        }
-        return undefined;
-      },
-      isCutsceneActive: () => this.hasActiveCutscene(),
-    }));
   }
 
   // ==================== BEHELF: BOSS-LABOR (?bosslab) ====================
@@ -1536,15 +1413,7 @@ class StarlighterGame {
     // Keep retro-synth zone & boss music dynamically synced!
     this.syncMusic();
 
-    // Do not change simulation coordinates or raise rendering costs in other scenes.
-    const nextScale = this.activeScene === 'shop' && !this.ui.titleVisible
-      ? this.shopScale : RENDER_SCALE;
-    if (nextScale !== this.renderScale) {
-      this.renderScale = nextScale;
-      this.canvas.width = Math.round(VIRTUAL_WIDTH * nextScale);
-      this.canvas.height = Math.round(VIRTUAL_HEIGHT * nextScale);
-    }
-    this.ctx.setTransform(this.renderScale, 0, 0, this.renderScale, 0, 0);
+    this.ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
     this.ctx.imageSmoothingEnabled = false;
     if (this.ui.titleVisible) {
       this.titleBackdrop.render(this.ctx, this.state);
@@ -1603,9 +1472,14 @@ class StarlighterGame {
 }
 
 const initialUrl = new URL(window.location.href);
-if (initialUrl.searchParams.has('shoppreview')) {
-  const scene = initialUrl.searchParams.get('background') === '4k' ? 'shop-4k' : 'shop-player';
-  initialUrl.search = `?hdlab&scene=${scene}&move=1`;
-  window.history.replaceState(null, '', initialUrl);
+let removedLabQuery = false;
+for (const key of [...initialUrl.searchParams.keys()]) {
+  if (key.toLowerCase() === 'hdlab' || key.toLowerCase() === 'shoppreview') {
+    initialUrl.searchParams.delete(key);
+    removedLabQuery = true;
+  }
+}
+if (removedLabQuery) {
+  window.history.replaceState(null, '', `${initialUrl.pathname}${initialUrl.search}${initialUrl.hash}`);
 }
 new StarlighterGame();
