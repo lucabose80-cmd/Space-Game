@@ -60,6 +60,13 @@ Vercel bleibt das Hosting. Lokale Saves und Firebase bleiben unverändert.
   Bildfreistellung und Designvorgaben stehen in
   `artifacts/starlighter/docs/art-prompts/object-studies.md` und
   `artifacts/starlighter/docs/pc-redesign.md`.
+- Vier FHD-Studien für Hauptladen und Kapitänsquartier sind über
+  `/?hdlab&scene=main-shop-tier2`, `main-shop-tier3`,
+  `captains-quarters-tier2` und `captains-quarters-tier3` mit den jeweiligen
+  Originalen vergleichbar. Der Astronaut kann in jeder Ansicht als Maßstab
+  bewegt werden; Kollisionen/Interaktionen werden nicht simuliert. Die
+  Hintergrund- und Tier-Zuordnung, Raumkoordinaten sowie Generierungs- und
+  Prüfschritte stehen in `artifacts/starlighter/docs/pc-redesign.md`.
 - Vier Astronaut-Posen (vorn, Rücken, Profil links/rechts) mit blickdichtem
   Visier und geschlossenen Handschuhen sowie vier-frame Laufzyklen. Die Profile
   sind nach Blickrichtung benannt; links wird aus dem geprüften rechten Profil

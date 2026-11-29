@@ -468,6 +468,54 @@ Renderer-Integration müssten geschlossen/geöffnet als sauberes
 Animations-/Zustandspaar ausgerichtet und die Frachtkiste mit realen
 Dungeon-Hindernismaßen verglichen werden.
 
+### Hauptladen und Kapitänsquartier · Tier 2/3 Full-HD
+
+Die Spielzuordnung wurde vor der Gestaltung direkt aus den Szenen geprüft:
+
+- Hauptladen: `shopTier === 1` zeigt `shop_bg_t2.png` (sichtbare Stufe 2);
+  `shopTier >= 2` zeigt `shop_bg_t3.png` (sichtbare Stufe 3).
+- Kapitänsquartier: `quartersTier === 1` zeigt `backroom_bg.png`;
+  `quartersTier >= 2` zeigt `backroom_bg_t3.png`. Tier 1 verwendet weiter
+  `backroom_bg_t1.png`.
+
+Die vier Studien entsprechen diesen Bildern, nicht der Variablen-Zählung.
+Sie sind in `/?hdlab&scene=main-shop-tier2`,
+`/?hdlab&scene=main-shop-tier3`,
+`/?hdlab&scene=captains-quarters-tier2` und
+`/?hdlab&scene=captains-quarters-tier3` gegen ihre jeweiligen 960×540-Originale
+vergleichbar. Der optionale Spieler im Labor ist ein Maßstabstest ohne
+Interaktionen, Spielstand oder Kollisionen.
+
+Geometrieanker im 480×270-Spielraum: Im Laden liegen Werkbank (92,164),
+Quartier-Tür (100,116), Verkaufskiste (186,188), Checkout (240,192),
+Hauptausgang (240,218), Counter-Durchgang (296,134), Aushang (386,118) und
+Warp-Gate (426,152). Die begehbare Hauptfläche reicht ungefähr von
+x=48..434/y=116..232. Im Quartier liegen Bett (86,140), Drohnen-Dock (164,142),
+Trophäenaltar (240,142), Jukebox (324,142), Waffen (122,178), Truhen (356,178)
+und der Ausgang (240,224). Der obere Laufweg liegt bei x=54..422/y=134..154;
+die mittlere Fläche bei x=122..358/y=134..226; der Ausgangskorridor bei
+x=214..266/y=194..236. Die Hintergründe müssen diese Orte, Türen, stationären
+Möbel und offenen Laufwege lesbar halten.
+
+Generierung und lokale Aufbereitung:
+
+```sh
+cd artifacts/starlighter
+python3 scripts/generate-interior-fullhd.py
+python3 scripts/prepare-interior-fullhd.py
+python3 scripts/test-interior-fullhd.py
+```
+
+`GEMINI_API_KEY` wird nur aus Replit Secrets gelesen. Vier Textvorgaben mit
+Referenz- und Tierzuordnung liegen unter `docs/art-prompts/`; 2K-Rohbilder
+landen in `generated-artifacts/interior-tier-fullhd/` und gehören nicht ins
+Git. Die Qualitätstafel `shop-fullhd.webp` ist nur Stilreferenz. Das
+Aufbereitungsskript zentriert und skaliert nach 1920×1080; bei den erzeugten
+2752×1536-Bildern werden dafür nur etwa elf Randpixel je Seite abgeschnitten,
+nicht die Raumgeometrie umgebaut. Tests prüfen FHD-Abmessungen, korrekte
+Originalverknüpfungen und Tier-Zuordnung. Produktionsbilder, Freischaltungen,
+Raum- oder Interaktionslogik bleiben unverändert.
+
 ## 4. Prüfung und ehrliche Grenzen
 
 ```sh
@@ -478,6 +526,7 @@ python3 artifacts/starlighter/scripts/test-shop-4k.py
 python3 artifacts/starlighter/scripts/test-dungeon-4k.py
 python3 artifacts/starlighter/scripts/test-dungeon-fhd-variants.py
 python3 artifacts/starlighter/scripts/test-object-studies.py
+python3 artifacts/starlighter/scripts/test-interior-fullhd.py
 pnpm --filter @workspace/starlighter test
 pnpm --filter @workspace/starlighter run build
 pnpm --filter @workspace/starlighter typecheck

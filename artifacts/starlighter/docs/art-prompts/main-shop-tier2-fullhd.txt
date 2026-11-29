@@ -1,0 +1,7 @@
+Create a 16:9 Full-HD pixel-art redesign study of the existing STARLIGHTER main shop at visible upgrade tier 2. Use reference 1 as the exact tier-2 room layout, reference 2 as the next upgrade stage in the same room, and reference 3 only as the approved grouped-pixel finish and color-quality guide.
+
+Preserve the exact 16:9 camera, room outline, wall depth, floor boundary, door positions, counter footprint, left workbench, right-side bounty board, warp gate, crates, rugs, and every clear walking route from reference 1. Keep the bottom-center exit arch, upper-left Captain's Quarters door, central U-shaped checkout counter and its open right-side passage, left-side workbench, and right-side board/warp access in their existing positions. The game draws characters, customers, interaction prompts, lighting and effects separately: add no people, UI, HUD, furniture that blocks these stations, or objects on the clear central floor.
+
+Show a convincing middle upgrade: refined wood and dark station metal, carefully grouped pixel shading, polished brass, restrained teal holograms and warm lighting. It must look upgraded from the simple tier-1 room but remain visibly below the elaborate tier-3 reference; do not copy tier-3-only premium trim or clutter. Keep the Astro-Barter sign's existing wording and location. No new text, labels, logos, watermark, frame, photorealism, isometric-angle change, extra doors, moved furniture or altered floor plan.
+
+Return one finished game-background image only. Do not include a comparison board or a second room.
