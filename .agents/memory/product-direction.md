@@ -14,3 +14,9 @@ PC ist die primäre Zielplattform, Full HD beziehungsweise möglichst 4K; Handy 
 **Why:** Der Nutzer konnte zuletzt nur auf dem Handy testen und empfindet die Darstellung am PC als zu verpixelt.
 
 **How to apply:** Grafikentscheidungen zuerst an Desktopdarstellung und konsistenter Detaildichte ausrichten; Mobile nicht zum bestimmenden Qualitätslimit machen.
+
+Reihenfolge: erst ein überzeugender Full-HD-Laden, dann die 4K-Darstellung, danach der Rest des Spiels.
+
+**Why:** Der Nutzer hat diese Priorität ausdrücklich übernommen: „Lass uns das machen.“
+
+**How to apply:** Nicht parallel die gesamte Spielgrafik oder eine Mobile-Version überarbeiten; zunächst den Laden als Qualitätsmaßstab abstimmen.
