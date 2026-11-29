@@ -38,6 +38,7 @@ const CSS = `
 #hdlab .hl-info b{color:#e6edf7}
 #hdlab .hl-scroll{flex:1;overflow:auto;display:flex;padding:10px;min-height:0}
 #hdlab .hl-stage{position:relative;margin:auto;flex:none;user-select:none;touch-action:pan-x pan-y}
+#hdlab .hl-layer{position:absolute;inset:0}
 #hdlab .hl-stage img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 #hdlab .hl-stage.sprite{background:#1e2230 repeating-conic-gradient(#232838 0 25%,#1b1f2d 0 50%) 0 0/24px 24px;border:1px solid #2b3a57}
 #hdlab .hl-stage.sprite img{object-fit:contain}
@@ -61,9 +62,9 @@ export function startHdLab(): void {
   document.body.appendChild(root);
 
   let scene = SCENES.find((candidate) => candidate.id === 'dungeon-encounter') ?? SCENES[0];
-  let mode: Mode = 'split';
+  let mode: Mode = 'new';
   let zoom = 1;
-  let spriteH = 0; // 0 = automatisch (Spielgröße)
+  let spriteH = 0; // 0 = automatische Detailansicht; Spielgröße in den Raumszenen
   let crisp = false;
   let split = 0.5;
   let blinkNew = false;
@@ -75,7 +76,7 @@ export function startHdLab(): void {
     const h = (sc?.clientHeight ?? window.innerHeight - 120) - 20;
     return Math.max(160, Math.min(w, (h * 16) / 9));
   };
-  /** Ungefähre Spielgröße einer Figur: 1 logischer Spielpixel = fitWidth/480 Bildschirmpixel, Figuren ≈ 28 Pixel hoch (mind. 150 px, damit man am Handy etwas sieht). */
+  /** Einzelmotive vergrößert zeigen; die Raumkompositionen verwenden 28 logische Pixel Figurenhöhe. */
   const autoSpriteHeight = (): number => Math.max(200, Math.round((fitWidth() / 480) * 28));
 
   const render = (): void => {
@@ -102,10 +103,10 @@ export function startHdLab(): void {
         <span><b>Dein Bildschirm:</b> ${window.innerWidth}×${window.innerHeight} CSS-px × ${dpr} = ${Math.round(window.innerWidth * dpr)}×${Math.round(window.innerHeight * dpr)} Geräte-px</span>
       </div>`;
     root.innerHTML = `${bar}<div class="hl-scroll"><div class="hl-stage ${scene.kind}${crisp ? ' crisp' : ''}" id="hl-stage">
-        <img class="hl-old" alt="ALT" src="${scene.oldUrl}"><img class="hl-new" alt="NEU" src="${scene.newUrl}">
-        <span class="hl-tag" id="hl-tag-old" style="left:6px">ALT</span><span class="hl-tag" id="hl-tag-new" style="right:6px">${scene.newTag}</span>
+        <div class="hl-layer hl-old-layer"><img class="hl-old" alt="Original: ${scene.label}" src="${scene.oldUrl}"></div><div class="hl-layer hl-new-layer"><img class="hl-new" alt="Neue Studie: ${scene.label}" src="${scene.newUrl}"></div>
+        <span class="hl-tag" id="hl-tag-old" style="left:6px">ORIGINAL</span><span class="hl-tag" id="hl-tag-new" style="right:6px">${scene.newTag}</span>
         <div class="hl-handle" id="hl-handle"></div></div></div>
-      <div class="hl-hint">Tasten: 1–5 Motiv (1 Laden + Spieler · 2 Dungeonkarte · 3 Spielfigur · 4 Gegner · 5 Dungeon + Kampf) · A Original · N Studie · S Schieber · B blinken · Zoom 1×/2×/4× (Scrollen = Verschieben). Tipp: Browserfenster auf Vollbild (F11) und Zoom 100 %.</div>`;
+      <div class="hl-hint">Statische Stilvorschauen – noch keine Animationen oder Kollisionsprüfung. Tasten: 1 Laden + Spieler · 2 Dungeonkarte · 3 Spielfigur · 4 Gegner · 5 Dungeon + Kampf · A Original · N Studie · S Schieber · B blinken. F11 = Vollbild.</div>`;
     layout();
     bind();
     if (mode === 'blink') blinkTimer = window.setInterval(() => { blinkNew = !blinkNew; applyMode(); }, 900);
@@ -139,13 +140,14 @@ export function startHdLab(): void {
   const applyMode = (): void => {
     const st = root.querySelector('#hl-stage') as HTMLElement | null;
     if (!st) return;
-    const oldI = st.querySelector('.hl-old') as HTMLElement;
-    const newI = st.querySelector('.hl-new') as HTMLElement;
+    const oldI = st.querySelector('.hl-old-layer') as HTMLElement;
+    const newI = st.querySelector('.hl-new-layer') as HTMLElement;
     const handle = st.querySelector('#hl-handle') as HTMLElement;
     const tOld = st.querySelector('#hl-tag-old') as HTMLElement;
     const tNew = st.querySelector('#hl-tag-new') as HTMLElement;
     oldI.style.visibility = 'visible';
     newI.style.visibility = 'visible';
+    oldI.style.clipPath = '';
     newI.style.clipPath = '';
     handle.style.display = 'none';
     tOld.style.display = 'block';
@@ -155,6 +157,7 @@ export function startHdLab(): void {
     else if (mode === 'blink') {
       if (blinkNew) { oldI.style.visibility = 'hidden'; tOld.style.display = 'none'; } else { newI.style.visibility = 'hidden'; tNew.style.display = 'none'; }
     } else {
+      oldI.style.clipPath = `inset(0 ${(1 - split) * 100}% 0 0)`;
       newI.style.clipPath = `inset(0 0 0 ${split * 100}%)`;
       handle.style.display = 'block';
       handle.style.left = `${split * 100}%`;
