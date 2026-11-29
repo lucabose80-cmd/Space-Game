@@ -99,6 +99,8 @@ Aktiver Einstieg: `/?hdlab`, Code: `src/dev/hdLab.ts`.
 | 7 | Full-HD-Ladenstudie / echte 3840×2160-4K-Ladenstudie |
 | 8 | Full-HD-Dungeonstudie / echte 3840×2160-4K-Dungeonstudie |
 | 9 | 4K-Dungeon mit verhülltem Astronaut und Schilddrohne |
+| Q/W/E | Original / Full-HD-Studie für Dungeonsektor 2–4 |
+| R | Original / Full-HD-Spiralstudie |
 
 Startansicht: **Dungeon + Kampf**, Modus **Studie**.
 `A` Original, `N` Studie, `S` Schieber, `B` Blinken; Zoom 1×/2×/4×.
@@ -111,6 +113,9 @@ Die 4K-Ansichten `/?hdlab&scene=shop-4k`,
 vergleichen die Auflösungen und die 4K-Komposition. Der Link „Interaktive
 Ladenprobe“ öffnet den echten Shop-Renderer mit Spieler, Laufwegen und
 4K-Renderpuffer.
+Für die zusätzlichen Sektoren sind `/?hdlab&scene=dungeon-s2`,
+`/?hdlab&scene=dungeon-s3`, `/?hdlab&scene=dungeon-s4` und
+`/?hdlab&scene=dungeon-spiral` verfügbar.
 
 Die älteren `art/hdtest/`-Experimente wurden aus der Auswahl entfernt, nicht
 aus dem Archiv gelöscht. Das Labor zeigt jetzt nur Originale und die aktuellen
@@ -126,6 +131,10 @@ Alle folgenden Pfade sind relativ zu `artifacts/starlighter/`:
 | `public/art/studies/shop-fullhd.webp` | neue Ladenstudie, 1920×1080 |
 | `public/art/studies/shop-4k.webp` | neue Ladenstudie, 3840×2160 |
 | `public/art/studies/dungeon-fullhd.webp` | neue Dungeonstudie, 1920×1080 |
+| `public/art/studies/dungeon-s2-fullhd.webp` | Full-HD-Studie Kristallsektor |
+| `public/art/studies/dungeon-s3-fullhd.webp` | Full-HD-Studie Vulkansektor |
+| `public/art/studies/dungeon-s4-fullhd.webp` | Full-HD-Studie Astralsektor |
+| `public/art/studies/dungeon-spiral-fullhd.webp` | optionale Full-HD-Spiralstudie |
 | `public/art/studies/dungeon-4k.webp` | neue Dungeonstudie, 3840×2160 |
 | `public/art/studies/dungeon-encounter-4k.webp` | 4K-Dungeon mit Astronaut und Schilddrohne |
 | `public/art/studies/hero-detail.png` | verhüllter Astronaut, transparenter 512×512-Canvas |
@@ -153,6 +162,9 @@ Alle folgenden Pfade sind relativ zu `artifacts/starlighter/`:
 | `scripts/test-hero-walk-cycles.py` | prüft 16 Frames, Transparenz, Fußlinie, Profilspiegelung und Hauttöne |
 | `scripts/test-shop-4k.py` | prüft native Abmessungen und komprimierte 4K-Dateigröße |
 | `scripts/test-dungeon-4k.py` | prüft Karte und Figurenkomposition in 3840×2160 |
+| `scripts/generate-dungeon-fhd-variants.py` | erstellt referenzgestützte 2K-Rohbilder für Sektoren und Spirale |
+| `scripts/prepare-dungeon-fhd-variants.py` | richtet alle vier Studien ohne Zuschnitt auf 1920×1080 aus |
+| `scripts/test-dungeon-fhd-variants.py` | prüft alle fünf Full-HD-Dungeonstudien |
 
 Ursprüngliche Bilder bleiben unter `public/art/shop_bg.png`,
 `public/art/dungeon_bg.png` und `public/art/sprites/` unangetastet.
@@ -270,6 +282,29 @@ python3 artifacts/starlighter/scripts/create-dungeon-4k-composition.py
 python3 artifacts/starlighter/scripts/test-dungeon-4k.py
 ```
 
+### Full-HD-Dungeonvarianten
+
+Die Hauptkarte ist bereits als Full-HD-Studie vorhanden. Für die Kristall-,
+Vulkan- und Astralsektoren entstehen zusätzliche 1920×1080-Studien auf Basis
+der unveränderten Originalkarten; die Hauptkarte gibt Detailmaßstab, Konturen
+und Lesbarkeit vor. Die vorhandene Spiralgrafik wird ebenfalls als optionale
+Studie aufbereitet, ist aber derzeit **nicht** an den Live-Dungeonrenderer
+gebunden. Die Hdlab-Labels halten diesen Unterschied sichtbar.
+
+Die 2K-Rohbilder bleiben in ignoriertem
+`generated-artifacts/dungeon-fhd/`. Das Aufbereitungsskript skaliert den ganzen
+16:9-Rahmen ohne Zuschnitt, damit kein Ausgang verschoben oder abgeschnitten
+wird. Ab Repository-Wurzel:
+
+```sh
+python3 artifacts/starlighter/scripts/generate-dungeon-fhd-variants.py
+python3 artifacts/starlighter/scripts/prepare-dungeon-fhd-variants.py
+python3 artifacts/starlighter/scripts/test-dungeon-fhd-variants.py
+```
+
+Die vier neuen Bilder sind HD-Laborstudien, keine Gameplay-Hintergründe. Es
+bleiben alle Originalkarten und die vorhandene Lauf- und Kollisionslogik aktiv.
+
 ### Bildaufbereitung und Raumkomposition
 
 ```sh
@@ -311,6 +346,7 @@ python3 artifacts/starlighter/scripts/test-hero-directions.py
 python3 artifacts/starlighter/scripts/test-hero-walk-cycles.py
 python3 artifacts/starlighter/scripts/test-shop-4k.py
 python3 artifacts/starlighter/scripts/test-dungeon-4k.py
+python3 artifacts/starlighter/scripts/test-dungeon-fhd-variants.py
 pnpm --filter @workspace/starlighter test
 pnpm --filter @workspace/starlighter run build
 pnpm --filter @workspace/starlighter typecheck

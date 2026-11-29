@@ -25,6 +25,10 @@ const SCENES: LabScene[] = [
   { id: 'shop-4k', label: 'Laden 4K', kind: 'bg', key: '7', newTag: 'ECHTE 4K-KUNST', oldUrl: '/art/studies/shop-fullhd.webp', newUrl: '/art/studies/shop-4k.webp', oldInfo: '1920×1080 px · Full-HD-Studie', newInfo: '3840×2160 px · 4K-Studie' },
   { id: 'dungeon-4k', label: 'Dungeon 4K', kind: 'bg', key: '8', newTag: 'ECHTE 4K-KUNST', oldUrl: '/art/studies/dungeon-fullhd.webp', newUrl: '/art/studies/dungeon-4k.webp', oldInfo: '1920×1080 px · Full-HD-Studie', newInfo: '3840×2160 px · 4K-Studie' },
   { id: 'dungeon-encounter-4k', label: 'Kampf 4K', kind: 'bg', key: '9', newTag: '4K MIT SPIELFIGUREN', oldUrl: '/art/studies/dungeon-encounter-study.webp', newUrl: '/art/studies/dungeon-encounter-4k.webp', oldInfo: 'Full-HD-Dungeon + Astronaut + Schilddrohne', newInfo: '4K-Dungeon + verhüllter Astronaut + Schilddrohne' },
+  { id: 'dungeon-s2', label: 'Dungeon S2', kind: 'bg', key: 'q', newTag: 'SEKTOR 2 · FULL HD', oldUrl: '/art/dungeon_bg_s2.png', newUrl: '/art/studies/dungeon-s2-fullhd.webp', oldInfo: '960×540 px · Original Sektor 2', newInfo: '1920×1080 px · Full-HD-Studie Sektor 2' },
+  { id: 'dungeon-s3', label: 'Dungeon S3', kind: 'bg', key: 'w', newTag: 'SEKTOR 3 · FULL HD', oldUrl: '/art/dungeon_bg_s3.png', newUrl: '/art/studies/dungeon-s3-fullhd.webp', oldInfo: '960×540 px · Original Sektor 3', newInfo: '1920×1080 px · Full-HD-Studie Sektor 3' },
+  { id: 'dungeon-s4', label: 'Dungeon S4', kind: 'bg', key: 'e', newTag: 'SEKTOR 4 · FULL HD', oldUrl: '/art/dungeon_bg_s4.png', newUrl: '/art/studies/dungeon-s4-fullhd.webp', oldInfo: '960×540 px · Original Sektor 4', newInfo: '1920×1080 px · Full-HD-Studie Sektor 4' },
+  { id: 'dungeon-spiral', label: 'Spiralraum', kind: 'bg', key: 'r', newTag: 'SPIRAL-STUDIE', oldUrl: '/art/dungeon_bg_spiral.png', newUrl: '/art/studies/dungeon-spiral-fullhd.webp', oldInfo: 'Archivierte Karte · derzeit nicht im Spiel geladen', newInfo: '1920×1080 px · optionale Full-HD-Studie' },
 ];
 type Mode = 'old' | 'new' | 'split' | 'blink';
 
@@ -116,7 +120,7 @@ export function startHdLab(): void {
         <div class="hl-layer hl-old-layer"><img class="hl-old" alt="Original: ${scene.label}" src="${scene.oldUrl}"></div><div class="hl-layer hl-new-layer"><img class="hl-new" alt="Neue Studie: ${scene.label}" src="${scene.newUrl}"></div>
         <span class="hl-tag" id="hl-tag-old" style="left:6px">ORIGINAL</span><span class="hl-tag" id="hl-tag-new" style="right:6px">${scene.newTag}</span>
         <div class="hl-handle" id="hl-handle"></div></div></div>
-      <div class="hl-hint">Statische Stilvorschauen – noch keine Animationen oder Kollisionsprüfung. Tasten: 1 Laden + Spieler · 2 Dungeonkarte · 3 Spielfigur · 4 Gegner · 5 Dungeon + Kampf · 6 vier Blickrichtungen · 7 Full-HD / 4K-Laden · 8 Full-HD / 4K-Dungeon · 9 4K-Dungeon mit Astronaut + Gegner · A Original · N Studie · S Schieber · B blinken. Interaktiver Renderer mit Laufwegen: „Interaktive Ladenprobe“ · F11 = Vollbild.</div>`;
+      <div class="hl-hint">Statische Stilvorschauen – noch keine Animationen oder Kollisionsprüfung. Tasten: 1 Laden + Spieler · 2 Dungeonkarte S1 · 3 Spielfigur · 4 Gegner · 5 Dungeon + Kampf · 6 vier Blickrichtungen · 7 Full-HD / 4K-Laden · 8 Full-HD / 4K-Dungeon · 9 4K-Kampf · Q/W/E Sektoren 2–4 · R Spiralstudie · A Original · N Studie · S Schieber · B blinken. Interaktiver Renderer mit Laufwegen: „Interaktive Ladenprobe“ · F11 = Vollbild.</div>`;
     layout();
     bind();
     if (mode === 'blink') blinkTimer = window.setInterval(() => { blinkNew = !blinkNew; applyMode(); }, 900);
