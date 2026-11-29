@@ -29,6 +29,20 @@
       <div id="touch-deck" class="hidden" aria-label="Touch-Steuerung"></div>
       <div id="modal-layer" class="hidden" role="dialog" aria-modal="true"></div>
       <div id="title-overlay"></div>
+      <div id="loading-screen" hidden data-state="idle" role="status" aria-live="polite" aria-busy="false">
+        <section class="loading-screen-content" aria-label="STARLIGHTER wird geladen">
+          <p class="loading-screen-kicker">STARLIGHTER · FLUGKONTROLLE</p>
+          <h1>Sternenkarte</h1>
+          <p class="loading-screen-message" data-loading-message>Spielgrafiken werden vorbereitet …</p>
+          <div class="loading-screen-progress" role="progressbar" aria-label="Spielgrafiken werden geladen">
+            <span></span>
+          </div>
+          <p class="loading-screen-fallback">
+            Falls das Ladebild fehlt, bleibt diese Meldung lesbar. Danach erscheint der vorhandene Startbildschirm.
+          </p>
+          <button type="button" data-loading-continue hidden>Mit Ersatzdarstellungen fortfahren</button>
+        </section>
+      </div>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

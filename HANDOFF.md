@@ -67,6 +67,14 @@ Vercel bleibt das Hosting. Lokale Saves und Firebase bleiben unverändert.
   bewegt werden; Kollisionen/Interaktionen werden nicht simuliert. Die
   Hintergrund- und Tier-Zuordnung, Raumkoordinaten sowie Generierungs- und
   Prüfschritte stehen in `artifacts/starlighter/docs/pc-redesign.md`.
+- `/?hdlab&scene=loading-screen` vergleicht die bisherige Titel-Hintergrundgrafik
+  mit einer 1920×1080-Ladebildstudie samt echter Text- und Balkenkomposition.
+  Der echte `preloadHDArt()`-Ladevorgang zeigt sie erst nach 120 ms und blendet
+  sie bei Abschluss sofort aus; es gibt keine künstliche Startverzögerung. Ein
+  Fehler zeigt eine lesbare Fallback-Ansicht mit Weiterknopf. Prompt, Generator
+  und Tests stehen in
+  `artifacts/starlighter/docs/art-prompts/loading-screen-fullhd.txt`,
+  `artifacts/starlighter/scripts/` und `artifacts/starlighter/docs/pc-redesign.md`.
 - Vier Astronaut-Posen (vorn, Rücken, Profil links/rechts) mit blickdichtem
   Visier und geschlossenen Handschuhen sowie vier-frame Laufzyklen. Die Profile
   sind nach Blickrichtung benannt; links wird aus dem geprüften rechten Profil

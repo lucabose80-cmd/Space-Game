@@ -516,6 +516,45 @@ nicht die Raumgeometrie umgebaut. Tests prüfen FHD-Abmessungen, korrekte
 Originalverknüpfungen und Tier-Zuordnung. Produktionsbilder, Freischaltungen,
 Raum- oder Interaktionslogik bleiben unverändert.
 
+### Full-HD-Ladebildschirm · echter Start-Preload
+
+Vor der Änderung gab es kein separates Ladebild: Der Startscreen mit Titelmenü
+lief bereits, während `preloadHDArt()` im Hintergrund die echten
+Spielgrafiken lud. Der neue 1920×1080-Hintergrund ist unter
+`/?hdlab&scene=loading-screen` gegen die bisherige Titel-Hintergrundgrafik
+vergleichbar. Der Studienhintergrund zeigt einen vollständig geschlossenen
+Astronauten von hinten vor Port Solaris. Das Labor zeigt auch die tatsächliche
+Text- und Fortschrittsbalken-Komposition darüber; beides ist HTML und nicht ins
+Bild gerendert.
+
+Beim App-Start läuft derselbe `preloadHDArt()`-Vorgang wie zuvor. Der
+Ladebildschirm wird nur dann sichtbar, wenn dieser reale Vorgang länger als
+120 ms dauert; bei schneller Fertigstellung wird der Sichtbarkeitstimer
+abgebrochen. Es gibt keine künstliche Wartezeit und das vorhandene Titelmenü
+erscheint nach erfolgreichem Preload unverändert. Falls der gesamte Preload
+unerwartet abbricht, bleibt eine lesbare Fehleransicht stehen; „Mit
+Ersatzdarstellungen fortfahren“ blendet sie aus. Einzelne fehlende optionale
+Dateien werden weiterhin wie bisher als `null` aufgelöst und von den
+vorhandenen Spielfallbacks behandelt. Wenn allein das neue Ladebild nicht
+geladen werden kann, bleiben Status und Balken auf dunklem CSS-Hintergrund
+lesbar.
+
+Generierung und Prüfung:
+
+```sh
+cd artifacts/starlighter
+python3 scripts/generate-loading-screen-fullhd.py
+python3 scripts/prepare-loading-screen-fullhd.py
+python3 scripts/test-loading-screen-fullhd.py
+pnpm --filter @workspace/starlighter test
+```
+
+Das Bildprompt liegt in `docs/art-prompts/loading-screen-fullhd.txt`.
+`GEMINI_API_KEY` wird ausschließlich aus Replit Secrets gelesen; die 2K-Quelle
+liegt ignoriert unter `generated-artifacts/loading-screen-fullhd/`. Der
+Preload-Controller hat Tests für schnellen Abschluss ohne Flackern, längeres
+reales Warten und einen abgebrochenen Preload mit Fallback-Weiterknopf.
+
 ## 4. Prüfung und ehrliche Grenzen
 
 ```sh
@@ -527,6 +566,7 @@ python3 artifacts/starlighter/scripts/test-dungeon-4k.py
 python3 artifacts/starlighter/scripts/test-dungeon-fhd-variants.py
 python3 artifacts/starlighter/scripts/test-object-studies.py
 python3 artifacts/starlighter/scripts/test-interior-fullhd.py
+python3 artifacts/starlighter/scripts/test-loading-screen-fullhd.py
 pnpm --filter @workspace/starlighter test
 pnpm --filter @workspace/starlighter run build
 pnpm --filter @workspace/starlighter typecheck

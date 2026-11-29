@@ -52,6 +52,7 @@ const SCENES: LabScene[] = [
   { id: 'main-shop-tier3', label: 'Hauptladen Tier 3', kind: 'bg', key: '', newTag: 'HAUPTLADEN · TIER 3 · FULL HD', oldUrl: '/art/shop_bg_t3.png', newUrl: '/art/studies/main-shop-tier3-fullhd.webp', movementCapable: true, oldInfo: '960×540 px · shopTier≥2 · sichtbare Stufe 3', newInfo: '1920×1080 px · Bewegungsprobe ohne Interaktionen' },
   { id: 'captains-quarters-tier2', label: 'Kapitänsquartier Tier 2', kind: 'bg', key: '', newTag: 'KAPITÄNSQUARTIER · TIER 2 · FULL HD', oldUrl: '/art/backroom_bg.png', newUrl: '/art/studies/captains-quarters-tier2-fullhd.webp', movementCapable: true, oldInfo: '960×540 px · quartersTier=1 · sichtbare Stufe 2', newInfo: '1920×1080 px · Bewegungsprobe ohne Interaktionen' },
   { id: 'captains-quarters-tier3', label: 'Kapitänsquartier Tier 3', kind: 'bg', key: '', newTag: 'KAPITÄNSQUARTIER · TIER 3 · FULL HD', oldUrl: '/art/backroom_bg_t3.png', newUrl: '/art/studies/captains-quarters-tier3-fullhd.webp', movementCapable: true, oldInfo: '960×540 px · quartersTier≥2 · sichtbare Stufe 3', newInfo: '1920×1080 px · Bewegungsprobe ohne Interaktionen' },
+  { id: 'loading-screen', label: 'Ladebildschirm', kind: 'bg', key: '', newTag: 'LADESCREEN · FULL HD', oldUrl: '/art/sprites/title_bg.png', newUrl: '/art/studies/loading-screen-fullhd.webp', movementCapable: false, oldInfo: '960×540 px · aktueller Startbildschirm-Hintergrund, kein separates Ladebild', newInfo: '1920×1080 px · Ladebildstudie mit dunkler Textfläche' },
 ];
 const SPECIAL_ROOM_TYPES: { id: SpecialRoomKind; label: string }[] = [
   { id: 'spring', label: 'Heilquelle' },
@@ -137,6 +138,13 @@ const CSS = `
 #hdlab .hl-info b{color:#e6edf7}
 #hdlab .hl-scroll{flex:1;overflow:auto;display:flex;padding:10px;min-height:0}
 #hdlab .hl-stage{position:relative;margin:auto;flex:none;user-select:none;touch-action:pan-x pan-y}
+#hdlab .hl-loading-preview{position:absolute;z-index:2;left:5%;bottom:6%;width:min(560px,52%);max-width:90%;pointer-events:none}
+#hdlab .hl-loading-preview .loading-screen-kicker{font-size:clamp(7px,1vw,11px)}
+#hdlab .hl-loading-preview h1{font-size:clamp(12px,1.25vw,20px)}
+#hdlab .hl-loading-preview .loading-screen-message{font-size:clamp(9px,1.25vw,16px)}
+#hdlab .hl-loading-preview .loading-screen-progress{height:clamp(3px,.5vw,6px);margin:clamp(8px,1.5vw,18px) 0 clamp(6px,1vw,13px)}
+#hdlab .hl-loading-preview .loading-screen-progress span{animation:none;transform:translateX(0)}
+#hdlab .hl-loading-preview .loading-screen-fallback{font-size:clamp(7px,.9vw,12px)}
 #hdlab .hl-stage:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
 #hdlab .hl-layer{position:absolute;inset:0}
 #hdlab .hl-stage img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
@@ -398,8 +406,17 @@ export function startHdLab(): void {
       ? `<img id="hl-player" class="hl-player" alt="Verhüllter Astronaut, Blickrichtung ${facing}" src="/art/studies/hero-direction-${facing}.png">`
       : '';
     const backgroundUrl = movementEnabled ? scene.movementBackground ?? scene.newUrl : scene.newUrl;
+    const loadingPreview = scene.id === 'loading-screen'
+      ? `<div class="loading-screen-content hl-loading-preview" aria-hidden="true">
+          <p class="loading-screen-kicker">STARLIGHTER · FLUGKONTROLLE</p>
+          <h1>Sternenkarte</h1>
+          <p class="loading-screen-message">Spielgrafiken werden vorbereitet …</p>
+          <div class="loading-screen-progress"><span></span></div>
+          <p class="loading-screen-fallback">Falls das Ladebild fehlt, bleibt diese Meldung lesbar. Danach erscheint der vorhandene Startbildschirm.</p>
+        </div>`
+      : '';
     root.innerHTML = `${bar}<div class="hl-scroll"><div class="hl-stage ${scene.kind}${crisp ? ' crisp' : ''}${movementEnabled ? ' moving' : ''}" id="hl-stage" tabindex="0" aria-label="${scene.label}">
-        <div class="hl-layer hl-old-layer"><img class="hl-old" alt="Original: ${scene.label}" src="${scene.oldUrl}"></div><div class="hl-layer hl-new-layer"><img class="hl-new" alt="Neue Studie: ${scene.label}" src="${backgroundUrl}"></div>
+        <div class="hl-layer hl-old-layer"><img class="hl-old" alt="Original: ${scene.label}" src="${scene.oldUrl}"></div><div class="hl-layer hl-new-layer"><img class="hl-new" alt="Neue Studie: ${scene.label}" src="${backgroundUrl}">${loadingPreview}</div>
         <span class="hl-tag" id="hl-tag-old" style="left:6px">ORIGINAL</span><span class="hl-tag" id="hl-tag-new" style="right:6px">${scene.newTag}</span>
         ${actor}
         <div class="hl-handle" id="hl-handle"></div></div></div>
