@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "KS_xEwnCEPhhxEC58MKU1"
+uri = "file://generated-artifacts/hd-feedback/starlighter-hd-abnahme-bereinigt.json"
+type = "unspecified"
+title = "Bereinigte HD-Abnahme"
+description = "236 eindeutige Prüfpunkte, deine 51 Bewertungs- und Notizdatensätze erhalten. Weiterhin im normalen HD-Labor importierbar."
+logical_id = "df506890-1231-49f0-9987-8f2b6c2d2975"
+content_hash = "sha256:9c155ebdae8ccad404a3f216d1822f879c9ea500e016b2ecf6a3193591c8bff5"
+size = 108748
+mtime_ms = 1795987419869
+storage_uri = "gcs://replit-rams-assets-kira/rams/assets/repl:0f4be0bd-b80f-4792-8ae3-e367d9f86d93/df506890-1231-49f0-9987-8f2b6c2d2975/553593b1-f389-41a1-9755-78731c81871f"
+storage_version_token = "1795987461077238"
+content_type = "application/octet-stream"
