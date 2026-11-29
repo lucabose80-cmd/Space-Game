@@ -19,15 +19,11 @@ Vercel bleibt das Hosting. Lokale Saves und Firebase bleiben unverändert.
 ## Was vorliegt
 
 - Aktive Canvas-App: `artifacts/starlighter/`; nicht React-neu geschrieben.
-- Full-HD-Ladenstudie mit eigener Vorschau im echten Ladenrenderer:
-  `/?shoppreview`. Dort kann zwischen Originalfigur und neuer Vier-Pose-Studie
-  sowie dem vier-Frame-Laufzyklus umgeschaltet werden. Mit
-  `/?shoppreview&geometry=1` lassen sich Laufbereich, Hindernisse und
-  Interaktionsorte einblenden. Save-locked, ohne Laden
-  vorhandener Spielstände. Für einen festen 4K-Renderpuffer auf Desktop:
-  `/?shoppreview&resolution=4k`; die Weltkoordinaten bleiben gleich.
-  `/?shoppreview&walk=1` startet den Laufzyklus direkt.
-- `/?hdlab`: ausschließlich Originale gegen aktuelle Studien:
+- `/?hdlab` ist der einzige Testeinstieg. Alle Vergleiche und beweglichen
+  Maßstabsproben liegen in diesem Labor; es wird keine zusätzliche Vorschauseite
+  geöffnet. Der alte Link `/?shoppreview` bleibt nur als Alias bestehen und
+  leitet intern auf `/?hdlab&scene=shop-player&move=1` weiter.
+- `/?hdlab`: Originale gegen aktuelle Studien:
   Laden + Spieler, Dungeonkarte, Spielfigur, Gegner, Dungeon + Kampf,
   vier Blickrichtungen unter `/?hdlab&scene=hero-directions` und Full-HD/4K
   unter `/?hdlab&scene=shop-4k`, `/?hdlab&scene=dungeon-4k` sowie
@@ -47,9 +43,16 @@ Vercel bleibt das Hosting. Lokale Saves und Firebase bleiben unverändert.
   Geheimabgrund und Rift werden im Labor als dynamische Kompositionen gezeigt;
   Ausgangsverbindungen, sieben Kampf-Layouts und Bossarenen bleiben
   spielseitige Renderer-Logik und sind nicht als flache Karten ersetzt.
-  Zusätzlich liegt eine echte 4K-Ladenstudie als 3840×2160-WebP vor; sie kann
-  mit `/?shoppreview&background=4k&resolution=4k&geometry=1` gegen die
-  existierenden Laden-Laufwege geprüft werden.
+  Zusätzlich liegt eine echte 4K-Ladenstudie als 3840×2160-WebP vor; sie ist
+  unter `/?hdlab&scene=shop-4k` mit der Full-HD-Version vergleichbar.
+- Port-Solaris-/Raumhafenstudien sind ebenfalls ausschließlich im HD-Labor:
+  `port-solaris`, `market-terrace`, `spaceport`, `port-closed-buildings`,
+  `port-shop-tiers` sowie `spaceport-ships`. Drei Hintergrundstudien zeigen
+  Full HD; weitere Tafeln vergleichen geschlossene Ladenfronten, alle vier
+  Port-Shop-Typen (Schmiede, Medizin, Technik, Astro-Barter) auf Tier 2/3 und
+  die vier Schiffstypen mit Rampen zu/offen sowie alle sechs Hafenverkehrs-
+  Sprites. Bewegung auf den drei Hintergrundstudien ist nur ein visueller
+  Maßstabstest ohne Kollisionen.
 - Vier Astronaut-Posen (vorn, Rücken, Profil links/rechts) mit blickdichtem
   Visier und geschlossenen Handschuhen sowie vier-frame Laufzyklen. Die Profile
   sind nach Blickrichtung benannt; links wird aus dem geprüften rechten Profil
@@ -87,12 +90,13 @@ zwei Tests für transparente Vierer-Posen und fehlende Hauttöne im Visier.
 Die Verhüllung wurde auf allen vier Ansichten visuell geprüft.
 Die erneute Vollprüfung steht am Ende der aktuellen Arbeit.
 
-Als Nächstes die vier Posen am PC abnehmen und auf gleichbleibende Figur,
-vollständig verdecktes Gesicht und saubere Profile prüfen. Danach gezielt
-Rückmeldung zum PC-Redesign aufnehmen; keine ungefragten Features anfangen.
-Vor einer Integration ins Spiel:
-Raumgeometrie, Türen, Kollisionen, Interaktionspunkte, einheitliche Pixelgröße,
-Figurenmaßstab und Animationen prüfen. 4K-Leistung ist noch nicht abgenommen.
+Aktuelle Reihenfolge der beauftragten HD-Pakete: Task #8 Port Solaris und
+Raumhafen, Task #10 Objekte und Truhen, Task #11 Laden-/Kapitänsquartier-
+Tierbilder. Jedes Paket einzeln prüfen und auf `replit-agent` pushen. Keine
+neuen Produktionsgrafiken integrieren und nicht nach `main` pushen, solange der
+Nutzer es nicht beauftragt.
+Vor einer späteren Integration: Raumgeometrie, Türen, Kollisionen,
+Interaktionspunkte, einheitliche Pixelgröße und Figurenmaßstab prüfen.
 
 Der Projekt-Typecheck hatte bereits vor der aktuellen Anpassung 101 Fehler
 in `src/dungeon/bosses/leviathanArena.ts` (`never` bei Leviathan-Armen).
@@ -102,5 +106,5 @@ als erledigt markiert.
 Historische Dokumentation und Originalquellen bleiben unter
 `.migration-backup/` erhalten. Dortige Aussagen über frühere Labor-Tabs,
 feste Renderauflösung oder „noch nicht gepusht“ sind historisch, nicht
-der aktuelle Arbeitsstand. Ein Push auf `main` ist beauftragt; der tatsächlich
-beobachtete Vercel-Deploymentstatus muss separat geprüft werden.
+der aktuelle Arbeitsstand. Vercel bleibt Hosting; ein Branch-Push ist kein
+Nachweis für einen neuen Vercel-Deploy.

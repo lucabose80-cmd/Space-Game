@@ -1,0 +1,5 @@
+Create one 16:9 pixel-art visual study board showing four distinct Port Solaris storefront types in a clean four-column, two-row grid.
+
+References 1–2 are the forge, references 3–4 the medical shop, references 5–6 the technology shop, and references 7–8 Astro-Barter. Each pair shows the current Tier 1 and Tier 2 source design in that order. Make one clearly upgraded Tier 2 storefront at the top of each column and one clearly more advanced Tier 3 storefront at the bottom. Keep all eight study designs separate, similarly sized, and fully visible. Preserve each shop's identity; retain Astro-Barter's warm wood and awning, the forge's industrial tools, the medical shop's clean clinic cues, and the technology shop's teal holograms. Use shared station architecture, warm brass lighting, charcoal metal, and restrained teal accents.
+
+Use the crisp, high-detail grouped-pixel finish of the Full-HD quality reference. Show no characters, shop interiors, HUD, readable text, labels, watermark, frame, or photorealism. Use a quiet dark station-plaza backdrop so all storefront silhouettes read clearly. Output only the 16:9 study board.

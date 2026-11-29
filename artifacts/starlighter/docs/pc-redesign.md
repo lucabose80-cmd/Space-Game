@@ -394,6 +394,47 @@ Astronaut 112 Pixel hoch (= 28 logische Pixel bei Full HD), Gegner 108 Pixel:
 Keine Schatten/Animationen werden als angeblich fertiges Gameplay hinzugefügt.
 Die Kompositionen prüfen vor allem Detaildichte, Größenverhältnisse und Palette.
 
+### Port Solaris und Raumhafen · Full-HD-Studien
+
+Die bestehenden Hub-, Marktterrassen- und Hangarhintergründe sind jeweils
+960×540. Die neue Arbeit erzeugt referenzgebundene 2K-Quellen und bereitet sie
+zentriert auf 1920×1080-WebP vor. Sie bleibt eine HD-Laborstudie und ersetzt
+keine Produktionsgrafik.
+
+Reproduktion:
+
+```sh
+cd artifacts/starlighter
+python3 scripts/generate-port-solaris-studies.py
+python3 scripts/prepare-port-solaris-studies.py
+```
+
+Der Generator nutzt `GEMINI_API_KEY` aus Replit Secrets, speichert Rohbilder
+ignoriert in `generated-artifacts/port-solaris-fullhd/` und kann mit `--only`
+oder `--skip` einzelne Studien ausführen. Die 2K-Option im gemeinsam genutzten
+Referenzgenerator lässt bestehende echte 4K-Aufrufe unverändert.
+
+Erzeugte Vergleiche unter `?hdlab`:
+
+- Port Solaris, Marktterrasse und Raumhafen: jeweils Original gegen
+  1920×1080-Detailstudie.
+- Geschlossene Ladenfronten: gleicher Hub-Grundriss, nur der Geschäftsstatus
+  ändert sich.
+- Port-Shop-Tierstudie: Schmiede, Medizin, Technik und Astro-Barter jeweils
+  als Tier 2 und Tier 3. Die Vorher-Tafel zeigt die vorhandenen Tier-1/2-
+  Quell-Sprites vergrößert; die neuen Stufen sind Studien, keine Gameplay-
+  Freischaltungen.
+- Schiffsvergleich: vier angedockte Schiffstypen jeweils mit geschlossener und
+  offener Rampe sowie alle sechs Verkehrs-Schiffe. Die Vorher-Tafel verwendet
+  nur vergrößerte Original-Sprites.
+
+Die Spielerfigur kann auf den drei Hintergrundstudien im Labor als Maßstab
+bewegt werden (`?hdlab&scene=<id>&move=1`); das ist eine visuelle Vorschau ohne
+Kollisionen oder Änderungen am Spielstand. Die Shop- und Schiffs-Tafeln sind
+nicht bewegbar. Erst nach Sichtprüfung dürfen einzelne Studien als Grundlage
+für spätere Produktionsassets dienen. Türen, Laufwege, Text und Sprite-Maßstab
+müssen vor einer Integration weiterhin im echten Renderer geprüft werden.
+
 ## 4. Prüfung und ehrliche Grenzen
 
 ```sh
@@ -408,9 +449,9 @@ pnpm --filter @workspace/starlighter run build
 pnpm --filter @workspace/starlighter typecheck
 ```
 
-Zusätzlich visuell: Einzelmotiv und Raumkomposition ansehen, im HD-Labor
-Original/Studie vergleichen, Full-HD-Desktopdarstellung prüfen und alle
-zehn aktiven Vergleichsbilder auf erfolgreiche HTTP-Bildantwort prüfen.
+Zusätzlich visuell: Einzelmotive und Raumkompositionen ansehen, im HD-Labor
+Original/Studie vergleichen, die Full-HD-Desktopdarstellung prüfen und jede
+aktuell referenzierte Vergleichsgrafik auf erfolgreiche Bildantwort prüfen.
 
 Ergebnis der Visierkorrektur vor der Vier-Pose-Erweiterung: **2 Python-Tests
 und 4 Renderauflösungstests bestanden**, Produktionsbuild erfolgreich. Das

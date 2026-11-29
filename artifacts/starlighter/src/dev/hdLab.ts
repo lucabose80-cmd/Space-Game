@@ -41,6 +41,12 @@ const SCENES: LabScene[] = [
   { id: 'dungeon-s3', label: 'Dungeon S3', kind: 'bg', key: 'w', newTag: 'SEKTOR 3 · FULL HD', oldUrl: '/art/dungeon_bg_s3.png', newUrl: '/art/studies/dungeon-s3-fullhd.webp', oldInfo: '960×540 px · Original Sektor 3', newInfo: '1920×1080 px · Full-HD-Studie Sektor 3' },
   { id: 'dungeon-s4', label: 'Dungeon S4', kind: 'bg', key: 'e', newTag: 'SEKTOR 4 · FULL HD', oldUrl: '/art/dungeon_bg_s4.png', newUrl: '/art/studies/dungeon-s4-fullhd.webp', oldInfo: '960×540 px · Original Sektor 4', newInfo: '1920×1080 px · Full-HD-Studie Sektor 4' },
   { id: 'dungeon-spiral', label: 'Spiralraum', kind: 'bg', key: 'r', newTag: 'SPIRAL-STUDIE', oldUrl: '/art/dungeon_bg_spiral.png', newUrl: '/art/studies/dungeon-spiral-fullhd.webp', oldInfo: 'Archivierte Karte · derzeit nicht im Spiel geladen', newInfo: '1920×1080 px · optionale Full-HD-Studie' },
+  { id: 'port-solaris', label: 'Port Solaris', kind: 'bg', key: '', newTag: 'PORT SOLARIS · FULL HD', oldUrl: '/art/hub_bg.png', newUrl: '/art/studies/port-solaris-fullhd.webp', movementBackground: '/art/studies/port-solaris-fullhd.webp', oldInfo: '960×540 px · Original-Hub', newInfo: '1920×1080 px · Full-HD-Studie' },
+  { id: 'market-terrace', label: 'Marktterrasse', kind: 'bg', key: '', newTag: 'MARKTTERRASSE · FULL HD', oldUrl: '/art/market_terrace_bg.png', newUrl: '/art/studies/market-terrace-fullhd.webp', movementBackground: '/art/studies/market-terrace-fullhd.webp', oldInfo: '960×540 px · Original', newInfo: '1920×1080 px · Full-HD-Studie' },
+  { id: 'spaceport', label: 'Raumhafen', kind: 'bg', key: '', newTag: 'RAUMHAFEN · FULL HD', oldUrl: '/art/hangar_bg.png', newUrl: '/art/studies/spaceport-fullhd.webp', movementBackground: '/art/studies/spaceport-fullhd.webp', oldInfo: '960×540 px · Originalhangar', newInfo: '1920×1080 px · Full-HD-Studie' },
+  { id: 'port-closed-buildings', label: 'Geschlossene Gebäude', kind: 'bg', key: '', newTag: 'GESCHLOSSENE GEBÄUDE', oldUrl: '/art/hub_bg.png', newUrl: '/art/studies/port-closed-buildings-fullhd.webp', movementCapable: false, oldInfo: '960×540 px · geöffneter Hub', newInfo: '1920×1080 px · geschlossene Ladenfronten' },
+  { id: 'port-shop-tiers', label: 'Port-Shops Tier 2/3', kind: 'bg', key: '', newTag: '4 GESCHÄFTSTYPEN · TIER 2/3', oldUrl: '/art/studies/port-shop-tiers-original.webp', newUrl: '/art/studies/port-shop-tiers-fullhd.webp', movementCapable: false, oldInfo: 'Vier Shop-Typen · vorhandene Tier-1/2-Sprites', newInfo: '1920×1080 px · oben Tier 2, unten Tier 3 · Schmiede, Medizin, Technik, Astro-Barter' },
+  { id: 'spaceport-ships', label: 'Schiffe und Hafenverkehr', kind: 'bg', key: '', newTag: 'SCHIFFE · HAFENVERKEHR', oldUrl: '/art/studies/spaceport-ships-original.webp', newUrl: '/art/studies/spaceport-ships-fullhd.webp', movementCapable: false, oldInfo: 'Dockschiffe und Verkehrssprites · vergrößert', newInfo: '1920×1080 px · Schiffs-Studientafel' },
 ];
 const SPECIAL_ROOM_TYPES: { id: SpecialRoomKind; label: string }[] = [
   { id: 'spring', label: 'Heilquelle' },
@@ -338,7 +344,7 @@ export function startHdLab(): void {
         <div class="hl-brand"><h1>HD-LABOR · ORIGINAL / STUDIEN</h1><span>Alle Ansichten bleiben auf ?hdlab</span></div>
         <details class="hl-menu" data-menu="views" ${openMenus.has('views') ? 'open' : ''}>
           <summary>Ansichten · ${scene.label}</summary>
-          <div class="hl-panel-body"><div class="hl-grp" data-g="scene" aria-label="Ansichten">${SCENES.map((s) => `<button type="button" data-scene="${s.id}" class="${s.id === scene.id ? 'on' : ''}" title="Taste ${s.key}" aria-pressed="${s.id === scene.id}">${s.label}</button>`).join('')}</div></div>
+          <div class="hl-panel-body"><div class="hl-grp" data-g="scene" aria-label="Ansichten">${SCENES.map((s) => `<button type="button" data-scene="${s.id}" class="${s.id === scene.id ? 'on' : ''}" title="${s.key ? `Taste ${s.key}` : 'Ansicht auswählen'}" aria-pressed="${s.id === scene.id}">${s.label}</button>`).join('')}</div></div>
         </details>
         <details class="hl-menu" data-menu="rooms" ${openMenus.has('rooms') ? 'open' : ''}>
           <summary>Räume und Sonderzustände</summary>

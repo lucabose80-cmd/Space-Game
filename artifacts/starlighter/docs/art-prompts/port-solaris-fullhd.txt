@@ -1,0 +1,7 @@
+Create a 16:9 Full-HD pixel-art background study for the existing Port Solaris hub.
+
+Reference 1 is authoritative for composition and gameplay layout. Preserve its exact camera angle, 16:9 framing, station walls, open floor routes, shop and service positions, central compass, bottom exit, plants, lamps, counter footprints, and skylight. Do not move, add, remove, rotate, or resize these elements. The clear central route must remain unobstructed.
+
+Reference 2 sets the target quality: crisp, high-detail pixel art with grouped pixels, strong material texture, warm wood and brass, charcoal station metal, teal holograms, and controlled golden lighting. Add finer surface detail at native resolution, not blur or a simple enlargement.
+
+Keep the existing space-station identity and readable Astro-Barter sign. Add no characters, HUD, new buildings, extra objects, watermark, frame, or photorealism. Do not invent readable text. Output only the background, wide 16:9, with scene geometry aligned to the first reference.
