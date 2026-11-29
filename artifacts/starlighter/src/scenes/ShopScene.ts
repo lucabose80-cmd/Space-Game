@@ -146,6 +146,8 @@ export class ShopScene {
   public playerY = 194;
   private facing: Direction = 'down';
   private walkAnim = 0;
+  /** Used only by the isolated art preview to cycle frames while standing still. */
+  public previewWalkAnimation = false;
   private dashTimer = 0;
   private dashCooldown = 0;
   private dashVx = 0;
@@ -2321,9 +2323,10 @@ export class ShopScene {
   private renderPlayer(ctx: CanvasRenderingContext2D): void {
     const art = getHDArt();
     const atlas = getAtlas();
-    const walking = this.walkAnim > 0;
-    const bob = walking ? Math.abs(Math.sin(this.walkAnim)) * 2.2 : Math.sin(this.time * 3) * 0.4;
-    const tilt = walking ? Math.sin(this.walkAnim) * 0.05 : 0;
+    const walking = this.walkAnim > 0 || this.previewWalkAnimation;
+    const animationPhase = this.previewWalkAnimation ? this.time * 11 : this.walkAnim;
+    const bob = walking ? Math.abs(Math.sin(animationPhase)) * 2.2 : Math.sin(this.time * 3) * 0.4;
+    const tilt = walking ? Math.sin(animationPhase) * 0.05 : 0;
 
     drawPixelShadow(ctx, this.playerX, this.playerY + 11, 8, 3.2, 0.5);
 
@@ -2335,12 +2338,17 @@ export class ShopScene {
           : this.facing === 'left'
             ? art.heroLeft
             : art.heroDown;
+    const walkFrames = art.heroWalkFrames?.[this.facing];
+    const animatedHero =
+      walking && walkFrames?.length
+        ? walkFrames[Math.floor(animationPhase / 1.7) % walkFrames.length]
+        : hdSpr;
 
-    if (hdSpr) {
+    if (animatedHero) {
       ctx.save();
       ctx.translate(this.playerX, this.playerY + 10 - bob);
       ctx.rotate(tilt);
-      ctx.drawImage(hdSpr, -12, -26, 24, 28);
+      ctx.drawImage(animatedHero, -12, -26, 24, 28);
       ctx.restore();
     } else {
       const frame = Math.floor(this.walkAnim) % 2;

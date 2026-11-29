@@ -2,7 +2,7 @@ import { HUB_TIER_SPRITES } from '../data/hubBuildings';
 import { RIGS, rigImageNames } from '../data/rigs';
 import type { RigImages } from '../engine/rig';
 import { ITEMS } from '../data/items';
-import type { CompanionId, WeaponId } from '../types';
+import type { CompanionId, Direction, WeaponId } from '../types';
 import { flipCanvasHorizontal, makeFlashSilhouette } from './pixelArt';
 
 export interface HDArtAssets {
@@ -27,6 +27,8 @@ export interface HDArtAssets {
   heroUp: HTMLCanvasElement | null;
   heroRight: HTMLCanvasElement | null;
   heroLeft: HTMLCanvasElement | null;
+  /** Optional preview walk cycle; null keeps all existing production rendering unchanged. */
+  heroWalkFrames: Record<Direction, HTMLCanvasElement[]> | null;
   heroFlash: HTMLCanvasElement | null;
 
   customers: HTMLCanvasElement[];
@@ -289,6 +291,7 @@ const art: HDArtAssets = {
   heroUp: null,
   heroRight: null,
   heroLeft: null,
+  heroWalkFrames: null,
   heroFlash: null,
   customers: [],
   custThief: null,

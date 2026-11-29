@@ -33,9 +33,11 @@ Die separate 1920×1080-Ladenstudie wurde deshalb als eigenes Asset erstellt.
 `/?shoppreview` zeigt diese im echten Ladenrenderer mit save-locked Zustand,
 ohne vorhandene Spielstände, Login oder Cloud-Synchronisierung zu laden.
 Originalfigur und neue Vier-Pose-Studie lassen sich dort unabhängig vom
-Hintergrund umschalten. Die neue Figur nutzt pro Richtung ein Einzelbild,
-noch keine Laufanimation; ihre Aktionshinweise werden ausgeblendet, damit
-der Sprite nicht überdeckt wird. Das wirkt ausschließlich in dieser Vorschau.
+Hintergrund umschalten. Der optionale Laufzyklus schaltet beim Bewegen vier
+Frames je Richtung um. Er wirkt ausschließlich in dieser save-locked Vorschau;
+Produktionsgrafiken und normale Spielanimationen bleiben unberührt.
+Mit `/?shoppreview&walk=1` startet der Zyklus direkt, um die Bewegung ohne
+vorherigen Tastendruck zu begutachten.
 Mit `/?shoppreview&geometry=1` oder der Schaltfläche „Geometrie“ lassen sich
 zusätzlich die exakten Laufgrenzen, Hindernisse und Interaktionsorte aus
 `ShopScene` direkt auf der Hintergrundstudie einblenden.
@@ -112,6 +114,7 @@ Alle folgenden Pfade sind relativ zu `artifacts/starlighter/`:
 | `public/art/studies/hero-detail.png` | verhüllter Astronaut, transparenter 512×512-Canvas |
 | `public/art/studies/enemy-detail.png` | Drohnenstudie, transparenter 512×512-Canvas |
 | `public/art/studies/hero-direction-{down,up,left,right}.png` | vier Einzelposen, je transparenter 512×512-Canvas |
+| `public/art/studies/hero-walk-{down,up,left,right}-{0..3}.png` | vier Laufbilder je Richtung, gemeinsamer Fußpunkt |
 | `public/art/studies/shop-player-{original,study}.webp` | Ladenvergleich mit Figur, 1920×1080 |
 | `public/art/studies/dungeon-encounter-{original,study}.webp` | Dungeonvergleich mit Figur und Gegner, 1920×1080 |
 | `public/art/studies/hero-directions-{original,study}.webp` | Vierer-Posenvergleich, 1920×1080 |
@@ -119,8 +122,11 @@ Alle folgenden Pfade sind relativ zu `artifacts/starlighter/`:
 | `scripts/create-hd-lab-compositions.py` | erzeugt die vier statischen Raumkompositionen |
 | `scripts/prepare-hd-lab-studies.py` | reproduzierbare Aufbereitung neuer Generator-Rohbilder |
 | `scripts/prepare-hero-directions.py` | teilt den 2×2-Generierungsbogen in vier freigestellte Posen |
+| `scripts/generate-hero-walk-strips.py` | erstellt Referenzstreifen mit `GEMINI_API_KEY` aus Replit Secrets |
+| `scripts/prepare-hero-walk-strips.py` | entfernt Weiß, richtet den Fußpunkt aus und spiegelt das Seitenprofil |
 | `scripts/test-sealed-astronaut.py` | Regressionstests der Visierkorrektur |
 | `scripts/test-hero-directions.py` | Abmessungen, Alphakanal und Hauttöne in den Helmbereichen prüfen |
+| `scripts/test-hero-walk-cycles.py` | prüft 16 Frames, Transparenz, Fußlinie, Profilspiegelung und Hauttöne |
 
 Ursprüngliche Bilder bleiben unter `public/art/shop_bg.png`,
 `public/art/dungeon_bg.png` und `public/art/sprites/` unangetastet.
@@ -174,12 +180,30 @@ python3 artifacts/starlighter/scripts/create-hd-lab-compositions.py
 python3 artifacts/starlighter/scripts/test-hero-directions.py
 ```
 
-Rasterreihenfolge im Rohbogen: oben links **vorn**, oben rechts **Rücken**,
-unten links **links**, unten rechts **rechts**. Alle vier Einzelposen vor
-der Verwendung visuell auf vollständige Verhüllung, Handschuhe, Füße und
-Richtung prüfen. Der Prompt ist strikte Vorgabe, keine Garantie des Modells.
-Die 4 Pose-Studien bleiben separat; das Spiel verwendet weiterhin die
-Original-Sprites und die neue Figur ist noch nicht animiert.
+Rasterreihenfolge im Rohbogen: oben links **vorn**, oben rechts **Rücken**.
+Das Bildmodell hat die unteren Profilzellen vertauscht zurückgegeben; das
+Aufbereitungsskript benennt sie deshalb nach der sichtbaren Blickrichtung um.
+Alle vier Posen vor der Verwendung visuell auf Verhüllung, Handschuhe, Füße
+und Richtung prüfen.
+
+Der Laufzyklus wurde mit vier Referenzposen in vier horizontalen 4:1-Streifen
+erzeugt. Bei den Profilen lieferte das Modell trotz gegensätzlicher Prompts
+zweimal dieselbe Blickrichtung; deshalb wird **ein** geprüftes Seitenprofil
+horizontal gespiegelt. `test-hero-walk-cycles.py` hält die Zuordnung und den
+gemeinsamen Fußpunkt fest. Wiederherstellen lässt sich die Studie ab
+Repository-Wurzel:
+
+```sh
+python3 artifacts/starlighter/scripts/generate-hero-walk-strips.py \
+  --directions down up right
+python3 artifacts/starlighter/scripts/prepare-hero-walk-strips.py
+python3 artifacts/starlighter/scripts/test-hero-walk-cycles.py
+```
+
+Rohstreifen bleiben unter `generated-artifacts/hero-walk/` und werden nicht
+eingecheckt. Der vierbildige Zyklus ist ausschließlich in `/?shoppreview`
+aktivierbar und bleibt eine save-locked Grafikprüfung. Die Produktionsfiguren
+und normale Spielanimationen verwenden weiterhin die bisherigen Assets.
 
 ### Bildaufbereitung und Raumkomposition
 
@@ -219,6 +243,7 @@ Die Kompositionen prüfen vor allem Detaildichte, Größenverhältnisse und Pale
 ```sh
 python3 artifacts/starlighter/scripts/test-sealed-astronaut.py
 python3 artifacts/starlighter/scripts/test-hero-directions.py
+python3 artifacts/starlighter/scripts/test-hero-walk-cycles.py
 pnpm --filter @workspace/starlighter test
 pnpm --filter @workspace/starlighter run build
 pnpm --filter @workspace/starlighter typecheck

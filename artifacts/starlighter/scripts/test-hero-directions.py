@@ -9,8 +9,8 @@ STUDIES = Path(__file__).resolve().parents[1] / "public/art/studies"
 DIRECTIONS = {
     "down": (190, 36, 322, 188),
     "up": (185, 32, 324, 183),
-    "left": (235, 42, 344, 189),
-    "right": (166, 42, 276, 189),
+    "left": (166, 42, 276, 189),
+    "right": (235, 42, 344, 189),
 }
 
 

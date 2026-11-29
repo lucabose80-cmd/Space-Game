@@ -21,19 +21,23 @@ Vercel bleibt das Hosting. Lokale Saves und Firebase bleiben unverändert.
 - Aktive Canvas-App: `artifacts/starlighter/`; nicht React-neu geschrieben.
 - Full-HD-Ladenstudie mit eigener Vorschau im echten Ladenrenderer:
   `/?shoppreview`. Dort kann zwischen Originalfigur und neuer Vier-Pose-Studie
-  umgeschaltet werden. Mit `/?shoppreview&geometry=1` lassen sich Laufbereich,
-  Hindernisse und Interaktionsorte einblenden. Save-locked, ohne Laden
+  sowie dem vier-Frame-Laufzyklus umgeschaltet werden. Mit
+  `/?shoppreview&geometry=1` lassen sich Laufbereich, Hindernisse und
+  Interaktionsorte einblenden. Save-locked, ohne Laden
   vorhandener Spielstände. Für einen festen 4K-Renderpuffer auf Desktop:
   `/?shoppreview&resolution=4k`; die Weltkoordinaten bleiben gleich.
+  `/?shoppreview&walk=1` startet den Laufzyklus direkt.
 - `/?hdlab`: ausschließlich Originale gegen aktuelle Studien:
   Laden + Spieler, Dungeonkarte, Spielfigur, Gegner, Dungeon + Kampf,
   vier Blickrichtungen unter `/?hdlab&scene=hero-directions`.
 - Full-HD-Raumgrafiken 1920×1080; transparente Figurenstudien auf 512×512.
 - Vier Astronaut-Posen (vorn, Rücken, Profil links/rechts) mit blickdichtem
-  Visier und geschlossenen Handschuhen. Laden- und Dungeon-Kompositionen
-  wurden mit der Frontpose erstellt.
-- Produktionsfiguren und Produktionsraumgrafiken wurden nicht ersetzt.
-  Die Studie ist noch kein animierter, spielbarer Grafikumbau.
+  Visier und geschlossenen Handschuhen sowie vier-frame Laufzyklen. Die Profile
+  sind nach Blickrichtung benannt; links wird aus dem geprüften rechten Profil
+  gespiegelt.
+- Der Laufzyklus ist nur in der save-locked Laden-Vorschau aktivierbar.
+  Produktionsfiguren und Produktionsraumgrafiken wurden nicht ersetzt.
+  Das ist noch kein spielbarer Grafikumbau.
 
 ## Vollständiger Arbeitsablauf und Fortsetzung
 
