@@ -6,10 +6,12 @@
 import { preloadHDArt } from '../assets/artLoader';
 import { ARENAS } from '../data/arenas';
 import { ARENA_WALL, renderArenaFloor } from '../dungeon/arenaFloor';
+import { drawDungeonDoorState } from '../dungeon/doorStateRenderer';
+import { HUB_BUILDINGS, HUB_TIER_PATCHES } from '../data/hubBuildings';
 import inventoryData from './hdAssetInventory.json';
-import { mountHdReview } from './hdReview';
+import { canonicalReviewId, deduplicateReviewEntries, mountHdReview } from './hdReview';
 import { CUTSCENE_CATALOG, type ReplayableCutsceneId } from '../scenes/StoryPanelCutscene';
-import { ROOM_LEFT, ROOM_TOP, type DungeonRoom } from '../world/dungeonGen';
+import { DEFAULT_ROOM_BOUNDS, ROOM_LEFT, ROOM_TOP, type DungeonRoom } from '../world/dungeonGen';
 import type { UpgradeCutsceneConfig } from '../scenes/UpgradeCutsceneOverlay';
 import type { SectorId } from '../types';
 
@@ -59,6 +61,26 @@ interface LabScene {
   inventoryCategory?: string;
   status?: 'study' | 'missing' | 'procedural';
   runtimeUsage?: string;
+  contextOnly?: boolean;
+  contextOverlay?: {
+    sourceUrl: string;
+    studyUrl: string;
+    rect: { x: number; y: number; w: number; h: number };
+  };
+}
+
+const labImageCache = new Map<string, Promise<HTMLImageElement>>();
+function loadLabImage(src: string): Promise<HTMLImageElement> {
+  const cached = labImageCache.get(src);
+  if (cached) return cached;
+  const loading = new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error(`Bild konnte nicht geladen werden: ${src}`));
+    image.src = src;
+  });
+  labImageCache.set(src, loading);
+  return loading;
 }
 
 const SCENES: LabScene[] = [
@@ -87,6 +109,22 @@ const SCENES: LabScene[] = [
   { id: 'captains-quarters-tier2', label: 'Kapitänsquartier Tier 2', kind: 'bg', key: '', newTag: 'KAPITÄNSQUARTIER · TIER 2 · FULL HD', oldUrl: '/art/backroom_bg.png', newUrl: '/art/studies/captains-quarters-tier2-fullhd.webp', movementCapable: true, oldInfo: '960×540 px · quartersTier=1 · sichtbare Stufe 2', newInfo: '1920×1080 px · Bewegungsprobe ohne Interaktionen' },
   { id: 'captains-quarters-tier3', label: 'Kapitänsquartier Tier 3', kind: 'bg', key: '', newTag: 'KAPITÄNSQUARTIER · TIER 3 · FULL HD', oldUrl: '/art/backroom_bg_t3.png', newUrl: '/art/studies/captains-quarters-tier3-fullhd.webp', movementCapable: true, oldInfo: '960×540 px · quartersTier≥2 · sichtbare Stufe 3', newInfo: '1920×1080 px · Bewegungsprobe ohne Interaktionen' },
   { id: 'loading-screen', label: 'Ladebildschirm', kind: 'bg', key: '', newTag: 'LADESCREEN · FULL HD', oldUrl: '/art/sprites/title_bg.png', newUrl: '/art/studies/loading-screen-fullhd.webp', movementCapable: false, oldInfo: '960×540 px · aktueller Startbildschirm-Hintergrund, kein separates Ladebild', newInfo: '1920×1080 px · Ladebildstudie mit dunkler Textfläche' },
+];
+const DUNGEON_DOOR_SCENES: LabScene[] = [
+  { id: 'dungeon-doors-s1', label: 'Türzustände S1', kind: 'bg', key: '', newTag: 'ECHTER SPIELRENDERER · KEIN ÖFFNUNGSÜBERGANG', oldUrl: '/art/dungeon_bg.png', newUrl: '/art/studies/dungeon-fullhd.webp', oldInfo: 'Original + echte gesperrte Tür-Overlays', newInfo: 'Full-HD + echte offene Tür-Overlays; derzeit Pulslicht, kein Öffnungsfilm', contextOnly: true },
+  ...[2, 3, 4].map((sector) => ({
+    id: `dungeon-doors-s${sector}`,
+    label: `Türzustände S${sector}`,
+    kind: 'bg' as const,
+    key: '',
+    newTag: 'ECHTER SPIELRENDERER · KEIN ÖFFNUNGSÜBERGANG',
+    oldUrl: `/art/dungeon_bg_s${sector}.png`,
+    newUrl: `/art/studies/dungeon-s${sector}-fullhd.webp`,
+    oldInfo: `Original S${sector} + echte gesperrte Tür-Overlays`,
+    newInfo: `Full-HD S${sector} + echte offene Tür-Overlays; derzeit Pulslicht, kein Öffnungsfilm`,
+    contextOnly: true,
+  })),
+  { id: 'dungeon-doors-spiral', label: 'Türzustände Spiralraum', kind: 'bg', key: '', newTag: 'ECHTER SPIELRENDERER · KEIN ÖFFNUNGSÜBERGANG', oldUrl: '/art/dungeon_bg_spiral.png', newUrl: '/art/studies/dungeon-spiral-fullhd.webp', oldInfo: 'Original Spiralraum + echte gesperrte Tür-Overlays', newInfo: 'Full-HD Spiralraum + echte offene Tür-Overlays; derzeit Pulslicht, kein Öffnungsfilm', contextOnly: true },
 ];
 const SPECIAL_ROOM_TYPES: { id: SpecialRoomKind; label: string }[] = [
   { id: 'spring', label: 'Heilquelle' },
@@ -164,7 +202,116 @@ const INVENTORY_SCENES: LabScene[] = INVENTORY.map((entry) => {
       movementCapable: false,
     } satisfies LabScene;
   });
-const ALL_SCENES = [...SCENES, ...SPECIAL_SCENES, ...INVENTORY_SCENES];
+const HUB_CONTEXT_SCENES: LabScene[] = [
+  ...HUB_BUILDINGS.map((building) => ({
+    id: `context-${building.sprite}`,
+    label: `Port Solaris · ${building.name} im Gebäude`,
+    kind: 'bg' as const,
+    key: '',
+    oldUrl: '/art/hub_bg.png',
+    newUrl: '/art/studies/port-solaris-fullhd.webp',
+    oldInfo: `Original-Port + echtes Platzierungsrechteck ${building.rect.w}×${building.rect.h}`,
+    newInfo: `Full-HD-Port + Remaster im gleichen Gameplay-Rechteck`,
+    newTag: 'IN-SPIEL-PLATZIERUNG · GEBÄUDE',
+    contextOnly: true,
+    contextOverlay: {
+      sourceUrl: `/art/sprites/${building.sprite}.png`,
+      studyUrl: INVENTORY.find((entry) => entry.source === `/art/sprites/${building.sprite}.png`)?.remaster
+        ?? `/art/sprites/${building.sprite}.png`,
+      rect: building.rect,
+    },
+  })),
+  ...HUB_TIER_PATCHES.flatMap((building) => building.patches.map((patch, index) => ({
+    id: `context-${patch.sprite}`,
+    label: `Port Solaris · ${building.id} Tier ${index + 2} im Gebäude`,
+    kind: 'bg' as const,
+    key: '',
+    oldUrl: '/art/hub_bg.png',
+    newUrl: '/art/studies/port-solaris-fullhd.webp',
+    oldInfo: `Original-Port + echtes Gameplay-Rechteck`,
+    newInfo: `Full-HD-Port + Remaster im gleichen Gameplay-Rechteck`,
+    newTag: 'IN-SPIEL-PLATZIERUNG · TIER',
+    contextOnly: true,
+    contextOverlay: {
+      sourceUrl: `/art/sprites/${patch.sprite}.png`,
+      studyUrl: INVENTORY.find((entry) => entry.source === `/art/sprites/${patch.sprite}.png`)?.remaster
+        ?? `/art/sprites/${patch.sprite}.png`,
+      rect: patch.rect,
+    },
+  })))),
+];
+const ALL_SCENES = [...SCENES, ...DUNGEON_DOOR_SCENES, ...SPECIAL_SCENES, ...INVENTORY_SCENES, ...HUB_CONTEXT_SCENES];
+const VISIBLE_SCENES = ALL_SCENES.filter((scene) => !scene.contextOnly);
+
+function reviewContext(scene: LabScene): { contextScene?: string; contextNote?: string } {
+  const item = INVENTORY.find((entry) => scene.id === `inventory-${entry.id}`);
+  const source = item?.source ?? scene.oldUrl;
+  const category = item?.category ?? scene.inventoryCategory;
+  if (/\/art\/dungeon_bg(?:_s([234])|_spiral)?\.png$/i.test(source)) {
+    const match = source.match(/dungeon_bg_s([234])/i);
+    const doorScene = source.includes('_spiral') ? 'dungeon-doors-spiral' : `dungeon-doors-s${match?.[1] ?? '1'}`;
+    return {
+      contextScene: doorScene,
+      contextNote: 'Im Dungeon-Türkontext ansehen. Die Karte zeigt bauliche Öffnungen; der Spielrenderer zeichnet gesperrte/offene Zustände darüber. Aktuell gibt es ein Pulslicht, aber noch keinen Öffnungsübergang.',
+    };
+  }
+  if (scene.id.startsWith('dungeon-') && /4k|encounter|spiral|map|s[234]/.test(scene.id)) {
+    const sector = scene.id.includes('s4') ? 's4' : scene.id.includes('s3') ? 's3' : scene.id.includes('s2') ? 's2' : 's1';
+    return {
+      contextScene: scene.id.includes('spiral') ? 'dungeon-doors-spiral' : `dungeon-doors-${sector}`,
+      contextNote: 'Hintergrundfreigabe und Tür-Gameplay sind getrennte Prüfungen. Das Kontextbild nutzt die echten Sperr-/Offen-Overlays des Spiels; eine Öffnungsanimation ist im Renderer noch nicht vorhanden.',
+    };
+  }
+  if (item && /\/art\/sprites\/hub_(lock|tier)_/.test(source)) {
+    const contextScene = `context-${source.split('/').pop()!.replace(/\.png$/i, '')}`;
+    return {
+      contextScene,
+      contextNote: 'Kontextansicht zeichnet dieses konkrete Original/Remaster über dem Port-Hintergrund an genau demselben Rechteck wie im Hub-Gameplay. Das ist weiterhin eine Labor-Komposition, keine Gameplay-Freigabe.',
+    };
+  }
+  if (category === 'Intro und Story') {
+    return {
+      contextNote: 'Einzelmotiv ist keine Cutscene-Abnahme. Über „Cutscene-Menü öffnen“ die passende Intro-, Rettungs-, Upgrade- oder Sektansicht im echten Szenenrenderer abspielen; bis dahin ungeprüft lassen.',
+    };
+  }
+  if (category === 'Spieler, Crew und NPCs') {
+    if (/hero[-_](down|up|right|left)|hero_down|hero_up|hero_right|hero_left/i.test(source)) {
+      return {
+        contextScene: 'shop-player',
+        contextNote: 'Einzelpose nicht als Maßstab-Abnahme werten. Zusätzlich im Laden ansehen; Bewegung/Animation ist ein separater Prüfpunkt.',
+      };
+    }
+    return {
+      contextNote: 'Einzelmodell nicht als freigegeben werten. Passendes Story-/Befreiungsereignis im Cutscene-Menü abspielen; unbewertet lassen, bis Silhouette, Maßstab und Einbettung stimmen.',
+    };
+  }
+  if (item && /pedestal|chest|crate/i.test(source)) {
+    return {
+      contextScene: 'object-studies',
+      contextNote: 'Die Objektübersicht hilft beim Detailvergleich, ist aber keine In-Game-Platzierung. Perspektive und Ausrichtung bleiben offen, bis das Objekt in seinem echten Renderer geprüft ist.',
+    };
+  }
+  if (item && /arena_leviathan_(wall|vault)/i.test(source)) {
+    return {
+      contextScene: 'special-boss-vault-s1',
+      contextNote: 'Einzelteil nur zusammen mit Reaktorhalle/Schatzkammer ansehen; Bosskörper und Effekte sind weiterhin zurückgestellt.',
+    };
+  }
+  return {};
+}
+
+const REVIEW_SOURCE_ENTRIES = VISIBLE_SCENES.filter((scene) => scene.id !== 'drone').map((scene) => ({
+  id: scene.id,
+  label: scene.label,
+  category: scene.inventoryCategory ?? (scene.contextOnly ? 'Kontextansichten' : 'Zusätzliche Vergleichsansichten'),
+  original: scene.oldUrl,
+  study: scene.newUrl,
+  ...reviewContext(scene),
+}));
+const REVIEW_ENTRIES = deduplicateReviewEntries(REVIEW_SOURCE_ENTRIES);
+const REVIEW_ID_BY_ALIAS = new Map(
+  REVIEW_ENTRIES.flatMap((entry) => [entry.id, ...(entry.aliases ?? [])].map((id) => [id, entry.id] as const)),
+);
 type Mode = 'old' | 'new' | 'split' | 'blink';
 type Zoom = number | 'native';
 
@@ -261,6 +408,7 @@ export function startHdLab(host: HdLabHost = {}): void {
   let scene = ALL_SCENES.find((candidate) => candidate.id === requestedScene)
     ?? SCENES.find((candidate) => candidate.id === 'dungeon-encounter')
     ?? SCENES[0];
+  let reviewFocusId = canonicalReviewId(REVIEW_ENTRIES, query.get('reviewItem') ?? scene.id);
   let mode: Mode = 'new';
   let zoom: Zoom = requestedZoom === 'native'
     ? 'native'
@@ -368,6 +516,83 @@ export function startHdLab(host: HdLabHost = {}): void {
     }
   };
 
+  const composeHubContext = async (
+    backgroundUrl: string, overlayUrl: string,
+    rect: { x: number; y: number; w: number; h: number },
+    width: number, height: number,
+  ): Promise<string> => {
+    const [background, overlay] = await Promise.all([
+      loadLabImage(backgroundUrl), loadLabImage(overlayUrl),
+    ]);
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas-Kontext für Port-Kontextvorschau fehlt.');
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(background, 0, 0, width, height);
+    ctx.save();
+    ctx.scale(width / 480, height / 270);
+    // Match HubScene.renderLockPatches: draw every overlay at its actual gameplay rectangle.
+    ctx.drawImage(overlay, rect.x / 2, rect.y / 2, rect.w / 2, rect.h / 2);
+    ctx.restore();
+    return canvas.toDataURL('image/webp', 0.92);
+  };
+
+  const composeDoorContext = async (
+    scene: LabScene, imageUrl: string, width: number, height: number, locked: boolean,
+  ): Promise<string> => {
+    const image = await loadLabImage(imageUrl);
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas-Kontext für Dungeon-Türvorschau fehlt.');
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(image, 0, 0, width, height);
+    ctx.save();
+    ctx.scale(width / 480, height / 270);
+    drawDungeonDoorState(
+      ctx, DEFAULT_ROOM_BOUNDS,
+      { north: true, south: true, west: true, east: true },
+      locked, 0.15,
+    );
+    ctx.restore();
+    return canvas.toDataURL('image/webp', 0.92);
+  };
+
+  const populateContextPreviews = async (): Promise<void> => {
+    try {
+      const previews = await Promise.all(HUB_CONTEXT_SCENES.map(async (scene) => {
+        const overlay = scene.contextOverlay;
+        if (!overlay) throw new Error(`Overlay-Daten fehlen für ${scene.id}`);
+        const [oldUrl, newUrl] = await Promise.all([
+          composeHubContext(scene.oldUrl, overlay.sourceUrl, overlay.rect, 960, 540),
+          composeHubContext(scene.newUrl, overlay.studyUrl, overlay.rect, 1920, 1080),
+        ]);
+        return { scene, oldUrl, newUrl };
+      }));
+      for (const preview of previews) {
+        preview.scene.oldUrl = preview.oldUrl;
+        preview.scene.newUrl = preview.newUrl;
+      }
+      const doorPreviews = await Promise.all(DUNGEON_DOOR_SCENES.map(async (scene) => {
+        const [oldUrl, newUrl] = await Promise.all([
+          composeDoorContext(scene, scene.oldUrl, 960, 540, true),
+          composeDoorContext(scene, scene.newUrl, 1920, 1080, false),
+        ]);
+        return { scene, oldUrl, newUrl };
+      }));
+      for (const preview of doorPreviews) {
+        preview.scene.oldUrl = preview.oldUrl;
+        preview.scene.newUrl = preview.newUrl;
+      }
+      if (root.isConnected) render();
+    } catch (error) {
+      console.error('HD-Labor: Kontextvorschau konnte nicht erstellt werden.', error);
+    }
+  };
+
   const directionFromKey: Record<string, PlayerDirection> = {
     arrowup: 'up', w: 'up',
     arrowdown: 'down', s: 'down',
@@ -449,11 +674,18 @@ export function startHdLab(host: HdLabHost = {}): void {
         <summary>Asset-Inventar · ${INVENTORY.length} Produktionsquellen</summary>
         <div class="hl-panel-body" style="width:100%">
           <input class="hl-catalog-search" type="search" data-inventory-search placeholder="Assets suchen …" aria-label="Asset-Inventar durchsuchen">
-          <span class="hl-move-note">${INVENTORY.filter((entry) => entry.status === 'study').length} statische Remaster · ${INVENTORY.filter((entry) => entry.status === 'procedural').length} prozedurale Vorschauen · ${INVENTORY.filter((entry) => entry.status === 'missing').length} offene Quellen</span>
+          <span class="hl-move-note">${INVENTORY.filter((entry) => entry.status === 'study').length} statische Remaster · ${INVENTORY.filter((entry) => entry.status === 'procedural').length} prozedurale Vorschauen · gleiche Bildpaare nur einmal abnehmen</span>
           <div class="hl-catalog">${inventoryCategories.map((category) => {
             const entries = INVENTORY.filter((entry) => entry.category === category);
             return `<details><summary>${escapeHtml(category)} · ${entries.length}</summary><div class="hl-catalog-list">${entries.map((entry) =>
-              `<button type="button" class="${entry.status === 'missing' ? 'missing' : ''}${scene.id === `inventory-${entry.id}` ? ' on' : ''}" data-inventory-id="${escapeHtml(entry.id)}" title="${escapeHtml(entry.labEntry)} · ${escapeHtml(entry.sourceSize)}">${escapeHtml(entry.label)}${entry.status === 'missing' ? ' · offen' : entry.status === 'procedural' ? ' · Vorschau' : ''}</button>`,
+              (() => {
+                const entryScene = INVENTORY_SCENES.find((candidate) => candidate.id === `inventory-${entry.id}`);
+                const canonicalId = REVIEW_ID_BY_ALIAS.get(`inventory-${entry.id}`) ?? `inventory-${entry.id}`;
+                const canonical = REVIEW_ENTRIES.find((candidate) => candidate.id === canonicalId);
+                const canonicalScene = ALL_SCENES.find((candidate) => candidate.id === canonicalId);
+                const duplicate = canonicalId !== `inventory-${entry.id}`;
+                return `<button type="button" class="${entry.status === 'missing' ? 'missing' : ''}${scene.id === canonicalId ? ' on' : ''}" data-inventory-id="${escapeHtml(entry.id)}" title="${escapeHtml(entry.labEntry)} · ${escapeHtml(entry.sourceSize)}${duplicate ? ` · gleiche Abnahme wie ${canonical?.label ?? canonicalId}` : ''}">${escapeHtml(entry.label)}${entry.status === 'missing' ? ' · offen' : entry.status === 'procedural' ? ' · Vorschau' : duplicate ? ` · gleiche Ansicht: ${escapeHtml(canonicalScene?.label ?? canonical?.label ?? '')}` : ''}</button>`;
+              })(),
             ).join('')}</div></details>`;
           }).join('')}
           <details><summary>Gegner und Bosse · ausdrücklich zurückgestellt · ${inventoryData.deferred.length}</summary>
@@ -701,15 +933,20 @@ export function startHdLab(host: HdLabHost = {}): void {
       render();
     }));
     const reviewPanel = root.querySelector<HTMLElement>('[data-review-panel]')!;
-    mountHdReview(reviewPanel, ALL_SCENES.filter((item) => item.id !== 'drone').map((item) => ({
-      id: item.id, label: item.label, category: item.inventoryCategory ?? 'Zusätzliche Vergleichsansichten',
-      original: item.oldUrl, study: item.newUrl,
-    })), scene.id, (id) => {
+    mountHdReview(reviewPanel, REVIEW_SOURCE_ENTRIES, reviewFocusId, (id, focusId) => {
+      if (focusId) reviewFocusId = REVIEW_ID_BY_ALIAS.get(focusId) ?? focusId;
       const selected = ALL_SCENES.find((item) => item.id === id);
       if (!selected) return;
+      if (!selected.contextOnly && !focusId) reviewFocusId = REVIEW_ID_BY_ALIAS.get(id) ?? id;
       scene = selected;
       if (movementEnabled) setMovement(false);
       else render();
+    }, () => {
+      const events = root.querySelector<HTMLDetailsElement>('details[data-menu="events"]');
+      if (events) {
+        events.open = true;
+        events.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
     });
     root.querySelectorAll<HTMLButtonElement>('[data-inventory-id]').forEach((button) =>
       button.addEventListener('click', () => {
@@ -717,7 +954,9 @@ export function startHdLab(host: HdLabHost = {}): void {
           candidate.id === `inventory-${button.dataset.inventoryId}`,
         );
         if (!selected) return;
-        scene = selected;
+        const canonicalId = REVIEW_ID_BY_ALIAS.get(selected.id) ?? selected.id;
+        reviewFocusId = canonicalId;
+        scene = ALL_SCENES.find((candidate) => candidate.id === canonicalId) ?? selected;
         if (movementEnabled) setMovement(false);
         else render();
       }),
@@ -1006,4 +1245,5 @@ export function startHdLab(host: HdLabHost = {}): void {
   window.addEventListener('resize', () => { if (document.getElementById('hdlab')) render(); });
   render();
   void populateArenaPreviews();
+  void populateContextPreviews();
 }

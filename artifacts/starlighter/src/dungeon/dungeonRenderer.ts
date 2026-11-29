@@ -20,6 +20,7 @@ import { getInfusionDef, RIFT_MUTATORS } from '../data/infusions';
 import { getItemDef } from '../data/items';
 import { VIRTUAL_HEIGHT, VIRTUAL_WIDTH, type InputManager } from '../engine/input';
 import { renderArenaFloor } from './arenaFloor';
+import { drawDungeonDoorState } from './doorStateRenderer';
 import { BODY_SHOULDER_DX, drawArenaBanner, drawLeviathanArena, drawLeviathanBody } from './bosses/leviathanArena';
 import { drawEdgeMarkers, offscreenMarkers } from './edgeIndicators';
 import {
@@ -1528,59 +1529,13 @@ export class DungeonRenderer {
   }
 
   private renderDoors(ctx: CanvasRenderingContext2D): void {
-    const locked = !this.scene.currentRoom.cleared;
-    const doors = this.scene.currentRoom.doors;
-    const pulse = 0.5 + 0.5 * Math.sin(this.scene.time * 5);
-
-    const drawH = (x: number, y: number) => {
-      if (locked) {
-        ctx.fillStyle = 'rgba(42, 12, 22, 0.85)';
-        ctx.fillRect(x - 16, y - 5, 32, 10);
-        ctx.fillStyle = '#fb7185';
-        ctx.fillRect(x - 15, y - 3, 30, 2);
-        ctx.fillRect(x - 15, y + 1, 30, 2);
-        ctx.fillStyle = '#fff1f2';
-        ctx.fillRect(x - 14, y - 2.5, 28, 0.8);
-        ctx.fillRect(x - 14, y + 1.5, 28, 0.8);
-        drawGlow(ctx, x, y, 26, '#fb7185', 0.42);
-      } else {
-        ctx.fillStyle = 'rgba(8, 30, 42, 0.85)';
-        ctx.fillRect(x - 15, y - 5, 30, 10);
-        ctx.fillStyle = '#38e8d4';
-        ctx.fillRect(x - 13, y - 1.5, 26, 3);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(x - 10, y - 0.5, 20, 1);
-        drawGlow(ctx, x, y, 24 + pulse * 4, '#38e8d4', 0.36);
-      }
-    };
-
-    const drawV = (x: number, y: number) => {
-      if (locked) {
-        ctx.fillStyle = 'rgba(42, 12, 22, 0.85)';
-        ctx.fillRect(x - 5, y - 18, 10, 36);
-        ctx.fillStyle = '#fb7185';
-        ctx.fillRect(x - 3, y - 16, 2, 32);
-        ctx.fillRect(x + 1, y - 16, 2, 32);
-        ctx.fillStyle = '#fff1f2';
-        ctx.fillRect(x - 2.5, y - 15, 0.8, 30);
-        ctx.fillRect(x + 1.5, y - 15, 0.8, 30);
-        drawGlow(ctx, x, y, 26, '#fb7185', 0.42);
-      } else {
-        ctx.fillStyle = 'rgba(8, 30, 42, 0.85)';
-        ctx.fillRect(x - 5, y - 16, 10, 32);
-        ctx.fillStyle = '#38e8d4';
-        ctx.fillRect(x - 1.5, y - 14, 3, 28);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(x - 0.5, y - 11, 1, 22);
-        drawGlow(ctx, x, y, 24 + pulse * 4, '#38e8d4', 0.36);
-      }
-    };
-
-    const rb = this.scene.bounds; // M12: Türen an den Raumgrenzen
-    if (doors.north) drawH(rb.cx, rb.t - 6);
-    if (doors.south) drawH(rb.cx, rb.b + 10);
-    if (doors.west) drawV(rb.l - 10, rb.cy);
-    if (doors.east) drawV(rb.r + 10, rb.cy);
+    drawDungeonDoorState(
+      ctx,
+      this.scene.bounds,
+      this.scene.currentRoom.doors,
+      !this.scene.currentRoom.cleared,
+      this.scene.time,
+    );
   }
 
   private renderWarpPad(ctx: CanvasRenderingContext2D, x: number, y: number, color: string): void {
