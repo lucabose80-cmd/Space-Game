@@ -141,6 +141,15 @@ einklappbares Abnahmemenü mit Status, Notizen, Fortschrittszähler, Suche,
 Navigation, explizitem Speicherknopf und JSON-Feedback-/Sicherungsexport.
 Die JSON-Datei kann einem anderen KI-Chat übergeben werden und enthält
 Motivnamen, IDs, Bildpfade, Bewertungen, Notizen und Agentenhinweise.
+Die Abnahmeliste enthält 236 eindeutige Prüfpunkte statt 260 Zeilen:
+24 identische Bildpaare sind über Alias-IDs zusammengeführt. Alte JSON-Dateien
+und Browserbewertungen bleiben lesbar; Notizen und Herkunft bleiben bei
+Konflikten erhalten, Nacharbeit hat Vorrang. Navigation und Formular zeigen
+dasselbe Motiv; Suche/Filter bleiben beim Motivwechsel erhalten.
+Kontextansichten zeigen Gebäude-Patches im Port, Truhen/Sockel im Raum sowie
+die echten gesperrten/offenen Dungeon-Tür-Overlays. Eine echte
+Türöffnungsanimation fehlt im bestehenden Renderer weiterhin; neue
+Cutscene-Einzelstudien sind nicht automatisch in die Szenen integriert.
 Bewertungen sind browserlokal,
 nicht im Spielstand und nicht synchronisiert. Bedienung und Wiederherstellung
 stehen in `artifacts/starlighter/docs/hd-remaster-inventory.md`.
