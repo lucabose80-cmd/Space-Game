@@ -136,9 +136,12 @@ nicht auf beliebig neu generierte Figuren.
 
 ## Grenzen / nächster sinnvoller Schritt
 
-Für die schrittweise PC-Abnahme gibt es jetzt unter `?hdlab&review=1` ein
+Für die schrittweise PC-Abnahme gibt es direkt im normalen `?hdlab` ein
 einklappbares Abnahmemenü mit Status, Notizen, Fortschrittszähler, Suche,
-Navigation und Feedback-/Sicherungsexport. Bewertungen sind browserlokal,
+Navigation, explizitem Speicherknopf und JSON-Feedback-/Sicherungsexport.
+Die JSON-Datei kann einem anderen KI-Chat übergeben werden und enthält
+Motivnamen, IDs, Bildpfade, Bewertungen, Notizen und Agentenhinweise.
+Bewertungen sind browserlokal,
 nicht im Spielstand und nicht synchronisiert. Bedienung und Wiederherstellung
 stehen in `artifacts/starlighter/docs/hd-remaster-inventory.md`.
 

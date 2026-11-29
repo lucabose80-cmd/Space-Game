@@ -703,6 +703,7 @@ export function startHdLab(host: HdLabHost = {}): void {
     const reviewPanel = root.querySelector<HTMLElement>('[data-review-panel]')!;
     mountHdReview(reviewPanel, ALL_SCENES.filter((item) => item.id !== 'drone').map((item) => ({
       id: item.id, label: item.label, category: item.inventoryCategory ?? 'Zusätzliche Vergleichsansichten',
+      original: item.oldUrl, study: item.newUrl,
     })), scene.id, (id) => {
       const selected = ALL_SCENES.find((item) => item.id === id);
       if (!selected) return;

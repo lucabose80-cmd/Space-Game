@@ -1,15 +1,26 @@
 /** Local HD acceptance notes, deliberately separate from gameplay saves. */
 export type ReviewStatus = 'unreviewed' | 'good' | 'rework';
-export interface ReviewEntry { id: string; label: string; category: string }
+export interface ReviewEntry {
+  id: string; label: string; category: string;
+  original?: string; study?: string;
+}
 export interface Review { status: ReviewStatus; note: string }
 export const REVIEW_KEY = 'starlighter-hdlab-review-v1';
+export const REVIEW_FORMAT = 'starlighter-hdlab-feedback';
 export const STATUS_LABELS: Record<ReviewStatus, string> = {
   unreviewed: 'Ungeprüft', good: 'Gut', rework: 'Nacharbeit',
 };
 
 export function parseReviews(raw: string | null): Record<string, Review> {
   if (!raw) return {};
-  const parsed: unknown = JSON.parse(raw);
+  let parsed: unknown = JSON.parse(raw);
+  if (parsed && typeof parsed === 'object' && 'format' in parsed) {
+    const envelope = parsed as { format: string; version?: number; reviews?: unknown };
+    if (envelope.format !== REVIEW_FORMAT || envelope.version !== 1) {
+      throw new Error('Nicht unterstütztes Feedbackformat');
+    }
+    parsed = envelope.reviews;
+  }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error('Ungültige Abnahmedaten');
   }
@@ -23,6 +34,36 @@ export function parseReviews(raw: string | null): Record<string, Review> {
     result[id] = { status: review.status, note: review.note };
   }
   return result;
+}
+
+/** Self-contained context for another AI; the reviews map also restores local progress. */
+export function reviewJson(entries: ReviewEntry[], reviews: Record<string, Review>): string {
+  return JSON.stringify({
+    format: REVIEW_FORMAT,
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    project: 'STARLIGHTER',
+    entryPoint: '?hdlab',
+    scope: 'PC-Redesign zuerst; Full-HD-Abnahme. Gegner und Bosse zurückgestellt.',
+    agentGuide: [
+      'Bewertungen sind Nutzerfeedback, keine automatische Freigabe für Änderungen oder Veröffentlichung.',
+      'IDs mit ALL_SCENES in src/dev/hdLab.ts und dem Asset-Inventar abgleichen.',
+      'rework = Nacharbeit, good = gut, unreviewed = ungeprüft. Notizen wörtlich beachten.',
+      'Szenen-/Gruppenbewertungen nicht als Einzelabnahme aller Animationsframes auslegen.',
+      'Neue Studien erst nach ausdrücklicher Freigabe ins Gameplay integrieren; Vercel-Hosting beibehalten.',
+      'Details: HANDOFF.md und artifacts/starlighter/docs/hd-remaster-inventory.md.',
+    ],
+    summary: Object.fromEntries(Object.keys(STATUS_LABELS).map((status) => [
+      status, entries.filter((entry) => (reviews[entry.id]?.status ?? 'unreviewed') === status).length,
+    ])),
+    reviews,
+    entries: entries.map((entry) => ({
+      ...entry,
+      labView: `?hdlab&scene=${encodeURIComponent(entry.id)}`,
+      status: reviews[entry.id]?.status ?? 'unreviewed',
+      note: reviews[entry.id]?.note ?? '',
+    })),
+  }, null, 2);
 }
 
 export function reviewReport(entries: ReviewEntry[], reviews: Record<string, Review>): string {
@@ -48,8 +89,9 @@ export function mountHdReview(
     <p>Hier kannst du alle Inventareinträge und zusätzlichen Vergleichsansichten einzeln bewerten.
     Gegner/Bosse bleiben zurückgestellt. Bewertungen gelten für das gesamte Motiv;
     notiere bei Bedarf Richtung, Frame, Ereignis oder Raumzustand.</p>
-    <p>Nur in diesem Browser auf dieser Adresse gespeichert – nicht im Spielstand und nicht automatisch an mich gesendet.
-    Exportiere dein Feedback regelmäßig und lade die Datei hier im Chat hoch.</p>
+    <p>Alles hier im normalen ?hdlab: Bewertungen werden automatisch in diesem Browser gespeichert,
+    nicht im Spielstand oder auf dem Server. Über „JSON für KI-Chat exportieren“ erhältst du
+    dein vollständiges Feedback zum Hochladen in einen beliebigen KI-Chat. Keine weitere Testadresse nötig.</p>
     <p data-review-message role="status"></p>
     <p data-review-count></p>
     <label>Suche <input type="search" data-review-search></label>
@@ -71,8 +113,9 @@ export function mountHdReview(
       <textarea data-review-note rows="3" style="width:100%;box-sizing:border-box"
         placeholder="Was passt? Was soll geändert werden?"></textarea>
     </label>
+    <button type="button" data-review-save>Im HD-Labor speichern</button>
     <button type="button" data-review-report>Feedback als Text exportieren</button>
-    <button type="button" data-review-backup>Sicherung als JSON exportieren</button>
+    <button type="button" data-review-backup>JSON für KI-Chat exportieren</button>
     <label>Sicherung zusammenführen <input type="file" accept=".json,application/json" data-review-import></label>`;
   const get = <T extends HTMLElement>(name: string) => panel.querySelector<T>(`[data-review-${name}]`)!;
   const entrySelect = get<HTMLSelectElement>('entry');
@@ -127,6 +170,7 @@ export function mountHdReview(
   };
   status.addEventListener('change', persist);
   note.addEventListener('input', persist);
+  get('save').addEventListener('click', persist);
   search.addEventListener('input', updateList);
   filter.addEventListener('change', updateList);
   entrySelect.addEventListener('change', () => { current = entrySelect.value; updateEditor(); });
@@ -147,7 +191,7 @@ export function mountHdReview(
   get('report').addEventListener('click', () =>
     download('starlighter-hd-feedback.md', reviewReport(entries, reviews), 'text/markdown;charset=utf-8'));
   get('backup').addEventListener('click', () =>
-    download('starlighter-hd-abnahme.json', JSON.stringify(reviews, null, 2), 'application/json'));
+    download('starlighter-hd-abnahme.json', reviewJson(entries, reviews), 'application/json'));
   get<HTMLInputElement>('import').addEventListener('change', async (event) => {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
