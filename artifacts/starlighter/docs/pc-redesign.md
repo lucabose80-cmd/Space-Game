@@ -36,6 +36,9 @@ Originalfigur und neue Vier-Pose-Studie lassen sich dort unabhängig vom
 Hintergrund umschalten. Die neue Figur nutzt pro Richtung ein Einzelbild,
 noch keine Laufanimation; ihre Aktionshinweise werden ausgeblendet, damit
 der Sprite nicht überdeckt wird. Das wirkt ausschließlich in dieser Vorschau.
+Mit `/?shoppreview&geometry=1` oder der Schaltfläche „Geometrie“ lassen sich
+zusätzlich die exakten Laufgrenzen, Hindernisse und Interaktionsorte aus
+`ShopScene` direkt auf der Hintergrundstudie einblenden.
 
 ### Gemeinsame Art-Studien
 

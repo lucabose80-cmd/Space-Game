@@ -82,10 +82,12 @@ export async function startShopPreview(): Promise<void> {
        <button data-art="study" aria-pressed="true">Neue Detailstudie</button>
        <button data-time>Abendlicht</button>
        <button data-hero aria-pressed="true">Figur: Neue Vier-Pose-Studie</button>
+       <button data-geometry aria-pressed="false">Geometrie: Aus</button>
        <a href="${import.meta.env.BASE_URL}">Zum Spiel</a>
     </nav>
     <small data-status role="status">Grafiken werden geladen …</small>
-    <small>WASD / Pfeiltasten: bewegen · Die Figurenstudie hat vier Standposen, noch keine Laufanimation. Ihre Interaktionshinweise sind ausgeblendet, damit die Figur sichtbar bleibt.</small>`;
+    <small>WASD / Pfeiltasten: bewegen · Die Figurenstudie hat vier Standposen, noch keine Laufanimation. Ihre Interaktionshinweise sind ausgeblendet, damit die Figur sichtbar bleibt.</small>
+    <small>Geometrie: Türkis = Laufbereich · Rot = Hindernisse · Gelb 1–9 = Interaktionsorte.</small>`;
   document.body.appendChild(panel);
   // No GameState instance exists until art loading succeeded.
   getAtlas();
@@ -122,6 +124,7 @@ export async function startShopPreview(): Promise<void> {
   scene.playerY = 194;
   let useStudy = available;
   let useStudyHero = true;
+  let showGeometry = new URLSearchParams(window.location.search).get('geometry') === '1';
   let night = false;
   let scale = 4;
   let lastStatus = '';
@@ -150,6 +153,16 @@ export async function startShopPreview(): Promise<void> {
     button.textContent = useStudyHero ? 'Figur: Neue Vier-Pose-Studie' : 'Figur: Original';
     button.setAttribute('aria-pressed', String(useStudyHero));
   });
+  const geometryButton = panel.querySelector<HTMLButtonElement>('[data-geometry]')!;
+  const updateGeometryButton = (): void => {
+    geometryButton.textContent = `Geometrie: ${showGeometry ? 'Ein' : 'Aus'}`;
+    geometryButton.setAttribute('aria-pressed', String(showGeometry));
+  };
+  geometryButton.addEventListener('click', () => {
+    showGeometry = !showGeometry;
+    updateGeometryButton();
+  });
+  updateGeometryButton();
   new ResizeObserver(resize).observe(canvas);
   new ResizeObserver(() => {
     const barHeight = Math.ceil(panel.getBoundingClientRect().height);
@@ -177,6 +190,7 @@ export async function startShopPreview(): Promise<void> {
     reviewArt.heroLeft = hero.left;
     reviewArt.heroRight = hero.right;
     scene.render(ctx);
+    if (showGeometry) scene.renderReviewGeometry(ctx);
     getHDArt().shopBg = original;
     getHDArt().heroDown = originalHero.down;
     getHDArt().heroUp = originalHero.up;
