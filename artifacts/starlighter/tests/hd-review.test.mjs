@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  canonicalReviewId, deduplicateReviewEntries, migrateReviewMap,
+  canonicalReviewId, deduplicateReviewEntries, mergeImportedReviews, migrateReviewMap,
   parseReviews, reviewReport, reviewJson,
 } from '../src/dev/hdReview.ts';
 
@@ -76,4 +76,20 @@ test('identical sources and runtime-only entries are not collapsed', () => {
     { id: 'no-change', label: 'No change', category: 'Art', original: '/same.png', study: '/same.png' },
   ]);
   assert.equal(entries.length, 3);
+});
+
+test('re-import keeps conflicting notes once and does not undo a later manual decision', () => {
+  const entries = [
+    { id: 'map', label: 'Karte', category: 'Räume', original: '/old/map.png', study: '/hd/map.webp' },
+  ];
+  const local = { map: { status: 'good', note: 'Licht passt' } };
+  const incoming = { map: { status: 'rework', note: 'Tür fehlt' } };
+  const first = mergeImportedReviews(entries, local, incoming);
+  assert.equal(first.map.status, 'rework');
+  assert.match(first.map.note, /Licht passt/);
+  assert.match(first.map.note, /Tür fehlt/);
+  const again = mergeImportedReviews(entries, first, incoming);
+  assert.deepEqual(JSON.parse(JSON.stringify(again)), JSON.parse(JSON.stringify(first)));
+  first.map.status = 'good';
+  assert.equal(mergeImportedReviews(entries, first, incoming).map.status, 'good');
 });

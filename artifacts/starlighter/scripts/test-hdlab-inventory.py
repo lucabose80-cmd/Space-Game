@@ -160,7 +160,7 @@ def main() -> None:
                     fail(f"Special-room comparison asset missing: {url}")
 
     for expected in (
-        "const ALL_SCENES = [...SCENES, ...SPECIAL_SCENES, ...INVENTORY_SCENES];",
+        "const ALL_SCENES = [...SCENES, ...DUNGEON_DOOR_SCENES, ...SPECIAL_SCENES, ...INVENTORY_SCENES, ...HUB_CONTEXT_SCENES, ...OBJECT_CONTEXT_SCENES];",
         "import inventoryData from './hdAssetInventory.json';",
         "data-inventory-id",
         "data-inventory-search",
