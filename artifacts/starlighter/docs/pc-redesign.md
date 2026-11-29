@@ -32,6 +32,10 @@ des Produktionsladens. Ein größerer Renderpuffer erfindet keine Bilddetails.
 Die separate 1920×1080-Ladenstudie wurde deshalb als eigenes Asset erstellt.
 `/?shoppreview` zeigt diese im echten Ladenrenderer mit save-locked Zustand,
 ohne vorhandene Spielstände, Login oder Cloud-Synchronisierung zu laden.
+Originalfigur und neue Vier-Pose-Studie lassen sich dort unabhängig vom
+Hintergrund umschalten. Die neue Figur nutzt pro Richtung ein Einzelbild,
+noch keine Laufanimation; ihre Aktionshinweise werden ausgeblendet, damit
+der Sprite nicht überdeckt wird. Das wirkt ausschließlich in dieser Vorschau.
 
 ### Gemeinsame Art-Studien
 

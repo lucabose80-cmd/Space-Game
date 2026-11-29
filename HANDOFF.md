@@ -20,7 +20,8 @@ Vercel bleibt das Hosting. Lokale Saves und Firebase bleiben unverändert.
 
 - Aktive Canvas-App: `artifacts/starlighter/`; nicht React-neu geschrieben.
 - Full-HD-Ladenstudie mit eigener Vorschau im echten Ladenrenderer:
-  `/?shoppreview`. Save-locked, ohne Laden vorhandener Spielstände.
+  `/?shoppreview`. Dort kann zwischen Originalfigur und neuer Vier-Pose-Studie
+  umgeschaltet werden. Save-locked, ohne Laden vorhandener Spielstände.
 - `/?hdlab`: ausschließlich Originale gegen aktuelle Studien:
   Laden + Spieler, Dungeonkarte, Spielfigur, Gegner, Dungeon + Kampf,
   vier Blickrichtungen unter `/?hdlab&scene=hero-directions`.

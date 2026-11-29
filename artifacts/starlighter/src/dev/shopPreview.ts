@@ -7,6 +7,13 @@ import { ShopScene } from '../scenes/ShopScene';
 import { GameState } from '../systems/gameState';
 import './shopPreview.css';
 
+type HeroStudy = {
+  down: HTMLCanvasElement;
+  up: HTMLCanvasElement;
+  left: HTMLCanvasElement;
+  right: HTMLCanvasElement;
+};
+
 /** Load only what this fresh tier-one shop can display, not every boss/rig in the game. */
 async function loadReviewArt(): Promise<ReturnType<typeof getHDArt>> {
   const load = async (path: string): Promise<HTMLImageElement> => {
@@ -38,6 +45,27 @@ async function loadReviewArt(): Promise<ReturnType<typeof getHDArt>> {
   return art;
 }
 
+/** The new figure is optional review art; it never replaces the production sprite files. */
+async function loadHeroStudy(): Promise<HeroStudy> {
+  const loadCanvas = async (path: string): Promise<HTMLCanvasElement> => {
+    const image = new Image();
+    image.src = `${import.meta.env.BASE_URL}art/studies/hero-direction-${path}.png`;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Die Figurenstudie benötigt Canvas 2D.');
+    context.imageSmoothingEnabled = false;
+    context.drawImage(image, 0, 0);
+    return canvas;
+  };
+  const [down, up, left, right] = await Promise.all([
+    loadCanvas('down'), loadCanvas('up'), loadCanvas('left'), loadCanvas('right'),
+  ]);
+  return { down, up, left, right };
+}
+
 /** Isolated visual review: no save loading, no auth, no game-loop or cloud sync. */
 export async function startShopPreview(): Promise<void> {
   const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
@@ -50,17 +78,21 @@ export async function startShopPreview(): Promise<void> {
     <div><strong>ASTRO-BARTER · FULL-HD-STUDIE</strong>
       <p>Originalraum im echten Renderer · keine Spielstände werden geladen oder gespeichert</p></div>
     <nav aria-label="Grafikvergleich">
-      <button data-art="original">Original-Hintergrund</button>
-      <button data-art="study" aria-pressed="true">Neue Detailstudie</button>
-      <button data-time>Abendlicht</button>
-      <a href="${import.meta.env.BASE_URL}">Zum Spiel</a>
+       <button data-art="original">Original-Hintergrund</button>
+       <button data-art="study" aria-pressed="true">Neue Detailstudie</button>
+       <button data-time>Abendlicht</button>
+       <button data-hero aria-pressed="true">Figur: Neue Vier-Pose-Studie</button>
+       <a href="${import.meta.env.BASE_URL}">Zum Spiel</a>
     </nav>
     <small data-status role="status">Grafiken werden geladen …</small>
-    <small>WASD / Pfeiltasten: bewegen · Studie: Raumdetails können noch vom Original abweichen.</small>`;
+    <small>WASD / Pfeiltasten: bewegen · Die Figurenstudie hat vier Standposen, noch keine Laufanimation. Ihre Interaktionshinweise sind ausgeblendet, damit die Figur sichtbar bleibt.</small>`;
   document.body.appendChild(panel);
   // No GameState instance exists until art loading succeeded.
   getAtlas();
-  const art = await loadReviewArt();
+  const [art, studyHero] = await Promise.all([loadReviewArt(), loadHeroStudy()]);
+  const originalHero: HeroStudy = {
+    down: art.heroDown!, up: art.heroUp!, left: art.heroLeft!, right: art.heroRight!,
+  };
   const study = new Image();
   study.src = `${import.meta.env.BASE_URL}art/studies/shop-fullhd.webp`;
   const status = panel.querySelector('[data-status]')!;
@@ -85,7 +117,11 @@ export async function startShopPreview(): Promise<void> {
   const input = new InputManager(canvas);
   canvas.tabIndex = 0;
   canvas.addEventListener('pointerdown', () => canvas.focus());
+  // Start on the open center floor used by the static HD-lab composition.
+  scene.playerX = 240;
+  scene.playerY = 194;
   let useStudy = available;
+  let useStudyHero = true;
   let night = false;
   let scale = 4;
   let lastStatus = '';
@@ -108,7 +144,18 @@ export async function startShopPreview(): Promise<void> {
     night = !night;
     (event.currentTarget as HTMLButtonElement).textContent = night ? 'Tageslicht' : 'Abendlicht';
   });
+  panel.querySelector<HTMLButtonElement>('[data-hero]')!.addEventListener('click', (event) => {
+    useStudyHero = !useStudyHero;
+    const button = event.currentTarget as HTMLButtonElement;
+    button.textContent = useStudyHero ? 'Figur: Neue Vier-Pose-Studie' : 'Figur: Original';
+    button.setAttribute('aria-pressed', String(useStudyHero));
+  });
   new ResizeObserver(resize).observe(canvas);
+  new ResizeObserver(() => {
+    const barHeight = Math.ceil(panel.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--shop-review-bar-height', `${barHeight}px`);
+    resize();
+  }).observe(panel);
   window.addEventListener('resize', resize);
   selectArt();
   let last = performance.now();
@@ -118,13 +165,24 @@ export async function startShopPreview(): Promise<void> {
     state.timeOfDay = night ? 'night' : 'day';
     scene.update(dt, input);
     input.endFrame();
+    if (useStudyHero) scene.activePrompt = null;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.imageSmoothingEnabled = false;
     // Override only for this draw; no production asset or save is replaced.
-    getHDArt().shopBg = useStudy ? study : original;
+    const reviewArt = getHDArt();
+    reviewArt.shopBg = useStudy ? study : original;
+    const hero = useStudyHero ? studyHero : originalHero;
+    reviewArt.heroDown = hero.down;
+    reviewArt.heroUp = hero.up;
+    reviewArt.heroLeft = hero.left;
+    reviewArt.heroRight = hero.right;
     scene.render(ctx);
     getHDArt().shopBg = original;
-    const message = `${useStudy ? 'Detailstudie · Full-HD-Quelle' : 'Original · 960 × 540'} · Zeichenfläche ${canvas.width} × ${canvas.height} · Spielkoordinaten unverändert`;
+    getHDArt().heroDown = originalHero.down;
+    getHDArt().heroUp = originalHero.up;
+    getHDArt().heroLeft = originalHero.left;
+    getHDArt().heroRight = originalHero.right;
+    const message = `${useStudy ? 'Detailstudie · Full-HD-Quelle' : 'Original · 960 × 540'} · Figur: ${useStudyHero ? 'Vier-Pose-Studie' : 'Original'} · Zeichenfläche ${canvas.width} × ${canvas.height} · Spielkoordinaten unverändert`;
     if (message !== lastStatus) { status.textContent = message; lastStatus = message; }
     requestAnimationFrame(frame);
   };
