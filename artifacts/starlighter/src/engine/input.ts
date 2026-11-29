@@ -20,13 +20,33 @@ export class InputManager {
   public gamepadConnected = false;
   private canvas: HTMLCanvasElement;
   public locked = false;
+  public enabled = true;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     this.bindEvents();
   }
 
+  public setEnabled(enabled: boolean): void {
+    this.enabled = enabled;
+    this.keysHeld.clear();
+    this.keysPressed.clear();
+    this.touchHeld.clear();
+    this.touchPressed.clear();
+    this.gamepadHeld.clear();
+    this.gamepadPressed.clear();
+    this.touchMove.x = 0;
+    this.touchMove.y = 0;
+    this.gamepadMove.x = 0;
+    this.gamepadMove.y = 0;
+    this.mouseLeftHeld = false;
+    this.mouseLeftPressed = false;
+    this.mouseRightHeld = false;
+    this.mouseRightPressed = false;
+  }
+
   public pollGamepad(): void {
+    if (!this.enabled) return;
     if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
     const pads = navigator.getGamepads();
     let activePad: Gamepad | null = null;
@@ -88,6 +108,7 @@ export class InputManager {
 
   private bindEvents(): void {
     window.addEventListener('keydown', (e) => {
+      if (!this.enabled) return;
       const code = e.code;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(code)) {
         if (!this.locked || code === 'Tab') {
@@ -101,6 +122,7 @@ export class InputManager {
     });
 
     window.addEventListener('keyup', (e) => {
+      if (!this.enabled) return;
       this.keysHeld.delete(e.code);
     });
 

@@ -198,7 +198,17 @@ function drawWallFoot(ctx: CanvasRenderingContext2D, art: HDArtAssets, l: number
 }
 
 /** Zeichnet den Arena-Boden in Weltkoordinaten (Kamera-Translation liegt schon auf ctx). */
-export function renderArenaFloor(ctx: CanvasRenderingContext2D, room: DungeonRoom, sector: number, viewX: number, viewY: number, viewW: number, viewH: number, time = 0): void {
+export function renderArenaFloor(
+  ctx: CanvasRenderingContext2D,
+  room: DungeonRoom,
+  sector: number,
+  viewX: number,
+  viewY: number,
+  viewW: number,
+  viewH: number,
+  time = 0,
+  options: { includeWrecks?: boolean } = {},
+): void {
   const b = arenaRect(room);
   if (!b) return;
   const key = `${room.key}|${b.l},${b.r},${b.t},${b.b}|${sector}`;
@@ -229,7 +239,7 @@ export function renderArenaFloor(ctx: CanvasRenderingContext2D, room: DungeonRoo
     }
     // nach dem Sieg (Boss-Gegner entfernt): erloschener Körper bleibt in der Wand
     if (room.cleared && room.arenaKind === 'boss_leviathan') drawLeviathanBodyStatic(ctx, room);
-    if (room.arenaKind === 'boss_leviathan') drawLeviathanWrecks(ctx, room, time, 'ground'); // abgerissene Arme liegen auf dem Boden
+    if (room.arenaKind === 'boss_leviathan' && options.includeWrecks !== false) drawLeviathanWrecks(ctx, room, time, 'ground'); // abgerissene Arme liegen auf dem Boden
     drawArenaVault(ctx, room, time); // Schatzkammer-Tür/Gang/Kammer (nach dem Sieg)
   }
 }

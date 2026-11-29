@@ -30,26 +30,14 @@ Mehr dazu in [shop-fullhd.md](shop-fullhd.md).
 Der ursprüngliche 960×540-Hintergrund begrenzt weiterhin die Detaildichte
 des Produktionsladens. Ein größerer Renderpuffer erfindet keine Bilddetails.
 Die separate 1920×1080-Ladenstudie und eine echte 3840×2160-Studie wurden
-deshalb als eigene Assets erstellt. `/?shoppreview` zeigt sie im echten
-Ladenrenderer mit save-locked Zustand, ohne vorhandene Spielstände, Login oder
-Cloud-Synchronisierung zu laden. Originalraum, Full-HD- und 4K-Hintergrund
-lassen sich dort direkt vergleichen. Mit
-`/?shoppreview&background=4k&resolution=4k&geometry=1` startet die 4K-Studie
-mit 4K-Renderpuffer und Laufweg-Overlay.
-Originalfigur und neue Vier-Pose-Studie lassen sich unabhängig vom Hintergrund
-umschalten. Der optionale Laufzyklus schaltet beim Bewegen vier Frames je
-Richtung um. Er wirkt ausschließlich in dieser save-locked Vorschau;
-Produktionsgrafiken und normale Spielanimationen bleiben unberührt.
-Mit `/?shoppreview&walk=1` startet der Zyklus direkt.
-Mit `/?shoppreview&geometry=1` oder der Schaltfläche „Geometrie“ lassen sich
-zusätzlich die exakten Laufgrenzen, Hindernisse und Interaktionsorte aus
-`ShopScene` direkt auf der Hintergrundstudie einblenden.
-Auf Desktop kann der Renderpuffer mit `/?shoppreview&resolution=4k` oder der
-Schaltfläche „Renderpuffer“ auf exakt 3840×2160 festgesetzt werden. Das ändert
-nicht die 480×270-Spielkoordinaten. Bei Auswahl des 4K-Hintergrunds wird die
-3840×2160-Quelle direkt gerendert; mit den kleineren Hintergründen erzeugt der
-Renderpuffer allein keine zusätzlichen Bilddetails. Die 4K-Probe ist auf
-schmalen Mobilansichten verborgen.
+deshalb als eigene Assets erstellt. Die frühere separate `?shoppreview`-Ansicht
+wird nicht mehr als eigene Testseite geöffnet. Alte Links werden in dieselbe
+HD-Labor-Ansicht umgeschrieben: `?shoppreview` öffnet Laden + Bewegungstest;
+`?shoppreview&background=4k` öffnet dort die 4K-Ladenstudie. Die dortige
+Bewegung ist eine visuelle Vorschau ohne Kollisionen; Produktionsgrafiken,
+Spielstand und normales Gameplay bleiben unberührt. Bei Kompositionen mit
+eingebrannten Spielfiguren wechselt der Test auf einen sauberen Hintergrund,
+damit nur der steuerbare Astronaut sichtbar ist.
 
 ### Gemeinsame Art-Studien
 
@@ -110,9 +98,9 @@ gegenseitig beschnitten, damit keine Originalfigur durch die neue hindurchschein
 
 Die 4K-Ansichten `/?hdlab&scene=shop-4k`,
 `/?hdlab&scene=dungeon-4k` und `/?hdlab&scene=dungeon-encounter-4k`
-vergleichen die Auflösungen und die 4K-Komposition. Der Link „Interaktive
-Ladenprobe“ öffnet den echten Shop-Renderer mit Spieler, Laufwegen und
-4K-Renderpuffer.
+vergleichen die Auflösungen und die 4K-Komposition. Die Ansichten, Raumwahl,
+Vergleichsmodi und Bewegung bleiben in derselben `?hdlab`-Ansicht; es gibt
+keinen Wechsel zu einer separaten Testseite.
 Für die zusätzlichen Sektoren sind `/?hdlab&scene=dungeon-s2`,
 `/?hdlab&scene=dungeon-s3`, `/?hdlab&scene=dungeon-s4` und
 `/?hdlab&scene=dungeon-spiral` verfügbar.
@@ -120,11 +108,22 @@ Heilquelle, geschlossener/geöffneter Crew-Käfig, Geheimabgrund und Rift-Kammer
 werden über die Sonderraum-Auswahl nach Typ und Sektor gewählt. Beispielrouten:
 `/?hdlab&scene=special-spring-s1`, `special-cell-s1`,
 `special-cell-open-s1`, `special-secret-s1`, `special-rift-s1`.
+Zusätzlich gibt es `/?hdlab&scene=special-boss-arena-s1` für die leere
+Reaktorhalle und `/?hdlab&scene=special-boss-vault-s1` für die geöffnete,
+ebenfalls leere Schatzkammer. Beide werden aus dem vorhandenen Arena-Renderer
+als 960×540- und 1920×1080-Vorschau gerendert. Bossfigur und Bodenwracks werden
+ausgeblendet; Raumhintergrund, Wand, Boden und geöffnete Kammer bleiben sichtbar.
 
 Die älteren `art/hdtest/`-Experimente wurden aus der Auswahl entfernt, nicht
 aus dem Archiv gelöscht. Das Labor zeigt jetzt nur Originale und die aktuellen
-Studien. Es handelt sich um **statische** Ansichten: keine neue Kampfsteuerung,
-keine neuen Animationen und keine Kollisionsprüfung.
+Studien. Die Menüs „Ansichten“, „Räume und Sonderzustände“, „Vergleich und
+Zoom“ und „Bewegungstest“ lassen sich einklappen. „Astronaut bewegen“ aktiviert
+eine isolierte Bewegungsvorschau mit Pfeiltasten oder WASD und den vier
+`hero-direction-*`-/`hero-walk-*-{0..3}.png`-Richtungen. Die Figur bleibt
+vollständig im Raumanzug. Die Bewegung verändert weder den Spielstand noch die
+Spielsteuerung und hat keine Kollisionen; alle Hintergründe bleiben statische
+Stilvorschauen. Zum direkten Prüfen lässt sich dieselbe Ansicht mit
+`/?hdlab&scene=dungeon-map&move=1` öffnen.
 
 ## 3. Dateien und Reproduktion
 

@@ -421,6 +421,7 @@ class StarlighterGame {
   private startHdLab(): void {
     this.ui.hideTitle();
     this.state.saveLocked = true;
+    this.input.setEnabled(false);
     void import('./dev/hdLab').then(({ startHdLab }) => startHdLab());
   }
 
@@ -1500,13 +1501,10 @@ class StarlighterGame {
   }
 }
 
-if (new URLSearchParams(window.location.search).has('shoppreview')) {
-  void import('./dev/shopPreview').then(({ startShopPreview }) => startShopPreview()).catch((error) => {
-    console.error('Die Ladenvorschau konnte nicht gestartet werden.', error);
-    const message = document.createElement('p');
-    message.textContent = 'Die Ladenvorschau konnte nicht geladen werden. Bitte lade die Seite neu.';
-    document.body.appendChild(message);
-  });
-} else {
-  new StarlighterGame();
+const initialUrl = new URL(window.location.href);
+if (initialUrl.searchParams.has('shoppreview')) {
+  const scene = initialUrl.searchParams.get('background') === '4k' ? 'shop-4k' : 'shop-player';
+  initialUrl.search = `?hdlab&scene=${scene}&move=1`;
+  window.history.replaceState(null, '', initialUrl);
 }
+new StarlighterGame();

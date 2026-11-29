@@ -1,9 +1,15 @@
 // BEHELFSMÄSSIGES HD-Vergleichslabor (Entwicklungs-/Test-Werkzeug): Aufruf NUR über die Adresse mit `?hdlab`.
-// Zeigt nur Originale und aktuelle PC-Redesign-Studien — Laden, Dungeon, Figur, Gegner.
+// Zeigt PC-Studien, Sonderräume, leere Bossräume und einen isolierten Bewegungstest.
 // Modi: ALT · NEU · Schieber · Blinken. Fasst das Spiel/den Spielstand nicht an
-// (reine DOM-Ansicht über dem Canvas). Wird vor einem Release wieder entfernt (siehe handoff/hd_lab.md).
+// (DOM-/Canvas-Vorschau über dem Spiel; keine Kollisionen oder Speicheränderungen).
 
-type SpecialRoomKind = 'spring' | 'cell' | 'cell_open' | 'secret' | 'rift';
+import { preloadHDArt } from '../assets/artLoader';
+import { ARENAS } from '../data/arenas';
+import { ARENA_WALL, renderArenaFloor } from '../dungeon/arenaFloor';
+import { ROOM_LEFT, ROOM_TOP, type DungeonRoom } from '../world/dungeonGen';
+
+type SpecialRoomKind = 'spring' | 'cell' | 'cell_open' | 'secret' | 'rift' | 'boss_arena' | 'boss_vault';
+type PlayerDirection = 'up' | 'down' | 'left' | 'right';
 
 interface LabScene {
   id: string;
@@ -17,18 +23,20 @@ interface LabScene {
   key: string;
   specialKind?: SpecialRoomKind;
   specialSector?: number;
+  movementBackground?: string;
+  movementCapable?: boolean;
 }
 
 const SCENES: LabScene[] = [
-  { id: 'shop-player', label: 'Laden + Spieler', kind: 'bg', key: '1', newTag: 'FULL-HD-STUDIE', oldUrl: '/art/studies/shop-player-original.webp', newUrl: '/art/studies/shop-player-study.webp', oldInfo: 'Original-Laden + Originalfigur', newInfo: 'Full-HD-Laden + neue Spielfigur' },
+  { id: 'shop-player', label: 'Laden + Spieler', kind: 'bg', key: '1', newTag: 'FULL-HD-STUDIE', oldUrl: '/art/studies/shop-player-original.webp', newUrl: '/art/studies/shop-player-study.webp', movementBackground: '/art/studies/shop-fullhd.webp', oldInfo: 'Original-Laden + Originalfigur', newInfo: 'Full-HD-Laden + neue Spielfigur' },
   { id: 'dungeon-map', label: 'Dungeonkarte', kind: 'bg', key: '2', newTag: 'DUNGEON-STUDIE', oldUrl: '/art/dungeon_bg.png', newUrl: '/art/studies/dungeon-fullhd.webp', oldInfo: '960×540 px · Originalkarte', newInfo: '1920×1080 px · neue Detailstudie' },
   { id: 'hero', label: 'Spielfigur', kind: 'sprite', key: '3', newTag: 'FIGUR-STUDIE', oldUrl: '/art/sprites/hero_down.png', newUrl: '/art/studies/hero-detail.png', oldInfo: '48×56 px · Original', newInfo: '512×512 px · freigestellte Detailstudie' },
   { id: 'drone', label: 'Gegner', kind: 'sprite', key: '4', newTag: 'GEGNER-STUDIE', oldUrl: '/art/sprites/enemy_shield_drone.png', newUrl: '/art/studies/enemy-detail.png', oldInfo: '52×54 px · Original', newInfo: '512×512 px · freigestellte Detailstudie' },
-  { id: 'dungeon-encounter', label: 'Dungeon + Kampf', kind: 'bg', key: '5', newTag: 'DUNGEON-STUDIE', oldUrl: '/art/studies/dungeon-encounter-original.webp', newUrl: '/art/studies/dungeon-encounter-study.webp', oldInfo: 'Originalkarte + Originalfigur + Originalgegner', newInfo: 'Neue Karte + neue Figur + neuer Gegner' },
-  { id: 'hero-directions', label: '4 Blickrichtungen', kind: 'bg', key: '6', newTag: 'POSEN-STUDIE', oldUrl: '/art/studies/hero-directions-original.webp', newUrl: '/art/studies/hero-directions-study.webp', oldInfo: 'Original: vorn · Rücken · links · rechts', newInfo: 'Neue verhüllte Posen · gleiche Reihenfolge' },
+  { id: 'dungeon-encounter', label: 'Dungeon + Kampf', kind: 'bg', key: '5', newTag: 'DUNGEON-STUDIE', oldUrl: '/art/studies/dungeon-encounter-original.webp', newUrl: '/art/studies/dungeon-encounter-study.webp', movementBackground: '/art/studies/dungeon-fullhd.webp', oldInfo: 'Originalkarte + Originalfigur + Originalgegner', newInfo: 'Neue Karte + neue Figur + neue Drohne' },
+  { id: 'hero-directions', label: '4 Blickrichtungen', kind: 'bg', key: '6', newTag: 'POSEN-STUDIE', oldUrl: '/art/studies/hero-directions-original.webp', newUrl: '/art/studies/hero-directions-study.webp', movementCapable: false, oldInfo: 'Original: vorn · Rücken · links · rechts', newInfo: 'Neue verhüllte Posen · gleiche Reihenfolge' },
   { id: 'shop-4k', label: 'Laden 4K', kind: 'bg', key: '7', newTag: 'ECHTE 4K-KUNST', oldUrl: '/art/studies/shop-fullhd.webp', newUrl: '/art/studies/shop-4k.webp', oldInfo: '1920×1080 px · Full-HD-Studie', newInfo: '3840×2160 px · 4K-Studie' },
   { id: 'dungeon-4k', label: 'Dungeon 4K', kind: 'bg', key: '8', newTag: 'ECHTE 4K-KUNST', oldUrl: '/art/studies/dungeon-fullhd.webp', newUrl: '/art/studies/dungeon-4k.webp', oldInfo: '1920×1080 px · Full-HD-Studie', newInfo: '3840×2160 px · 4K-Studie' },
-  { id: 'dungeon-encounter-4k', label: 'Kampf 4K', kind: 'bg', key: '9', newTag: '4K MIT SPIELFIGUREN', oldUrl: '/art/studies/dungeon-encounter-study.webp', newUrl: '/art/studies/dungeon-encounter-4k.webp', oldInfo: 'Full-HD-Dungeon + Astronaut + Schilddrohne', newInfo: '4K-Dungeon + verhüllter Astronaut + Schilddrohne' },
+  { id: 'dungeon-encounter-4k', label: 'Kampf 4K', kind: 'bg', key: '9', newTag: '4K MIT SPIELFIGUREN', oldUrl: '/art/studies/dungeon-encounter-study.webp', newUrl: '/art/studies/dungeon-encounter-4k.webp', movementBackground: '/art/studies/dungeon-fullhd.webp', oldInfo: 'Full-HD-Dungeon + Astronaut + Schilddrohne', newInfo: '4K-Dungeon + verhüllter Astronaut + Schilddrohne' },
   { id: 'dungeon-s2', label: 'Dungeon S2', kind: 'bg', key: 'q', newTag: 'SEKTOR 2 · FULL HD', oldUrl: '/art/dungeon_bg_s2.png', newUrl: '/art/studies/dungeon-s2-fullhd.webp', oldInfo: '960×540 px · Original Sektor 2', newInfo: '1920×1080 px · Full-HD-Studie Sektor 2' },
   { id: 'dungeon-s3', label: 'Dungeon S3', kind: 'bg', key: 'w', newTag: 'SEKTOR 3 · FULL HD', oldUrl: '/art/dungeon_bg_s3.png', newUrl: '/art/studies/dungeon-s3-fullhd.webp', oldInfo: '960×540 px · Original Sektor 3', newInfo: '1920×1080 px · Full-HD-Studie Sektor 3' },
   { id: 'dungeon-s4', label: 'Dungeon S4', kind: 'bg', key: 'e', newTag: 'SEKTOR 4 · FULL HD', oldUrl: '/art/dungeon_bg_s4.png', newUrl: '/art/studies/dungeon-s4-fullhd.webp', oldInfo: '960×540 px · Original Sektor 4', newInfo: '1920×1080 px · Full-HD-Studie Sektor 4' },
@@ -40,9 +48,14 @@ const SPECIAL_ROOM_TYPES: { id: SpecialRoomKind; label: string }[] = [
   { id: 'cell_open', label: 'Käfig geöffnet' },
   { id: 'secret', label: 'Geheimabgrund' },
   { id: 'rift', label: 'Rift-Kammer' },
+  { id: 'boss_arena', label: 'Reaktorhalle · ohne Boss' },
+  { id: 'boss_vault', label: 'Schatzkammer offen · ohne Boss' },
 ];
-const SPECIAL_SCENES: LabScene[] = Array.from({ length: 4 }, (_, index) => index + 1)
-  .flatMap((sector) => SPECIAL_ROOM_TYPES.map(({ id, label }) => {
+const SECTOR_ROOM_TYPES = SPECIAL_ROOM_TYPES.filter(({ id }) => id !== 'boss_arena' && id !== 'boss_vault');
+const ARENA_ROOM_TYPES = SPECIAL_ROOM_TYPES.filter(({ id }) => id === 'boss_arena' || id === 'boss_vault');
+const SPECIAL_SCENES: LabScene[] = [
+  ...Array.from({ length: 4 }, (_, index) => index + 1)
+  .flatMap((sector) => SECTOR_ROOM_TYPES.map(({ id, label }) => {
     const hasDedicatedRoomBackground = id === 'spring' || id === 'cell' || id === 'cell_open';
     return {
       id: `special-${id.replace('_', '-')}-s${sector}`,
@@ -51,6 +64,7 @@ const SPECIAL_SCENES: LabScene[] = Array.from({ length: 4 }, (_, index) => index
       key: '',
       specialKind: id,
       specialSector: sector,
+      movementCapable: id !== 'secret' && id !== 'rift',
       newTag: `${label.toUpperCase()} S${sector} · FULL HD`,
       oldUrl: hasDedicatedRoomBackground
         ? `/art/rooms/${id}_s${sector}.png`
@@ -65,39 +79,68 @@ const SPECIAL_SCENES: LabScene[] = Array.from({ length: 4 }, (_, index) => index
         ? '1920×1080 px · Full-HD-Studie'
         : '1920×1080 px · Full-HD-Komposition',
     };
-  }));
+  })),
+  ...ARENA_ROOM_TYPES.map(({ id, label }) => ({
+    id: `special-${id.replace('_', '-')}-s1`,
+    label,
+    kind: 'bg' as const,
+    key: '',
+    specialKind: id,
+    specialSector: 1,
+    newTag: id === 'boss_arena' ? 'LEERE REAKTORHALLE' : 'LEERE SCHATZKAMMER',
+    oldUrl: '/art/sprites/arena_leviathan_bg.png',
+    newUrl: '/art/sprites/arena_leviathan_bg.png',
+    oldInfo: 'Spielrenderer · 960×540 px · ohne Boss und Gegner',
+    newInfo: 'Spielrenderer · 1920×1080 px · ohne Boss und Gegner',
+  })),
+];
 const ALL_SCENES = [...SCENES, ...SPECIAL_SCENES];
 type Mode = 'old' | 'new' | 'split' | 'blink';
 
 const CSS = `
 #hdlab{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:#0b0f18;color:#e6edf7;font:600 14px 'Chakra Petch',system-ui,sans-serif}
 #hdlab *{box-sizing:border-box}
-#hdlab .hl-bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 12px;background:#121a2b;border-bottom:1px solid #2b3a57}
+#hdlab .hl-bar{display:flex;flex-direction:column;gap:6px;padding:8px 12px;background:#121a2b;border-bottom:1px solid #2b3a57;max-height:42vh;overflow:auto}
+#hdlab .hl-brand{display:flex;align-items:center;gap:10px}
 #hdlab .hl-grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #hdlab h1{margin:0 6px 0 0;font:700 15px 'Silkscreen',monospace;color:#fbbf24;letter-spacing:.5px}
 #hdlab button{min-height:36px;min-width:36px;padding:4px 12px;border:1px solid #3a4c70;background:#1b2740;color:#e6edf7;border-radius:6px;font:inherit;cursor:pointer}
 #hdlab button:hover{background:#25355a}
-#hdlab a.hl-preview{min-height:36px;display:inline-flex;align-items:center;padding:4px 12px;border:1px solid #3a4c70;background:#123a43;color:#c7f7ff;border-radius:6px;text-decoration:none;font:inherit}
-#hdlab a.hl-preview:hover{background:#18525d}
+#hdlab button:disabled{opacity:.45;cursor:not-allowed}
 #hdlab button.on{background:#fbbf24;border-color:#fbbf24;color:#1a1200}
 #hdlab label{display:flex;gap:6px;align-items:center}
- #hdlab select{min-height:36px;padding:4px 8px;border:1px solid #3a4c70;background:#1b2740;color:#e6edf7;border-radius:6px;font:inherit}
+#hdlab select{min-height:36px;padding:4px 8px;border:1px solid #3a4c70;background:#1b2740;color:#e6edf7;border-radius:6px;font:inherit}
+#hdlab .hl-menu{border:1px solid #2b3a57;border-radius:7px;background:#0e1626}
+#hdlab .hl-menu summary{padding:7px 10px;color:#d5e2f7;cursor:pointer;user-select:none}
+#hdlab .hl-menu summary::marker{color:#fbbf24}
+#hdlab .hl-menu[open] summary{border-bottom:1px solid #2b3a57}
+#hdlab .hl-panel-body{display:flex;flex-wrap:wrap;gap:8px;padding:8px 10px}
+#hdlab .hl-move-note{margin:0;color:#aebdda;font-size:12px;line-height:1.5}
+#hdlab .hl-dpad{display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,36px);gap:4px}
+#hdlab .hl-dpad button{min-width:0;min-height:32px;padding:0;font-size:16px;touch-action:none;user-select:none}
+#hdlab .hl-dpad [data-move="up"]{grid-column:2;grid-row:1}
+#hdlab .hl-dpad [data-move="left"]{grid-column:1;grid-row:2}
+#hdlab .hl-dpad [data-move="down"]{grid-column:2;grid-row:2}
+#hdlab .hl-dpad [data-move="right"]{grid-column:3;grid-row:2}
 #hdlab .hl-info{padding:6px 12px;background:#0f1626;border-bottom:1px solid #2b3a57;font-weight:500;color:#9fb0cc;display:flex;flex-wrap:wrap;gap:4px 18px}
 #hdlab .hl-info b{color:#e6edf7}
 #hdlab .hl-scroll{flex:1;overflow:auto;display:flex;padding:10px;min-height:0}
 #hdlab .hl-stage{position:relative;margin:auto;flex:none;user-select:none;touch-action:pan-x pan-y}
+#hdlab .hl-stage:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
 #hdlab .hl-layer{position:absolute;inset:0}
 #hdlab .hl-stage img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 #hdlab .hl-stage.sprite{background:#1e2230 repeating-conic-gradient(#232838 0 25%,#1b1f2d 0 50%) 0 0/24px 24px;border:1px solid #2b3a57}
 #hdlab .hl-stage.sprite img{object-fit:contain}
 #hdlab img.hl-old{image-rendering:pixelated}
 #hdlab .hl-stage.crisp img.hl-new{image-rendering:pixelated}
+#hdlab img.hl-player{inset:auto;width:auto;height:10.4%;transform:translate(-50%,-100%);z-index:5;image-rendering:pixelated;object-fit:contain;filter:drop-shadow(0 3px 2px rgba(0,0,0,.7))}
+#hdlab .hl-stage.moving{cursor:crosshair;touch-action:none}
 #hdlab .hl-tag{position:absolute;top:6px;padding:2px 8px;border-radius:4px;background:rgba(0,0,0,.65);font-size:12px;pointer-events:none;z-index:3}
 #hdlab .hl-handle{position:absolute;top:0;bottom:0;width:0;z-index:4;cursor:ew-resize;touch-action:none}
 #hdlab .hl-handle::before{content:'';position:absolute;left:-1px;top:0;bottom:0;width:2px;background:#fbbf24}
 #hdlab .hl-handle::after{content:'↔';position:absolute;left:-17px;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:50%;background:#fbbf24;color:#1a1200;text-align:center;line-height:34px;font-size:18px}
 #hdlab .hl-hint{padding:4px 12px 8px;color:#7d8fae;font-weight:500;font-size:12px}
-@media (max-width:700px){#hdlab .hl-bar{gap:4px 8px;padding:6px 8px}#hdlab button{padding:4px 9px}#hdlab h1{width:100%}}
+@media (max-width:700px){#hdlab .hl-bar{max-height:52vh;gap:4px;padding:6px 8px}#hdlab button{padding:4px 9px}#hdlab .hl-brand{align-items:flex-start;flex-direction:column;gap:4px}}
 `;
 
 export function startHdLab(): void {
@@ -120,6 +163,19 @@ export function startHdLab(): void {
   let split = 0.5;
   let blinkNew = false;
   let blinkTimer = 0;
+  let movementEnabled = new URLSearchParams(window.location.search).get('move') === '1'
+    && scene.kind === 'bg'
+    && scene.movementCapable !== false;
+  let playerX = 240;
+  let playerY = 220;
+  let facing: PlayerDirection = 'down';
+  let walkElapsed = 0;
+  let movementFrame = 0;
+  let lastMovementTime = 0;
+  let movementRaf = 0;
+  const movementHeld = new Set<PlayerDirection>();
+  const openMenus = new Set(['views', 'tools', ...(movementEnabled ? ['movement'] : [])]);
+  if (movementEnabled) openMenus.delete('views');
 
   const fitWidth = (): number => {
     const sc = root.querySelector('.hl-scroll') as HTMLElement | null;
@@ -130,42 +186,217 @@ export function startHdLab(): void {
   /** Einzelmotive vergrößert zeigen; die Raumkompositionen verwenden 28 logische Pixel Figurenhöhe. */
   const autoSpriteHeight = (): number => Math.max(200, Math.round((fitWidth() / 480) * 28));
 
+  const drawArenaPreview = (vaultOpen: boolean): HTMLCanvasElement => {
+    const def = ARENAS.boss_leviathan;
+    if (!def?.vault) throw new Error('Die Reaktorhalle oder ihre Schatzkammer fehlt.');
+    const left = ROOM_LEFT - ARENA_WALL;
+    const top = vaultOpen ? ROOM_TOP + def.vault.y - ARENA_WALL : ROOM_TOP - ARENA_WALL;
+    const right = ROOM_LEFT + def.size.w + ARENA_WALL;
+    const bottom = ROOM_TOP + def.size.h + ARENA_WALL;
+    const viewWidth = right - left;
+    const viewHeight = bottom - top;
+    const canvas = document.createElement('canvas');
+    canvas.width = 1920;
+    canvas.height = 1080;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas-Kontext für die Raumvorschau fehlt.');
+
+    const room = {
+      key: vaultOpen ? 'hdlab-empty-vault' : 'hdlab-empty-boss-room',
+      tileSeed: 191,
+      bounds: {
+        l: ROOM_LEFT,
+        r: ROOM_LEFT + def.size.w,
+        t: vaultOpen ? ROOM_TOP + def.vault.y : ROOM_TOP,
+        b: ROOM_TOP + def.size.h,
+        vt: top,
+      },
+      arenaKind: 'boss_leviathan',
+      arenaOriginT: ROOM_TOP,
+      arenaVault: vaultOpen ? { t: 3.2, open: 1, done: true, firstClear: false } : undefined,
+      cleared: false,
+      obstacles: [],
+    } as unknown as DungeonRoom;
+
+    const scale = Math.min(canvas.width / viewWidth, canvas.height / viewHeight);
+    const offsetX = (canvas.width - viewWidth * scale) / 2;
+    const offsetY = (canvas.height - viewHeight * scale) / 2;
+    ctx.imageSmoothingEnabled = false;
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scale, scale);
+    ctx.translate(-left, -top);
+    renderArenaFloor(ctx, room, 1, left, top, viewWidth, viewHeight, 0, { includeWrecks: false });
+    return canvas;
+  };
+
+  const populateArenaPreviews = async (): Promise<void> => {
+    try {
+      await preloadHDArt();
+      for (const scene of SPECIAL_SCENES) {
+        if (scene.specialKind !== 'boss_arena' && scene.specialKind !== 'boss_vault') continue;
+        const fullFrame = drawArenaPreview(scene.specialKind === 'boss_vault');
+        const smallFrame = document.createElement('canvas');
+        smallFrame.width = 960;
+        smallFrame.height = 540;
+        const smallContext = smallFrame.getContext('2d');
+        if (!smallContext) throw new Error('Canvas-Kontext für den Originalvergleich fehlt.');
+        smallContext.imageSmoothingEnabled = false;
+        smallContext.drawImage(fullFrame, 0, 0, smallFrame.width, smallFrame.height);
+        scene.oldUrl = smallFrame.toDataURL('image/webp', 0.9);
+        scene.newUrl = fullFrame.toDataURL('image/webp', 0.92);
+      }
+      if (root.isConnected) render();
+    } catch (error) {
+      console.error('HD-Labor: Bossraum-Vorschau konnte nicht erstellt werden.', error);
+      for (const scene of SPECIAL_SCENES) {
+        if (scene.specialKind === 'boss_arena' || scene.specialKind === 'boss_vault') {
+          scene.oldInfo = 'Raumvorschau konnte nicht geladen werden.';
+          scene.newInfo = 'Bitte Ladefehler in der Browserkonsole prüfen.';
+        }
+      }
+      if (root.isConnected) render();
+    }
+  };
+
+  const directionFromKey: Record<string, PlayerDirection> = {
+    arrowup: 'up', w: 'up',
+    arrowdown: 'down', s: 'down',
+    arrowleft: 'left', a: 'left',
+    arrowright: 'right', d: 'right',
+  };
+
+  const updatePlayer = (): void => {
+    const actor = root.querySelector<HTMLImageElement>('#hl-player');
+    if (!actor) return;
+    const moving = movementHeld.size > 0;
+    const url = moving
+      ? `/art/studies/hero-walk-${facing}-${movementFrame}.png`
+      : `/art/studies/hero-direction-${facing}.png`;
+    if (actor.dataset.sprite !== url) {
+      actor.src = url;
+      actor.dataset.sprite = url;
+    }
+    actor.style.left = `${(playerX / 480) * 100}%`;
+    actor.style.top = `${(playerY / 270) * 100}%`;
+  };
+
+  const animateMovement = (time: number): void => {
+    if (!movementEnabled || !root.isConnected) {
+      movementRaf = 0;
+      return;
+    }
+    const dt = lastMovementTime ? Math.min(0.05, (time - lastMovementTime) / 1000) : 0;
+    lastMovementTime = time;
+    const dx = Number(movementHeld.has('right')) - Number(movementHeld.has('left'));
+    const dy = Number(movementHeld.has('down')) - Number(movementHeld.has('up'));
+    if (dx || dy) {
+      const length = Math.hypot(dx, dy);
+      playerX = Math.max(24, Math.min(456, playerX + (dx / length) * 112 * dt));
+      playerY = Math.max(34, Math.min(258, playerY + (dy / length) * 112 * dt));
+      facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      walkElapsed += dt;
+      movementFrame = Math.floor(walkElapsed * 9) % 4;
+    } else {
+      walkElapsed = 0;
+      movementFrame = 0;
+    }
+    updatePlayer();
+    movementRaf = window.requestAnimationFrame(animateMovement);
+  };
+
+  const startMovementLoop = (): void => {
+    if (movementEnabled && !movementRaf) {
+      lastMovementTime = 0;
+      movementRaf = window.requestAnimationFrame(animateMovement);
+    }
+  };
+
+  const setMovement = (enabled: boolean): void => {
+    movementEnabled = enabled && scene.kind === 'bg' && scene.movementCapable !== false;
+    movementHeld.clear();
+    lastMovementTime = 0;
+    if (movementEnabled) {
+      mode = 'new';
+      openMenus.add('movement');
+      openMenus.delete('views');
+      openMenus.delete('rooms');
+    } else if (movementRaf) {
+      window.cancelAnimationFrame(movementRaf);
+      movementRaf = 0;
+    }
+    render();
+    startMovementLoop();
+  };
+
   const render = (): void => {
     window.clearInterval(blinkTimer);
     const dpr = window.devicePixelRatio || 1;
+    const specialKind = scene.specialKind ?? 'spring';
+    const isBossRoom = specialKind === 'boss_arena' || specialKind === 'boss_vault';
     const bar = `
       <div class="hl-bar">
-        <h1>HD-VERGLEICHSLABOR · ORIGINAL / STUDIEN</h1>
-        <div class="hl-grp" data-g="scene" aria-label="Vergleichsmotiv">${SCENES.map((s) => `<button data-scene="${s.id}" class="${s.id === scene.id ? 'on' : ''}" title="Taste ${s.key}" aria-pressed="${s.id === scene.id}">${s.label}</button>`).join('')}</div>
-        <div class="hl-grp" aria-label="Sonderraum auswählen">
-          <label>SONDERRAUM <select data-special-kind aria-label="Sonderraum">${SPECIAL_ROOM_TYPES.map(({ id, label }) => `<option value="${id}" ${id === (scene.specialKind ?? 'spring') ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
-          <label>SEKTOR <select data-special-sector aria-label="Sektor">${[1, 2, 3, 4].map((n) => `<option value="${n}" ${n === (scene.specialSector ?? 1) ? 'selected' : ''}>S${n}</option>`).join('')}</select></label>
-          <button data-special-open>Vergleichen</button>
-        </div>
-        <div class="hl-grp" data-g="mode">
-           <button data-mode="old" class="${mode === 'old' ? 'on' : ''}" title="Taste A">ORIGINAL</button>
-           <button data-mode="new" class="${mode === 'new' ? 'on' : ''}" title="Taste N">STUDIE</button>
-          <button data-mode="split" class="${mode === 'split' ? 'on' : ''}" title="Taste S">Schieber</button>
-          <button data-mode="blink" class="${mode === 'blink' ? 'on' : ''}" title="Taste B">Blinken</button>
-        </div>
-        <div class="hl-grp" data-g="zoom">
-          ${(scene.kind === 'bg' ? [1, 2, 4] : [1, 2, 4]).map((z) => `<button data-zoom="${z}" class="${z === zoom ? 'on' : ''}">${z}×</button>`).join('')}
-          <label><input type="checkbox" data-crisp ${crisp ? 'checked' : ''}> NEU pixel-scharf</label>
-        </div>
-        <a class="hl-preview" href="${import.meta.env.BASE_URL}?shoppreview&background=4k&resolution=4k&geometry=1">Interaktive Ladenprobe</a>
+        <div class="hl-brand"><h1>HD-LABOR · ORIGINAL / STUDIEN</h1><span>Alle Ansichten bleiben auf ?hdlab</span></div>
+        <details class="hl-menu" data-menu="views" ${openMenus.has('views') ? 'open' : ''}>
+          <summary>Ansichten · ${scene.label}</summary>
+          <div class="hl-panel-body"><div class="hl-grp" data-g="scene" aria-label="Ansichten">${SCENES.map((s) => `<button type="button" data-scene="${s.id}" class="${s.id === scene.id ? 'on' : ''}" title="Taste ${s.key}" aria-pressed="${s.id === scene.id}">${s.label}</button>`).join('')}</div></div>
+        </details>
+        <details class="hl-menu" data-menu="rooms" ${openMenus.has('rooms') ? 'open' : ''}>
+          <summary>Räume und Sonderzustände</summary>
+          <div class="hl-panel-body">
+            <label>RAUM <select data-special-kind aria-label="Raumzustand">${SPECIAL_ROOM_TYPES.map(({ id, label }) => `<option value="${id}" ${id === specialKind ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
+            <label>SEKTOR <select data-special-sector aria-label="Sektor" ${isBossRoom ? 'disabled' : ''}>${[1, 2, 3, 4].map((n) => `<option value="${n}" ${n === (scene.specialSector ?? 1) ? 'selected' : ''}>S${n}</option>`).join('')}</select></label>
+            <button type="button" data-special-open>Raum anzeigen</button>
+            <span class="hl-move-note">Heilquelle, Käfigzustände, Geheimabgrund, Rift und beide leeren Bossräume.</span>
+          </div>
+        </details>
+        <details class="hl-menu" data-menu="tools" ${openMenus.has('tools') ? 'open' : ''}>
+          <summary>Vergleich und Zoom</summary>
+          <div class="hl-panel-body">
+            <div class="hl-grp" data-g="mode">
+              <button type="button" data-mode="old" class="${mode === 'old' ? 'on' : ''}" title="Taste A" ${movementEnabled ? 'disabled' : ''}>ORIGINAL</button>
+              <button type="button" data-mode="new" class="${mode === 'new' ? 'on' : ''}" title="Taste N" ${movementEnabled ? 'disabled' : ''}>STUDIE</button>
+              <button type="button" data-mode="split" class="${mode === 'split' ? 'on' : ''}" title="Taste S" ${movementEnabled ? 'disabled' : ''}>Schieber</button>
+              <button type="button" data-mode="blink" class="${mode === 'blink' ? 'on' : ''}" title="Taste B" ${movementEnabled ? 'disabled' : ''}>Blinken</button>
+            </div>
+            <div class="hl-grp" data-g="zoom">
+              ${[1, 2, 4].map((z) => `<button type="button" data-zoom="${z}" class="${z === zoom ? 'on' : ''}">${z}×</button>`).join('')}
+              <label><input type="checkbox" data-crisp ${crisp ? 'checked' : ''}> Studie pixel-scharf</label>
+            </div>
+            <button type="button" data-movement-toggle class="${movementEnabled ? 'on' : ''}" ${scene.kind !== 'bg' || scene.movementCapable === false ? 'disabled' : ''}>${movementEnabled ? 'Bewegungstest beenden' : 'Astronaut bewegen'}</button>
+          </div>
+        </details>
+        <details class="hl-menu" data-menu="movement" ${openMenus.has('movement') ? 'open' : ''}>
+          <summary>Bewegungstest · ${movementEnabled ? 'aktiv' : 'aus'}</summary>
+          <div class="hl-panel-body">
+            <p class="hl-move-note">${movementEnabled ? 'Karte anklicken, dann WASD oder Pfeiltasten halten. Die Studie bleibt sichtbar; Spielkollisionen und Spielstand sind deaktiviert.' : 'Aktiviere den Bewegungstest in „Vergleich und Zoom“, um die Figur im Laden oder Dungeon zu bewegen.'}</p>
+            <div class="hl-dpad" role="group" aria-label="Astronaut bewegen">
+              <button type="button" data-move="up" aria-label="Nach oben" ${movementEnabled ? '' : 'disabled'}>↑</button>
+              <button type="button" data-move="left" aria-label="Nach links" ${movementEnabled ? '' : 'disabled'}>←</button>
+              <button type="button" data-move="down" aria-label="Nach unten" ${movementEnabled ? '' : 'disabled'}>↓</button>
+              <button type="button" data-move="right" aria-label="Nach rechts" ${movementEnabled ? '' : 'disabled'}>→</button>
+            </div>
+          </div>
+        </details>
       </div>
       <div class="hl-info">
         <span><b>ORIGINAL:</b> ${scene.oldInfo}</span>
         <span><b>STUDIE:</b> ${scene.newInfo}</span>
         <span><b>Dein Bildschirm:</b> ${window.innerWidth}×${window.innerHeight} CSS-px × ${dpr} = ${Math.round(window.innerWidth * dpr)}×${Math.round(window.innerHeight * dpr)} Geräte-px</span>
       </div>`;
-    root.innerHTML = `${bar}<div class="hl-scroll"><div class="hl-stage ${scene.kind}${crisp ? ' crisp' : ''}" id="hl-stage">
-        <div class="hl-layer hl-old-layer"><img class="hl-old" alt="Original: ${scene.label}" src="${scene.oldUrl}"></div><div class="hl-layer hl-new-layer"><img class="hl-new" alt="Neue Studie: ${scene.label}" src="${scene.newUrl}"></div>
+    const actor = movementEnabled && scene.kind === 'bg'
+      ? `<img id="hl-player" class="hl-player" alt="Verhüllter Astronaut, Blickrichtung ${facing}" src="/art/studies/hero-direction-${facing}.png">`
+      : '';
+    const backgroundUrl = movementEnabled ? scene.movementBackground ?? scene.newUrl : scene.newUrl;
+    root.innerHTML = `${bar}<div class="hl-scroll"><div class="hl-stage ${scene.kind}${crisp ? ' crisp' : ''}${movementEnabled ? ' moving' : ''}" id="hl-stage" tabindex="0" aria-label="${scene.label}">
+        <div class="hl-layer hl-old-layer"><img class="hl-old" alt="Original: ${scene.label}" src="${scene.oldUrl}"></div><div class="hl-layer hl-new-layer"><img class="hl-new" alt="Neue Studie: ${scene.label}" src="${backgroundUrl}"></div>
         <span class="hl-tag" id="hl-tag-old" style="left:6px">ORIGINAL</span><span class="hl-tag" id="hl-tag-new" style="right:6px">${scene.newTag}</span>
+        ${actor}
         <div class="hl-handle" id="hl-handle"></div></div></div>
-      <div class="hl-hint">Statische Stilvorschauen – keine Kollisionsprüfung. Kartengrundbilder zeigen alle vier Richtungsöffnungen; tatsächliche Verbindungen und sieben Kampf-Layouts bleiben dynamisch. Tasten: 1 Laden + Spieler · 2 Dungeonkarte S1 · 3 Spielfigur · 4 Gegner · 5 Dungeon + Kampf · 6 vier Blickrichtungen · 7 Full-HD / 4K-Laden · 8 Full-HD / 4K-Dungeon · 9 4K-Kampf · Q/W/E Sektoren 2–4 · R Spiralstudie · A Original · N Studie · S Schieber · B blinken. Heilquelle, Käfigzustände, Geheimabgrund und Rift-Kammer wählst du über die Sonderraum-Auswahl. Interaktiver Renderer mit Laufwegen: „Interaktive Ladenprobe“ · F11 = Vollbild.</div>`;
+      <div class="hl-hint">WASD/Pfeiltasten bewegen den Astronauten in vier Richtungen. Der Test verändert weder Spielstand noch Spielsteuerung; Kollisionen sind nicht aktiv. Ansichten bleiben innerhalb von ?hdlab · F11 = Vollbild.</div>`;
     layout();
     bind();
+    updatePlayer();
+    startMovementLoop();
     if (mode === 'blink') blinkTimer = window.setInterval(() => { blinkNew = !blinkNew; applyMode(); }, 900);
   };
 
@@ -209,6 +440,11 @@ export function startHdLab(): void {
     handle.style.display = 'none';
     tOld.style.display = 'block';
     tNew.style.display = 'block';
+    if (movementEnabled && scene.kind === 'bg') {
+      oldI.style.visibility = 'hidden';
+      tOld.style.display = 'none';
+      return;
+    }
     if (mode === 'old') { newI.style.visibility = 'hidden'; tNew.style.display = 'none'; }
     else if (mode === 'new') { oldI.style.visibility = 'hidden'; tOld.style.display = 'none'; }
     else if (mode === 'blink') {
@@ -222,16 +458,63 @@ export function startHdLab(): void {
   };
 
   const bind = (): void => {
-    root.querySelectorAll<HTMLElement>('[data-scene]').forEach((b) => b.addEventListener('click', () => { scene = SCENES.find((s) => s.id === b.dataset.scene) ?? scene; render(); }));
+    root.querySelectorAll<HTMLDetailsElement>('details[data-menu]').forEach((details) => {
+      details.addEventListener('toggle', () => {
+        const name = details.dataset.menu;
+        if (!name) return;
+        if (details.open) openMenus.add(name);
+        else openMenus.delete(name);
+      });
+    });
+    root.querySelectorAll<HTMLElement>('[data-scene]').forEach((button) => button.addEventListener('click', () => {
+      const selected = SCENES.find((candidate) => candidate.id === button.dataset.scene);
+      if (!selected) return;
+      scene = selected;
+      if ((scene.kind === 'sprite' || scene.movementCapable === false) && movementEnabled) {
+        movementEnabled = false;
+        movementHeld.clear();
+        if (movementRaf) window.cancelAnimationFrame(movementRaf);
+        movementRaf = 0;
+      }
+      render();
+    }));
+    root.querySelector<HTMLSelectElement>('[data-special-kind]')?.addEventListener('change', (event) => {
+      const kind = (event.target as HTMLSelectElement).value;
+      const sector = root.querySelector<HTMLSelectElement>('[data-special-sector]');
+      if (sector) {
+        sector.disabled = kind === 'boss_arena' || kind === 'boss_vault';
+        if (sector.disabled) sector.value = '1';
+      }
+    });
     root.querySelector<HTMLElement>('[data-special-open]')?.addEventListener('click', () => {
       const kind = root.querySelector<HTMLSelectElement>('[data-special-kind]')?.value;
       const sector = Number(root.querySelector<HTMLSelectElement>('[data-special-sector]')?.value);
-      scene = SPECIAL_SCENES.find((candidate) => candidate.specialKind === kind && candidate.specialSector === sector) ?? scene;
+      const selectedSector = kind === 'boss_arena' || kind === 'boss_vault' ? 1 : sector;
+      scene = SPECIAL_SCENES.find((candidate) => candidate.specialKind === kind && candidate.specialSector === selectedSector) ?? scene;
       render();
     });
-    root.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.mode as Mode; render(); }));
-    root.querySelectorAll<HTMLElement>('[data-zoom]').forEach((b) => b.addEventListener('click', () => { zoom = Number(b.dataset.zoom); render(); }));
+    root.querySelectorAll<HTMLElement>('[data-mode]').forEach((button) => button.addEventListener('click', () => {
+      if (movementEnabled) return;
+      mode = button.dataset.mode as Mode;
+      render();
+    }));
+    root.querySelectorAll<HTMLElement>('[data-zoom]').forEach((button) => button.addEventListener('click', () => { zoom = Number(button.dataset.zoom); render(); }));
     root.querySelector<HTMLInputElement>('[data-crisp]')?.addEventListener('change', (e) => { crisp = (e.target as HTMLInputElement).checked; render(); });
+    root.querySelector<HTMLElement>('[data-movement-toggle]')?.addEventListener('click', () => setMovement(!movementEnabled));
+    root.querySelectorAll<HTMLButtonElement>('[data-move]').forEach((button) => {
+      const direction = button.dataset.move as PlayerDirection;
+      const release = (): void => { movementHeld.delete(direction); };
+      button.addEventListener('pointerdown', (event) => {
+        if (!movementEnabled) return;
+        event.preventDefault();
+        button.setPointerCapture(event.pointerId);
+        movementHeld.add(direction);
+        startMovementLoop();
+      });
+      button.addEventListener('pointerup', release);
+      button.addEventListener('pointercancel', release);
+      button.addEventListener('lostpointercapture', release);
+    });
     const st = root.querySelector('#hl-stage') as HTMLElement;
     const handle = root.querySelector('#hl-handle') as HTMLElement;
     let drag = false;
@@ -243,12 +526,27 @@ export function startHdLab(): void {
     handle.addEventListener('pointerdown', (ev) => { drag = true; handle.setPointerCapture(ev.pointerId); ev.preventDefault(); });
     handle.addEventListener('pointermove', (ev) => { if (drag) move(ev); });
     handle.addEventListener('pointerup', () => { drag = false; });
-    st.addEventListener('pointerdown', (ev) => { if (mode === 'split' && ev.target !== handle) move(ev); });
+    st.addEventListener('pointerdown', (ev) => {
+      if (movementEnabled) {
+        st.focus({ preventScroll: true });
+        return;
+      }
+      if (mode === 'split' && ev.target !== handle) move(ev);
+    });
   };
 
   window.addEventListener('keydown', (e) => {
     if (!document.getElementById('hdlab')) return;
     const k = e.key.toLowerCase();
+    const target = e.target instanceof HTMLElement ? e.target : null;
+    if (target?.closest('input,select,textarea,button,summary,a')) return;
+    const direction = directionFromKey[k];
+    if (movementEnabled && direction) {
+      e.preventDefault();
+      movementHeld.add(direction);
+      startMovementLoop();
+      return;
+    }
     const nextScene = SCENES.find((candidate) => candidate.key === k);
     if (nextScene) { scene = nextScene; render(); }
     else if (k === 'a') { mode = 'old'; render(); }
@@ -256,6 +554,12 @@ export function startHdLab(): void {
     else if (k === 's') { mode = 'split'; render(); }
     else if (k === 'b') { mode = 'blink'; render(); }
   });
+  window.addEventListener('keyup', (e) => {
+    const direction = directionFromKey[e.key.toLowerCase()];
+    if (direction) movementHeld.delete(direction);
+  });
+  window.addEventListener('blur', () => movementHeld.clear());
   window.addEventListener('resize', () => { if (document.getElementById('hdlab')) render(); });
   render();
+  void populateArenaPreviews();
 }
