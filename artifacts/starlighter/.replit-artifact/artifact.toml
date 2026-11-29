@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "STARLIGHTER"
+description = "The original STARLIGHTER retro sci-fi action RPG and space shop game, preserving its canvas gameplay, artwork, local saves, and optional Galactic Network features."
+version = "1.0.0"
+id = "artifacts/starlighter"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21237
+
+[services.development]
+run = "pnpm --filter @workspace/starlighter run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/starlighter", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/starlighter/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21237"
+BASE_PATH = "/"

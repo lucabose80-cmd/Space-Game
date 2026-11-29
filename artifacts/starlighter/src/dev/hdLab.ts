@@ -1,0 +1,192 @@
+// BEHELFSMÄSSIGES HD-Vergleichslabor (Entwicklungs-/Test-Werkzeug): Aufruf NUR über die Adresse mit `?hdlab`.
+// Zeigt die heutigen Spielbilder (ALT) neben per `art:gen` neu erzeugten 4K-Fassungen (NEU, `public/art/hdtest/`) —
+// Laden, Dungeon, Astronaut, Drohne. Modi: ALT · NEU · Schieber · Blinken. Fasst das Spiel/den Spielstand nicht an
+// (reine DOM-Ansicht über dem Canvas). Wird vor einem Release wieder entfernt (siehe handoff/hd_lab.md).
+
+interface LabScene {
+  id: string;
+  label: string;
+  kind: 'bg' | 'sprite';
+  oldUrl: string;
+  newUrl: string;
+  oldInfo: string;
+  newInfo: string;
+}
+
+const SCENES: LabScene[] = [
+  { id: 'shop', label: 'Laden', kind: 'bg', oldUrl: '/art/shop_bg.png', newUrl: '/art/hdtest/shop_4k.webp', oldInfo: '960×540 px', newInfo: '3840×2160 px (aus 5504×3072)' },
+  { id: 'dungeon', label: 'Dungeon', kind: 'bg', oldUrl: '/art/dungeon_bg.png', newUrl: '/art/hdtest/dungeon_4k.webp', oldInfo: '960×540 px', newInfo: '3840×2160 px (aus 5504×3072)' },
+  { id: 'hero', label: 'Astronaut', kind: 'sprite', oldUrl: '/art/sprites/hero_down.png', newUrl: '/art/hdtest/hero_4k.png', oldInfo: '48×56 px', newInfo: '612×1024 px (aus 4096×4096)' },
+  { id: 'drone', label: 'Drohne', kind: 'sprite', oldUrl: '/art/sprites/enemy_shield_drone.png', newUrl: '/art/hdtest/enemy_4k.png', oldInfo: '52×54 px', newInfo: '918×1024 px (aus 4096×4096)' },
+];
+type Mode = 'old' | 'new' | 'split' | 'blink';
+
+const CSS = `
+#hdlab{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:#0b0f18;color:#e6edf7;font:600 14px 'Chakra Petch',system-ui,sans-serif}
+#hdlab *{box-sizing:border-box}
+#hdlab .hl-bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 12px;background:#121a2b;border-bottom:1px solid #2b3a57}
+#hdlab .hl-grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#hdlab h1{margin:0 6px 0 0;font:700 15px 'Silkscreen',monospace;color:#fbbf24;letter-spacing:.5px}
+#hdlab button{min-height:36px;min-width:36px;padding:4px 12px;border:1px solid #3a4c70;background:#1b2740;color:#e6edf7;border-radius:6px;font:inherit;cursor:pointer}
+#hdlab button:hover{background:#25355a}
+#hdlab button.on{background:#fbbf24;border-color:#fbbf24;color:#1a1200}
+#hdlab label{display:flex;gap:6px;align-items:center}
+#hdlab .hl-info{padding:6px 12px;background:#0f1626;border-bottom:1px solid #2b3a57;font-weight:500;color:#9fb0cc;display:flex;flex-wrap:wrap;gap:4px 18px}
+#hdlab .hl-info b{color:#e6edf7}
+#hdlab .hl-scroll{flex:1;overflow:auto;display:flex;padding:10px;min-height:0}
+#hdlab .hl-stage{position:relative;margin:auto;flex:none;user-select:none;touch-action:pan-x pan-y}
+#hdlab .hl-stage img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#hdlab .hl-stage.sprite{background:#1e2230 repeating-conic-gradient(#232838 0 25%,#1b1f2d 0 50%) 0 0/24px 24px;border:1px solid #2b3a57}
+#hdlab .hl-stage.sprite img{object-fit:contain}
+#hdlab img.hl-old{image-rendering:pixelated}
+#hdlab .hl-stage.crisp img.hl-new{image-rendering:pixelated}
+#hdlab .hl-tag{position:absolute;top:6px;padding:2px 8px;border-radius:4px;background:rgba(0,0,0,.65);font-size:12px;pointer-events:none;z-index:3}
+#hdlab .hl-handle{position:absolute;top:0;bottom:0;width:0;z-index:4;cursor:ew-resize;touch-action:none}
+#hdlab .hl-handle::before{content:'';position:absolute;left:-1px;top:0;bottom:0;width:2px;background:#fbbf24}
+#hdlab .hl-handle::after{content:'↔';position:absolute;left:-17px;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:50%;background:#fbbf24;color:#1a1200;text-align:center;line-height:34px;font-size:18px}
+#hdlab .hl-hint{padding:4px 12px 8px;color:#7d8fae;font-weight:500;font-size:12px}
+@media (max-width:700px){#hdlab .hl-bar{gap:4px 8px;padding:6px 8px}#hdlab button{padding:4px 9px}#hdlab h1{width:100%}}
+`;
+
+export function startHdLab(): void {
+  document.getElementById('hdlab')?.remove();
+  const style = document.createElement('style');
+  style.textContent = CSS;
+  const root = document.createElement('div');
+  root.id = 'hdlab';
+  document.head.appendChild(style);
+  document.body.appendChild(root);
+
+  let scene = SCENES[0];
+  let mode: Mode = 'split';
+  let zoom = 1;
+  let spriteH = 0; // 0 = automatisch (Spielgröße)
+  let crisp = false;
+  let split = 0.5;
+  let blinkNew = false;
+  let blinkTimer = 0;
+
+  const fitWidth = (): number => {
+    const sc = root.querySelector('.hl-scroll') as HTMLElement | null;
+    const w = (sc?.clientWidth ?? window.innerWidth) - 20;
+    const h = (sc?.clientHeight ?? window.innerHeight - 120) - 20;
+    return Math.max(160, Math.min(w, (h * 16) / 9));
+  };
+  /** Ungefähre Spielgröße einer Figur: 1 logischer Spielpixel = fitWidth/480 Bildschirmpixel, Figuren ≈ 28 Pixel hoch (mind. 150 px, damit man am Handy etwas sieht). */
+  const autoSpriteHeight = (): number => Math.max(150, Math.round((fitWidth() / 480) * 28));
+
+  const render = (): void => {
+    window.clearInterval(blinkTimer);
+    const dpr = window.devicePixelRatio || 1;
+    const bar = `
+      <div class="hl-bar">
+        <h1>HD-VERGLEICHSLABOR</h1>
+        <div class="hl-grp" data-g="scene">${SCENES.map((s, i) => `<button data-scene="${s.id}" class="${s.id === scene.id ? 'on' : ''}" title="Taste ${i + 1}">${s.label}</button>`).join('')}</div>
+        <div class="hl-grp" data-g="mode">
+          <button data-mode="old" class="${mode === 'old' ? 'on' : ''}" title="Taste A">ALT</button>
+          <button data-mode="new" class="${mode === 'new' ? 'on' : ''}" title="Taste N">NEU 4K</button>
+          <button data-mode="split" class="${mode === 'split' ? 'on' : ''}" title="Taste S">Schieber</button>
+          <button data-mode="blink" class="${mode === 'blink' ? 'on' : ''}" title="Taste B">Blinken</button>
+        </div>
+        <div class="hl-grp" data-g="zoom">
+          ${(scene.kind === 'bg' ? [1, 2, 4] : [1, 2, 4]).map((z) => `<button data-zoom="${z}" class="${z === zoom ? 'on' : ''}">${z}×</button>`).join('')}
+          <label><input type="checkbox" data-crisp ${crisp ? 'checked' : ''}> NEU pixel-scharf</label>
+        </div>
+      </div>
+      <div class="hl-info">
+        <span><b>ALT:</b> ${scene.oldInfo} (heutiges Spielbild)</span>
+        <span><b>NEU:</b> ${scene.newInfo}</span>
+        <span><b>Dein Bildschirm:</b> ${window.innerWidth}×${window.innerHeight} CSS-px × ${dpr} = ${Math.round(window.innerWidth * dpr)}×${Math.round(window.innerHeight * dpr)} Geräte-px</span>
+      </div>`;
+    root.innerHTML = `${bar}<div class="hl-scroll"><div class="hl-stage ${scene.kind}${crisp ? ' crisp' : ''}" id="hl-stage">
+        <img class="hl-old" alt="ALT" src="${scene.oldUrl}"><img class="hl-new" alt="NEU" src="${scene.newUrl}">
+        <span class="hl-tag" id="hl-tag-old" style="left:6px">ALT</span><span class="hl-tag" id="hl-tag-new" style="right:6px">NEU 4K</span>
+        <div class="hl-handle" id="hl-handle"></div></div></div>
+      <div class="hl-hint">Tasten: 1–4 Szene · A alt · N neu · S Schieber · B blinken · Zoom 1×/2×/4× (Scrollen = Verschieben). Tipp: Browserfenster auf Vollbild (F11) und Zoom 100 %, dann siehst du es so wie im Spiel.</div>`;
+    layout();
+    bind();
+    if (mode === 'blink') blinkTimer = window.setInterval(() => { blinkNew = !blinkNew; applyMode(); }, 900);
+  };
+
+  const layout = (): void => {
+    const st = root.querySelector('#hl-stage') as HTMLElement;
+    if (scene.kind === 'bg') {
+      const w = fitWidth() * zoom;
+      st.style.width = `${w}px`;
+      st.style.height = `${(w * 9) / 16}px`;
+    } else {
+      const h = (spriteH || autoSpriteHeight()) * zoom;
+      const a = (scene.id === 'hero' ? 612 / 1024 : 918 / 1024);
+      st.style.height = `${Math.max(h * 1.4, 140)}px`;
+      st.style.width = `${Math.max(h * 1.4 * a * 1.6, 240)}px`;
+      // Figur in Spielgröße: Bildhöhe = h, mittig
+      st.querySelectorAll('img').forEach((im) => {
+        const e = im as HTMLElement;
+        e.style.inset = 'auto';
+        e.style.left = '50%';
+        e.style.top = '50%';
+        e.style.height = `${h}px`;
+        e.style.width = 'auto';
+        e.style.transform = 'translate(-50%,-50%)';
+      });
+    }
+    applyMode();
+  };
+
+  const applyMode = (): void => {
+    const st = root.querySelector('#hl-stage') as HTMLElement | null;
+    if (!st) return;
+    const oldI = st.querySelector('.hl-old') as HTMLElement;
+    const newI = st.querySelector('.hl-new') as HTMLElement;
+    const handle = st.querySelector('#hl-handle') as HTMLElement;
+    const tOld = st.querySelector('#hl-tag-old') as HTMLElement;
+    const tNew = st.querySelector('#hl-tag-new') as HTMLElement;
+    oldI.style.visibility = 'visible';
+    newI.style.visibility = 'visible';
+    newI.style.clipPath = '';
+    handle.style.display = 'none';
+    tOld.style.display = 'block';
+    tNew.style.display = 'block';
+    if (mode === 'old') { newI.style.visibility = 'hidden'; tNew.style.display = 'none'; }
+    else if (mode === 'new') { oldI.style.visibility = 'hidden'; tOld.style.display = 'none'; }
+    else if (mode === 'blink') {
+      if (blinkNew) { oldI.style.visibility = 'hidden'; tOld.style.display = 'none'; } else { newI.style.visibility = 'hidden'; tNew.style.display = 'none'; }
+    } else {
+      newI.style.clipPath = `inset(0 0 0 ${split * 100}%)`;
+      handle.style.display = 'block';
+      handle.style.left = `${split * 100}%`;
+    }
+  };
+
+  const bind = (): void => {
+    root.querySelectorAll<HTMLElement>('[data-scene]').forEach((b) => b.addEventListener('click', () => { scene = SCENES.find((s) => s.id === b.dataset.scene) ?? scene; render(); }));
+    root.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.mode as Mode; render(); }));
+    root.querySelectorAll<HTMLElement>('[data-zoom]').forEach((b) => b.addEventListener('click', () => { zoom = Number(b.dataset.zoom); render(); }));
+    root.querySelector<HTMLInputElement>('[data-crisp]')?.addEventListener('change', (e) => { crisp = (e.target as HTMLInputElement).checked; render(); });
+    const st = root.querySelector('#hl-stage') as HTMLElement;
+    const handle = root.querySelector('#hl-handle') as HTMLElement;
+    let drag = false;
+    const move = (ev: PointerEvent): void => {
+      const r = st.getBoundingClientRect();
+      split = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
+      applyMode();
+    };
+    handle.addEventListener('pointerdown', (ev) => { drag = true; handle.setPointerCapture(ev.pointerId); ev.preventDefault(); });
+    handle.addEventListener('pointermove', (ev) => { if (drag) move(ev); });
+    handle.addEventListener('pointerup', () => { drag = false; });
+    st.addEventListener('pointerdown', (ev) => { if (mode === 'split' && ev.target !== handle) move(ev); });
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (!document.getElementById('hdlab')) return;
+    const k = e.key.toLowerCase();
+    const idx = '1234'.indexOf(k);
+    if (idx >= 0 && idx < SCENES.length) { scene = SCENES[idx]; render(); }
+    else if (k === 'a') { mode = 'old'; render(); }
+    else if (k === 'n') { mode = 'new'; render(); }
+    else if (k === 's') { mode = 'split'; render(); }
+    else if (k === 'b') { mode = 'blink'; render(); }
+  });
+  window.addEventListener('resize', () => { if (document.getElementById('hdlab')) render(); });
+  render();
+}

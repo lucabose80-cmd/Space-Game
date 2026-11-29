@@ -1,0 +1,1 @@
+- [Produkt und Grafikziel](product-direction.md) — Vercel bleibt Hosting; PC zuerst, Full HD bis 4K, Moonlighter als Qualitätsreferenz.

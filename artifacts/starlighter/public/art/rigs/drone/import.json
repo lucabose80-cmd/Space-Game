@@ -1,0 +1,48 @@
+{
+ "rig": "drone",
+ "scale": 0.10552,
+ "resample": "lanczos",
+ "torsoDisplayH": 22,
+ "pixelRatio": 2,
+ "sheets": {
+  "drone_rig.png": "e3d0a160e8e6aaf0"
+ },
+ "parts": {
+  "body": {
+   "w": 44,
+   "h": 44,
+   "srcW": 416,
+   "srcH": 417
+  },
+  "visor": {
+   "w": 37,
+   "h": 27,
+   "srcW": 354,
+   "srcH": 257
+  },
+  "nacelle": {
+   "w": 26,
+   "h": 28,
+   "srcW": 249,
+   "srcH": 265
+  },
+  "lens": {
+   "w": 17,
+   "h": 17,
+   "srcW": 161,
+   "srcH": 160
+  },
+  "flame": {
+   "w": 21,
+   "h": 35,
+   "srcW": 200,
+   "srcH": 336
+  },
+  "visorHalf": {
+   "w": 39,
+   "h": 29,
+   "srcW": 368,
+   "srcH": 272
+  }
+ }
+}

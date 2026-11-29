@@ -1,0 +1,714 @@
+{
+ "rig": "core_warden",
+ "scale": 0.17964,
+ "resample": "lanczos",
+ "torsoDisplayH": 30,
+ "pixelRatio": 2,
+ "sheets": {
+  "core_warden_parts.png": "e74e65442556ea67",
+  "core_warden_arms_R.png": "224e7d1322078d95",
+  "core_warden_arms_L.png": "bea727267cb928c0",
+  "core_warden_heads.png": "9843045d20671ca9",
+  "core_warden_torsos.png": "dc5d3d58f7b2af27",
+  "core_warden_arms_R2.png": "21c354ad50f6b3cd",
+  "core_warden_arms_L2.png": "abef5f08fa9f8950",
+  "core_warden_torsos2.png": "1abd02c49c4158f0",
+  "core_warden_heads2.png": "d22a4597c681f0e7",
+  "core_warden_fists.png": "e5409b47ca5e25c9",
+  "core_warden_arms_R3.png": "2f24aafe07f32a6d",
+  "core_warden_arms_L3.png": "212a35f731b21274",
+  "core_warden_arms_R4.png": "64ff6ff5df9125fd",
+  "core_warden_arms_L4.png": "348fb9fd6f28c520",
+  "core_warden_fx.png": "83fae1947335ead7",
+  "core_warden_ground.png": "38a657fe11fc5dc0",
+  "core_warden_ground2.png": "86f9b5568d30afb7",
+  "core_warden_death.png": "cdab13a325c924a7",
+  "core_warden_ground3.png": "cea49b4daeb9b3b5"
+ },
+ "parts": {
+  "torso": {
+   "w": 59,
+   "h": 60,
+   "srcW": 330,
+   "srcH": 334
+  },
+  "head": {
+   "w": 52,
+   "h": 45,
+   "srcW": 292,
+   "srcH": 248
+  },
+  "arm": {
+   "w": 34,
+   "h": 67,
+   "srcW": 188,
+   "srcH": 371
+  },
+  "fist": {
+   "w": 30,
+   "h": 25,
+   "srcW": 167,
+   "srcH": 140
+  },
+  "plateL": {
+   "w": 54,
+   "h": 51,
+   "srcW": 299,
+   "srcH": 286
+  },
+  "plateR": {
+   "w": 54,
+   "h": 51,
+   "srcW": 299,
+   "srcH": 285
+  },
+  "armR_1": {
+   "w": 80,
+   "h": 66,
+   "mode": "limb",
+   "set": "core_warden_arms_R"
+  },
+  "armR_2": {
+   "w": 80,
+   "h": 66,
+   "mode": "limb",
+   "set": "core_warden_arms_R"
+  },
+  "armR_3": {
+   "w": 80,
+   "h": 66,
+   "mode": "limb",
+   "set": "core_warden_arms_R"
+  },
+  "armR_4": {
+   "w": 80,
+   "h": 66,
+   "mode": "limb",
+   "set": "core_warden_arms_R"
+  },
+  "armR_5": {
+   "w": 80,
+   "h": 66,
+   "mode": "limb",
+   "set": "core_warden_arms_R"
+  },
+  "armR_6": {
+   "w": 80,
+   "h": 66,
+   "mode": "limb",
+   "set": "core_warden_arms_R"
+  },
+  "armL_1": {
+   "w": 80,
+   "h": 62,
+   "mode": "limb",
+   "set": "core_warden_arms_L"
+  },
+  "armL_2": {
+   "w": 80,
+   "h": 62,
+   "mode": "limb",
+   "set": "core_warden_arms_L"
+  },
+  "armL_3": {
+   "w": 80,
+   "h": 62,
+   "mode": "limb",
+   "set": "core_warden_arms_L"
+  },
+  "armL_4": {
+   "w": 80,
+   "h": 62,
+   "mode": "limb",
+   "set": "core_warden_arms_L"
+  },
+  "armL_5": {
+   "w": 80,
+   "h": 62,
+   "mode": "limb",
+   "set": "core_warden_arms_L"
+  },
+  "armL_6": {
+   "w": 80,
+   "h": 62,
+   "mode": "limb",
+   "set": "core_warden_arms_L"
+  },
+  "head_1": {
+   "w": 44,
+   "h": 80,
+   "mode": "swap",
+   "set": "core_warden_heads"
+  },
+  "head_2": {
+   "w": 44,
+   "h": 80,
+   "mode": "swap",
+   "set": "core_warden_heads"
+  },
+  "head_3": {
+   "w": 44,
+   "h": 80,
+   "mode": "swap",
+   "set": "core_warden_heads"
+  },
+  "head_4": {
+   "w": 44,
+   "h": 80,
+   "mode": "swap",
+   "set": "core_warden_heads"
+  },
+  "head_5": {
+   "w": 44,
+   "h": 80,
+   "mode": "swap",
+   "set": "core_warden_heads"
+  },
+  "head_6": {
+   "w": 44,
+   "h": 80,
+   "mode": "swap",
+   "set": "core_warden_heads"
+  },
+  "torso_1": {
+   "w": 74,
+   "h": 76,
+   "mode": "swap",
+   "set": "core_warden_torsos"
+  },
+  "torso_2": {
+   "w": 74,
+   "h": 76,
+   "mode": "swap",
+   "set": "core_warden_torsos"
+  },
+  "torso_3": {
+   "w": 74,
+   "h": 76,
+   "mode": "swap",
+   "set": "core_warden_torsos"
+  },
+  "torso_4": {
+   "w": 74,
+   "h": 76,
+   "mode": "swap",
+   "set": "core_warden_torsos"
+  },
+  "torso_5": {
+   "w": 74,
+   "h": 76,
+   "mode": "swap",
+   "set": "core_warden_torsos"
+  },
+  "torso_6": {
+   "w": 74,
+   "h": 76,
+   "mode": "swap",
+   "set": "core_warden_torsos"
+  },
+  "armR_7": {
+   "w": 80,
+   "h": 54,
+   "mode": "limb",
+   "set": "core_warden_arms_R2"
+  },
+  "armR_8": {
+   "w": 80,
+   "h": 54,
+   "mode": "limb",
+   "set": "core_warden_arms_R2"
+  },
+  "armR_9": {
+   "w": 80,
+   "h": 54,
+   "mode": "limb",
+   "set": "core_warden_arms_R2"
+  },
+  "armR_10": {
+   "w": 80,
+   "h": 54,
+   "mode": "limb",
+   "set": "core_warden_arms_R2"
+  },
+  "armR_11": {
+   "w": 80,
+   "h": 54,
+   "mode": "limb",
+   "set": "core_warden_arms_R2"
+  },
+  "armR_12": {
+   "w": 80,
+   "h": 54,
+   "mode": "limb",
+   "set": "core_warden_arms_R2"
+  },
+  "armL_7": {
+   "w": 76,
+   "h": 54,
+   "mode": "limb",
+   "set": "core_warden_arms_L2"
+  },
+  "armL_8": {
+   "w": 76,
+   "h": 54,
+   "mode": "limb",
+   "set": "core_warden_arms_L2"
+  },
+  "armL_9": {
+   "w": 76,
+   "h": 54,
+   "mode": "limb",
+   "set": "core_warden_arms_L2"
+  },
+  "armL_10": {
+   "w": 76,
+   "h": 54,
+   "mode": "limb",
+   "set": "core_warden_arms_L2"
+  },
+  "armL_11": {
+   "w": 76,
+   "h": 54,
+   "mode": "limb",
+   "set": "core_warden_arms_L2"
+  },
+  "armL_12": {
+   "w": 76,
+   "h": 54,
+   "mode": "limb",
+   "set": "core_warden_arms_L2"
+  },
+  "torso_7": {
+   "w": 64,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_torsos2"
+  },
+  "torso_8": {
+   "w": 64,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_torsos2"
+  },
+  "torso_9": {
+   "w": 64,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_torsos2"
+  },
+  "torso_10": {
+   "w": 64,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_torsos2"
+  },
+  "torso_11": {
+   "w": 64,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_torsos2"
+  },
+  "torso_12": {
+   "w": 64,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_torsos2"
+  },
+  "head_7": {
+   "w": 64,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_heads2"
+  },
+  "head_8": {
+   "w": 64,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_heads2"
+  },
+  "head_9": {
+   "w": 64,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_heads2"
+  },
+  "head_10": {
+   "w": 64,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_heads2"
+  },
+  "head_11": {
+   "w": 64,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_heads2"
+  },
+  "head_12": {
+   "w": 64,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_heads2"
+  },
+  "armR_nf": {
+   "w": 36,
+   "h": 50,
+   "mode": "limb",
+   "set": "core_warden_fists"
+  },
+  "armL_nf": {
+   "w": 36,
+   "h": 50,
+   "mode": "limb",
+   "set": "core_warden_fists"
+  },
+  "fist_front": {
+   "w": 42,
+   "h": 32,
+   "mode": "swap",
+   "set": "core_warden_fists"
+  },
+  "fist_charged": {
+   "w": 42,
+   "h": 32,
+   "mode": "swap",
+   "set": "core_warden_fists"
+  },
+  "fist_angled": {
+   "w": 42,
+   "h": 32,
+   "mode": "swap",
+   "set": "core_warden_fists"
+  },
+  "fist_trail": {
+   "w": 42,
+   "h": 32,
+   "mode": "swap",
+   "set": "core_warden_fists"
+  },
+  "armR_13": {
+   "w": 68,
+   "h": 60,
+   "mode": "limb",
+   "set": "core_warden_arms_R3"
+  },
+  "armR_14": {
+   "w": 68,
+   "h": 60,
+   "mode": "limb",
+   "set": "core_warden_arms_R3"
+  },
+  "armR_15": {
+   "w": 68,
+   "h": 60,
+   "mode": "limb",
+   "set": "core_warden_arms_R3"
+  },
+  "armR_16": {
+   "w": 68,
+   "h": 60,
+   "mode": "limb",
+   "set": "core_warden_arms_R3"
+  },
+  "armR_17": {
+   "w": 68,
+   "h": 60,
+   "mode": "limb",
+   "set": "core_warden_arms_R3"
+  },
+  "armR_18": {
+   "w": 68,
+   "h": 60,
+   "mode": "limb",
+   "set": "core_warden_arms_R3"
+  },
+  "armL_13": {
+   "w": 68,
+   "h": 60,
+   "mode": "limb",
+   "set": "core_warden_arms_L3"
+  },
+  "armL_14": {
+   "w": 68,
+   "h": 60,
+   "mode": "limb",
+   "set": "core_warden_arms_L3"
+  },
+  "armL_15": {
+   "w": 68,
+   "h": 60,
+   "mode": "limb",
+   "set": "core_warden_arms_L3"
+  },
+  "armL_16": {
+   "w": 68,
+   "h": 60,
+   "mode": "limb",
+   "set": "core_warden_arms_L3"
+  },
+  "armL_17": {
+   "w": 68,
+   "h": 60,
+   "mode": "limb",
+   "set": "core_warden_arms_L3"
+  },
+  "armL_18": {
+   "w": 68,
+   "h": 60,
+   "mode": "limb",
+   "set": "core_warden_arms_L3"
+  },
+  "armR_19": {
+   "w": 80,
+   "h": 66,
+   "mode": "limb",
+   "set": "core_warden_arms_R4"
+  },
+  "armR_20": {
+   "w": 80,
+   "h": 66,
+   "mode": "limb",
+   "set": "core_warden_arms_R4"
+  },
+  "armR_21": {
+   "w": 80,
+   "h": 66,
+   "mode": "limb",
+   "set": "core_warden_arms_R4"
+  },
+  "armR_22": {
+   "w": 80,
+   "h": 66,
+   "mode": "limb",
+   "set": "core_warden_arms_R4"
+  },
+  "armR_23": {
+   "w": 80,
+   "h": 66,
+   "mode": "limb",
+   "set": "core_warden_arms_R4"
+  },
+  "armR_24": {
+   "w": 80,
+   "h": 66,
+   "mode": "limb",
+   "set": "core_warden_arms_R4"
+  },
+  "armL_19": {
+   "w": 80,
+   "h": 62,
+   "mode": "limb",
+   "set": "core_warden_arms_L4"
+  },
+  "armL_20": {
+   "w": 80,
+   "h": 62,
+   "mode": "limb",
+   "set": "core_warden_arms_L4"
+  },
+  "armL_21": {
+   "w": 80,
+   "h": 62,
+   "mode": "limb",
+   "set": "core_warden_arms_L4"
+  },
+  "armL_22": {
+   "w": 80,
+   "h": 62,
+   "mode": "limb",
+   "set": "core_warden_arms_L4"
+  },
+  "armL_23": {
+   "w": 80,
+   "h": 62,
+   "mode": "limb",
+   "set": "core_warden_arms_L4"
+  },
+  "armL_24": {
+   "w": 80,
+   "h": 62,
+   "mode": "limb",
+   "set": "core_warden_arms_L4"
+  },
+  "fx_ring": {
+   "w": 56,
+   "h": 56,
+   "mode": "swap",
+   "set": "core_warden_fx"
+  },
+  "fx_flare": {
+   "w": 78,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_fx"
+  },
+  "fx_orb": {
+   "w": 78,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_fx"
+  },
+  "fx_arc_a": {
+   "w": 78,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_fx"
+  },
+  "fx_arc_b": {
+   "w": 78,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_fx"
+  },
+  "fx_burst": {
+   "w": 78,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_fx"
+  },
+  "fx_ground_s1": {
+   "w": 80,
+   "h": 66,
+   "mode": "swap",
+   "set": "core_warden_ground"
+  },
+  "fx_ground_s2": {
+   "w": 80,
+   "h": 66,
+   "mode": "swap",
+   "set": "core_warden_ground"
+  },
+  "fx_ground_s3": {
+   "w": 80,
+   "h": 66,
+   "mode": "swap",
+   "set": "core_warden_ground"
+  },
+  "fx_ground_s4": {
+   "w": 80,
+   "h": 66,
+   "mode": "swap",
+   "set": "core_warden_ground"
+  },
+  "fx_ground_s5": {
+   "w": 80,
+   "h": 66,
+   "mode": "swap",
+   "set": "core_warden_ground"
+  },
+  "fx_remnant": {
+   "w": 80,
+   "h": 66,
+   "mode": "swap",
+   "set": "core_warden_ground"
+  },
+  "fx_rem_s1": {
+   "w": 80,
+   "h": 66,
+   "mode": "swap",
+   "set": "core_warden_ground2"
+  },
+  "fx_rem_s2": {
+   "w": 80,
+   "h": 66,
+   "mode": "swap",
+   "set": "core_warden_ground2"
+  },
+  "fx_rem_s3": {
+   "w": 80,
+   "h": 66,
+   "mode": "swap",
+   "set": "core_warden_ground2"
+  },
+  "fx_rem_s4": {
+   "w": 80,
+   "h": 66,
+   "mode": "swap",
+   "set": "core_warden_ground2"
+  },
+  "fx_rem_s5": {
+   "w": 80,
+   "h": 66,
+   "mode": "swap",
+   "set": "core_warden_ground2"
+  },
+  "fx_scorch": {
+   "w": 80,
+   "h": 66,
+   "mode": "swap",
+   "set": "core_warden_ground2"
+  },
+  "fx_d_core": {
+   "w": 90,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_death"
+  },
+  "fx_d_flash": {
+   "w": 90,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_death"
+  },
+  "fx_d_fire": {
+   "w": 90,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_death"
+  },
+  "fx_d_smoke": {
+   "w": 90,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_death"
+  },
+  "fx_d_chunk": {
+   "w": 90,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_death"
+  },
+  "fx_d_limb": {
+   "w": 90,
+   "h": 78,
+   "mode": "swap",
+   "set": "core_warden_death"
+  },
+  "fx_dust_s1": {
+   "w": 86,
+   "h": 66,
+   "mode": "swap",
+   "set": "core_warden_ground3"
+  },
+  "fx_dust_s2": {
+   "w": 86,
+   "h": 66,
+   "mode": "swap",
+   "set": "core_warden_ground3"
+  },
+  "fx_dust_s3": {
+   "w": 86,
+   "h": 66,
+   "mode": "swap",
+   "set": "core_warden_ground3"
+  },
+  "fx_dust_s4": {
+   "w": 86,
+   "h": 66,
+   "mode": "swap",
+   "set": "core_warden_ground3"
+  },
+  "fx_dust_s5": {
+   "w": 86,
+   "h": 66,
+   "mode": "swap",
+   "set": "core_warden_ground3"
+  },
+  "fx_dust_n": {
+   "w": 86,
+   "h": 66,
+   "mode": "swap",
+   "set": "core_warden_ground3"
+  }
+ }
+}

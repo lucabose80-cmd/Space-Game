@@ -1,0 +1,825 @@
+{
+ "rig": "krall",
+ "scale": 0.22642,
+ "resample": "lanczos",
+ "torsoDisplayH": 36,
+ "pixelRatio": 2,
+ "sheets": {
+  "krall_parts.png": "4122728e013e67a8",
+  "krall_arms_R.png": "ccb8120ab3fd6ad8",
+  "krall_arms_L.png": "353ab089bebbfb53",
+  "krall_torsos.png": "d0f4ea536f5cae1c",
+  "krall_legs_R.png": "3c5bfacfdccc6a9a",
+  "krall_legs_L.png": "98caeb295159c7cc",
+  "krall_effects.png": "7de5b99dca527a36",
+  "krall_arms_R2.png": "3490bfdca5ca035b",
+  "krall_arms_L2.png": "cb5601953cdb5cba",
+  "krall_torsos2.png": "02492cad83e7d2bc",
+  "krall_torsos3.png": "d1d6e84b7a7f6be9",
+  "krall_legs_R2.png": "b53380299b4166cf",
+  "krall_legs_L2.png": "f69f2d95a259c2df",
+  "krall_arms_R3.png": "5c062b283af2d2db",
+  "krall_arms_L3.png": "3a9306a7c6336b7c",
+  "krall_fx2.png": "d5a45c82a342530c",
+  "krall_arms_L4.png": "6cfc9c48162f87b1",
+  "krall_arms_R4.png": "d19e60002e72afcc",
+  "krall_arms_R5.png": "4d72388ecd5d0501",
+  "krall_arms_L5.png": "49fa902ec8e19bac",
+  "krall_ground.png": "ebc669ad3e6ac933",
+  "krall_ground2.png": "5e0f8eed96c1c51a"
+ },
+ "parts": {
+  "torso": {
+   "w": 73,
+   "h": 72,
+   "srcW": 323,
+   "srcH": 318
+  },
+  "claw": {
+   "w": 65,
+   "h": 98,
+   "srcW": 286,
+   "srcH": 434
+  },
+  "legF": {
+   "w": 52,
+   "h": 79,
+   "srcW": 230,
+   "srcH": 349
+  },
+  "legB": {
+   "w": 48,
+   "h": 82,
+   "srcW": 213,
+   "srcH": 360
+  },
+  "magnet": {
+   "w": 47,
+   "h": 51,
+   "srcW": 208,
+   "srcH": 225
+  },
+  "plate": {
+   "w": 56,
+   "h": 55,
+   "srcW": 248,
+   "srcH": 243
+  },
+  "clawR_1": {
+   "w": 102,
+   "h": 90,
+   "mode": "limb",
+   "set": "krall_arms_R"
+  },
+  "clawR_2": {
+   "w": 102,
+   "h": 90,
+   "mode": "limb",
+   "set": "krall_arms_R"
+  },
+  "clawR_3": {
+   "w": 102,
+   "h": 90,
+   "mode": "limb",
+   "set": "krall_arms_R"
+  },
+  "clawR_4": {
+   "w": 102,
+   "h": 90,
+   "mode": "limb",
+   "set": "krall_arms_R"
+  },
+  "clawR_5": {
+   "w": 102,
+   "h": 90,
+   "mode": "limb",
+   "set": "krall_arms_R"
+  },
+  "clawR_6": {
+   "w": 102,
+   "h": 90,
+   "mode": "limb",
+   "set": "krall_arms_R"
+  },
+  "clawL_1": {
+   "w": 100,
+   "h": 88,
+   "mode": "limb",
+   "set": "krall_arms_L"
+  },
+  "clawL_2": {
+   "w": 100,
+   "h": 88,
+   "mode": "limb",
+   "set": "krall_arms_L"
+  },
+  "clawL_3": {
+   "w": 100,
+   "h": 88,
+   "mode": "limb",
+   "set": "krall_arms_L"
+  },
+  "clawL_4": {
+   "w": 100,
+   "h": 88,
+   "mode": "limb",
+   "set": "krall_arms_L"
+  },
+  "clawL_5": {
+   "w": 100,
+   "h": 88,
+   "mode": "limb",
+   "set": "krall_arms_L"
+  },
+  "clawL_6": {
+   "w": 100,
+   "h": 88,
+   "mode": "limb",
+   "set": "krall_arms_L"
+  },
+  "torso_1": {
+   "w": 84,
+   "h": 100,
+   "mode": "swap",
+   "set": "krall_torsos"
+  },
+  "torso_2": {
+   "w": 84,
+   "h": 100,
+   "mode": "swap",
+   "set": "krall_torsos"
+  },
+  "torso_3": {
+   "w": 84,
+   "h": 100,
+   "mode": "swap",
+   "set": "krall_torsos"
+  },
+  "torso_4": {
+   "w": 84,
+   "h": 100,
+   "mode": "swap",
+   "set": "krall_torsos"
+  },
+  "torso_5": {
+   "w": 84,
+   "h": 100,
+   "mode": "swap",
+   "set": "krall_torsos"
+  },
+  "torso_6": {
+   "w": 84,
+   "h": 100,
+   "mode": "swap",
+   "set": "krall_torsos"
+  },
+  "legR_1": {
+   "w": 84,
+   "h": 82,
+   "mode": "limb",
+   "set": "krall_legs_R"
+  },
+  "legR_2": {
+   "w": 84,
+   "h": 82,
+   "mode": "limb",
+   "set": "krall_legs_R"
+  },
+  "legR_3": {
+   "w": 84,
+   "h": 82,
+   "mode": "limb",
+   "set": "krall_legs_R"
+  },
+  "legR_4": {
+   "w": 84,
+   "h": 82,
+   "mode": "limb",
+   "set": "krall_legs_R"
+  },
+  "legR_5": {
+   "w": 84,
+   "h": 82,
+   "mode": "limb",
+   "set": "krall_legs_R"
+  },
+  "legR_6": {
+   "w": 84,
+   "h": 82,
+   "mode": "limb",
+   "set": "krall_legs_R"
+  },
+  "legL_1": {
+   "w": 86,
+   "h": 82,
+   "mode": "limb",
+   "set": "krall_legs_L"
+  },
+  "legL_2": {
+   "w": 86,
+   "h": 82,
+   "mode": "limb",
+   "set": "krall_legs_L"
+  },
+  "legL_3": {
+   "w": 86,
+   "h": 82,
+   "mode": "limb",
+   "set": "krall_legs_L"
+  },
+  "legL_4": {
+   "w": 86,
+   "h": 82,
+   "mode": "limb",
+   "set": "krall_legs_L"
+  },
+  "legL_5": {
+   "w": 86,
+   "h": 82,
+   "mode": "limb",
+   "set": "krall_legs_L"
+  },
+  "legL_6": {
+   "w": 86,
+   "h": 82,
+   "mode": "limb",
+   "set": "krall_legs_L"
+  },
+  "magnet_on": {
+   "w": 56,
+   "h": 68,
+   "mode": "swap",
+   "set": "krall_effects"
+  },
+  "magnet_off": {
+   "w": 56,
+   "h": 68,
+   "mode": "swap",
+   "set": "krall_effects"
+  },
+  "scrap_a": {
+   "w": 40,
+   "h": 40,
+   "mode": "swap",
+   "set": "krall_effects"
+  },
+  "scrap_b": {
+   "w": 40,
+   "h": 40,
+   "mode": "swap",
+   "set": "krall_effects"
+  },
+  "scrap_c": {
+   "w": 40,
+   "h": 40,
+   "mode": "swap",
+   "set": "krall_effects"
+  },
+  "spark": {
+   "w": 40,
+   "h": 40,
+   "mode": "swap",
+   "set": "krall_effects"
+  },
+  "clawR_7": {
+   "w": 98,
+   "h": 54,
+   "mode": "limb",
+   "set": "krall_arms_R2"
+  },
+  "clawR_8": {
+   "w": 98,
+   "h": 54,
+   "mode": "limb",
+   "set": "krall_arms_R2"
+  },
+  "clawR_9": {
+   "w": 98,
+   "h": 54,
+   "mode": "limb",
+   "set": "krall_arms_R2"
+  },
+  "clawR_10": {
+   "w": 98,
+   "h": 54,
+   "mode": "limb",
+   "set": "krall_arms_R2"
+  },
+  "clawR_11": {
+   "w": 98,
+   "h": 54,
+   "mode": "limb",
+   "set": "krall_arms_R2"
+  },
+  "clawR_12": {
+   "w": 98,
+   "h": 54,
+   "mode": "limb",
+   "set": "krall_arms_R2"
+  },
+  "clawL_7": {
+   "w": 100,
+   "h": 72,
+   "mode": "limb",
+   "set": "krall_arms_L2"
+  },
+  "clawL_8": {
+   "w": 100,
+   "h": 72,
+   "mode": "limb",
+   "set": "krall_arms_L2"
+  },
+  "clawL_9": {
+   "w": 100,
+   "h": 72,
+   "mode": "limb",
+   "set": "krall_arms_L2"
+  },
+  "clawL_10": {
+   "w": 100,
+   "h": 72,
+   "mode": "limb",
+   "set": "krall_arms_L2"
+  },
+  "clawL_11": {
+   "w": 100,
+   "h": 72,
+   "mode": "limb",
+   "set": "krall_arms_L2"
+  },
+  "clawL_12": {
+   "w": 100,
+   "h": 72,
+   "mode": "limb",
+   "set": "krall_arms_L2"
+  },
+  "torso_7": {
+   "w": 84,
+   "h": 100,
+   "mode": "swap",
+   "set": "krall_torsos2"
+  },
+  "torso_8": {
+   "w": 84,
+   "h": 100,
+   "mode": "swap",
+   "set": "krall_torsos2"
+  },
+  "torso_9": {
+   "w": 84,
+   "h": 100,
+   "mode": "swap",
+   "set": "krall_torsos2"
+  },
+  "torso_10": {
+   "w": 84,
+   "h": 100,
+   "mode": "swap",
+   "set": "krall_torsos2"
+  },
+  "torso_11": {
+   "w": 84,
+   "h": 100,
+   "mode": "swap",
+   "set": "krall_torsos2"
+  },
+  "torso_12": {
+   "w": 84,
+   "h": 100,
+   "mode": "swap",
+   "set": "krall_torsos2"
+  },
+  "torso_13": {
+   "w": 88,
+   "h": 100,
+   "mode": "swap",
+   "set": "krall_torsos3"
+  },
+  "torso_14": {
+   "w": 88,
+   "h": 100,
+   "mode": "swap",
+   "set": "krall_torsos3"
+  },
+  "torso_15": {
+   "w": 88,
+   "h": 100,
+   "mode": "swap",
+   "set": "krall_torsos3"
+  },
+  "torso_16": {
+   "w": 88,
+   "h": 100,
+   "mode": "swap",
+   "set": "krall_torsos3"
+  },
+  "torso_17": {
+   "w": 88,
+   "h": 100,
+   "mode": "swap",
+   "set": "krall_torsos3"
+  },
+  "torso_18": {
+   "w": 88,
+   "h": 100,
+   "mode": "swap",
+   "set": "krall_torsos3"
+  },
+  "legR_7": {
+   "w": 98,
+   "h": 70,
+   "mode": "limb",
+   "set": "krall_legs_R2"
+  },
+  "legR_8": {
+   "w": 98,
+   "h": 70,
+   "mode": "limb",
+   "set": "krall_legs_R2"
+  },
+  "legR_9": {
+   "w": 98,
+   "h": 70,
+   "mode": "limb",
+   "set": "krall_legs_R2"
+  },
+  "legR_10": {
+   "w": 98,
+   "h": 70,
+   "mode": "limb",
+   "set": "krall_legs_R2"
+  },
+  "legR_11": {
+   "w": 98,
+   "h": 70,
+   "mode": "limb",
+   "set": "krall_legs_R2"
+  },
+  "legR_12": {
+   "w": 98,
+   "h": 70,
+   "mode": "limb",
+   "set": "krall_legs_R2"
+  },
+  "legL_7": {
+   "w": 102,
+   "h": 72,
+   "mode": "limb",
+   "set": "krall_legs_L2"
+  },
+  "legL_8": {
+   "w": 102,
+   "h": 72,
+   "mode": "limb",
+   "set": "krall_legs_L2"
+  },
+  "legL_9": {
+   "w": 102,
+   "h": 72,
+   "mode": "limb",
+   "set": "krall_legs_L2"
+  },
+  "legL_10": {
+   "w": 102,
+   "h": 72,
+   "mode": "limb",
+   "set": "krall_legs_L2"
+  },
+  "legL_11": {
+   "w": 102,
+   "h": 72,
+   "mode": "limb",
+   "set": "krall_legs_L2"
+  },
+  "legL_12": {
+   "w": 102,
+   "h": 72,
+   "mode": "limb",
+   "set": "krall_legs_L2"
+  },
+  "clawR_13": {
+   "w": 84,
+   "h": 100,
+   "mode": "limb",
+   "set": "krall_arms_R3"
+  },
+  "clawR_14": {
+   "w": 84,
+   "h": 100,
+   "mode": "limb",
+   "set": "krall_arms_R3"
+  },
+  "clawR_15": {
+   "w": 84,
+   "h": 100,
+   "mode": "limb",
+   "set": "krall_arms_R3"
+  },
+  "clawR_16": {
+   "w": 84,
+   "h": 100,
+   "mode": "limb",
+   "set": "krall_arms_R3"
+  },
+  "clawR_17": {
+   "w": 84,
+   "h": 100,
+   "mode": "limb",
+   "set": "krall_arms_R3"
+  },
+  "clawR_18": {
+   "w": 84,
+   "h": 100,
+   "mode": "limb",
+   "set": "krall_arms_R3"
+  },
+  "clawL_13": {
+   "w": 82,
+   "h": 72,
+   "mode": "limb",
+   "set": "krall_arms_L3"
+  },
+  "clawL_14": {
+   "w": 82,
+   "h": 72,
+   "mode": "limb",
+   "set": "krall_arms_L3"
+  },
+  "clawL_15": {
+   "w": 82,
+   "h": 72,
+   "mode": "limb",
+   "set": "krall_arms_L3"
+  },
+  "clawL_16": {
+   "w": 82,
+   "h": 72,
+   "mode": "limb",
+   "set": "krall_arms_L3"
+  },
+  "clawL_17": {
+   "w": 82,
+   "h": 72,
+   "mode": "limb",
+   "set": "krall_arms_L3"
+  },
+  "clawL_18": {
+   "w": 82,
+   "h": 72,
+   "mode": "limb",
+   "set": "krall_arms_L3"
+  },
+  "fx_wave": {
+   "w": 68,
+   "h": 54,
+   "mode": "swap",
+   "set": "krall_fx2"
+  },
+  "fx_arc": {
+   "w": 68,
+   "h": 54,
+   "mode": "swap",
+   "set": "krall_fx2"
+  },
+  "fx_crater": {
+   "w": 68,
+   "h": 54,
+   "mode": "swap",
+   "set": "krall_fx2"
+  },
+  "fx_rust": {
+   "w": 68,
+   "h": 54,
+   "mode": "swap",
+   "set": "krall_fx2"
+  },
+  "fx_field": {
+   "w": 72,
+   "h": 40,
+   "mode": "swap",
+   "set": "krall_fx2"
+  },
+  "fx_dust": {
+   "w": 72,
+   "h": 40,
+   "mode": "swap",
+   "set": "krall_fx2"
+  },
+  "clawL_19": {
+   "w": 102,
+   "h": 80,
+   "mode": "limb",
+   "set": "krall_arms_L4"
+  },
+  "clawL_20": {
+   "w": 102,
+   "h": 80,
+   "mode": "limb",
+   "set": "krall_arms_L4"
+  },
+  "clawL_21": {
+   "w": 102,
+   "h": 80,
+   "mode": "limb",
+   "set": "krall_arms_L4"
+  },
+  "clawL_22": {
+   "w": 102,
+   "h": 80,
+   "mode": "limb",
+   "set": "krall_arms_L4"
+  },
+  "clawL_23": {
+   "w": 102,
+   "h": 80,
+   "mode": "limb",
+   "set": "krall_arms_L4"
+  },
+  "clawL_24": {
+   "w": 102,
+   "h": 80,
+   "mode": "limb",
+   "set": "krall_arms_L4"
+  },
+  "clawR_19": {
+   "w": 100,
+   "h": 80,
+   "mode": "limb",
+   "set": "krall_arms_R4"
+  },
+  "clawR_20": {
+   "w": 100,
+   "h": 80,
+   "mode": "limb",
+   "set": "krall_arms_R4"
+  },
+  "clawR_21": {
+   "w": 100,
+   "h": 80,
+   "mode": "limb",
+   "set": "krall_arms_R4"
+  },
+  "clawR_22": {
+   "w": 100,
+   "h": 80,
+   "mode": "limb",
+   "set": "krall_arms_R4"
+  },
+  "clawR_23": {
+   "w": 100,
+   "h": 80,
+   "mode": "limb",
+   "set": "krall_arms_R4"
+  },
+  "clawR_24": {
+   "w": 100,
+   "h": 80,
+   "mode": "limb",
+   "set": "krall_arms_R4"
+  },
+  "clawR_25": {
+   "w": 96,
+   "h": 100,
+   "mode": "limb",
+   "set": "krall_arms_R5"
+  },
+  "clawR_26": {
+   "w": 96,
+   "h": 100,
+   "mode": "limb",
+   "set": "krall_arms_R5"
+  },
+  "clawR_27": {
+   "w": 96,
+   "h": 100,
+   "mode": "limb",
+   "set": "krall_arms_R5"
+  },
+  "clawR_28": {
+   "w": 96,
+   "h": 100,
+   "mode": "limb",
+   "set": "krall_arms_R5"
+  },
+  "clawR_29": {
+   "w": 96,
+   "h": 100,
+   "mode": "limb",
+   "set": "krall_arms_R5"
+  },
+  "clawR_30": {
+   "w": 96,
+   "h": 100,
+   "mode": "limb",
+   "set": "krall_arms_R5"
+  },
+  "clawL_25": {
+   "w": 96,
+   "h": 94,
+   "mode": "limb",
+   "set": "krall_arms_L5"
+  },
+  "clawL_26": {
+   "w": 96,
+   "h": 94,
+   "mode": "limb",
+   "set": "krall_arms_L5"
+  },
+  "clawL_27": {
+   "w": 96,
+   "h": 94,
+   "mode": "limb",
+   "set": "krall_arms_L5"
+  },
+  "clawL_28": {
+   "w": 96,
+   "h": 94,
+   "mode": "limb",
+   "set": "krall_arms_L5"
+  },
+  "clawL_29": {
+   "w": 96,
+   "h": 94,
+   "mode": "limb",
+   "set": "krall_arms_L5"
+  },
+  "clawL_30": {
+   "w": 96,
+   "h": 94,
+   "mode": "limb",
+   "set": "krall_arms_L5"
+  },
+  "gc_1": {
+   "w": 106,
+   "h": 88,
+   "mode": "swap",
+   "set": "krall_ground"
+  },
+  "gc_2": {
+   "w": 106,
+   "h": 88,
+   "mode": "swap",
+   "set": "krall_ground"
+  },
+  "gc_3": {
+   "w": 106,
+   "h": 88,
+   "mode": "swap",
+   "set": "krall_ground"
+  },
+  "gc_4": {
+   "w": 106,
+   "h": 88,
+   "mode": "swap",
+   "set": "krall_ground"
+  },
+  "gc_5": {
+   "w": 106,
+   "h": 88,
+   "mode": "swap",
+   "set": "krall_ground"
+  },
+  "scrap_pile": {
+   "w": 106,
+   "h": 88,
+   "mode": "swap",
+   "set": "krall_ground"
+  },
+  "gd_1": {
+   "w": 78,
+   "h": 52,
+   "mode": "swap",
+   "set": "krall_ground2"
+  },
+  "gd_2": {
+   "w": 78,
+   "h": 52,
+   "mode": "swap",
+   "set": "krall_ground2"
+  },
+  "gd_3": {
+   "w": 78,
+   "h": 52,
+   "mode": "swap",
+   "set": "krall_ground2"
+  },
+  "gd_4": {
+   "w": 78,
+   "h": 52,
+   "mode": "swap",
+   "set": "krall_ground2"
+  },
+  "gd_5": {
+   "w": 78,
+   "h": 52,
+   "mode": "swap",
+   "set": "krall_ground2"
+  },
+  "rust_puff": {
+   "w": 58,
+   "h": 54,
+   "mode": "swap",
+   "set": "krall_ground2"
+  }
+ }
+}

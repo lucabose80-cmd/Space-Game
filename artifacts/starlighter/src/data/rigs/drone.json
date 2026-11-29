@@ -1,0 +1,125 @@
+{
+  "kind": "drone",
+  "sheet": {
+    "file": "drone",
+    "srcFile": "drone_rig",
+    "cols": 3,
+    "rows": 2,
+    "order": [
+      "body",
+      "visor",
+      "nacelle",
+      "lens",
+      "flame",
+      "visorHalf"
+    ],
+    "scaleRef": "body",
+    "torsoDisplayH": 22,
+    "pixelRatio": 2
+  },
+  "parts": [
+    {
+      "id": "body",
+      "image": "body",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "z": 0,
+      "offset": [
+        0,
+        -11
+      ]
+    },
+    {
+      "id": "nacelleL",
+      "image": "nacelle",
+      "parent": "body",
+      "attach": [
+        0.14,
+        0.5
+      ],
+      "pivot": [
+        0.9,
+        0.15
+      ],
+      "z": -1
+    },
+    {
+      "id": "nacelleR",
+      "image": "nacelle",
+      "flipX": true,
+      "parent": "body",
+      "attach": [
+        0.86,
+        0.5
+      ],
+      "pivot": [
+        0.9,
+        0.15
+      ],
+      "z": 1.5
+    },
+    {
+      "id": "flameL",
+      "image": "flame",
+      "parent": "nacelleL",
+      "attach": [
+        0.56,
+        0.84
+      ],
+      "pivot": [
+        0.5,
+        0.04
+      ],
+      "z": -1.2
+    },
+    {
+      "id": "flameR",
+      "image": "flame",
+      "flipX": true,
+      "parent": "nacelleR",
+      "attach": [
+        0.56,
+        0.84
+      ],
+      "pivot": [
+        0.5,
+        0.04
+      ],
+      "z": 1.4
+    },
+    {
+      "id": "visor",
+      "image": "visor",
+      "variants": [
+        "visor",
+        "visorHalf"
+      ],
+      "parent": "body",
+      "attach": [
+        0.65,
+        0.63
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "z": 2
+    },
+    {
+      "id": "lens",
+      "image": "lens",
+      "parent": "body",
+      "attach": [
+        0.8,
+        0.63
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "z": 3
+    }
+  ]
+}
