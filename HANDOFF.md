@@ -136,6 +136,12 @@ nicht auf beliebig neu generierte Figuren.
 
 ## Grenzen / nächster sinnvoller Schritt
 
+Für die schrittweise PC-Abnahme gibt es jetzt unter `?hdlab&review=1` ein
+einklappbares Abnahmemenü mit Status, Notizen, Fortschrittszähler, Suche,
+Navigation und Feedback-/Sicherungsexport. Bewertungen sind browserlokal,
+nicht im Spielstand und nicht synchronisiert. Bedienung und Wiederherstellung
+stehen in `artifacts/starlighter/docs/hd-remaster-inventory.md`.
+
 Aktueller Task-12-Abnahmestand: `build-hd-inventory.mjs` erzeugt 214
 Inventareinträge (199 statische Remaster-Zuordnungen und 15 prozedurale
 Vorschauen); 518 Gegner-/Bossdateien sind separat zurückgestellt.

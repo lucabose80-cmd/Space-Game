@@ -7,6 +7,7 @@ import { preloadHDArt } from '../assets/artLoader';
 import { ARENAS } from '../data/arenas';
 import { ARENA_WALL, renderArenaFloor } from '../dungeon/arenaFloor';
 import inventoryData from './hdAssetInventory.json';
+import { mountHdReview } from './hdReview';
 import { CUTSCENE_CATALOG, type ReplayableCutsceneId } from '../scenes/StoryPanelCutscene';
 import { ROOM_LEFT, ROOM_TOP, type DungeonRoom } from '../world/dungeonGen';
 import type { UpgradeCutsceneConfig } from '../scenes/UpgradeCutsceneOverlay';
@@ -283,6 +284,7 @@ export function startHdLab(host: HdLabHost = {}): void {
   let movementRaf = 0;
   const movementHeld = new Set<PlayerDirection>();
   const openMenus = new Set<string>(movementEnabled ? ['movement'] : []);
+  if (query.get('review') === '1') openMenus.add('review');
   let eventPollTimer = 0;
 
   const fitWidth = (): number => {
@@ -494,6 +496,10 @@ export function startHdLab(host: HdLabHost = {}): void {
           <div class="hl-panel-body"><div class="hl-grp" data-g="scene" aria-label="Ansichten">${SCENES.map((s) => `<button type="button" data-scene="${s.id}" class="${s.id === scene.id ? 'on' : ''}" title="${s.key ? `Taste ${s.key}` : 'Ansicht auswählen'}" aria-pressed="${s.id === scene.id}">${s.label}</button>`).join('')}</div></div>
         </details>
         ${inventoryMenu}
+        <details class="hl-menu" data-menu="review" ${openMenus.has('review') ? 'open' : ''}>
+          <summary>Abnahmeliste · Bewertungen und Notizen</summary>
+          <div class="hl-panel-body" data-review-panel style="display:block;width:100%"></div>
+        </details>
         ${cutsceneEvents}
         <details class="hl-menu" data-menu="rooms" ${openMenus.has('rooms') ? 'open' : ''}>
           <summary>Räume und Sonderzustände</summary>
@@ -694,6 +700,16 @@ export function startHdLab(host: HdLabHost = {}): void {
       }
       render();
     }));
+    const reviewPanel = root.querySelector<HTMLElement>('[data-review-panel]')!;
+    mountHdReview(reviewPanel, ALL_SCENES.filter((item) => item.id !== 'drone').map((item) => ({
+      id: item.id, label: item.label, category: item.inventoryCategory ?? 'Zusätzliche Vergleichsansichten',
+    })), scene.id, (id) => {
+      const selected = ALL_SCENES.find((item) => item.id === id);
+      if (!selected) return;
+      scene = selected;
+      if (movementEnabled) setMovement(false);
+      else render();
+    });
     root.querySelectorAll<HTMLButtonElement>('[data-inventory-id]').forEach((button) =>
       button.addEventListener('click', () => {
         const selected = INVENTORY_SCENES.find((candidate) =>
