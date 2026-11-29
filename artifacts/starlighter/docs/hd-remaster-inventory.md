@@ -1,5 +1,38 @@
 # Full-HD-Assetinventar und Abnahme
 
+## PC-Abnahmeliste verwenden
+
+Unter `?hdlab` das einklappbare Menü **Abnahmeliste · Bewertungen und Notizen**
+öffnen, alternativ direkt `?hdlab&review=1`. Die Liste umfasst die 214
+Inventareinträge und die zusätzlichen Vergleichskompositionen/Sonderzustände.
+Die alte einzelne Gegnerstudie ist kein Prüfpunkt; Gegner und Bosse bleiben
+zurückgestellt. Historische Raumvergleiche mit der Drohne bleiben als
+Kompositionsansichten verfügbar.
+
+1. Mit Suche und Statusfilter einen Prüfpunkt auswählen, **Motiv ansehen**
+   anklicken. Original/Studie, Pixel 1:1 und Bewegung wie bisher prüfen.
+2. Im Abnahmemenü **Ungeprüft**, **Gut** oder **Nacharbeit** setzen und Notizen
+   ergänzen. Bei Animationen Richtung/Frame/Ereignis benennen; ein Status
+   bewertet jeweils das gesamte Motiv bzw. die Vorschaugruppe.
+3. Mit **Vorheriger/Nächster** die Liste durchgehen. Ein Zähler zeigt den
+   Fortschritt. Das Öffnen eines Motivs markiert es nicht automatisch als gut.
+4. **Feedback als Text exportieren** erstellt eine Markdown-Liste mit allen
+   stabilen IDs, Bewertungen und Notizen zum Hochladen im Chat.
+5. **Sicherung als JSON exportieren** regelmäßig nutzen. Über **Sicherung
+   zusammenführen** können fehlende Bewertungen in einem anderen Browser
+   ergänzt werden; bei Konflikten bleibt die lokale Bewertung erhalten.
+
+Bewertungen liegen ausschließlich im Browser-LocalStorage unter
+`starlighter-hdlab-review-v1`, getrennt von Spielständen. Es gibt keine
+Serversynchronisierung und keinen automatischen Versand. Replit-Vorschau und
+Vercel sind verschiedene Adressen und teilen diese Daten nicht. Browserdaten
+löschen/Privatmodus kann Bewertungen verlieren; bei Speicherfehlern zeigt die
+Oberfläche eine Warnung und bietet weiterhin den Export an.
+
+Implementierung: `src/dev/hdReview.ts`; Regressionstests:
+`tests/hd-review.test.mjs` (Statusvalidierung, Speicherung als JSON,
+vollständiger Textbericht).
+
 Das Inventar wird aus `public/art/` aufgebaut und im selben `?hdlab` wie die
 vorhandenen Vergleichsansichten angezeigt. Produktionsgrafiken unter
 `studies/` sind Vergleichsquellen; `hdtest/` sind archivierte Experimente und

@@ -5,6 +5,7 @@
     "pixelArt": "transparent PNG with crisp source pixels, retaining intended in-game scale",
     "statusValues": [
       "study",
+      "procedural",
       "missing",
       "deferred"
     ]
