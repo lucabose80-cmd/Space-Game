@@ -3,8 +3,15 @@ export type ReviewStatus = 'unreviewed' | 'good' | 'rework';
 export interface ReviewEntry {
   id: string; label: string; category: string;
   original?: string; study?: string;
+  aliases?: string[];
+  contextScene?: string;
+  contextNote?: string;
 }
-export interface Review { status: ReviewStatus; note: string }
+export interface Review {
+  status: ReviewStatus;
+  note: string;
+  mergedFrom?: Record<string, { status: ReviewStatus; note: string }>;
+}
 export const REVIEW_KEY = 'starlighter-hdlab-review-v1';
 export const REVIEW_FORMAT = 'starlighter-hdlab-feedback';
 export const STATUS_LABELS: Record<ReviewStatus, string> = {
@@ -31,9 +38,96 @@ export function parseReviews(raw: string | null): Record<string, Review> {
     if (!Object.hasOwn(STATUS_LABELS, review.status) || typeof review.note !== 'string') {
       throw new Error('Ungültige Bewertung');
     }
-    result[id] = { status: review.status, note: review.note };
+    const mergedFrom: Review['mergedFrom'] = {};
+    if (review.mergedFrom && typeof review.mergedFrom === 'object') {
+      for (const [sourceId, sourceReview] of Object.entries(review.mergedFrom)) {
+        if (!sourceReview || !Object.hasOwn(STATUS_LABELS, sourceReview.status) || typeof sourceReview.note !== 'string') {
+          throw new Error('Ungültige zusammengeführte Bewertung');
+        }
+        mergedFrom[sourceId] = { status: sourceReview.status, note: sourceReview.note };
+      }
+    }
+    result[id] = {
+      status: review.status,
+      note: review.note,
+      ...(Object.keys(mergedFrom).length ? { mergedFrom } : {}),
+    };
   }
   return result;
+}
+
+function reviewPairKey(entry: ReviewEntry): string | null {
+  if (!entry.original || !entry.study || entry.original === entry.study) return null;
+  const pair = [entry.original, entry.study].sort();
+  return JSON.stringify(pair);
+}
+
+/** Keep every source ID for imports, but show identical image pairs only once for acceptance. */
+export function deduplicateReviewEntries(entries: ReviewEntry[]): ReviewEntry[] {
+  const byPair = new Map<string, ReviewEntry>();
+  const result: ReviewEntry[] = [];
+  for (const entry of entries) {
+    const key = reviewPairKey(entry);
+    const existing = key ? byPair.get(key) : undefined;
+    if (existing) {
+      existing.aliases = [...new Set([...(existing.aliases ?? []), entry.id, ...(entry.aliases ?? [])])];
+      existing.contextScene ??= entry.contextScene;
+      existing.contextNote ??= entry.contextNote;
+      continue;
+    }
+    const canonical = { ...entry, aliases: [...(entry.aliases ?? [])] };
+    result.push(canonical);
+    if (key) byPair.set(key, canonical);
+  }
+  return result;
+}
+
+function mergeReviewValues(values: Array<[string, Review]>): Review {
+  const rank: Record<ReviewStatus, number> = { unreviewed: 0, good: 1, rework: 2 };
+  const status = values.reduce<ReviewStatus>((best, [, review]) =>
+    rank[review.status] > rank[best] ? review.status : best, 'unreviewed');
+  const notes = new Map<string, string>();
+  for (const [id, review] of values) {
+    const note = review.note.trim();
+    if (note && !notes.has(note)) notes.set(note, id);
+  }
+  const note = [...notes].map(([text, id]) =>
+    values.length > 1 ? `[Übernommen von ${id}] ${text}` : text,
+  ).join('\n\n');
+  const mergedFrom: Record<string, { status: ReviewStatus; note: string }> = {};
+  for (const [id, review] of values) {
+    mergedFrom[id] = { status: review.status, note: review.note };
+    Object.assign(mergedFrom, review.mergedFrom ?? {});
+  }
+  return {
+    status,
+    note,
+    ...(Object.keys(mergedFrom).length > 1 ? { mergedFrom } : {}),
+  };
+}
+
+/** Canonicalize existing 260-entry exports without discarding notes or evaluated alias states. */
+export function migrateReviewMap(
+  sourceEntries: ReviewEntry[],
+  sourceReviews: Record<string, Review>,
+): Record<string, Review> {
+  const unique = deduplicateReviewEntries(sourceEntries);
+  const knownIds = new Set(unique.flatMap((entry) => [entry.id, ...(entry.aliases ?? [])]));
+  const migrated: Record<string, Review> = Object.create(null);
+  for (const entry of unique) {
+    const ids = [entry.id, ...(entry.aliases ?? [])];
+    const existing = ids.filter((id) => sourceReviews[id]).map((id) => [id, sourceReviews[id]] as [string, Review]);
+    if (existing.length) migrated[entry.id] = mergeReviewValues(existing);
+  }
+  // Never silently drop feedback from an ID that has disappeared from the current catalog.
+  for (const [id, review] of Object.entries(sourceReviews)) {
+    if (!knownIds.has(id) && !Object.hasOwn(migrated, id)) migrated[id] = review;
+  }
+  return migrated;
+}
+
+export function canonicalReviewId(entries: ReviewEntry[], requestedId: string): string {
+  return entries.find((entry) => entry.id === requestedId || entry.aliases?.includes(requestedId))?.id ?? requestedId;
 }
 
 /** Self-contained context for another AI; the reviews map also restores local progress. */
@@ -59,7 +153,12 @@ export function reviewJson(entries: ReviewEntry[], reviews: Record<string, Revie
     reviews,
     entries: entries.map((entry) => ({
       ...entry,
+      original: entry.original?.startsWith('data:') ? 'Dynamischer Spielrenderer (wird im Labor erzeugt)' : entry.original,
+      study: entry.study?.startsWith('data:') ? 'Dynamischer Spielrenderer (wird im Labor erzeugt)' : entry.study,
       labView: `?hdlab&scene=${encodeURIComponent(entry.id)}`,
+      aliases: entry.aliases ?? [],
+      contextScene: entry.contextScene,
+      contextNote: entry.contextNote,
       status: reviews[entry.id]?.status ?? 'unreviewed',
       note: reviews[entry.id]?.note ?? '',
     })),
@@ -72,20 +171,35 @@ export function reviewReport(entries: ReviewEntry[], reviews: Record<string, Rev
     ...entries.flatMap((entry) => [
       `## ${entry.label} · ${STATUS_LABELS[reviews[entry.id]?.status ?? 'unreviewed']}`,
       `ID: ${entry.id}`, `Kategorie: ${entry.category}`,
+      ...(entry.aliases?.length ? [`Zusammengeführte Ansichten: ${entry.aliases.join(', ')}`] : []),
+      ...(entry.contextNote ? [`Kontexthinweis: ${entry.contextNote}`] : []),
       `Notiz: ${reviews[entry.id]?.note || '—'}`, '',
     ]),
   ].join('\n');
 }
 
 export function mountHdReview(
-  panel: HTMLElement, entries: ReviewEntry[], selectedId: string,
+  panel: HTMLElement, sourceEntries: ReviewEntry[], selectedId: string,
   select: (id: string) => void,
+  showContextMenu: () => void,
 ): void {
+  const entries = deduplicateReviewEntries(sourceEntries);
   let reviews: Record<string, Review> = {};
   let storageError = '';
-  try { reviews = parseReviews(localStorage.getItem(REVIEW_KEY)); }
+  let migrationNotice = '';
+  try {
+    const raw = localStorage.getItem(REVIEW_KEY);
+    const before = parseReviews(raw);
+    reviews = migrateReviewMap(sourceEntries, before);
+    const aliasIds = new Set(entries.flatMap((entry) => entry.aliases ?? []));
+    const hasDuplicateIds = Object.keys(before).some((id) => aliasIds.has(id));
+    if (hasDuplicateIds) {
+      localStorage.setItem(REVIEW_KEY, JSON.stringify(reviews));
+      migrationNotice = 'Doppelte Bildvergleiche zusammengeführt. Alle Bewertungen und Notizen bleiben erhalten; alte IDs sind im Export dokumentiert.';
+    }
+  }
   catch { storageError = 'Gespeicherte Abnahme konnte nicht gelesen werden. Bitte vor Änderungen einen Export sichern.'; }
-  panel.innerHTML = `
+    panel.innerHTML = `
     <p>Hier kannst du alle Inventareinträge und zusätzlichen Vergleichsansichten einzeln bewerten.
     Gegner/Bosse bleiben zurückgestellt. Bewertungen gelten für das gesamte Motiv;
     notiere bei Bedarf Richtung, Frame, Ereignis oder Raumzustand.</p>
@@ -104,7 +218,9 @@ export function mountHdReview(
       <button type="button" data-review-prev>Vorheriger</button>
       <button type="button" data-review-next>Nächster</button>
       <button type="button" data-review-open>Motiv ansehen</button>
+      <button type="button" data-review-context>Kontext ansehen</button>
     </div>
+    <p data-review-context-note></p>
     <label>Bewertung <select data-review-status>
       <option value="unreviewed">Ungeprüft</option><option value="good">Gut</option>
       <option value="rework">Nacharbeit</option>
@@ -124,8 +240,9 @@ export function mountHdReview(
   const status = get<HTMLSelectElement>('status');
   const note = get<HTMLTextAreaElement>('note');
   const message = get<HTMLElement>('message');
-  message.textContent = storageError;
-  let current = entries.some((entry) => entry.id === selectedId) ? selectedId : entries[0]?.id;
+  message.textContent = storageError || migrationNotice;
+  let current = canonicalReviewId(entries, selectedId);
+  if (!entries.some((entry) => entry.id === current)) current = entries[0]?.id ?? '';
   let visible: ReviewEntry[] = [];
   const updateCounts = () => {
     const count = (value: ReviewStatus) => entries.filter((entry) =>
@@ -137,6 +254,16 @@ export function mountHdReview(
     status.value = review.status;
     note.value = review.note;
     for (const control of [status, note, get<HTMLButtonElement>('open')]) control.disabled = !current;
+    const selectedEntry = entries.find((entry) => entry.id === current);
+    const contextButton = get<HTMLButtonElement>('context');
+    contextButton.disabled = !selectedEntry?.contextScene && !selectedEntry?.contextNote;
+    contextButton.textContent = selectedEntry?.contextScene ? 'Passende Ansicht öffnen'
+      : selectedEntry?.contextNote?.includes('Cutscene-Menü') ? 'Cutscene-Menü öffnen'
+        : 'Kontexthinweis';
+    get<HTMLElement>('context-note').textContent = selectedEntry?.contextNote
+      ?? (selectedEntry?.contextScene
+        ? 'Diese Quelle wird zusätzlich in einer passenden Spielszene gezeigt. Die Kontextansicht bleibt separat und wird nicht automatisch bewertet.'
+        : 'Kein passender In-Szene-Renderer zugeordnet. Einzelmotiv daher nicht als In-Game-Abnahme werten.');
   };
   const updateList = () => {
     visible = entries.filter((entry) =>
@@ -146,7 +273,7 @@ export function mountHdReview(
     entrySelect.replaceChildren(...visible.map((entry) => {
       const option = document.createElement('option');
       option.value = entry.id;
-      option.textContent = `${STATUS_LABELS[reviews[entry.id]?.status ?? 'unreviewed']} · ${entry.category} · ${entry.label}`;
+      option.textContent = `${STATUS_LABELS[reviews[entry.id]?.status ?? 'unreviewed']} · ${entry.category} · ${entry.label}${entry.aliases?.length ? ` · ${entry.aliases.length} gleiche Ansicht(en)` : ''}`;
       return option;
     }));
     if (!visible.some((entry) => entry.id === current)) current = visible[0]?.id ?? '';
@@ -156,7 +283,11 @@ export function mountHdReview(
   };
   const persist = () => {
     if (!current) return;
-    reviews[current] = { status: status.value as ReviewStatus, note: note.value };
+    reviews[current] = {
+      status: status.value as ReviewStatus,
+      note: note.value,
+      ...(reviews[current]?.mergedFrom ? { mergedFrom: reviews[current].mergedFrom } : {}),
+    };
     try {
       localStorage.setItem(REVIEW_KEY, JSON.stringify(reviews));
       message.textContent = 'Bewertung lokal gespeichert.';
@@ -175,6 +306,11 @@ export function mountHdReview(
   filter.addEventListener('change', updateList);
   entrySelect.addEventListener('change', () => { current = entrySelect.value; updateEditor(); });
   get('open').addEventListener('click', () => { if (current) select(current); });
+  get('context').addEventListener('click', () => {
+    const entry = entries.find((item) => item.id === current);
+    if (entry?.contextScene) select(entry.contextScene);
+    else if (entry?.contextNote?.includes('Cutscene-Menü')) showContextMenu();
+  });
   for (const [name, step] of [['prev', -1], ['next', 1]] as const) {
     get(name).addEventListener('click', () => {
       const index = visible.findIndex((entry) => entry.id === current);
@@ -196,12 +332,17 @@ export function mountHdReview(
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
     try {
-      const imported = parseReviews(await file.text());
-      // Keep current notes on conflicts rather than silently overwriting feedback.
-      for (const [id, review] of Object.entries(imported)) if (!Object.hasOwn(reviews, id)) reviews[id] = review;
+      const imported = migrateReviewMap(sourceEntries, parseReviews(await file.text()));
+      for (const [id, incoming] of Object.entries(imported)) {
+        const local = reviews[id];
+        if (!local) reviews[id] = incoming;
+        else if (JSON.stringify(local) !== JSON.stringify(incoming)) {
+          reviews[id] = mergeReviewValues([[`${id} (lokal)`, local], [`${id} (Import)`, incoming]]);
+        }
+      }
       localStorage.setItem(REVIEW_KEY, JSON.stringify(reviews));
       updateList();
-      message.textContent = 'Sicherung ergänzt. Vorhandene Bewertungen wurden beibehalten.';
+      message.textContent = 'Import zusammengeführt. Abweichende lokale und importierte Notizen wurden erhalten; Nacharbeit hat Vorrang.';
     } catch {
       message.textContent = 'Import oder Speicherung fehlgeschlagen. Bitte gültige JSON-Sicherung wählen bzw. exportieren.';
     }

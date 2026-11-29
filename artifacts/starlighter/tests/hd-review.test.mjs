@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseReviews, reviewReport, reviewJson } from '../src/dev/hdReview.ts';
+import {
+  canonicalReviewId, deduplicateReviewEntries, migrateReviewMap,
+  parseReviews, reviewReport, reviewJson,
+} from '../src/dev/hdReview.ts';
 
 test('HD review round-trips notes and rejects corrupt status data', () => {
   const saved = { 'inventory-room': { status: 'rework', note: 'Tür links zu dunkel\nBitte aufhellen.' } };
@@ -39,4 +42,38 @@ test('AI JSON includes context and asset paths and restores existing feedback lo
   assert.deepEqual(JSON.parse(JSON.stringify(parseReviews(json))), reviews);
   assert.throws(() => parseReviews('{"format":"starlighter-hdlab-feedback","version":2,"reviews":{}}'));
   assert.throws(() => parseReviews('{"format":"starlighter-hdlab-feedback","version":1}'));
+});
+
+test('duplicate image pairs become one review while status, note and source IDs survive migration', () => {
+  const sources = [
+    { id: 'scene-map', label: 'Dungeonkarte', category: 'Szenen', original: '/old/map.png', study: '/hd/map.webp' },
+    { id: 'asset-map', label: 'Dungeon BG', category: 'Inventar', original: '/old/map.png', study: '/hd/map.webp' },
+    { id: 'crate', label: 'Truhe', category: 'Objekte', original: '/old/chest.png', study: '/hd/chest.webp' },
+    { id: 'runtime', label: 'Dungeonrenderer', category: 'Runtime', original: '', study: 'src/dungeon.ts' },
+  ];
+  const unique = deduplicateReviewEntries(sources);
+  assert.equal(unique.length, 3);
+  assert.deepEqual(unique[0].aliases, ['asset-map']);
+  assert.equal(canonicalReviewId(unique, 'asset-map'), 'scene-map');
+  const migrated = migrateReviewMap(sources, {
+    'scene-map': { status: 'rework', note: 'Türzustand prüfen' },
+    'asset-map': { status: 'good', note: 'Auflösung passt' },
+    crate: { status: 'unreviewed', note: 'Perspektive wirkt falsch' },
+  });
+  assert.equal(Object.hasOwn(migrated, 'asset-map'), false);
+  assert.equal(migrated['scene-map'].status, 'rework');
+  assert.match(migrated['scene-map'].note, /Türzustand prüfen/);
+  assert.match(migrated['scene-map'].note, /Auflösung passt/);
+  assert.equal(migrated['scene-map'].mergedFrom?.['asset-map'].status, 'good');
+  assert.equal(migrated.crate.status, 'unreviewed');
+  assert.equal(migrated.crate.note, 'Perspektive wirkt falsch');
+});
+
+test('identical sources and runtime-only entries are not collapsed', () => {
+  const entries = deduplicateReviewEntries([
+    { id: 'runtime-a', label: 'Runtime A', category: 'Runtime', original: '', study: 'src/a.ts' },
+    { id: 'runtime-b', label: 'Runtime B', category: 'Runtime', original: '', study: 'src/b.ts' },
+    { id: 'no-change', label: 'No change', category: 'Art', original: '/same.png', study: '/same.png' },
+  ]);
+  assert.equal(entries.length, 3);
 });
