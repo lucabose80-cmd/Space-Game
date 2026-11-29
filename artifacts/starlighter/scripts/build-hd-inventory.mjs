@@ -288,7 +288,7 @@ await writeFile(output, `${JSON.stringify({
   sourceStandards: {
     backgrounds: '1920×1080 detail source; native aspect ratio; no CSS/canvas enlargement as remaster',
     pixelArt: 'transparent PNG with crisp source pixels, retaining intended in-game scale',
-    statusValues: ['study', 'missing', 'deferred'],
+    statusValues: ['study', 'procedural', 'missing', 'deferred'],
   },
   assets,
   deferredCategories: [

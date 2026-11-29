@@ -51,6 +51,9 @@ def main() -> None:
     assets = inventory["assets"]
     deferred = inventory["deferred"]
     art_loader = ART_LOADER.read_text(encoding="utf-8")
+    required_statuses = {"study", "procedural", "missing", "deferred"}
+    if not required_statuses.issubset(set(inventory["sourceStandards"]["statusValues"])):
+        fail("Inventory source standards omit a status used by the generated catalog.")
 
     def is_deferred_asset(relative: str) -> bool:
         value = relative.lower()

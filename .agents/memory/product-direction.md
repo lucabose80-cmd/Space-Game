@@ -21,11 +21,11 @@ Das HD-Labor soll alle Tests und Ansichten unter `?hdlab` bündeln; keine separa
 
 **How to apply:** Neue HD-Labor-Ansichten und Teststeuerungen als einklappbare Bereiche derselben Ansicht ergänzen.
 
-Neu erzeugte HD-Quellen bleiben zunächst Studien im `?hdlab`; sie dürfen erst nach der Abnahme durch den Nutzer in die Gameplay-Renderer integriert werden.
+Neu erzeugte Remaster-Studien bleiben zunächst im `?hdlab`; sie dürfen erst nach der Abnahme durch den Nutzer in die Gameplay-Renderer integriert werden. Die versiegelten Astronaut-Richtungsposen und Laufbilder sind bereits ausdrücklich in mehrere Gameplay-Renderer eingebunden und haben Fallbacks auf die alten Richtungssprites.
 
 **Why:** Der Nutzer verlangt die Prüfung aller neuen Quellen im bestehenden HD-Labor, bevor sie ins Spiel übernommen werden.
 
-**How to apply:** Neue Remaster unter den Studienquellen bereitstellen, im Inventar und Labor vergleichbar machen und die Produktions-Renderer bis zur Abnahme unverändert lassen.
+**How to apply:** Andere neue Remaster unter den Studienquellen bereitstellen und im Inventar/Labor vergleichbar machen; Produktionshintergründe und weitere Studien bis zur Abnahme unverändert lassen. Die vorhandene Astronaut-Integration nicht zurücknehmen.
 
 Gegnergrafiken sollen erst nach den übrigen Spielgrafiken überarbeitet werden.
 

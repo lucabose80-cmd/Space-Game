@@ -15,6 +15,32 @@ werden aus den Produktionsdateien gelesen. Prozedurale Szenen, Effekte,
 Animationen und DOM-/Canvas-UI stehen als eigene Einträge in der Generatorliste.
 Der Generator darf eine Quelle nur dann als Studie markieren, wenn die
 zugeordnete Datei tatsächlich existiert.
+Die möglichen Zustände sind `study` (Bildstudie vorhanden), `procedural`
+(Runtime-Vorschau), `missing` (noch keine passende Studie) und `deferred`
+(Gegner-/Bossdatei außerhalb des Abnahmeumfangs).
+
+## Umfang nach Kategorie
+
+Der aktuelle Stand enthält 214 Einträge. Die Tabelle wird aus
+`src/dev/hdAssetInventory.json` gezählt:
+
+| Kategorie | Einträge |
+| --- | ---: |
+| Dungeon-Arenen | 3 |
+| Dungeon-Sonderräume | 12 |
+| Effekte und UI | 12 |
+| Gebäude und Objekte | 30 |
+| Intro und Story | 28 |
+| Items und Ausrüstung | 53 |
+| Orte und Hintergründe | 14 |
+| Prozedurale Szenen und Animationen | 15 |
+| Schiffe und Hafenverkehr | 22 |
+| Spieler, Crew und NPCs | 25 |
+| **Gesamt im Abnahmeumfang** | **214** |
+
+Zusätzlich sind 518 Gegner- und Bossdateien in der separaten
+Zurückstellungsliste erfasst. Der Test scheitert, wenn Produktionsdateien weder
+im Abnahmeinventar noch in dieser Liste auftauchen.
 
 - Vollbild-Hintergründe benötigen echte 1920×1080-Quellkunst; bloßes
 Vergrößern einer 960×540-Datei zählt nicht als Remaster.
