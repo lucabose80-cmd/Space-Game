@@ -91,7 +91,20 @@ Aktiver Einstieg: `/?hdlab`, Code: `src/dev/hdLab.ts`.
 | R | Original / Full-HD-Spiralstudie |
 
 Startansicht: **Dungeon + Kampf**, Modus **Studie**.
-`A` Original, `N` Studie, `S` Schieber, `B` Blinken; Zoom 1×/2×/4×.
+Alle vier Menüs sind beim Öffnen geschlossen, damit die Vergleichsbilder
+zunächst möglichst groß dargestellt werden. `Ansichten`, `Räume und
+Sonderzustände`, `Vergleich und Zoom` sowie `Bewegungstest` lassen sich einzeln
+aufklappen; beim Öffnen oder Schließen wird die Bildfläche neu eingepasst.
+`Einpassen` zeigt das vollständige Bild so groß wie möglich im freien
+Laborbereich. `Pixel 1:1` zeigt die aktuell sichtbare Quelle in ihrer echten
+Pixelauflösung und stellt bei Bedarf Scrollleisten bereit. In Original- oder
+Studienmodus füllt genau diese Quelle die Bühne; in Schieber-/Blinkmodus bleiben
+unterschiedlich große Quellen auf ihrer echten Größe zentriert. `2×` und `4×`
+vergrößern die eingepasste Ansicht zusätzlich. `A` Original, `N` Studie,
+`S` Schieber und `B` Blinken wechseln den Vergleichsmodus.
+Für einen direkten 1:1-Test öffnet
+`/?hdlab&scene=shop-4k&zoom=native` dieselbe Laboransicht in echter 4K-
+Quellauflösung; der Bildbereich lässt sich dann scrollen.
 Für die direkte Ansicht: `/?hdlab&scene=hero-directions`.
 Bei transparenten Einzelmotiven werden beide Vergleichsebenen auf Bühnenebene
 gegenseitig beschnitten, damit keine Originalfigur durch die neue hindurchscheint.
@@ -117,7 +130,11 @@ ausgeblendet; Raumhintergrund, Wand, Boden und geöffnete Kammer bleiben sichtba
 Die älteren `art/hdtest/`-Experimente wurden aus der Auswahl entfernt, nicht
 aus dem Archiv gelöscht. Das Labor zeigt jetzt nur Originale und die aktuellen
 Studien. Die Menüs „Ansichten“, „Räume und Sonderzustände“, „Vergleich und
-Zoom“ und „Bewegungstest“ lassen sich einklappen. „Astronaut bewegen“ aktiviert
+Zoom“ und „Bewegungstest“ lassen sich einklappen und starten geschlossen, damit
+die aktuelle Ansicht möglichst viel Platz bekommt. Ein- und Ausklappen berechnet
+die passende Bildgröße neu. „Pixel 1:1“ zeigt die sichtbare Bildquelle in
+echter Pixelauflösung; bei größeren Motiven kann darin gescrollt werden.
+„Astronaut bewegen“ aktiviert
 eine isolierte Bewegungsvorschau mit Pfeiltasten oder WASD und den vier
 `hero-direction-*`-/`hero-walk-*-{0..3}.png`-Richtungen. Die Figur bleibt
 vollständig im Raumanzug. Die Bewegung verändert weder den Spielstand noch die
@@ -567,6 +584,7 @@ python3 artifacts/starlighter/scripts/test-dungeon-fhd-variants.py
 python3 artifacts/starlighter/scripts/test-object-studies.py
 python3 artifacts/starlighter/scripts/test-interior-fullhd.py
 python3 artifacts/starlighter/scripts/test-loading-screen-fullhd.py
+python3 artifacts/starlighter/scripts/test-hdlab-inventory.py
 pnpm --filter @workspace/starlighter test
 pnpm --filter @workspace/starlighter run build
 pnpm --filter @workspace/starlighter typecheck

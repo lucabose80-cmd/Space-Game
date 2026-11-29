@@ -108,12 +108,13 @@ const SPECIAL_SCENES: LabScene[] = [
 ];
 const ALL_SCENES = [...SCENES, ...SPECIAL_SCENES];
 type Mode = 'old' | 'new' | 'split' | 'blink';
+type Zoom = number | 'native';
 
 const CSS = `
 #hdlab{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:#0b0f18;color:#e6edf7;font:600 14px 'Chakra Petch',system-ui,sans-serif}
 #hdlab *{box-sizing:border-box}
-#hdlab .hl-bar{display:flex;flex-direction:column;gap:6px;padding:8px 12px;background:#121a2b;border-bottom:1px solid #2b3a57;max-height:42vh;overflow:auto}
-#hdlab .hl-brand{display:flex;align-items:center;gap:10px}
+#hdlab .hl-bar{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:6px;padding:8px 12px;background:#121a2b;border-bottom:1px solid #2b3a57;max-height:42vh;overflow:auto}
+#hdlab .hl-brand{display:flex;align-items:center;gap:10px;flex:1 0 100%}
 #hdlab .hl-grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #hdlab h1{margin:0 6px 0 0;font:700 15px 'Silkscreen',monospace;color:#fbbf24;letter-spacing:.5px}
 #hdlab button{min-height:36px;min-width:36px;padding:4px 12px;border:1px solid #3a4c70;background:#1b2740;color:#e6edf7;border-radius:6px;font:inherit;cursor:pointer}
@@ -122,7 +123,8 @@ const CSS = `
 #hdlab button.on{background:#fbbf24;border-color:#fbbf24;color:#1a1200}
 #hdlab label{display:flex;gap:6px;align-items:center}
 #hdlab select{min-height:36px;padding:4px 8px;border:1px solid #3a4c70;background:#1b2740;color:#e6edf7;border-radius:6px;font:inherit}
-#hdlab .hl-menu{border:1px solid #2b3a57;border-radius:7px;background:#0e1626}
+#hdlab .hl-menu{flex:1 1 auto;min-width:170px;border:1px solid #2b3a57;border-radius:7px;background:#0e1626}
+#hdlab .hl-menu[open]{flex:1 0 100%}
 #hdlab .hl-menu summary{padding:7px 10px;color:#d5e2f7;cursor:pointer;user-select:none}
 #hdlab .hl-menu summary::marker{color:#fbbf24}
 #hdlab .hl-menu[open] summary{border-bottom:1px solid #2b3a57}
@@ -159,7 +161,7 @@ const CSS = `
 #hdlab .hl-handle::before{content:'';position:absolute;left:-1px;top:0;bottom:0;width:2px;background:#fbbf24}
 #hdlab .hl-handle::after{content:'↔';position:absolute;left:-17px;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:50%;background:#fbbf24;color:#1a1200;text-align:center;line-height:34px;font-size:18px}
 #hdlab .hl-hint{padding:4px 12px 8px;color:#7d8fae;font-weight:500;font-size:12px}
-@media (max-width:700px){#hdlab .hl-bar{max-height:52vh;gap:4px;padding:6px 8px}#hdlab button{padding:4px 9px}#hdlab .hl-brand{align-items:flex-start;flex-direction:column;gap:4px}}
+@media (max-width:700px){#hdlab .hl-bar{max-height:52vh;gap:4px;padding:6px 8px}#hdlab button{padding:4px 9px}#hdlab .hl-brand{align-items:flex-start;flex-direction:column;gap:4px}#hdlab .hl-menu,#hdlab .hl-menu[open]{flex:1 0 100%;min-width:0}}
 `;
 
 export function startHdLab(): void {
@@ -171,18 +173,24 @@ export function startHdLab(): void {
   document.head.appendChild(style);
   document.body.appendChild(root);
 
-  const requestedScene = new URLSearchParams(window.location.search).get('scene');
+  const query = new URLSearchParams(window.location.search);
+  const requestedScene = query.get('scene');
+  const requestedZoom = query.get('zoom');
   let scene = ALL_SCENES.find((candidate) => candidate.id === requestedScene)
     ?? SCENES.find((candidate) => candidate.id === 'dungeon-encounter')
     ?? SCENES[0];
   let mode: Mode = 'new';
-  let zoom = 1;
+  let zoom: Zoom = requestedZoom === 'native'
+    ? 'native'
+    : [2, 4].includes(Number(requestedZoom))
+      ? Number(requestedZoom)
+      : 1;
   let spriteH = 0; // 0 = automatische Detailansicht; Spielgröße in den Raumszenen
   let crisp = false;
   let split = 0.5;
   let blinkNew = false;
   let blinkTimer = 0;
-  let movementEnabled = new URLSearchParams(window.location.search).get('move') === '1'
+  let movementEnabled = query.get('move') === '1'
     && scene.kind === 'bg'
     && scene.movementCapable !== false;
   let playerX = 240;
@@ -193,8 +201,7 @@ export function startHdLab(): void {
   let lastMovementTime = 0;
   let movementRaf = 0;
   const movementHeld = new Set<PlayerDirection>();
-  const openMenus = new Set(['views', 'tools', ...(movementEnabled ? ['movement'] : [])]);
-  if (movementEnabled) openMenus.delete('views');
+  const openMenus = new Set<string>(movementEnabled ? ['movement'] : []);
 
   const fitWidth = (): number => {
     const sc = root.querySelector('.hl-scroll') as HTMLElement | null;
@@ -377,8 +384,9 @@ export function startHdLab(): void {
               <button type="button" data-mode="split" class="${mode === 'split' ? 'on' : ''}" title="Taste S" ${movementEnabled ? 'disabled' : ''}>Schieber</button>
               <button type="button" data-mode="blink" class="${mode === 'blink' ? 'on' : ''}" title="Taste B" ${movementEnabled ? 'disabled' : ''}>Blinken</button>
             </div>
-            <div class="hl-grp" data-g="zoom">
-              ${[1, 2, 4].map((z) => `<button type="button" data-zoom="${z}" class="${z === zoom ? 'on' : ''}">${z}×</button>`).join('')}
+            <div class="hl-grp" data-g="zoom" aria-label="Bildgröße">
+              ${[1, 2, 4].map((z) => `<button type="button" data-zoom="${z}" class="${z === zoom ? 'on' : ''}" aria-pressed="${z === zoom}" title="${z === 1 ? 'Gesamtes Bild größtmöglich einpassen' : `${z}× vergrößern; bei Bedarf scrollen`}">${z === 1 ? 'Einpassen' : `${z}×`}</button>`).join('')}
+              <button type="button" data-zoom="native" class="${zoom === 'native' ? 'on' : ''}" aria-pressed="${zoom === 'native'}" title="Sichtbare Grafik in tatsächlicher Pixelauflösung anzeigen">Pixel 1:1</button>
               <label><input type="checkbox" data-crisp ${crisp ? 'checked' : ''}> Studie pixel-scharf</label>
             </div>
             <button type="button" data-movement-toggle class="${movementEnabled ? 'on' : ''}" ${scene.kind !== 'bg' || scene.movementCapable === false ? 'disabled' : ''}>${movementEnabled ? 'Bewegungstest beenden' : 'Astronaut bewegen'}</button>
@@ -420,7 +428,7 @@ export function startHdLab(): void {
         <span class="hl-tag" id="hl-tag-old" style="left:6px">ORIGINAL</span><span class="hl-tag" id="hl-tag-new" style="right:6px">${scene.newTag}</span>
         ${actor}
         <div class="hl-handle" id="hl-handle"></div></div></div>
-      <div class="hl-hint">WASD/Pfeiltasten bewegen den Astronauten in vier Richtungen. Der Test verändert weder Spielstand noch Spielsteuerung; Kollisionen sind nicht aktiv. Ansichten bleiben innerhalb von ?hdlab · F11 = Vollbild.</div>`;
+      <div class="hl-hint">Einpassen nutzt den freien Laborbereich; Pixel 1:1 zeigt die Quellauflösung, 2×/4× vergrößert Details mit Scrollen. WASD/Pfeiltasten bewegen den Astronauten; Spielstand, Spielsteuerung und Kollisionen bleiben unberührt. Alles bleibt auf ?hdlab · F11 = Vollbild.</div>`;
     layout();
     bind();
     updatePlayer();
@@ -430,25 +438,66 @@ export function startHdLab(): void {
 
   const layout = (): void => {
     const st = root.querySelector('#hl-stage') as HTMLElement;
+    const oldImage = st.querySelector<HTMLImageElement>('.hl-old');
+    const newImage = st.querySelector<HTMLImageElement>('.hl-new');
+    const comparisonImages = mode === 'old'
+      ? [oldImage]
+      : mode === 'new'
+        ? [newImage]
+        : [oldImage, newImage];
+    const visibleImages = comparisonImages.filter((image): image is HTMLImageElement => image !== null);
+    const nativeWidth = Math.max(0, ...visibleImages.map((image) => image.naturalWidth));
+    const nativeHeight = Math.max(0, ...visibleImages.map((image) => image.naturalHeight));
+    const setNativeImageSize = (image: HTMLImageElement): void => {
+      if (!image.naturalWidth || !image.naturalHeight) return;
+      image.style.inset = 'auto';
+      image.style.left = '50%';
+      image.style.top = '50%';
+      image.style.width = `${image.naturalWidth}px`;
+      image.style.height = `${image.naturalHeight}px`;
+      image.style.transform = 'translate(-50%,-50%)';
+    };
+    if (zoom === 'native') {
+      visibleImages.forEach((image) => {
+        if (image.complete || image.dataset.nativeSizeWatch) return;
+        image.dataset.nativeSizeWatch = 'true';
+        const recalculate = (): void => {
+          image.removeEventListener('load', recalculate);
+          image.removeEventListener('error', recalculate);
+          delete image.dataset.nativeSizeWatch;
+          if (zoom === 'native' && document.getElementById('hl-stage') === st) {
+            window.requestAnimationFrame(layout);
+          }
+        };
+        image.addEventListener('load', recalculate, { once: true });
+        image.addEventListener('error', recalculate, { once: true });
+      });
+    }
     if (scene.kind === 'bg') {
-      const w = fitWidth() * zoom;
+      const w = zoom === 'native' ? nativeWidth || fitWidth() : fitWidth() * zoom;
       st.style.width = `${w}px`;
       st.style.height = `${(w * 9) / 16}px`;
+      if (zoom === 'native') visibleImages.forEach(setNativeImageSize);
     } else {
-      const h = (spriteH || autoSpriteHeight()) * zoom;
+      const h = zoom === 'native'
+        ? nativeHeight || spriteH || autoSpriteHeight()
+        : (spriteH || autoSpriteHeight()) * zoom;
       const a = (scene.id === 'hero' ? 48 / 56 : 52 / 54);
       st.style.height = `${Math.max(h * 1.4, 140)}px`;
       st.style.width = `${Math.max(h * 1.4 * a * 1.6, 240)}px`;
       // Figur in Spielgröße: Bildhöhe = h, mittig
-      st.querySelectorAll('img').forEach((im) => {
-        const e = im as HTMLElement;
-        e.style.inset = 'auto';
-        e.style.left = '50%';
-        e.style.top = '50%';
-        e.style.height = `${h}px`;
-        e.style.width = 'auto';
-        e.style.transform = 'translate(-50%,-50%)';
-      });
+      if (zoom === 'native') visibleImages.forEach(setNativeImageSize);
+      else {
+        st.querySelectorAll('img').forEach((im) => {
+          const e = im as HTMLElement;
+          e.style.inset = 'auto';
+          e.style.left = '50%';
+          e.style.top = '50%';
+          e.style.height = `${h}px`;
+          e.style.width = 'auto';
+          e.style.transform = 'translate(-50%,-50%)';
+        });
+      }
     }
     applyMode();
   };
@@ -492,6 +541,7 @@ export function startHdLab(): void {
         if (!name) return;
         if (details.open) openMenus.add(name);
         else openMenus.delete(name);
+        window.requestAnimationFrame(layout);
       });
     });
     root.querySelectorAll<HTMLElement>('[data-scene]').forEach((button) => button.addEventListener('click', () => {
@@ -526,7 +576,10 @@ export function startHdLab(): void {
       mode = button.dataset.mode as Mode;
       render();
     }));
-    root.querySelectorAll<HTMLElement>('[data-zoom]').forEach((button) => button.addEventListener('click', () => { zoom = Number(button.dataset.zoom); render(); }));
+    root.querySelectorAll<HTMLElement>('[data-zoom]').forEach((button) => button.addEventListener('click', () => {
+      zoom = button.dataset.zoom === 'native' ? 'native' : Number(button.dataset.zoom);
+      render();
+    }));
     root.querySelector<HTMLInputElement>('[data-crisp]')?.addEventListener('change', (e) => { crisp = (e.target as HTMLInputElement).checked; render(); });
     root.querySelector<HTMLElement>('[data-movement-toggle]')?.addEventListener('click', () => setMovement(!movementEnabled));
     root.querySelectorAll<HTMLButtonElement>('[data-move]').forEach((button) => {

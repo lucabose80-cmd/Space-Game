@@ -15,14 +15,25 @@ Blickdichtes blau-türkises Visier, geschlossener Anzug und Handschuhe.
 Das gilt für alle künftig neu entworfenen Posen und Animationen.
 
 Vercel bleibt das Hosting. Lokale Saves und Firebase bleiben unverändert.
+`main` ist in `vercel.json` als Vercel-Produktionsbranch aktiviert; ein Push
+auf `main` löst daher automatisch ein Produktionsdeployment aus. Vor jedem
+solchen Push erst den lokalen Build und die HD-Laboransicht prüfen.
 
 ## Was vorliegt
 
 - Aktive Canvas-App: `artifacts/starlighter/`; nicht React-neu geschrieben.
-- `/?hdlab` ist der einzige Testeinstieg. Alle Vergleiche und beweglichen
-  Maßstabsproben liegen in diesem Labor; es wird keine zusätzliche Vorschauseite
-  geöffnet. Der alte Link `/?shoppreview` bleibt nur als Alias bestehen und
-  leitet intern auf `/?hdlab&scene=shop-player&move=1` weiter.
+- Alle HD-Grafikvergleiche und beweglichen Maßstabsproben liegen unter `/?hdlab`;
+  dafür keine zusätzliche Vorschauseite anlegen. Der alte Link `/?shoppreview`
+  bleibt nur als Alias bestehen und leitet intern auf
+  `/?hdlab&scene=shop-player&move=1` weiter.
+- Die vier Menüs des HD-Labors sind anfangs geschlossen; dadurch bekommt das
+  ausgewählte Vergleichsbild zuerst möglichst viel Fläche. Beim Ein- und
+  Ausklappen wird die Ansicht neu angepasst. `Einpassen` nutzt den freien
+  Laborbereich, `Pixel 1:1` zeigt die sichtbare Quelle in echter
+  Pixelauflösung (kombinierte Modi zentrieren alte/neue Quellen jeweils in
+  ihrer echten Größe), `2×`/`4×` vergrößert zusätzlich und kann Scrollen
+  erfordern. F11 schaltet den Browser in den Vollbildmodus.
+  Direkter 1:1-4K-Test: `/?hdlab&scene=shop-4k&zoom=native`.
 - `/?hdlab`: Originale gegen aktuelle Studien:
   Laden + Spieler, Dungeonkarte, Spielfigur, Gegner, Dungeon + Kampf,
   vier Blickrichtungen unter `/?hdlab&scene=hero-directions` und Full-HD/4K
@@ -75,6 +86,11 @@ Vercel bleibt das Hosting. Lokale Saves und Firebase bleiben unverändert.
   und Tests stehen in
   `artifacts/starlighter/docs/art-prompts/loading-screen-fullhd.txt`,
   `artifacts/starlighter/scripts/` und `artifacts/starlighter/docs/pc-redesign.md`.
+- `python3 artifacts/starlighter/scripts/test-hdlab-inventory.py` prüft die
+  HD-Labor-Szenen, Bilddateien, Sonderräume, einklappbaren Menüs, Bildanpassung
+  und den Zugriff über den bestehenden `?hdlab`-Einstieg. Der aktuelle Umfang
+  umfasst 25 Hauptansichten plus 22 Sonderraumzustände; geprüft werden 48
+  feste Bildverweise und alle dynamisch zusammengesetzten Sonderraumdateien.
 - Vier Astronaut-Posen (vorn, Rücken, Profil links/rechts) mit blickdichtem
   Visier und geschlossenen Handschuhen sowie vier-frame Laufzyklen. Die Profile
   sind nach Blickrichtung benannt; links wird aus dem geprüften rechten Profil
@@ -96,6 +112,8 @@ Wichtige Befehle ab Repository-Wurzel:
 python3 artifacts/starlighter/scripts/seal-astronaut-study.py
 python3 artifacts/starlighter/scripts/prepare-hero-directions.py --sheet generated-artifacts/hero-four-directions-raw.png
 python3 artifacts/starlighter/scripts/create-hd-lab-compositions.py
+python3 artifacts/starlighter/scripts/test-hdlab-inventory.py
+python3 artifacts/starlighter/scripts/test-loading-screen-fullhd.py
 pnpm --filter @workspace/starlighter run build
 pnpm --filter @workspace/starlighter test
 ```
@@ -106,27 +124,27 @@ nicht auf beliebig neu generierte Figuren.
 
 ## Grenzen / nächster sinnvoller Schritt
 
-Prüfstand vor der Vier-Pose-Erweiterung: 2 Visier- und 4 Auflösungstests
-bestanden, Vite-Produktionsbuild erfolgreich. Letzte Erweiterung ergänzte
-zwei Tests für transparente Vierer-Posen und fehlende Hauttöne im Visier.
-Die Verhüllung wurde auf allen vier Ansichten visuell geprüft.
-Die erneute Vollprüfung steht am Ende der aktuellen Arbeit.
+Aktueller Laborcheck: `test-hdlab-inventory.py` bestätigt 25 Hauptansichten,
+48 feste Bildverweise, alle dynamischen Sonderraumdateien und den gemeinsamen
+`?hdlab`-Einstieg. Die Menüs starten geschlossen; Ein-/Ausklappen berechnet
+die Bildfläche neu. `Einpassen`, Pixel 1:1 und 2×/4× sind verfügbar. Der
+Produktionsbuild und die sieben JavaScript-Tests bestanden.
 
-Aktuelle Reihenfolge der beauftragten HD-Pakete: Task #8 Port Solaris und
-Raumhafen, Task #10 Objekte und Truhen, Task #11 Laden-/Kapitänsquartier-
-Tierbilder. Jedes Paket einzeln prüfen und auf `replit-agent` pushen. Keine
-neuen Produktionsgrafiken integrieren und nicht nach `main` pushen, solange der
-Nutzer es nicht beauftragt.
-Vor einer späteren Integration: Raumgeometrie, Türen, Kollisionen,
-Interaktionspunkte, einheitliche Pixelgröße und Figurenmaßstab prüfen.
+Die PC-Redesign-Pakete für Dungeonräume, Port Solaris/Raumhafen,
+Ladebildschirm, Objekte/Truhen und Laden-/Kapitänsquartier-Tierstufen sind im
+aktuellen Code enthalten und auf `main`. Neue Produktionsgrafiken bleiben
+Studien, bis Geometrie, Türen, Kollisionen, Interaktionspunkte, einheitliche
+Pixelgröße und Figurenmaßstab geprüft und ihre Integration beauftragt wurde.
+Für weitere Arbeit die aktuelle Projektaufgabenliste verwenden, statt diese
+historische Übergabe als neue Aufgabenreihenfolge zu behandeln.
 
-Der Projekt-Typecheck hatte bereits vor der aktuellen Anpassung 101 Fehler
-in `src/dungeon/bosses/leviathanArena.ts` (`never` bei Leviathan-Armen).
-Das ist kein bestandener Gesamt-Typecheck und gehört nicht stillschweigend
-als erledigt markiert.
+Der aktuelle Projekt-Typecheck meldet weiterhin 101 Fehler in
+`src/dungeon/bosses/leviathanArena.ts` (`never` bei Leviathan-Armen) und keine
+Fehler außerhalb dieser Datei. Der Gesamt-Typecheck ist daher nicht bestanden.
 
 Historische Dokumentation und Originalquellen bleiben unter
 `.migration-backup/` erhalten. Dortige Aussagen über frühere Labor-Tabs,
 feste Renderauflösung oder „noch nicht gepusht“ sind historisch, nicht
-der aktuelle Arbeitsstand. Vercel bleibt Hosting; ein Branch-Push ist kein
-Nachweis für einen neuen Vercel-Deploy.
+der aktuelle Arbeitsstand. Die automatische Vercel-Veröffentlichung nach
+`main`-Push bitte von einem erfolgreichen externen Deployment unterscheiden;
+lokaler Build und Labortest bestätigen nicht allein den Live-Status.
