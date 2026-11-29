@@ -1,0 +1,245 @@
+# PC-Redesign und HD-Labor — technische und gestalterische Übergabe
+
+Stand: 2026-11-29. Aktiver Stand, nicht die älteren 4K-Experimente.
+
+## 1. Auftrag und Prioritäten
+
+**An Stelle 1 steht das PC-Redesign.** Erst Full HD überzeugend abstimmen,
+danach 4K. Der Laden ist der erste Qualitätsmaßstab; Dungeon und Figuren
+dienen inzwischen zusätzlich dazu, einen gemeinsamen Stil zu beurteilen.
+Mobile ist nachrangig. Kein neues Gameplay, neue Bosse oder Mobile-Umbau
+als ungefragte Nebenaufgabe. Space-RPG mit Moonlighter als Qualitätsreferenz,
+aber eigenen Bildern. Das Hosting bleibt Vercel.
+
+**Neue Astronauten müssen vollständig verhüllt sein:** kein Gesicht, keine
+Augen, Haare oder sichtbare Hautfarbe; blickdichtes blau-türkises Visier,
+geschlossener Anzug und Handschuhe. Das gilt auch bei späteren Richtungen,
+Laufzyklen, Angriffen, Porträts und neu generierten Varianten.
+Historische Originale im Vorher-Vergleich werden nicht nachträglich verändert.
+
+## 2. Was geändert wurde und was nicht
+
+### Laden und Renderauflösung
+
+Der vorhandene Canvas-/TypeScript-Renderer blieb bestehen. Ladenlicht und
+Vignette wurden ergänzt; der Laden verwendet eine Viewport/DPR-abhängige,
+auf 3840×2160 begrenzte Renderauflösung. Welt-/Eingabekoordinaten blieben
+unverändert. Andere reguläre Spielszenen behalten ihre bisherige Auflösung.
+Mehr dazu in [shop-fullhd.md](shop-fullhd.md).
+
+Der ursprüngliche 960×540-Hintergrund begrenzt weiterhin die Detaildichte
+des Produktionsladens. Ein größerer Renderpuffer erfindet keine Bilddetails.
+Die separate 1920×1080-Ladenstudie wurde deshalb als eigenes Asset erstellt.
+`/?shoppreview` zeigt diese im echten Ladenrenderer mit save-locked Zustand,
+ohne vorhandene Spielstände, Login oder Cloud-Synchronisierung zu laden.
+
+### Gemeinsame Art-Studien
+
+Mit Google AI Studio wurden anschließend drei neue Studien erzeugt:
+
+- Dungeon: referenzgestützte Neuzeichnung des überwucherten Raumschiffraums.
+- Spieler: orangefarbener Astronaut mit türkisem Helm.
+- Gegner: violette Schilddrohne mit türkisem Energiebogen.
+
+Modell bei diesen drei Generierungen: `gemini-3-pro-image`,
+Bildgröße `2K`, Dungeon `16:9`, Figuren `1:1`. Die Details stammen aus
+einer Neuzeichnung, nicht lediglich aus einem Upscale der alten Bilder.
+Die drei vollständigen Fortsetzungsprompts liegen in `docs/art-prompts/`.
+Der Figurenprompt enthält inzwischen ausdrücklich die Verhüllungsregel.
+
+Die erste neue Figur zeigte noch ein Gesicht. Auf ausdrücklichen Nutzerwunsch
+wurde **nur diese bestehende Studie** anschließend deterministisch mit Pillow
+angepasst, statt ein neues Kostüm mit möglichen Abweichungen generieren zu lassen:
+
+1. Eine auf das 512×512-Sprite kalibrierte Polygonmaske ersetzt das gesamte
+   Visierinnere durch **vollständig deckende** blau-türkise Pixelbänder.
+2. Kantige Lichtreflexe machen die Helmoberfläche lesbar. Das Visier ist keine
+   halbtransparente Farbüberlagerung; darunter bleibt kein Gesicht sichtbar.
+3. Warme Brauntöne innerhalb der beiden Handschuhbereiche werden auf eine
+   geschlossene Anthrazit-/Blaugrau-Palette umgelegt.
+4. Der ursprüngliche Alphakanal wird exakt wiederhergestellt und geprüft.
+   Außenkontur, Pose, Größenmaßstab, Anzug, Gürtel und Stiefel bleiben erhalten.
+5. Beide Raumkompositionen werden anschließend aus dem neuen Sprite neu erzeugt.
+
+Die endgültige Visierkorrektur benötigt keinen API-Aufruf und keinen Schlüssel.
+Das Skript ist absichtlich **nicht** als allgemeiner Gesichtsentferner für
+beliebige neue Figuren ausgelegt. Bei anderer Pose/Geometrie erst die Maske
+neu kalibrieren und alle Hautbereiche visuell prüfen.
+
+### HD-Labor
+
+Aktiver Einstieg: `/?hdlab`, Code: `src/dev/hdLab.ts`.
+
+| Taste | Vergleich |
+| --- | --- |
+| 1 | Original-Laden + Originalfigur / Full-HD-Laden + verhüllte neue Figur |
+| 2 | Original-Dungeonkarte / neue Full-HD-Karte |
+| 3 | Originalfigur / neue verhüllte Figur, transparente Detailansicht |
+| 4 | Original-Schilddrohne / neue Drohne |
+| 5 | Original-Dungeon + Originalfiguren / neue Karte + neue Figur + neue Drohne |
+| 6 | Vierer-Posenvergleich: vorn · Rücken · links · rechts |
+
+Startansicht: **Dungeon + Kampf**, Modus **Studie**.
+`A` Original, `N` Studie, `S` Schieber, `B` Blinken; Zoom 1×/2×/4×.
+Für die direkte Ansicht: `/?hdlab&scene=hero-directions`.
+Bei transparenten Einzelmotiven werden beide Vergleichsebenen auf Bühnenebene
+gegenseitig beschnitten, damit keine Originalfigur durch die neue hindurchscheint.
+
+Die älteren `art/hdtest/`-Experimente wurden aus der Auswahl entfernt, nicht
+aus dem Archiv gelöscht. Das Labor zeigt jetzt nur Originale und die aktuellen
+Studien. Es handelt sich um **statische** Ansichten: keine neue Kampfsteuerung,
+keine neuen Animationen und keine Kollisionsprüfung.
+
+## 3. Dateien und Reproduktion
+
+Alle folgenden Pfade sind relativ zu `artifacts/starlighter/`:
+
+| Datei | Zweck |
+| --- | --- |
+| `public/art/studies/shop-fullhd.webp` | neue Ladenstudie, 1920×1080 |
+| `public/art/studies/dungeon-fullhd.webp` | neue Dungeonstudie, 1920×1080 |
+| `public/art/studies/hero-detail.png` | verhüllter Astronaut, transparenter 512×512-Canvas |
+| `public/art/studies/enemy-detail.png` | Drohnenstudie, transparenter 512×512-Canvas |
+| `public/art/studies/hero-direction-{down,up,left,right}.png` | vier Einzelposen, je transparenter 512×512-Canvas |
+| `public/art/studies/shop-player-{original,study}.webp` | Ladenvergleich mit Figur, 1920×1080 |
+| `public/art/studies/dungeon-encounter-{original,study}.webp` | Dungeonvergleich mit Figur und Gegner, 1920×1080 |
+| `public/art/studies/hero-directions-{original,study}.webp` | Vierer-Posenvergleich, 1920×1080 |
+| `scripts/seal-astronaut-study.py` | deterministische Visier-/Handschuhkorrektur |
+| `scripts/create-hd-lab-compositions.py` | erzeugt die vier statischen Raumkompositionen |
+| `scripts/prepare-hd-lab-studies.py` | reproduzierbare Aufbereitung neuer Generator-Rohbilder |
+| `scripts/prepare-hero-directions.py` | teilt den 2×2-Generierungsbogen in vier freigestellte Posen |
+| `scripts/test-sealed-astronaut.py` | Regressionstests der Visierkorrektur |
+| `scripts/test-hero-directions.py` | Abmessungen, Alphakanal und Hauttöne in den Helmbereichen prüfen |
+
+Ursprüngliche Bilder bleiben unter `public/art/shop_bg.png`,
+`public/art/dungeon_bg.png` und `public/art/sprites/` unangetastet.
+Die neuen Bilder sind noch **nicht** die Produktionsassets.
+
+### Referenzgestützte Generierung
+
+Werkzeug: `.migration-backup/scripts/gen-sheet.py` ab Repository-Wurzel.
+Python/Pillow ist vorhanden. `GEMINI_API_KEY` wird vom Offline-Werkzeug aus
+der Umgebung gelesen; Schlüssel nie ausgeben, kopieren, einchecken oder
+als `VITE_*`-Variable in Browsercode übernehmen.
+
+Beispiel für den Dungeon, ab Repository-Wurzel:
+
+```sh
+python3 .migration-backup/scripts/gen-sheet.py \
+  --model gemini-3-pro-image \
+  --ref artifacts/starlighter/public/art/dungeon_bg.png \
+  --ref artifacts/starlighter/public/art/studies/shop-fullhd.webp \
+  --prompt-file artifacts/starlighter/docs/art-prompts/dungeon.txt \
+  --aspect 16:9 --size 2K \
+  --out generated-artifacts/hdlab-dungeon-raw.png
+```
+
+Für die Figur wurden die Originalfigur und neue Ladenstudie referenziert;
+für den Gegner Original-Schilddrohne, neue Ladenstudie und Original-Dungeon.
+Entsprechenden Prompt und Ausgabepfad wählen, `--aspect 1:1 --size 2K`.
+Für künftige Figuren zusätzlich das aktuelle verhüllte Design referenzieren.
+Generative Ergebnisse sind nicht bitgenau reproduzierbar; Identität, Perspektive,
+Raumgeometrie und Verhüllung nach jedem neuen Ergebnis erneut prüfen.
+
+Rohbilder und temporäre Prompts lagen in `generated-artifacts/` und werden
+bewusst nicht eingecheckt oder mit ausgeliefert. Fertige, kleine Studienbilder
+und die Fortsetzungsprompts sind dagegen im Repository verfügbar.
+
+Für die vier Blickrichtungen kommt derselbe Astronaut als 2×2-Rohbogen
+in einem API-Aufruf:
+
+```sh
+python3 .migration-backup/scripts/gen-sheet.py \
+  --model gemini-3-pro-image \
+  --ref artifacts/starlighter/public/art/studies/hero-detail.png \
+  --ref artifacts/starlighter/public/art/sprites/hero_down.png \
+  --ref artifacts/starlighter/public/art/studies/shop-fullhd.webp \
+  --prompt-file artifacts/starlighter/docs/art-prompts/hero-four-directions.txt \
+  --aspect 1:1 --size 2K \
+  --out generated-artifacts/hero-four-directions-raw.png
+python3 artifacts/starlighter/scripts/prepare-hero-directions.py \
+  --sheet generated-artifacts/hero-four-directions-raw.png
+python3 artifacts/starlighter/scripts/create-hd-lab-compositions.py
+python3 artifacts/starlighter/scripts/test-hero-directions.py
+```
+
+Rasterreihenfolge im Rohbogen: oben links **vorn**, oben rechts **Rücken**,
+unten links **links**, unten rechts **rechts**. Alle vier Einzelposen vor
+der Verwendung visuell auf vollständige Verhüllung, Handschuhe, Füße und
+Richtung prüfen. Der Prompt ist strikte Vorgabe, keine Garantie des Modells.
+Die 4 Pose-Studien bleiben separat; das Spiel verwendet weiterhin die
+Original-Sprites und die neue Figur ist noch nicht animiert.
+
+### Bildaufbereitung und Raumkomposition
+
+```sh
+python3 artifacts/starlighter/scripts/prepare-hd-lab-studies.py \
+  --dungeon generated-artifacts/hdlab-dungeon-raw.png \
+  --hero generated-artifacts/hdlab-hero-raw.png \
+  --enemy generated-artifacts/hdlab-enemy-raw.png
+python3 artifacts/starlighter/scripts/seal-astronaut-study.py
+python3 artifacts/starlighter/scripts/create-hd-lab-compositions.py
+```
+
+Das Aufbereitungsskript überschreibt nur explizit ausgewählte Studien.
+Bei einer frisch generierten anderen Figur ist der zweite Befehl **erst nach
+Maskenabgleich** erlaubt. Die vorhandenen versionierten Bilder brauchen nicht
+erneut generiert/aufbereitet zu werden, um weiterzuarbeiten.
+
+Dungeon: zentriert auf 16:9 zugeschnitten und mit Lanczos auf 1920×1080
+gebracht; WebP Qualität 94, Methode 6.
+Figuren: Weiß-Flood-Fill vom Rand (`RGB ≥ 246`), Zuschnitt auf Alphagrenzen,
+Nearest-Neighbor auf maximal 464×464 skaliert, mittig auf transparenten
+512×512-Canvas gesetzt. Große reinweiße Innenlücken in der unteren Bildhälfte
+werden bereinigt; nicht pauschal alle hellen Reflexe entfernen.
+
+Komposition: 1920×1080, Originalhintergründe mit Nearest-Neighbor skaliert.
+Figuren vor dem Skalieren auf sichtbare Alphagrenzen zugeschnitten.
+Astronaut 112 Pixel hoch (= 28 logische Pixel bei Full HD), Gegner 108 Pixel:
+
+- Laden: Spieler-Fußpunkt `(960, 776)`.
+- Dungeon: Spieler-Fußpunkt `(896, 744)`, Gegner-Fußpunkt `(1144, 656)`.
+
+Keine Schatten/Animationen werden als angeblich fertiges Gameplay hinzugefügt.
+Die Kompositionen prüfen vor allem Detaildichte, Größenverhältnisse und Palette.
+
+## 4. Prüfung und ehrliche Grenzen
+
+```sh
+python3 artifacts/starlighter/scripts/test-sealed-astronaut.py
+python3 artifacts/starlighter/scripts/test-hero-directions.py
+pnpm --filter @workspace/starlighter test
+pnpm --filter @workspace/starlighter run build
+pnpm --filter @workspace/starlighter typecheck
+```
+
+Zusätzlich visuell: Einzelmotiv und Raumkomposition ansehen, im HD-Labor
+Original/Studie vergleichen, Full-HD-Desktopdarstellung prüfen und alle
+zehn aktiven Vergleichsbilder auf erfolgreiche HTTP-Bildantwort prüfen.
+
+Ergebnis der Visierkorrektur vor der Vier-Pose-Erweiterung: **2 Python-Tests
+und 4 Renderauflösungstests bestanden**, Produktionsbuild erfolgreich. Das
+Frontsprite wurde gegen den vorherigen `main`-Stand auf unveränderten
+Alphakanal, Torso und Stiefel geprüft. Der 1920×1080-Labor-Screenshot zeigte
+die verhüllte Figur im Dungeon. Nach der letzten Erweiterung laufen zusätzlich
+zwei Tests für vier transparente Posen und fehlende Hauttöne im Visier. Die
+neue 4-Blickrichtungen-Ansicht ist noch einmal in der App abzunehmen.
+
+Der Typecheck war bereits vor dieser Anpassung durch 101 Fehler in der
+unveränderten Leviathan-Arena blockiert. Build-Erfolg bedeutet nicht, dass
+diese Typfehler behoben wurden.
+
+Vor einer echten Spielintegration fehlen noch:
+
+- Abnahme am echten Full-HD-/4K-Bildschirm und Messung der 4K-Leistung.
+- Präziser Abgleich neuer Raumgrenzen mit Türen, Kollisionen und Interaktionen.
+  Referenzbilder und strenge Prompts garantieren keine identische Geometrie.
+- Konsistente effektive Pixelgröße: große PNG-Abmessungen allein beweisen
+  keine feinere Pixel-Art. Im tatsächlichen Figurenmaßstab beurteilen.
+- Sämtliche Blickrichtungen, Animationen und Gegner-/Schadenszustände.
+- Integration in den echten Renderer inklusive Y-Sortierung, Schatten und
+  bestehenden Rig-Systemen; die bisherigen Standbilder sind kein Ersatz.
+
+Keine Änderungen an Saves, Firebase oder Hosting wurden dafür benötigt.
+GitHub `main` wird auf ausdrücklichen Auftrag gepusht; der Vercel-Status
+wird nicht aus dem Push-Erfolg abgeleitet.

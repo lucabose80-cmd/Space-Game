@@ -11,7 +11,10 @@ Gradients are resolution independent, so they render smoothly at any buffer scal
 
 Open `/?shoppreview`. This runs the actual `ShopScene` against a fresh, save-locked in-memory state. It does not construct the main game, load saved progress, initialize sign-in or run cloud synchronization. Movement works; transactions and exits are deliberately inert.
 
-The image-only `/?hdlab` comparison now opens on **Laden Full HD** by default. Choose **Laden 4K** to compare the earlier 4K experiment, or press **5** for the new 1920×1080 study.
+The image-only `/?hdlab` now opens on **Dungeon + Kampf** with the new
+studies visible. **Laden + Spieler** compares the original shop/actor
+against the Full-HD shop and sealed-visor astronaut. Historical 4K
+experiments are no longer listed. See [pc-redesign.md](pc-redesign.md).
 
 - **Original-Hintergrund:** original source and original 960×540 backing buffer.
 - **Neue Detailstudie:** the same new 1920×1080 WebP source, reviewed in the image-only lab and rendered with real game actors in `?shoppreview`; the latter uses a viewport/DPR-aware backing buffer capped at 3840×2160.
@@ -25,4 +28,8 @@ The normal game now increases backing resolution only while the shop is visible.
 
 `pnpm --filter @workspace/starlighter test` covers Full HD, 4K, high-DPR, mobile minimums and non-integer viewport scales. The artifact build uses Vite; the existing TypeScript errors in the untouched Leviathan arena are outside this graphics change.
 
-Vercel can continue building this workspace from its root via `vercel.json`. No Vercel deployment has been triggered. The Gemini key is only used by offline tooling, not shipped in browser assets.
+Vercel remains the intended hosting. GitHub pushes have been requested;
+a successful Vercel deployment has not been independently verified. Do not
+assume the historical `.migration-backup/vercel.json` is the active root
+deployment configuration. The Gemini key is only used by offline tooling,
+not shipped in browser assets.

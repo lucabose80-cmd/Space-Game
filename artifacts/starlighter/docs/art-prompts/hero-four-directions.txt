@@ -1,0 +1,14 @@
+Create one precise four-direction character sheet for STARLIGHTER using the supplied current sealed-visor astronaut as the exact identity, costume, palette, outline-weight and proportion reference. This is the SAME anonymous astronaut in four directions, not four characters or costume variants.
+
+Arrange exactly four equally sized complete poses in a strict 2×2 grid, with generous clear white gutters and no cell borders:
+TOP-LEFT: facing DOWN toward the camera, matching the original front/down pose;
+TOP-RIGHT: facing UP and away from the camera, showing the back of the same helmet, backpack and suit;
+BOTTOM-LEFT: facing LEFT in a clear side three-quarter view;
+BOTTOM-RIGHT: facing RIGHT in the matching clear side three-quarter view.
+All four face directions refer to character orientation in the game, not the camera position. Keep the same top-down three-quarter RPG viewpoint and body scale in all four cells. Center one complete full-body pose in each quadrant, feet and helmet fully inside that quadrant. Make all four silhouettes visually consistent enough to switch between them in a walk animation.
+
+MANDATORY DESIGN RULE, FOR ALL FOUR POSES: no visible person, face, eyes, mouth, hair, neck skin, ears or any human skin tone. The astronaut is fully sealed inside a solid opaque dark blue-teal glass helmet; its interior shows only carefully clustered dark glass color bands and a few crisp cyan pixel reflections. No transparent visor, no humanoid face under the glass, no exceptions for side profiles. Closed dark charcoal gloves and sealed clothing cover the hands, neck and body. The back pose has an opaque helmet shell and the same sealed collar.
+
+Preserve the exact recognizable colors and costume from the reference: round teal helmet with warm orange side fittings, orange-and-charcoal salvage suit, small backpack, brass hardware, dark navy outline, cozy retro sci-fi RPG pixel art. Fine but restrained clustered detail, designed to read as a small in-game character. No giant pixels, gradients, 3D render, airbrush, photorealism or changed proportions.
+
+Use a pure solid flat #FFFFFF background with nothing between or behind the four poses. Exactly four poses in the exact grid described. No labels, text, numbers, arrows, shadow, floor, equipment, weapon, glow outside the silhouettes, watermark, additional characters, separate heads, extra limbs, cropped feet or cropped helmets.

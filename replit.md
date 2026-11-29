@@ -4,6 +4,9 @@ Cozy retro sci-fi canvas action RPG with salvage runs, an upgradeable space shop
 
 ## Current project constraints
 
+- **Priority 1: PC redesign**, Full HD first with the shop as quality benchmark, then 4K; mobile is secondary. Do not resume unrelated roadmap work without a request.
+- New astronaut art must show **no face or skin**: opaque visor, sealed suit and gloves, including future poses/animations.
+- Start with [HANDOFF.md](HANDOFF.md) and [PC redesign notes](artifacts/starlighter/docs/pc-redesign.md). These supersede conflicting historical handoffs.
 - The imported source, extensive game/art documentation, scripts and original tests are retained in `.migration-backup/`.
 - The runnable game is `artifacts/starlighter/`; it retains the original canvas engine, not a React rewrite.
 - Start the managed workflow `artifacts/starlighter: web`. Build with `pnpm --filter @workspace/starlighter run build`; resolution tests with `pnpm --filter @workspace/starlighter test`.
