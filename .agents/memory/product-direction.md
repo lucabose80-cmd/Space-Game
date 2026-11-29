@@ -15,6 +15,12 @@ PC ist die primäre Zielplattform, Full HD beziehungsweise möglichst 4K; Handy 
 
 **How to apply:** Grafikentscheidungen zuerst an Desktopdarstellung und konsistenter Detaildichte ausrichten; Mobile nicht zum bestimmenden Qualitätslimit machen.
 
+Der Nutzer möchte die Spielidee, Story und den bisherigen inhaltlichen Feinschliff behalten, aber alle bisherigen Grafikstände und Änderungen als klar gekennzeichnetes Referenz-/Altmaterial aufbewahren und die neue Grafik von vorn aufbauen. Der neue erste visuelle Maßstab ist ein spielbarer, heruntergekommener Laden auf einer Raumstation, den der vollständig verhüllte Spieler übernimmt. PC und Full HD sind ab Beginn die Zielbasis; flüssige Darstellung und stimmiges Bewegungsgefühl gehören zur Abnahme. Keine Ladebildschirme als erster Arbeitsschritt.
+
+**Why:** Der Nutzer verliert bei zu vielen gleichzeitigen alten und neuen Motiven den Überblick und ist mit vielen bisherigen Grafikresultaten unzufrieden.
+
+**How to apply:** Bestehendes Spiel, Mechaniken, Dokumentation und Vercel-Hosting nicht verwerfen oder ersetzen. Alte Bilder/Studien/Notizen nachvollziehbar archivieren und neue Arbeiten strikt als neue Referenzlinie kennzeichnen. Zunächst nur den Raumstationsladen samt Spieler und Animation entwickeln, im `?hdlab` prüfen und nichts in die Produktionsgrafik übernehmen, bevor der Nutzer es freigibt. Dungeon, Gegner, Ladebildschirme und weitere Räume bleiben außerhalb des ersten Abschnitts.
+
 Das HD-Labor soll alle Tests und Ansichten unter `?hdlab` bündeln; keine separaten Testseiten dafür anlegen.
 
 **Why:** Der Nutzer hat ausdrücklich verlangt: „alles soll bei ?hdlab erreichbar sein keine weiteren Seiten.“
