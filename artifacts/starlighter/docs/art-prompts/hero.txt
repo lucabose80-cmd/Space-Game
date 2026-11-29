@@ -1,0 +1,7 @@
+Create one STARLIGHTER player-character pixel-art sprite. Use the current sealed-visor astronaut study as the identity reference and the original tiny sprite only as a pose/scale reference. Preserve the recognizable round teal helmet, orange-and-charcoal salvage suit, small backpack, proportions, and cozy sci-fi personality. Use the Astro-Barter and dungeon images only as color/material consistency references.
+
+MANDATORY: completely opaque dark blue-teal reflective visor. No visible face, eyes, mouth, hair, facial features or skin color anywhere. Fully sealed suit, closed charcoal gloves and closed boots. The visor contains only hard-edged cyan reflections and dark glass color bands, never transparent glass over a face.
+
+One single full-body character, facing down toward the camera in the established three-quarter top-down RPG game perspective, centered with generous even empty margin on every side. Compact readable silhouette designed to remain instantly recognizable at 28 logical pixels tall in the game while retaining carefully clustered high-resolution detail for Full HD presentation. Warm orange fabric panels, muted brass clips, dark navy outlines. A calm, confident anonymous salvage explorer, not a portrait or realistic person.
+
+Pure solid flat white #FFFFFF background. Exactly one character, no extra poses, no sprite sheet, no cast shadow on the background, no props, no scene, no text, no labels, no cropped helmet or feet, no watermark. Strong clear silhouette, tight hand-authored pixel clusters, clean pixel boundaries.

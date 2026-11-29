@@ -1,0 +1,9 @@
+Create a new, more detailed 1920×1080 reference background for the STARLIGHTER pixel-art space-action RPG. Use the supplied original dungeon image as a strict composition and room-boundary reference, and the supplied Astro-Barter Full-HD study only as the warm, hand-authored pixel-art material and lighting reference. This is the same room, not a new map or a redesign.
+
+Wide 16:9 landscape, crisp 16-bit/32-bit RPG pixel art with rich, carefully clustered small pixel detail, dark blue-violet outlines, readable surfaces, strong material texture, warm amber practical lights balanced with teal bioluminescence. A derelict spacecraft chamber reclaimed by alien vegetation: dark iron bulkheads, scuffed square metal floor tiles, tiny teal crystals, restrained moss and vines. The room should feel mysterious, inviting, and playable.
+
+Preserve the existing geometry exactly: a broad completely unobstructed central walkable floor; walls and visual clutter pushed to the outer margins; an open north doorway centered at x=50%, an open south doorway centered at x=50%, an open west doorway centered at y=50%, and an open east doorway centered at y=50%. Each doorway must remain connected to the walkable floor. The clear play area occupies approximately x=14%–86%, y=17%–82%. Do not put rubble, plants, consoles, hazards, or shadows that obscure the clear central floor.
+
+Keep all four exits visible, centered, open, and in the same positions as the source. Match the source room's top-down three-quarter orthographic framing and outer-wall silhouette. Keep the floor pattern subdued, crisp, and high-detail enough for Full HD without giant pixel blocks.
+
+No hero, characters, enemies, props on the playable floor, HUD, UI, lettering, readable text, symbols, borders, frame, or watermark. The image must be a clean background layer for live game sprites to be rendered over.
