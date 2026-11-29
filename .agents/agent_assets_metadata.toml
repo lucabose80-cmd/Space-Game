@@ -14,3 +14,17 @@ mtime_ms = 1795987419869
 storage_uri = "gcs://replit-rams-assets-kira/rams/assets/repl:0f4be0bd-b80f-4792-8ae3-e367d9f86d93/df506890-1231-49f0-9987-8f2b6c2d2975/553593b1-f389-41a1-9755-78731c81871f"
 storage_version_token = "1795987461077238"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "CDPaK4dLtsTSkF7caSPOL"
+uri = "file://artifacts/starlighter/docs/STARLIGHTER_WORLD_ART_GUIDE.md"
+type = "text"
+title = "STARLIGHTER: Welt-, Story- und Grafikbrief"
+description = "Portabler Leitfaden zu Story, Bildsprache, Asset-Generierung, Animation und Qualitätsprüfung."
+logical_id = "2ed219da-9b40-4c4a-bbf3-988dfd946c24"
+content_hash = "sha256:b6817b9315fcabc6146c7fb00c87ae5a262795a69803bd51e2d423d7b47707a0"
+size = 18543
+mtime_ms = 1795995061037
+storage_uri = "gcs://replit-rams-assets-kira/rams/assets/repl:0f4be0bd-b80f-4792-8ae3-e367d9f86d93/2ed219da-9b40-4c4a-bbf3-988dfd946c24/b7427a08-c4bb-4a74-8621-75ec2f505dd2"
+storage_version_token = "1795995083653646"
+content_type = "text/markdown"
