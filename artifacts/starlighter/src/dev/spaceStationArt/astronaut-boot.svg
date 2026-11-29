@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" shape-rendering="crispEdges">
+  <title>Lower leg and magnetic boot — knee pivot (128,36)</title>
+  <metadata>Shared directional limb. Knee pivot 128,36. Opaque boot, no exposed anatomy.</metadata>
+  <path d="M108 40h12v-8h16v8h12v16h8v16h-8v68h8v16h-8v12h8v24h-8v20h-16v12h-16v-12h-16v-20h-8v-24h8v-12h-8v-16h8V72h-8V56h8z" fill="#19262e" stroke="#101a21" stroke-width="4"/>
+  <path d="M112 48h8v-8h16v8h12v12h8v12h-8v64h8v16h-8v12h8v20h-8v16h-12v12h-16v-12h-12v-16h-8v-20h8v-12h-8v-16h8V72h-8V60h8z" fill="#b9b097"/>
+  <path d="M108 76h40v52h-40z" fill="#697a74"/>
+  <path d="M104 72h48v16h-48z" fill="#d3c49e"/>
+  <path d="M108 128h40v24h-40z" fill="#a76547"/>
+  <path d="M96 168h64v36h-64z" fill="#4a585a" stroke="#27343a" stroke-width="4"/>
+  <path d="M92 196h72v16h-72z" fill="#d1bf96" stroke="#344047" stroke-width="4"/>
+  <path d="M108 176h40v8h-40z" fill="#c8ad72"/>
+  <path d="M116 44h24v16h-24z" fill="#4b5a5b"/>
+  <path d="M120 48h16v8h-16z" fill="#d4c39d"/>
+</svg>

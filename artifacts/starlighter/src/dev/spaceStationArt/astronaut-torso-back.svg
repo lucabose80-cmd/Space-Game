@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" shape-rendering="crispEdges">
+  <title>Rear-view torso — hip pivot (128,224)</title>
+  <metadata>Rear/up view. Distinct back harness and prominent pack mounts. No visor, face, or exposed anatomy. Pivot 128,224.</metadata>
+  <path d="M92 32h24v-8h24v8h24v12h16v16h12v28h-12v20h8v72h-8v20h-16v12h-24v12h-48v-12H88v-12H72v-20h-8v-72h8V88H60V60h12V44h20z" fill="#1d2931" stroke="#101b22" stroke-width="4"/>
+  <path d="M96 40h20v-4h24v4h20v12h16v16h8v20h-12v16h8v64h-8v20h-16v8h-24v12h-40v-12H88v-8H72v-20h-4v-64h8v-16H64V68h8V52h24z" fill="#a9a68e"/>
+  <path d="M96 64h64v12h12v24h-12v60h12v20h-16v8H84v-8H72v-20h12v-60H72V76h12z" fill="#596b66"/>
+  <path d="M88 76h16v92H88zm64 0h16v92h-16z" fill="#c5b895"/>
+  <path d="M104 76h48v92h-48z" fill="#79604a" stroke="#334147" stroke-width="4"/>
+  <path d="M112 84h32v12h-32zm0 60h32v12h-32z" fill="#c18a52"/>
+  <path d="M112 100h32v40h-32z" fill="#3d5153"/>
+  <path d="M120 108h16v24h-16z" fill="#9d6548"/>
+  <path d="M96 68h16v8h32v-8h16v16h-16v8h-32v-8H96z" fill="#d2c39c"/>
+  <path d="M104 180h48v32h-48z" fill="#a96246" stroke="#344148" stroke-width="4"/>
+  <path d="M112 188h32v8h-32zm0 16h32v4h-32z" fill="#d4ae6a"/>
+  <path d="M80 116h12v20H80zm84 0h12v20h-12z" fill="#d1bf97"/>
+</svg>

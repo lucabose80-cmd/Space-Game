@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" shape-rendering="crispEdges">
+  <title>Right-facing side helmet — neck pivot (128,216)</title>
+  <metadata>Right-facing profile. Opaque featureless visor on the forward side; no visible face or anatomy. Pivot 128,216. Mirror horizontally for left view.</metadata>
+  <path d="M92 32h48v8h20v12h16v16h12v20h12v56h-8v16h-16v16h-16v12h-24v16h-48v-16H72v-16H60v-20h8V72h8V52h16z" fill="#1c2931" stroke="#101b22" stroke-width="4"/>
+  <path d="M96 40h40v8h20v12h12v16h12v20h12v40h-8v16h-16v12h-16v8h-24v16H96v-16H80v-16H68v-20h8V76h8V56h12z" fill="#b8b197"/>
+  <path d="M108 64h36v8h16v8h12v12h12v44h-12v12h-16v8h-24v8h-24v-8H88v-12h-8V88h8V76h12v-8h8z" fill="#697b75"/>
+  <path d="M132 72h20v8h16v12h12v36h-12v12h-16v8h-20v-8h-12v-12h-8V88h8V80h12z" fill="#263a43" stroke="#192a32" stroke-width="4"/>
+  <path d="M144 80h16v8h12v12h8v24h-8v8h-12v8h-16v-8h-8v-8h-8V96h8v-8h8z" fill="#142830"/>
+  <path d="M148 80h12v4h8v4h-12v4h-8z" fill="#557579"/>
+  <path d="M84 104h12v36H84z" fill="#68716a" stroke="#344047" stroke-width="4"/>
+  <path d="M92 112h8v16h-8z" fill="#d1a45f"/>
+  <path d="M112 164h48v12h-16v8h-24v-8h-8z" fill="#8c8977"/>
+  <path d="M108 184h48v24h-48z" fill="#667871" stroke="#303e43" stroke-width="4"/>
+  <path d="M116 192h32v12h-32z" fill="#a96346"/>
+  <path d="M100 76h12v8h-12zm56 68h16v8h-16z" fill="#d1b66f"/>
+</svg>
