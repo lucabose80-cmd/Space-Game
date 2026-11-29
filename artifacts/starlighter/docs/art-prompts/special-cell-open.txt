@@ -1,0 +1,3 @@
+Re-render reference 1 as a 1920×1080 Full-HD pixel-art game background. Reference 1 is the exact opened crew-cell room; reference 2 is the approved Full-HD map for the same sector. Match reference 2's pixel cluster size, outline weight, lighting and texture density while preserving reference 1's room identity.
+
+Keep the exact 16:9 frame, camera view, four existing exit openings, walls, floor and open central containment cell. Preserve the open-cell state, its exact placement and support structure, and the source-sector palette. Keep all four routes to the exits unobstructed. Do not close the cell, add a captive, move or remove props, or change floor geometry. Do not add enemies, UI, labels, borders or watermarks. Output only the background.

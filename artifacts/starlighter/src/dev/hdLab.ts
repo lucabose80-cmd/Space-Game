@@ -3,6 +3,8 @@
 // Modi: ALT · NEU · Schieber · Blinken. Fasst das Spiel/den Spielstand nicht an
 // (reine DOM-Ansicht über dem Canvas). Wird vor einem Release wieder entfernt (siehe handoff/hd_lab.md).
 
+type SpecialRoomKind = 'spring' | 'cell' | 'cell_open' | 'secret' | 'rift';
+
 interface LabScene {
   id: string;
   label: string;
@@ -13,6 +15,8 @@ interface LabScene {
   newInfo: string;
   newTag: string;
   key: string;
+  specialKind?: SpecialRoomKind;
+  specialSector?: number;
 }
 
 const SCENES: LabScene[] = [
@@ -30,6 +34,39 @@ const SCENES: LabScene[] = [
   { id: 'dungeon-s4', label: 'Dungeon S4', kind: 'bg', key: 'e', newTag: 'SEKTOR 4 · FULL HD', oldUrl: '/art/dungeon_bg_s4.png', newUrl: '/art/studies/dungeon-s4-fullhd.webp', oldInfo: '960×540 px · Original Sektor 4', newInfo: '1920×1080 px · Full-HD-Studie Sektor 4' },
   { id: 'dungeon-spiral', label: 'Spiralraum', kind: 'bg', key: 'r', newTag: 'SPIRAL-STUDIE', oldUrl: '/art/dungeon_bg_spiral.png', newUrl: '/art/studies/dungeon-spiral-fullhd.webp', oldInfo: 'Archivierte Karte · derzeit nicht im Spiel geladen', newInfo: '1920×1080 px · optionale Full-HD-Studie' },
 ];
+const SPECIAL_ROOM_TYPES: { id: SpecialRoomKind; label: string }[] = [
+  { id: 'spring', label: 'Heilquelle' },
+  { id: 'cell', label: 'Käfig geschlossen' },
+  { id: 'cell_open', label: 'Käfig geöffnet' },
+  { id: 'secret', label: 'Geheimabgrund' },
+  { id: 'rift', label: 'Rift-Kammer' },
+];
+const SPECIAL_SCENES: LabScene[] = Array.from({ length: 4 }, (_, index) => index + 1)
+  .flatMap((sector) => SPECIAL_ROOM_TYPES.map(({ id, label }) => {
+    const hasDedicatedRoomBackground = id === 'spring' || id === 'cell' || id === 'cell_open';
+    return {
+      id: `special-${id.replace('_', '-')}-s${sector}`,
+      label: `${label} S${sector}`,
+      kind: 'bg' as const,
+      key: '',
+      specialKind: id,
+      specialSector: sector,
+      newTag: `${label.toUpperCase()} S${sector} · FULL HD`,
+      oldUrl: hasDedicatedRoomBackground
+        ? `/art/rooms/${id}_s${sector}.png`
+        : `/art/studies/dungeon-state-${id}-s${sector}-original.webp`,
+      newUrl: hasDedicatedRoomBackground
+        ? `/art/studies/special-room-${id}-s${sector}-fullhd.webp`
+        : `/art/studies/dungeon-state-${id}-s${sector}-study.webp`,
+      oldInfo: hasDedicatedRoomBackground
+        ? `960×540 px · Original ${label.toLowerCase()}`
+        : `Originalkarte · ${id === 'secret' ? 'Schatzraum mit Grav-Seil' : 'Rift-Effekt mit Figuren'}`,
+      newInfo: hasDedicatedRoomBackground
+        ? '1920×1080 px · Full-HD-Studie'
+        : '1920×1080 px · Full-HD-Komposition',
+    };
+  }));
+const ALL_SCENES = [...SCENES, ...SPECIAL_SCENES];
 type Mode = 'old' | 'new' | 'split' | 'blink';
 
 const CSS = `
@@ -44,6 +81,7 @@ const CSS = `
 #hdlab a.hl-preview:hover{background:#18525d}
 #hdlab button.on{background:#fbbf24;border-color:#fbbf24;color:#1a1200}
 #hdlab label{display:flex;gap:6px;align-items:center}
+ #hdlab select{min-height:36px;padding:4px 8px;border:1px solid #3a4c70;background:#1b2740;color:#e6edf7;border-radius:6px;font:inherit}
 #hdlab .hl-info{padding:6px 12px;background:#0f1626;border-bottom:1px solid #2b3a57;font-weight:500;color:#9fb0cc;display:flex;flex-wrap:wrap;gap:4px 18px}
 #hdlab .hl-info b{color:#e6edf7}
 #hdlab .hl-scroll{flex:1;overflow:auto;display:flex;padding:10px;min-height:0}
@@ -72,7 +110,7 @@ export function startHdLab(): void {
   document.body.appendChild(root);
 
   const requestedScene = new URLSearchParams(window.location.search).get('scene');
-  let scene = SCENES.find((candidate) => candidate.id === requestedScene)
+  let scene = ALL_SCENES.find((candidate) => candidate.id === requestedScene)
     ?? SCENES.find((candidate) => candidate.id === 'dungeon-encounter')
     ?? SCENES[0];
   let mode: Mode = 'new';
@@ -99,6 +137,11 @@ export function startHdLab(): void {
       <div class="hl-bar">
         <h1>HD-VERGLEICHSLABOR · ORIGINAL / STUDIEN</h1>
         <div class="hl-grp" data-g="scene" aria-label="Vergleichsmotiv">${SCENES.map((s) => `<button data-scene="${s.id}" class="${s.id === scene.id ? 'on' : ''}" title="Taste ${s.key}" aria-pressed="${s.id === scene.id}">${s.label}</button>`).join('')}</div>
+        <div class="hl-grp" aria-label="Sonderraum auswählen">
+          <label>SONDERRAUM <select data-special-kind aria-label="Sonderraum">${SPECIAL_ROOM_TYPES.map(({ id, label }) => `<option value="${id}" ${id === (scene.specialKind ?? 'spring') ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
+          <label>SEKTOR <select data-special-sector aria-label="Sektor">${[1, 2, 3, 4].map((n) => `<option value="${n}" ${n === (scene.specialSector ?? 1) ? 'selected' : ''}>S${n}</option>`).join('')}</select></label>
+          <button data-special-open>Vergleichen</button>
+        </div>
         <div class="hl-grp" data-g="mode">
            <button data-mode="old" class="${mode === 'old' ? 'on' : ''}" title="Taste A">ORIGINAL</button>
            <button data-mode="new" class="${mode === 'new' ? 'on' : ''}" title="Taste N">STUDIE</button>
@@ -120,7 +163,7 @@ export function startHdLab(): void {
         <div class="hl-layer hl-old-layer"><img class="hl-old" alt="Original: ${scene.label}" src="${scene.oldUrl}"></div><div class="hl-layer hl-new-layer"><img class="hl-new" alt="Neue Studie: ${scene.label}" src="${scene.newUrl}"></div>
         <span class="hl-tag" id="hl-tag-old" style="left:6px">ORIGINAL</span><span class="hl-tag" id="hl-tag-new" style="right:6px">${scene.newTag}</span>
         <div class="hl-handle" id="hl-handle"></div></div></div>
-      <div class="hl-hint">Statische Stilvorschauen – noch keine Animationen oder Kollisionsprüfung. Tasten: 1 Laden + Spieler · 2 Dungeonkarte S1 · 3 Spielfigur · 4 Gegner · 5 Dungeon + Kampf · 6 vier Blickrichtungen · 7 Full-HD / 4K-Laden · 8 Full-HD / 4K-Dungeon · 9 4K-Kampf · Q/W/E Sektoren 2–4 · R Spiralstudie · A Original · N Studie · S Schieber · B blinken. Interaktiver Renderer mit Laufwegen: „Interaktive Ladenprobe“ · F11 = Vollbild.</div>`;
+      <div class="hl-hint">Statische Stilvorschauen – keine Kollisionsprüfung. Kartengrundbilder zeigen alle vier Richtungsöffnungen; tatsächliche Verbindungen und sieben Kampf-Layouts bleiben dynamisch. Tasten: 1 Laden + Spieler · 2 Dungeonkarte S1 · 3 Spielfigur · 4 Gegner · 5 Dungeon + Kampf · 6 vier Blickrichtungen · 7 Full-HD / 4K-Laden · 8 Full-HD / 4K-Dungeon · 9 4K-Kampf · Q/W/E Sektoren 2–4 · R Spiralstudie · A Original · N Studie · S Schieber · B blinken. Heilquelle, Käfigzustände, Geheimabgrund und Rift-Kammer wählst du über die Sonderraum-Auswahl. Interaktiver Renderer mit Laufwegen: „Interaktive Ladenprobe“ · F11 = Vollbild.</div>`;
     layout();
     bind();
     if (mode === 'blink') blinkTimer = window.setInterval(() => { blinkNew = !blinkNew; applyMode(); }, 900);
@@ -180,6 +223,12 @@ export function startHdLab(): void {
 
   const bind = (): void => {
     root.querySelectorAll<HTMLElement>('[data-scene]').forEach((b) => b.addEventListener('click', () => { scene = SCENES.find((s) => s.id === b.dataset.scene) ?? scene; render(); }));
+    root.querySelector<HTMLElement>('[data-special-open]')?.addEventListener('click', () => {
+      const kind = root.querySelector<HTMLSelectElement>('[data-special-kind]')?.value;
+      const sector = Number(root.querySelector<HTMLSelectElement>('[data-special-sector]')?.value);
+      scene = SPECIAL_SCENES.find((candidate) => candidate.specialKind === kind && candidate.specialSector === sector) ?? scene;
+      render();
+    });
     root.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.mode as Mode; render(); }));
     root.querySelectorAll<HTMLElement>('[data-zoom]').forEach((b) => b.addEventListener('click', () => { zoom = Number(b.dataset.zoom); render(); }));
     root.querySelector<HTMLInputElement>('[data-crisp]')?.addEventListener('change', (e) => { crisp = (e.target as HTMLInputElement).checked; render(); });

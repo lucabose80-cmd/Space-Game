@@ -116,6 +116,10 @@ Ladenprobe“ öffnet den echten Shop-Renderer mit Spieler, Laufwegen und
 Für die zusätzlichen Sektoren sind `/?hdlab&scene=dungeon-s2`,
 `/?hdlab&scene=dungeon-s3`, `/?hdlab&scene=dungeon-s4` und
 `/?hdlab&scene=dungeon-spiral` verfügbar.
+Heilquelle, geschlossener/geöffneter Crew-Käfig, Geheimabgrund und Rift-Kammer
+werden über die Sonderraum-Auswahl nach Typ und Sektor gewählt. Beispielrouten:
+`/?hdlab&scene=special-spring-s1`, `special-cell-s1`,
+`special-cell-open-s1`, `special-secret-s1`, `special-rift-s1`.
 
 Die älteren `art/hdtest/`-Experimente wurden aus der Auswahl entfernt, nicht
 aus dem Archiv gelöscht. Das Labor zeigt jetzt nur Originale und die aktuellen
@@ -135,6 +139,8 @@ Alle folgenden Pfade sind relativ zu `artifacts/starlighter/`:
 | `public/art/studies/dungeon-s3-fullhd.webp` | Full-HD-Studie Vulkansektor |
 | `public/art/studies/dungeon-s4-fullhd.webp` | Full-HD-Studie Astralsektor |
 | `public/art/studies/dungeon-spiral-fullhd.webp` | optionale Full-HD-Spiralstudie |
+| `public/art/studies/special-room-{spring,cell,cell_open}-s{1..4}-fullhd.webp` | zwölf Full-HD-Studien für Heilquelle und Käfigzustände |
+| `public/art/studies/dungeon-state-{secret,rift}-s{1..4}-{original,study}.webp` | Geheimabgrund- und Rift-Kompositionen fürs HD-Labor |
 | `public/art/studies/dungeon-4k.webp` | neue Dungeonstudie, 3840×2160 |
 | `public/art/studies/dungeon-encounter-4k.webp` | 4K-Dungeon mit Astronaut und Schilddrohne |
 | `public/art/studies/hero-detail.png` | verhüllter Astronaut, transparenter 512×512-Canvas |
@@ -165,6 +171,11 @@ Alle folgenden Pfade sind relativ zu `artifacts/starlighter/`:
 | `scripts/generate-dungeon-fhd-variants.py` | erstellt referenzgestützte 2K-Rohbilder für Sektoren und Spirale |
 | `scripts/prepare-dungeon-fhd-variants.py` | richtet alle vier Studien ohne Zuschnitt auf 1920×1080 aus |
 | `scripts/test-dungeon-fhd-variants.py` | prüft alle fünf Full-HD-Dungeonstudien |
+| `scripts/generate-special-room-fhd.py` | erzeugt die zwölf sektorspezifischen Heil-/Käfigraumstudien |
+| `scripts/prepare-special-room-fhd.py` | normalisiert Sonderraumstudien auf 1920×1080 |
+| `scripts/test-special-room-fhd.py` | prüft Format, Maße und Dateigröße aller zwölf Bilder |
+| `scripts/create-dungeon-state-studies.py` | komponiert Geheimabgrund und Rift-Zustände aus Spielgrafik und Runtime-Effekten |
+| `scripts/test-dungeon-state-studies.py` | prüft Original- und Full-HD-Kompositionen |
 
 Ursprüngliche Bilder bleiben unter `public/art/shop_bg.png`,
 `public/art/dungeon_bg.png` und `public/art/sprites/` unangetastet.
@@ -304,6 +315,52 @@ python3 artifacts/starlighter/scripts/test-dungeon-fhd-variants.py
 
 Die vier neuen Bilder sind HD-Laborstudien, keine Gameplay-Hintergründe. Es
 bleiben alle Originalkarten und die vorhandene Lauf- und Kollisionslogik aktiv.
+
+### Sonderräume, Ausgänge und dynamische Zustände
+
+Die Raumdaten unterscheiden Start-, Kampf-, Schatz-, Boss- und Geheimräume.
+Zusätzlich gibt es pro Sektor eine Heilquelle, einen Crew-Käfig und dessen
+geöffneten Zustand. Für Heilquelle und beide Käfigzustände sind alle zwölf
+vorhandenen `public/art/rooms/*_sN.png`-Hintergründe als referenzgestützte
+1920×1080-Studien ergänzt. Der HD-Labor-Selector zeigt sie einzeln gegen das
+Original.
+
+Die Grundkarten zeigen die vier Richtungsöffnungen. Welche davon im konkreten
+Raum verbunden sind, entscheidet weiterhin das Raumgraph-System. Auch die
+sieben Kampf-Layouts (Pfeiler, Leitungen, Gräben, Brücken und Trittsteine)
+bleiben dynamische Mechaniken/Vordergrundobjekte und werden nicht in die
+Hintergrundbilder eingebrannt. Das HD-Labor ist eine statische Grafikprüfung,
+kein Kollisions- oder Seed-Test.
+
+Geheime Abgründe entstehen aus einer zur Laufzeit gewählten Grube. Der geheime
+Schatzraum verwendet aktuell die Sektorgrundkarte plus dunkle Rune, Schatztruhe
+und Grav-Seil; die passende Hdlab-Komposition ist für S1–S4 getrennt anwählbar.
+Rift-Kammern verwenden ebenfalls die Sektorgrundkarte und den bestehenden
+violetten Effekt. Ihre HD-Laboransichten zeigen diesen Effekt sowie Spielfigur
+und Gegner; es wurden keine eigenen Produktionskarten dafür eingeführt.
+
+Bossarenen und die nach dem Sieg geöffnete Boss-Schatzkammer benutzen einen
+separaten Arena-Renderer mit dynamischen Grenzen. Sie sind keine gewöhnlichen
+Sektorhintergründe und bleiben von dieser Hintergrundstudie unberührt. Ebenso
+bleiben Türen, Gruben, Gegnerwellen und Rückwege spielseitig dynamisch. Alle
+neuen Bilder sind Vorschauen; Originalgrafiken, Gameplay und Vercel-Produktion
+bleiben unverändert.
+
+Wiederherstellen der zwölf Heil-/Käfigstudien und der dynamischen
+Geheimabgrund-/Rift-Kompositionen ab Repository-Wurzel:
+
+```sh
+python3 artifacts/starlighter/scripts/generate-special-room-fhd.py
+python3 artifacts/starlighter/scripts/prepare-special-room-fhd.py
+python3 artifacts/starlighter/scripts/test-special-room-fhd.py
+python3 artifacts/starlighter/scripts/create-dungeon-state-studies.py
+python3 artifacts/starlighter/scripts/test-dungeon-state-studies.py
+```
+
+Die 2K-Rohbilder bleiben in ignoriertem
+`generated-artifacts/special-room-fhd/`. Die Geheimabgrund- und Rift-Vergleiche
+werden deterministisch aus den Sektorhintergründen, Runtime-Farbfiltern und
+Spielgrafiken komponiert; sie sind keine zusätzlichen Produktionsassets.
 
 ### Bildaufbereitung und Raumkomposition
 

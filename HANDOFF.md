@@ -34,11 +34,19 @@ Vercel bleibt das Hosting. Lokale Saves und Firebase bleiben unverändert.
   4K-Dungeon mit Astronaut und Gegner unter
   `/?hdlab&scene=dungeon-encounter-4k`. Weitere Full-HD-Dungeonvarianten:
   `/?hdlab&scene=dungeon-s2`, `dungeon-s3`, `dungeon-s4` und `dungeon-spiral`.
+  Die Sonderraum-Auswahl enthält Heilquelle, Käfig geschlossen/geöffnet,
+  Geheimabgrund und Rift-Kammer für S1–S4; direkte Beispiele:
+  `/?hdlab&scene=special-spring-s1`, `special-cell-open-s1`,
+  `special-secret-s1` und `special-rift-s1`.
 - Full-HD-Raumgrafiken 1920×1080; Dungeonsektoren 2–4 sind unter
   `/?hdlab&scene=dungeon-s2`, `dungeon-s3` und `dungeon-s4` vergleichbar.
   Die Spiralgrafik ist als optionale Studie unter
   `/?hdlab&scene=dungeon-spiral` sichtbar, derzeit aber nicht an den Live-
   Dungeonrenderer gebunden. Transparente Figurenstudien sind auf 512×512.
+  Für Heilquelle und beide Crew-Käfigzustände gibt es zwölf Full-HD-Studien.
+  Geheimabgrund und Rift werden im Labor als dynamische Kompositionen gezeigt;
+  Ausgangsverbindungen, sieben Kampf-Layouts und Bossarenen bleiben
+  spielseitige Renderer-Logik und sind nicht als flache Karten ersetzt.
   Zusätzlich liegt eine echte 4K-Ladenstudie als 3840×2160-WebP vor; sie kann
   mit `/?shoppreview&background=4k&resolution=4k&geometry=1` gegen die
   existierenden Laden-Laufwege geprüft werden.
