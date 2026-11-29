@@ -1,5 +1,5 @@
 // BEHELFSMÄSSIGES HD-Vergleichslabor (Entwicklungs-/Test-Werkzeug): Aufruf NUR über die Adresse mit `?hdlab`.
-// Zeigt Originale neben neuen Full-HD-/4K-Studien — Laden, Dungeon, Astronaut, Drohne.
+// Zeigt nur Originale und aktuelle Full-HD-Studien — Laden, Dungeon, Figur, Gegner.
 // Modi: ALT · NEU · Schieber · Blinken. Fasst das Spiel/den Spielstand nicht an
 // (reine DOM-Ansicht über dem Canvas). Wird vor einem Release wieder entfernt (siehe handoff/hd_lab.md).
 
@@ -16,11 +16,11 @@ interface LabScene {
 }
 
 const SCENES: LabScene[] = [
-  { id: 'shop', label: 'Laden 4K', kind: 'bg', key: '1', newTag: 'NEU 4K', oldUrl: '/art/shop_bg.png', newUrl: '/art/hdtest/shop_4k.webp', oldInfo: '960×540 px', newInfo: '3840×2160 px (aus 5504×3072)' },
-  { id: 'shop-fhd', label: 'Laden Full HD', kind: 'bg', key: '5', newTag: 'NEU FULL HD', oldUrl: '/art/shop_bg.png', newUrl: '/art/studies/shop-fullhd.webp', oldInfo: '960×540 px', newInfo: '1920×1080 px · Full-HD-Detailstudie' },
-  { id: 'dungeon', label: 'Dungeon', kind: 'bg', key: '2', newTag: 'NEU 4K', oldUrl: '/art/dungeon_bg.png', newUrl: '/art/hdtest/dungeon_4k.webp', oldInfo: '960×540 px', newInfo: '3840×2160 px (aus 5504×3072)' },
-  { id: 'hero', label: 'Astronaut', kind: 'sprite', key: '3', newTag: 'NEU 4K', oldUrl: '/art/sprites/hero_down.png', newUrl: '/art/hdtest/hero_4k.png', oldInfo: '48×56 px', newInfo: '612×1024 px (aus 4096×4096)' },
-  { id: 'drone', label: 'Drohne', kind: 'sprite', key: '4', newTag: 'NEU 4K', oldUrl: '/art/sprites/enemy_shield_drone.png', newUrl: '/art/hdtest/enemy_4k.png', oldInfo: '52×54 px', newInfo: '918×1024 px (aus 4096×4096)' },
+  { id: 'shop-player', label: 'Laden + Spieler', kind: 'bg', key: '1', newTag: 'FULL-HD-STUDIE', oldUrl: '/art/studies/shop-player-original.webp', newUrl: '/art/studies/shop-player-study.webp', oldInfo: 'Original-Laden + Originalfigur', newInfo: 'Full-HD-Laden + neue Spielfigur' },
+  { id: 'dungeon-map', label: 'Dungeonkarte', kind: 'bg', key: '2', newTag: 'DUNGEON-STUDIE', oldUrl: '/art/dungeon_bg.png', newUrl: '/art/studies/dungeon-fullhd.webp', oldInfo: '960×540 px · Originalkarte', newInfo: '1920×1080 px · neue Detailstudie' },
+  { id: 'hero', label: 'Spielfigur', kind: 'sprite', key: '3', newTag: 'FIGUR-STUDIE', oldUrl: '/art/sprites/hero_down.png', newUrl: '/art/studies/hero-detail.png', oldInfo: '48×56 px · Original', newInfo: '512×512 px · freigestellte Detailstudie' },
+  { id: 'drone', label: 'Gegner', kind: 'sprite', key: '4', newTag: 'GEGNER-STUDIE', oldUrl: '/art/sprites/enemy_shield_drone.png', newUrl: '/art/studies/enemy-detail.png', oldInfo: '52×54 px · Original', newInfo: '512×512 px · freigestellte Detailstudie' },
+  { id: 'dungeon-encounter', label: 'Dungeon + Kampf', kind: 'bg', key: '5', newTag: 'DUNGEON-STUDIE', oldUrl: '/art/studies/dungeon-encounter-original.webp', newUrl: '/art/studies/dungeon-encounter-study.webp', oldInfo: 'Originalkarte + Originalfigur + Originalgegner', newInfo: 'Neue Karte + neue Figur + neuer Gegner' },
 ];
 type Mode = 'old' | 'new' | 'split' | 'blink';
 
@@ -60,7 +60,7 @@ export function startHdLab(): void {
   document.head.appendChild(style);
   document.body.appendChild(root);
 
-  let scene = SCENES.find((candidate) => candidate.id === 'shop-fhd') ?? SCENES[0];
+  let scene = SCENES.find((candidate) => candidate.id === 'dungeon-encounter') ?? SCENES[0];
   let mode: Mode = 'split';
   let zoom = 1;
   let spriteH = 0; // 0 = automatisch (Spielgröße)
@@ -76,18 +76,18 @@ export function startHdLab(): void {
     return Math.max(160, Math.min(w, (h * 16) / 9));
   };
   /** Ungefähre Spielgröße einer Figur: 1 logischer Spielpixel = fitWidth/480 Bildschirmpixel, Figuren ≈ 28 Pixel hoch (mind. 150 px, damit man am Handy etwas sieht). */
-  const autoSpriteHeight = (): number => Math.max(150, Math.round((fitWidth() / 480) * 28));
+  const autoSpriteHeight = (): number => Math.max(200, Math.round((fitWidth() / 480) * 28));
 
   const render = (): void => {
     window.clearInterval(blinkTimer);
     const dpr = window.devicePixelRatio || 1;
     const bar = `
       <div class="hl-bar">
-        <h1>HD-VERGLEICHSLABOR</h1>
+        <h1>HD-VERGLEICHSLABOR · ORIGINAL / STUDIEN</h1>
         <div class="hl-grp" data-g="scene" aria-label="Vergleichsmotiv">${SCENES.map((s) => `<button data-scene="${s.id}" class="${s.id === scene.id ? 'on' : ''}" title="Taste ${s.key}" aria-pressed="${s.id === scene.id}">${s.label}</button>`).join('')}</div>
         <div class="hl-grp" data-g="mode">
-          <button data-mode="old" class="${mode === 'old' ? 'on' : ''}" title="Taste A">ALT</button>
-          <button data-mode="new" class="${mode === 'new' ? 'on' : ''}" title="Taste N">NEU</button>
+           <button data-mode="old" class="${mode === 'old' ? 'on' : ''}" title="Taste A">ORIGINAL</button>
+           <button data-mode="new" class="${mode === 'new' ? 'on' : ''}" title="Taste N">STUDIE</button>
           <button data-mode="split" class="${mode === 'split' ? 'on' : ''}" title="Taste S">Schieber</button>
           <button data-mode="blink" class="${mode === 'blink' ? 'on' : ''}" title="Taste B">Blinken</button>
         </div>
@@ -97,15 +97,15 @@ export function startHdLab(): void {
         </div>
       </div>
       <div class="hl-info">
-        <span><b>ALT:</b> ${scene.oldInfo} (heutiges Spielbild)</span>
-        <span><b>NEU:</b> ${scene.newInfo}</span>
+        <span><b>ORIGINAL:</b> ${scene.oldInfo}</span>
+        <span><b>STUDIE:</b> ${scene.newInfo}</span>
         <span><b>Dein Bildschirm:</b> ${window.innerWidth}×${window.innerHeight} CSS-px × ${dpr} = ${Math.round(window.innerWidth * dpr)}×${Math.round(window.innerHeight * dpr)} Geräte-px</span>
       </div>`;
     root.innerHTML = `${bar}<div class="hl-scroll"><div class="hl-stage ${scene.kind}${crisp ? ' crisp' : ''}" id="hl-stage">
         <img class="hl-old" alt="ALT" src="${scene.oldUrl}"><img class="hl-new" alt="NEU" src="${scene.newUrl}">
         <span class="hl-tag" id="hl-tag-old" style="left:6px">ALT</span><span class="hl-tag" id="hl-tag-new" style="right:6px">${scene.newTag}</span>
         <div class="hl-handle" id="hl-handle"></div></div></div>
-      <div class="hl-hint">Tasten: 1–5 Motiv (1 Laden 4K · 5 Laden Full HD · 2 Dungeon · 3 Astronaut · 4 Drohne) · A alt · N neu · S Schieber · B blinken · Zoom 1×/2×/4× (Scrollen = Verschieben). Tipp: Browserfenster auf Vollbild (F11) und Zoom 100 %, dann siehst du es so wie im Spiel.</div>`;
+      <div class="hl-hint">Tasten: 1–5 Motiv (1 Laden + Spieler · 2 Dungeonkarte · 3 Spielfigur · 4 Gegner · 5 Dungeon + Kampf) · A Original · N Studie · S Schieber · B blinken · Zoom 1×/2×/4× (Scrollen = Verschieben). Tipp: Browserfenster auf Vollbild (F11) und Zoom 100 %.</div>`;
     layout();
     bind();
     if (mode === 'blink') blinkTimer = window.setInterval(() => { blinkNew = !blinkNew; applyMode(); }, 900);
@@ -119,7 +119,7 @@ export function startHdLab(): void {
       st.style.height = `${(w * 9) / 16}px`;
     } else {
       const h = (spriteH || autoSpriteHeight()) * zoom;
-      const a = (scene.id === 'hero' ? 612 / 1024 : 918 / 1024);
+      const a = (scene.id === 'hero' ? 48 / 56 : 52 / 54);
       st.style.height = `${Math.max(h * 1.4, 140)}px`;
       st.style.width = `${Math.max(h * 1.4 * a * 1.6, 240)}px`;
       // Figur in Spielgröße: Bildhöhe = h, mittig
