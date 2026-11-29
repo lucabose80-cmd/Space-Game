@@ -7,7 +7,7 @@
    Roadmap-Themen ohne ausdrücklichen Auftrag vorziehen.
 3. Der neue Astronaut ist vollständig verhüllt: **kein sichtbares Gesicht,
    keine Hautfarbe**, blickdichtes Visier, geschlossene Handschuhe/Anzug.
-   Für spätere Blickrichtungen und Animationen gilt dieselbe Vorgabe.
+   Das gilt für alle vier Studienposen und für spätere Animationen.
 4. Aktiver Code: `artifacts/starlighter/`. `.migration-backup/` enthält
    historische Quellen und Dokumentation, nicht eine zweite aktive App.
    Bei widersprüchlichen historischen Angaben gilt diese Übergabe.

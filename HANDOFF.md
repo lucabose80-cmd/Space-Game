@@ -22,10 +22,12 @@ Vercel bleibt das Hosting. Lokale Saves und Firebase bleiben unverändert.
 - Full-HD-Ladenstudie mit eigener Vorschau im echten Ladenrenderer:
   `/?shoppreview`. Save-locked, ohne Laden vorhandener Spielstände.
 - `/?hdlab`: ausschließlich Originale gegen aktuelle Studien:
-  Laden + Spieler, Dungeonkarte, Spielfigur, Gegner, Dungeon + Kampf.
+  Laden + Spieler, Dungeonkarte, Spielfigur, Gegner, Dungeon + Kampf,
+  vier Blickrichtungen unter `/?hdlab&scene=hero-directions`.
 - Full-HD-Raumgrafiken 1920×1080; transparente Figurenstudien auf 512×512.
-- Der neue Astronaut hat jetzt ein tatsächlich deckendes Visier statt Gesicht.
-  Laden- und Dungeon-Kompositionen wurden aus diesem Sprite neu erstellt.
+- Vier Astronaut-Posen (vorn, Rücken, Profil links/rechts) mit blickdichtem
+  Visier und geschlossenen Handschuhen. Laden- und Dungeon-Kompositionen
+  wurden mit der Frontpose erstellt.
 - Produktionsfiguren und Produktionsraumgrafiken wurden nicht ersetzt.
   Die Studie ist noch kein animierter, spielbarer Grafikumbau.
 
@@ -40,6 +42,7 @@ Wichtige Befehle ab Repository-Wurzel:
 
 ```sh
 python3 artifacts/starlighter/scripts/seal-astronaut-study.py
+python3 artifacts/starlighter/scripts/prepare-hero-directions.py --sheet generated-artifacts/hero-four-directions-raw.png
 python3 artifacts/starlighter/scripts/create-hd-lab-compositions.py
 pnpm --filter @workspace/starlighter run build
 pnpm --filter @workspace/starlighter test
@@ -51,14 +54,16 @@ nicht auf beliebig neu generierte Figuren.
 
 ## Grenzen / nächster sinnvoller Schritt
 
-Prüfstand dieser Anpassung: 2 Python-Regressionstests der Verhüllung und
-4 Renderauflösungstests bestanden; Vite-Produktionsbuild erfolgreich.
-Full-HD-Screenshot des HD-Labors zeigt das deckende Visier auch im Raum.
-Alphakanal, Torso und Stiefel wurden gegen die vorherige Version verglichen;
-Dokumentationslinks sind auflösbar. Browser-/Serverlogs ohne App-Fehler.
+Prüfstand vor der Vier-Pose-Erweiterung: 2 Visier- und 4 Auflösungstests
+bestanden, Vite-Produktionsbuild erfolgreich. Letzte Erweiterung ergänzte
+zwei Tests für transparente Vierer-Posen und fehlende Hauttöne im Visier.
+Die Verhüllung wurde auf allen vier Ansichten visuell geprüft.
+Die erneute Vollprüfung steht am Ende der aktuellen Arbeit.
 
-Die nächste KI soll zuerst die visuelle Rückmeldung zum PC-Redesign aufnehmen,
-nicht ungefragt neue Features anfangen. Vor einer Integration ins Spiel:
+Als Nächstes die vier Posen am PC abnehmen und auf gleichbleibende Figur,
+vollständig verdecktes Gesicht und saubere Profile prüfen. Danach gezielt
+Rückmeldung zum PC-Redesign aufnehmen; keine ungefragten Features anfangen.
+Vor einer Integration ins Spiel:
 Raumgeometrie, Türen, Kollisionen, Interaktionspunkte, einheitliche Pixelgröße,
 Figurenmaßstab und Animationen prüfen. 4K-Leistung ist noch nicht abgenommen.
 

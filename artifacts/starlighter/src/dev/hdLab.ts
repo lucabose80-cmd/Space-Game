@@ -21,6 +21,7 @@ const SCENES: LabScene[] = [
   { id: 'hero', label: 'Spielfigur', kind: 'sprite', key: '3', newTag: 'FIGUR-STUDIE', oldUrl: '/art/sprites/hero_down.png', newUrl: '/art/studies/hero-detail.png', oldInfo: '48×56 px · Original', newInfo: '512×512 px · freigestellte Detailstudie' },
   { id: 'drone', label: 'Gegner', kind: 'sprite', key: '4', newTag: 'GEGNER-STUDIE', oldUrl: '/art/sprites/enemy_shield_drone.png', newUrl: '/art/studies/enemy-detail.png', oldInfo: '52×54 px · Original', newInfo: '512×512 px · freigestellte Detailstudie' },
   { id: 'dungeon-encounter', label: 'Dungeon + Kampf', kind: 'bg', key: '5', newTag: 'DUNGEON-STUDIE', oldUrl: '/art/studies/dungeon-encounter-original.webp', newUrl: '/art/studies/dungeon-encounter-study.webp', oldInfo: 'Originalkarte + Originalfigur + Originalgegner', newInfo: 'Neue Karte + neue Figur + neuer Gegner' },
+  { id: 'hero-directions', label: '4 Blickrichtungen', kind: 'bg', key: '6', newTag: 'POSEN-STUDIE', oldUrl: '/art/studies/hero-directions-original.webp', newUrl: '/art/studies/hero-directions-study.webp', oldInfo: 'Original: vorn · Rücken · links · rechts', newInfo: 'Neue verhüllte Posen · gleiche Reihenfolge' },
 ];
 type Mode = 'old' | 'new' | 'split' | 'blink';
 
@@ -61,7 +62,10 @@ export function startHdLab(): void {
   document.head.appendChild(style);
   document.body.appendChild(root);
 
-  let scene = SCENES.find((candidate) => candidate.id === 'dungeon-encounter') ?? SCENES[0];
+  const requestedScene = new URLSearchParams(window.location.search).get('scene');
+  let scene = SCENES.find((candidate) => candidate.id === requestedScene)
+    ?? SCENES.find((candidate) => candidate.id === 'dungeon-encounter')
+    ?? SCENES[0];
   let mode: Mode = 'new';
   let zoom = 1;
   let spriteH = 0; // 0 = automatische Detailansicht; Spielgröße in den Raumszenen
@@ -106,7 +110,7 @@ export function startHdLab(): void {
         <div class="hl-layer hl-old-layer"><img class="hl-old" alt="Original: ${scene.label}" src="${scene.oldUrl}"></div><div class="hl-layer hl-new-layer"><img class="hl-new" alt="Neue Studie: ${scene.label}" src="${scene.newUrl}"></div>
         <span class="hl-tag" id="hl-tag-old" style="left:6px">ORIGINAL</span><span class="hl-tag" id="hl-tag-new" style="right:6px">${scene.newTag}</span>
         <div class="hl-handle" id="hl-handle"></div></div></div>
-      <div class="hl-hint">Statische Stilvorschauen – noch keine Animationen oder Kollisionsprüfung. Tasten: 1 Laden + Spieler · 2 Dungeonkarte · 3 Spielfigur · 4 Gegner · 5 Dungeon + Kampf · A Original · N Studie · S Schieber · B blinken. F11 = Vollbild.</div>`;
+      <div class="hl-hint">Statische Stilvorschauen – noch keine Animationen oder Kollisionsprüfung. Tasten: 1 Laden + Spieler · 2 Dungeonkarte · 3 Spielfigur · 4 Gegner · 5 Dungeon + Kampf · 6 vier Blickrichtungen · A Original · N Studie · S Schieber · B blinken. F11 = Vollbild.</div>`;
     layout();
     bind();
     if (mode === 'blink') blinkTimer = window.setInterval(() => { blinkNew = !blinkNew; applyMode(); }, 900);

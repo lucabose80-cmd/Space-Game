@@ -77,9 +77,11 @@ Aktiver Einstieg: `/?hdlab`, Code: `src/dev/hdLab.ts`.
 | 3 | Originalfigur / neue verhüllte Figur, transparente Detailansicht |
 | 4 | Original-Schilddrohne / neue Drohne |
 | 5 | Original-Dungeon + Originalfiguren / neue Karte + neue Figur + neue Drohne |
+| 6 | Vierer-Posenvergleich: vorn · Rücken · links · rechts |
 
 Startansicht: **Dungeon + Kampf**, Modus **Studie**.
 `A` Original, `N` Studie, `S` Schieber, `B` Blinken; Zoom 1×/2×/4×.
+Für die direkte Ansicht: `/?hdlab&scene=hero-directions`.
 Bei transparenten Einzelmotiven werden beide Vergleichsebenen auf Bühnenebene
 gegenseitig beschnitten, damit keine Originalfigur durch die neue hindurchscheint.
 
@@ -98,12 +100,16 @@ Alle folgenden Pfade sind relativ zu `artifacts/starlighter/`:
 | `public/art/studies/dungeon-fullhd.webp` | neue Dungeonstudie, 1920×1080 |
 | `public/art/studies/hero-detail.png` | verhüllter Astronaut, transparenter 512×512-Canvas |
 | `public/art/studies/enemy-detail.png` | Drohnenstudie, transparenter 512×512-Canvas |
+| `public/art/studies/hero-direction-{down,up,left,right}.png` | vier Einzelposen, je transparenter 512×512-Canvas |
 | `public/art/studies/shop-player-{original,study}.webp` | Ladenvergleich mit Figur, 1920×1080 |
 | `public/art/studies/dungeon-encounter-{original,study}.webp` | Dungeonvergleich mit Figur und Gegner, 1920×1080 |
+| `public/art/studies/hero-directions-{original,study}.webp` | Vierer-Posenvergleich, 1920×1080 |
 | `scripts/seal-astronaut-study.py` | deterministische Visier-/Handschuhkorrektur |
 | `scripts/create-hd-lab-compositions.py` | erzeugt die vier statischen Raumkompositionen |
 | `scripts/prepare-hd-lab-studies.py` | reproduzierbare Aufbereitung neuer Generator-Rohbilder |
+| `scripts/prepare-hero-directions.py` | teilt den 2×2-Generierungsbogen in vier freigestellte Posen |
 | `scripts/test-sealed-astronaut.py` | Regressionstests der Visierkorrektur |
+| `scripts/test-hero-directions.py` | Abmessungen, Alphakanal und Hauttöne in den Helmbereichen prüfen |
 
 Ursprüngliche Bilder bleiben unter `public/art/shop_bg.png`,
 `public/art/dungeon_bg.png` und `public/art/sprites/` unangetastet.
@@ -138,6 +144,31 @@ Raumgeometrie und Verhüllung nach jedem neuen Ergebnis erneut prüfen.
 Rohbilder und temporäre Prompts lagen in `generated-artifacts/` und werden
 bewusst nicht eingecheckt oder mit ausgeliefert. Fertige, kleine Studienbilder
 und die Fortsetzungsprompts sind dagegen im Repository verfügbar.
+
+Für die vier Blickrichtungen kommt derselbe Astronaut als 2×2-Rohbogen
+in einem API-Aufruf:
+
+```sh
+python3 .migration-backup/scripts/gen-sheet.py \
+  --model gemini-3-pro-image \
+  --ref artifacts/starlighter/public/art/studies/hero-detail.png \
+  --ref artifacts/starlighter/public/art/sprites/hero_down.png \
+  --ref artifacts/starlighter/public/art/studies/shop-fullhd.webp \
+  --prompt-file artifacts/starlighter/docs/art-prompts/hero-four-directions.txt \
+  --aspect 1:1 --size 2K \
+  --out generated-artifacts/hero-four-directions-raw.png
+python3 artifacts/starlighter/scripts/prepare-hero-directions.py \
+  --sheet generated-artifacts/hero-four-directions-raw.png
+python3 artifacts/starlighter/scripts/create-hd-lab-compositions.py
+python3 artifacts/starlighter/scripts/test-hero-directions.py
+```
+
+Rasterreihenfolge im Rohbogen: oben links **vorn**, oben rechts **Rücken**,
+unten links **links**, unten rechts **rechts**. Alle vier Einzelposen vor
+der Verwendung visuell auf vollständige Verhüllung, Handschuhe, Füße und
+Richtung prüfen. Der Prompt ist strikte Vorgabe, keine Garantie des Modells.
+Die 4 Pose-Studien bleiben separat; das Spiel verwendet weiterhin die
+Original-Sprites und die neue Figur ist noch nicht animiert.
 
 ### Bildaufbereitung und Raumkomposition
 
@@ -176,6 +207,7 @@ Die Kompositionen prüfen vor allem Detaildichte, Größenverhältnisse und Pale
 
 ```sh
 python3 artifacts/starlighter/scripts/test-sealed-astronaut.py
+python3 artifacts/starlighter/scripts/test-hero-directions.py
 pnpm --filter @workspace/starlighter test
 pnpm --filter @workspace/starlighter run build
 pnpm --filter @workspace/starlighter typecheck
@@ -185,14 +217,13 @@ Zusätzlich visuell: Einzelmotiv und Raumkomposition ansehen, im HD-Labor
 Original/Studie vergleichen, Full-HD-Desktopdarstellung prüfen und alle
 zehn aktiven Vergleichsbilder auf erfolgreiche HTTP-Bildantwort prüfen.
 
-Ergebnis der aktuellen Visier-Anpassung: **2 Python-Tests und 4
-Renderauflösungstests bestanden**, Produktionsbuild erfolgreich. Das echte
-Sprite wurde gegen den vorherigen `main`-Stand auf unveränderten Alphakanal,
-Torso und Stiefel geprüft. Der 1920×1080-Labor-Screenshot zeigt die verhüllte
-Figur im Dungeon; keine App-Fehler in den Browser-/Serverlogs.
-Dokumentationslinks geprüft. Die zehn Bildantworten wurden bereits bei der
-vorherigen Labor-Erweiterung geprüft; aktuell ändern sich nur drei dieser
-vorhandenen Bilddateien.
+Ergebnis der Visierkorrektur vor der Vier-Pose-Erweiterung: **2 Python-Tests
+und 4 Renderauflösungstests bestanden**, Produktionsbuild erfolgreich. Das
+Frontsprite wurde gegen den vorherigen `main`-Stand auf unveränderten
+Alphakanal, Torso und Stiefel geprüft. Der 1920×1080-Labor-Screenshot zeigte
+die verhüllte Figur im Dungeon. Nach der letzten Erweiterung laufen zusätzlich
+zwei Tests für vier transparente Posen und fehlende Hauttöne im Visier. Die
+neue 4-Blickrichtungen-Ansicht ist noch einmal in der App abzunehmen.
 
 Der Typecheck war bereits vor dieser Anpassung durch 101 Fehler in der
 unveränderten Leviathan-Arena blockiert. Build-Erfolg bedeutet nicht, dass
