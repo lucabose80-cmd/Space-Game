@@ -7,7 +7,6 @@ import { STORY_SCENES } from './data/story/storyScenes';
 import { CREW_DEFS, crewHintScene, SPRING_TUTORIAL } from './data/crew';
 import { sound } from './engine/audio';
 import { InputManager, VIRTUAL_HEIGHT, VIRTUAL_WIDTH } from './engine/input';
-import { shopRenderScale } from './engine/renderResolution';
 import { BackroomScene } from './scenes/BackroomScene';
 import type { DungeonScene } from './scenes/DungeonScene';
 import { HangarScene } from './scenes/HangarScene';
@@ -36,7 +35,6 @@ import type { StoryResult } from './ui/StoryModals';
 import type { MusicTrack, RunSummary, SceneId, SectorId, StoryNpcId, WeeklyTrialInfo } from './types';
 import { TouchControls } from './ui/TouchControls';
 import { UIManager } from './ui/UIManager';
-import { StartupLoadingScreen } from './ui/StartupLoadingScreen';
 
 const RENDER_SCALE = 2; // 960x540 native HD pixel-art backing buffer (2x logical 480x270)
 
@@ -47,7 +45,6 @@ class StarlighterGame {
   private state: GameState;
   private ui: UIManager;
   private touch: TouchControls;
-  private loadingScreen: StartupLoadingScreen;
   private shopScene: ShopScene;
   private backroomScene: BackroomScene;
   private hubScene: HubScene;
@@ -95,8 +92,6 @@ class StarlighterGame {
   private transitionDir: -1 | 0 | 1 = 0;
   private pendingTransition: (() => void) | null = null;
   private lastTime = 0;
-  private renderScale = RENDER_SCALE;
-  private shopScale = RENDER_SCALE;
 
   constructor() {
     const canvas = document.getElementById('game-canvas') as HTMLCanvasElement | null;
@@ -110,28 +105,9 @@ class StarlighterGame {
     this.canvas.tabIndex = 0;
     this.ctx = ctx;
     this.ctx.imageSmoothingEnabled = false;
-    const measureShop = (): void => {
-      const rect = this.canvas.getBoundingClientRect();
-      this.shopScale = shopRenderScale(rect.width, rect.height, window.devicePixelRatio);
-    };
-    new ResizeObserver(measureShop).observe(this.canvas);
-    window.addEventListener('resize', measureShop);
-    measureShop();
-
-    const loadingScreenRoot = document.getElementById('loading-screen');
-    if (!loadingScreenRoot) throw new Error('Missing #loading-screen');
-    this.loadingScreen = new StartupLoadingScreen(loadingScreenRoot);
-    this.loadingScreen.begin();
 
     getAtlas();
-    void preloadHDArt().then(() => {
-      this.ui.renderHud();
-      this.loadingScreen.complete();
-    }).catch((error: unknown) => {
-      console.error('[STARLIGHTER] Startup art preload failed; continuing with fallbacks.', error);
-      this.loadingScreen.fail();
-      this.ui.renderHud();
-    });
+    void preloadHDArt().then(() => this.ui.renderHud());
 
     this.input = new InputManager(this.canvas);
     this.state = new GameState();
@@ -1437,15 +1413,7 @@ class StarlighterGame {
     // Keep retro-synth zone & boss music dynamically synced!
     this.syncMusic();
 
-    // Do not change simulation coordinates or raise rendering costs in other scenes.
-    const nextScale = this.activeScene === 'shop' && !this.ui.titleVisible
-      ? this.shopScale : RENDER_SCALE;
-    if (nextScale !== this.renderScale) {
-      this.renderScale = nextScale;
-      this.canvas.width = Math.round(VIRTUAL_WIDTH * nextScale);
-      this.canvas.height = Math.round(VIRTUAL_HEIGHT * nextScale);
-    }
-    this.ctx.setTransform(this.renderScale, 0, 0, this.renderScale, 0, 0);
+    this.ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
     this.ctx.imageSmoothingEnabled = false;
     if (this.ui.titleVisible) {
       this.titleBackdrop.render(this.ctx, this.state);

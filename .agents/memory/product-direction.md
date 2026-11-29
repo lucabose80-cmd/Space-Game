@@ -15,11 +15,11 @@ PC ist die primäre Zielplattform, Full HD beziehungsweise möglichst 4K; Handy 
 
 **How to apply:** Grafikentscheidungen zuerst an Desktopdarstellung und konsistenter Detaildichte ausrichten; Mobile nicht zum bestimmenden Qualitätslimit machen.
 
-Der Nutzer hat den geplanten Grafik-Neustart nach dem Prototyp gestoppt. `?hdlab` soll nicht mehr erreichbar sein; im normalen Spiel soll wieder der Astronaut aus der Zeit vor den Remastern erscheinen. Das alte Bild-/Feedbackarchiv soll erhalten bleiben.
+Der Nutzer hat den Grafik-Neustart nach dem Prototyp gestoppt und zusätzlich den aktuellen PC-Redesign-Schritt aus dem Hauptspiel zurücknehmen lassen. `?hdlab` soll nicht erreichbar sein; das Bild-/Feedbackarchiv bleibt erhalten. Ältere Produktionsgrafiken wie Kapitänstafel, Quartier und Port sollen bei diesem Rückbau bestehen bleiben.
 
-**Why:** Der Nutzer war mit der neuen Spielprobe stark unzufrieden und wollte zum ursprünglichen Spieler zurückkehren.
+**Why:** Der Nutzer war mit der neuen Spielprobe stark unzufrieden und bat, das Hauptspiel auf den Zustand vor dem aktuellen PC-Redesign zurückzusetzen.
 
-**How to apply:** Keine Laborroute oder Vorschau-Alias aktivieren; keine lokal gespeicherten Bewertungen löschen. Die Spieleransicht soll die vorhandenen Original-Sprites verwenden und Remaster-Richtungen/Laufzyklen nicht laden. Alte Studien bleiben Archivmaterial; Vercel, Spielmechanik und restliche Produktionsgrafik bleiben unangetastet.
+**How to apply:** Keine Laborroute oder Vorschau-Alias aktivieren; keine lokal gespeicherten Bewertungen löschen. Das Hauptspiel verwendet die vorherige feste Renderauflösung und den vorherigen Startablauf, ohne PC-Redesign-Licht-/Vignetteneffekte oder neue Spielerbilder. Ältere Art-Overhauls bleiben erhalten; neue Studien bleiben Archivmaterial.
 
 Gegnergrafiken sollen erst nach den übrigen Spielgrafiken überarbeitet werden.
 

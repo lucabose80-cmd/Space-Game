@@ -3,6 +3,11 @@
 Ausgangsstand: `cb20a3e`
 **Das Labor ist nicht mehr über `?hdlab` erreichbar.**
 
+Der aktuelle PC-Redesign-Schritt wurde außerdem aus dem normalen Spiel
+zurückgenommen: Laden und Startablauf verwenden wieder den Stand vor diesem
+Redesign. Ältere, schon vorher vorhandene Spielgrafiken wie Kapitänstafel,
+Quartier und Port bleiben bestehen.
+
 ## Zweck
 
 Diese Seite hält bisherige Originalgrafiken, Remaster, Studien und
@@ -45,8 +50,13 @@ alte Einzelstudien zur neuen Gestaltung passen oder freigegeben sind**.
    eingebunden. Der verworfene neue Prototyp samt eigens dafür erzeugten
    Bildern und Rig-Dateien wurde entfernt. Der lokale Bewertungsschlüssel wird
    nicht verändert.
-4. Alle übrigen Produktionsgrafiken, Spielstände und das Vercel-Hosting bleiben
-   von dieser Änderung unberührt.
+4. Der Laden nutzt wieder die feste ursprüngliche Renderauflösung. Das
+   zusätzliche Licht, die Vignette und der Full-HD-Ladestartbildschirm des
+   jüngsten PC-Redesigns sind nicht mehr aktiv. Ihre Studienbilder bleiben im
+   Archiv.
+5. Ältere Spielgrafiken aus dem vorherigen Art-Overhaul, darunter Kapitänstafel,
+   Quartier und Port, wurden nicht zurückgesetzt. Spielstände, Spielmechanik und
+   Vercel-Hosting bleiben unverändert.
 
 ## Wiederherstellung der Spielerfigur
 
