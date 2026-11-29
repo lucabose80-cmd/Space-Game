@@ -341,6 +341,7 @@ class StarlighterGame {
     const urlKeys = [...new URLSearchParams(window.location.search).keys()].map((k) => k.toLowerCase());
     if (urlKeys.includes('bosslab')) this.startBossLab();
     else if (urlKeys.includes('cutscenelab')) this.startCutsceneLab();
+    else if (urlKeys.includes('hdlab')) this.startHdLab();
 
     this.canvas.addEventListener('pointerdown', () => {
       sound.unlock();
@@ -403,6 +404,14 @@ class StarlighterGame {
       this.dungeonScene = d;
       return d;
     });
+  }
+
+  // ==================== BEHELF: HD-VERGLEICHSLABOR (?hdlab) ====================
+  /** Reine DOM-Ansicht (Test von 4K-Bildern per art:gen), fasst Spielstand/Szene nicht an. */
+  private startHdLab(): void {
+    this.ui.hideTitle();
+    this.state.saveLocked = true;
+    void import('./dev/hdLab').then(({ startHdLab }) => startHdLab());
   }
 
   // ==================== BEHELF: BOSS-LABOR (?bosslab) ====================
