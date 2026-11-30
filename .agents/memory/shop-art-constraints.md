@@ -7,7 +7,7 @@ Generierte Hintergrundgrafiken für Laden und Dungeon bleiben zunächst separate
 
 **Why:** Referenzgestützte Bildgenerierung verändert trotz expliziter Layoutvorgaben kleine Raum-, Tür-, Kristall- und Tresendetails. Ein attraktiveres Bild kann deshalb Wege oder Ausgänge zeigen, die nicht zur Spiellogik passen.
 
-**How to apply:** Originalgrafiken im regulären Spiel behalten, bis Ausgänge und Laufwege geprüft wurden. Neue Hintergründe im HD-Labor vergleichen und für Größen- und Lesbarkeitstests Figuren und Gegner mitzeigen, statt nur leere Räume zu vergleichen.
+**How to apply:** Neue Hintergründe mit der tatsächlichen Lauf- und Interaktionsgeometrie prüfen und Figuren im Raummaßstab mitzeigen, statt nur leere Räume zu vergleichen. Historische Laborrouten sind keine Vorgabe für den Clean Reset.
 
 Abnahmen müssen die tatsächliche Verwendung zeigen: Gebäudeteile und Verschluss-Overlays im Port, Objekte in der vorgesehenen Perspektive, Figuren im Raummaßstab sowie Dungeon-Türen mit ihren animierten Spielzuständen. Eine gute Übersichtstafel ist keine Freigabe separat erzeugter Einzelteile.
 
