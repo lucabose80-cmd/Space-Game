@@ -1,59 +1,60 @@
-# STARLIGHTER
+# STARLIGHTER — Projektübergabe
 
-Cozy retro sci-fi canvas action RPG with salvage runs, an upgradeable space shop, local save slots and optional Firebase cloud features.
+STARLIGHTER wird als PC-first Retro-Sci-Fi-Action-RPG mit Reliktladen neu
+aufgebaut. Vor Beginn der eigentlichen Spielumsetzung muss der Nutzer ein neues
+Startskript beziehungsweise eine ausdrückliche Startanweisung senden.
 
-## Current project constraints
+## Aktueller Reset-Stand
 
-- The current PC-redesign work was rolled back from the main game. Keep the original fixed shop render scale and lighting; do not restore the redesigned loading screen, lighting or vignette without a new request.
-- New astronaut art must show **no face or skin**: opaque visor, sealed suit and gloves, including future poses/animations.
-- Start with [HANDOFF.md](HANDOFF.md) and [legacy art archive](artifacts/starlighter/docs/legacy-art-archive.md). [PC redesign notes](artifacts/starlighter/docs/pc-redesign.md) are historical only.
-- `?hdlab` and `?shoppreview` are disabled. Preserve their images and review data as archive material; do not integrate studies into production graphics without a new request.
-- Older game graphics from the earlier art overhaul, including the captain's board, quarters and port, remain active and should not be reverted as part of the current rollback.
-- The imported source, extensive game/art documentation, scripts and original tests are retained in `.migration-backup/`.
-- The runnable game is `artifacts/starlighter/`; it retains the original canvas engine, not a React rewrite.
-- Start the managed workflow `artifacts/starlighter: web`. Build with `pnpm --filter @workspace/starlighter run build`; resolution tests with `pnpm --filter @workspace/starlighter test`.
-- `artifacts/starlighter/docs/shop-fullhd.md` records a retired visual study; the normal game no longer uses its extra render scale, lighting or vignette.
-- The optional shared API/database scaffold is not the game's persistence layer. Do not replace the existing local/Firebase save system as part of graphics work.
-- Image-generation credentials belong only in offline/server tooling, never in `VITE_*` variables or browser bundles.
+- `V1/starlighter/` enthält das bisherige, lauffähige Spiel samt Grafiken,
+  Dokumentation, Tests und Tools. `V1/migration-backup/` bewahrt den importierten
+  Ausgangsstand. Beide sind Referenz/Archiv; nicht in die neue Version übernehmen,
+  außer der Nutzer fordert es ausdrücklich.
+- `V1/generated-artifacts/` bewahrt frühere KI- und Grafikstudien lokal auf. Der
+  Ordner ist wegen der großen Rohbilder von Git und Deployment ausgeschlossen.
+- `artifacts/starlighter/` ist für die neue saubere Projektstruktur vorbereitet.
+  Derzeit enthält er Spezifikation, Kapitänspalette, Asset-Pipeline und leere
+  Architekturordner, aber noch kein Gameplay und keine neuen Bilder.
+- Bis zum neuen Startskript keine Szenen oder Spielmechanik implementieren und
+  keine neuen Assets generieren.
+- Vercel und die Replit-Vorschau zeigen vorerst weiterhin auf V1, damit der alte
+  Stand bis zur Abnahme des Ersatzes verfügbar bleibt. Nicht pushen/veröffentlichen
+  ohne ausdrücklichen Auftrag.
 
-## Run & Operate
+## Verbindliche Quellen
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Einstieg: `HANDOFF.md`
+- Regeln: `AGENTS.md`
+- Neue Quelle der Wahrheit: `artifacts/starlighter/docs/STARLIGHTER_MASTER_SPEC.md`
+- Neue Kapitänspalette: `artifacts/starlighter/data/palettes/captain.json`
+- Neue Asset-Pipeline: `artifacts/starlighter/scripts/pixelize_sheet.py`
+- V1-Archivübersicht: `V1/README.md`
 
-## Stack
+## Neue Zielarchitektur
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- TypeScript + PixiJS 8 + Vite; HTML/CSS-Overlay.
+- `src/core/` bleibt render-unabhängig; `src/render/` hält PixiJS und die drei
+  strikt getrennten Ebenen; `src/ui/` enthält das scharfe Browser-UI.
+- Inhalte und Animationen liegen datengetrieben in `data/*.json`.
+- Pixelwelt ist `640x360`, nearest-neighbor, ganzzahlig auf 16:9 skalierbar.
+- Neue Grafiken folgen `assets/staging/` → Prüfung → `assets/prod/`.
+- Keine Moonlighter-Kopien; anonymer, vollständig versiegelter Kapitän.
 
-## Where things live
+## V1-Betrieb bis zum Neustart
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- V1-Paket: `V1/starlighter/`, Name `@workspace/starlighter-v1`
+- V1-Entwicklung/Build: `pnpm --filter @workspace/starlighter-v1 run dev|build`
+- V1-Tests: `pnpm --filter @workspace/starlighter-v1 test`
+- Managed preview workflow: `artifacts/starlighter: web`
+- Vercel build/output bleiben auf V1, bis die neue Version ausdrücklich
+  freigegeben und als Ersatz konfiguriert wird.
 
-## Architecture decisions
+## Allgemeine Workspace-Befehle
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- `pnpm run typecheck` — TypeScript-Prüfungen im Workspace
+- `pnpm run build` — Workspace-Builds
+- `pnpm --filter @workspace/api-server run dev` — separater API-Server
 
-## Product
-
-_Describe the high-level user-facing capabilities of this app once they exist._
-
-## User preferences
-
-_Populate as you build — explicit user instructions worth remembering across sessions._
-
-## Gotchas
-
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+Keine Schlüssel in Quellcode, Prompts, Markdown oder Browser-Bundles speichern.
+Google-AI-Studio-Aufrufe dürfen nur aus sicherer Offline-/Serverumgebung auf
+`GEMINI_API_KEY` zugreifen.
