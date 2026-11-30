@@ -1,0 +1,41 @@
+{
+  "captain": {
+    "cellWidth": 48,
+    "cellHeight": 48,
+    "anchor": [0.5, 1],
+    "states": {
+      "idle_down": { "sheet": "assets/prod/captain.png", "row": 0, "frames": 4, "fps": 12, "loop": true },
+      "idle_up": { "sheet": "assets/prod/captain.png", "row": 1, "frames": 4, "fps": 12, "loop": true },
+      "idle_right": { "sheet": "assets/prod/captain.png", "row": 2, "frames": 4, "fps": 12, "loop": true },
+      "idle_left": { "sheet": "assets/prod/captain.png", "row": 2, "frames": 4, "fps": 12, "loop": true, "flipX": true },
+      "walk_down": { "sheet": "assets/prod/captain.png", "row": 3, "frames": 6, "fps": 12, "loop": true },
+      "walk_up": { "sheet": "assets/prod/captain.png", "row": 4, "frames": 6, "fps": 12, "loop": true },
+      "walk_right": { "sheet": "assets/prod/captain.png", "row": 5, "frames": 6, "fps": 12, "loop": true },
+      "walk_left": { "sheet": "assets/prod/captain.png", "row": 5, "frames": 6, "fps": 12, "loop": true, "flipX": true },
+      "dash_down": { "sheet": "assets/prod/captain.png", "row": 6, "frames": 6, "fps": 20, "loop": false },
+      "dash_up": { "sheet": "assets/prod/captain.png", "row": 7, "frames": 6, "fps": 20, "loop": false },
+      "dash_right": { "sheet": "assets/prod/captain.png", "row": 8, "frames": 6, "fps": 20, "loop": false },
+      "dash_left": { "sheet": "assets/prod/captain.png", "row": 8, "frames": 6, "fps": 20, "loop": false, "flipX": true },
+      "slash": { "sheet": "assets/prod/plasma_slash.png", "row": 0, "frames": 6, "fps": 22, "loop": false, "cellWidth": 64, "cellHeight": 64 },
+      "shield": { "sheet": "assets/prod/shield.png", "row": 0, "frames": 4, "fps": 16, "loop": true, "cellWidth": 64, "cellHeight": 64 },
+      "dash_dust": { "sheet": "assets/prod/dash_dust.png", "row": 0, "frames": 4, "fps": 18, "loop": false, "cellWidth": 32, "cellHeight": 24 }
+    }
+  },
+  "alien": {
+    "cellWidth": 48,
+    "cellHeight": 48,
+    "anchor": [0.5, 1],
+    "states": {
+      "idle_right": { "sheet": "assets/prod/alien.png", "row": 0, "frames": 4, "fps": 10, "loop": true },
+      "idle_left": { "sheet": "assets/prod/alien.png", "row": 0, "frames": 4, "fps": 10, "loop": true, "flipX": true },
+      "move_right": { "sheet": "assets/prod/alien.png", "row": 1, "frames": 6, "fps": 12, "loop": true },
+      "move_left": { "sheet": "assets/prod/alien.png", "row": 1, "frames": 6, "fps": 12, "loop": true, "flipX": true },
+      "telegraph_right": { "sheet": "assets/prod/alien.png", "row": 2, "frames": 3, "fps": 12, "loop": false },
+      "telegraph_left": { "sheet": "assets/prod/alien.png", "row": 2, "frames": 3, "fps": 12, "loop": false, "flipX": true },
+      "attack_right": { "sheet": "assets/prod/alien.png", "row": 3, "frames": 4, "fps": 18, "loop": false },
+      "attack_left": { "sheet": "assets/prod/alien.png", "row": 3, "frames": 4, "fps": 18, "loop": false, "flipX": true },
+      "death_right": { "sheet": "assets/prod/alien.png", "row": 4, "frames": 6, "fps": 15, "loop": false },
+      "death_left": { "sheet": "assets/prod/alien.png", "row": 4, "frames": 6, "fps": 15, "loop": false, "flipX": true }
+    }
+  }
+}
