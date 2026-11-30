@@ -1,3 +1,2 @@
-- [Produkt und Grafikziel](product-direction.md) — Vercel bleibt Hosting; PC zuerst, Full HD bis 4K, Moonlighter als Qualitätsreferenz.
 - [Hintergrundkunst und Spielgeometrie](shop-art-constraints.md) — Generierte Laden- und Dungeonhintergründe vor Austausch an Türen, Laufwegen und Kampfbereichen prüfen.
 - [KI-Spriteanimation](ai-sprite-animation.md) — Richtungsbögen visuell prüfen; gespiegelte Ableitungen nicht als eigenständige KI-Originalposen zählen.
