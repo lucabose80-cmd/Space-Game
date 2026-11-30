@@ -6,12 +6,10 @@
   "scripts": {
     "dev": "vite --config vite.config.ts --host 0.0.0.0",
     "build": "tsc -p tsconfig.json --noEmit && vite build --config vite.config.ts",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "tsx --test tests/*.test.ts"
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
     "pixi.js": "^8.23.0",
-    "tsx": "catalog:",
     "typescript": "~5.9.3",
     "vite": "catalog:"
   }

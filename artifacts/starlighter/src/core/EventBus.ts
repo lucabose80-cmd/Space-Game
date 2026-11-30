@@ -1,6 +1,8 @@
-import type { GameEvent, GameSfx } from './types';
+export type EngineEvent =
+  | { type: 'sound'; name: string }
+  | { type: 'notice'; text: string; ticks: number };
 
-type Listener = (event: GameEvent) => void;
+type Listener = (event: EngineEvent) => void;
 
 export class EventBus {
   private readonly listeners = new Set<Listener>();
@@ -10,15 +12,15 @@ export class EventBus {
     return () => this.listeners.delete(listener);
   }
 
-  emit(event: GameEvent): void {
+  emit(event: EngineEvent): void {
     for (const listener of this.listeners) listener(event);
   }
 
-  sfx(name: GameSfx): void {
-    this.emit({ type: 'sfx', name });
+  sound(name: string): void {
+    this.emit({ type: 'sound', name });
   }
 
-  message(text: string, ticks = 150): void {
-    this.emit({ type: 'message', text, ticks });
+  notice(text: string, ticks = 150): void {
+    this.emit({ type: 'notice', text, ticks });
   }
 }
