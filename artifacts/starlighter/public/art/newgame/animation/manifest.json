@@ -1,0 +1,794 @@
+{
+  "version": 1,
+  "cellWidth": 48,
+  "cellHeight": 64,
+  "anchor": {
+    "x": 24,
+    "y": 60
+  },
+  "scale": 3,
+  "clips": {
+    "idle-down": {
+      "url": "art/newgame/animation/idle-down.png",
+      "frames": 6,
+      "fps": 8,
+      "loop": true,
+      "frameHashes": [
+        "d026a7285905a4cd13f12b2b02db3de1381338a2f546f507db152e28c126dce7",
+        "d98d5307ff07dbcd0d9da7cc8a6cf7309fb9911282d949d17921789e01e5d149",
+        "10e025211b123367f1e5681ec761d62bc362565496790c5fe2f98a72e4de8b2c",
+        "6b5594bd70b5000d84811ca34abba60ef321465b717ca341827124f3c58ded53",
+        "022eba5c41dd3a001ee5515cc6621bf9d2cda6ab8164a680ee13211ce368d450",
+        "c9f3bc46e9720a7bd916f0126b62b341d927a879ba9ad08ce251f309a3e6b6e5"
+      ],
+      "bounds": [
+        [
+          10,
+          16,
+          37,
+          60
+        ],
+        [
+          10,
+          16,
+          38,
+          60
+        ],
+        [
+          10,
+          14,
+          38,
+          60
+        ],
+        [
+          10,
+          16,
+          37,
+          60
+        ],
+        [
+          10,
+          16,
+          38,
+          60
+        ],
+        [
+          10,
+          16,
+          37,
+          60
+        ]
+      ],
+      "sourceSha256": "86ee22649ff956ecc83d181585bc511be306ff18f5e5259e7909e1d970cb460a",
+      "sourceDirection": "down",
+      "mirrored": false
+    },
+    "idle-up": {
+      "url": "art/newgame/animation/idle-up.png",
+      "frames": 6,
+      "fps": 8,
+      "loop": true,
+      "frameHashes": [
+        "380cbc2ed534e617df243cb98e34cc05a119ee98184569f6d478d6d0b0fa55dc",
+        "0c960bc11a2817b9ff7551fc6a00f32da36a69542423a43213ed20fafab79cc0",
+        "72100af14ad5bdd236d360ec7ad8d41921a717f45c551b771c0482e43e18a534",
+        "d44cbb61cb442d67bc3042e872c6644542eebb2628e0259067873ec1a6060963",
+        "450f031f98f1ebc16232b103a60322dcf73987bb759838cebf0ea810d9b660d6",
+        "06218110046aa71b9483aa79f970c9a8d41aab094a17aed0328d4a89ac8c5f0c"
+      ],
+      "bounds": [
+        [
+          9,
+          17,
+          38,
+          60
+        ],
+        [
+          9,
+          17,
+          39,
+          60
+        ],
+        [
+          9,
+          16,
+          39,
+          60
+        ],
+        [
+          9,
+          16,
+          38,
+          60
+        ],
+        [
+          9,
+          16,
+          38,
+          60
+        ],
+        [
+          9,
+          16,
+          38,
+          60
+        ]
+      ],
+      "sourceSha256": "544b754cc15ca4dec542077758232d367f28ffb1ba87205c64f5b5f106b8be6e",
+      "sourceDirection": "up",
+      "mirrored": false
+    },
+    "idle-right": {
+      "url": "art/newgame/animation/idle-right.png",
+      "frames": 6,
+      "fps": 8,
+      "loop": true,
+      "frameHashes": [
+        "fcccb5cced3a80617b4a7f358a5dc3f92596780698e2fec80abdccbbb41ae4ca",
+        "14a536834c41839c3d037a05a3068a649ac2cd2f7ef067f92dfb6e333370722b",
+        "292e7c3636d4f0db47a2dc81e406c51b89c11d8879a6d7ff8355d9497d33d203",
+        "cf2273621fbfda0ca6c9f56bc0d1c455910ba3181ca4ec6aebb74c96bc1de9af",
+        "d9de134b383583cd33d4159121bfbbf815fa4f54c9ef6787b7171c9fc360cca0",
+        "3f29fb2a4797565499c8a2e898a3c34975a118a0222c42dd1766ee77c2970d4e"
+      ],
+      "bounds": [
+        [
+          13,
+          16,
+          35,
+          60
+        ],
+        [
+          12,
+          17,
+          35,
+          60
+        ],
+        [
+          12,
+          15,
+          35,
+          60
+        ],
+        [
+          13,
+          16,
+          35,
+          60
+        ],
+        [
+          12,
+          16,
+          35,
+          60
+        ],
+        [
+          13,
+          16,
+          35,
+          60
+        ]
+      ],
+      "sourceSha256": "58e5f356babcbd1ef88223f4b96a17e34448e7e37e54393f4984d9d9c7988b1e",
+      "sourceDirection": "right",
+      "mirrored": false
+    },
+    "idle-left": {
+      "url": "art/newgame/animation/idle-left.png",
+      "frames": 6,
+      "fps": 8,
+      "loop": true,
+      "frameHashes": [
+        "e821eaf1a16d4cd1a89a8c689735a4ffa79cd565bc7be853098f7afadbd4bfd9",
+        "bb7b4551d5f07843c8be8dd98f60a7fdd1a7b5167dbd0d0abfecc2110c8ceecf",
+        "88c778dc42f600881d51df544a79b5fd1a4a254ac77c0305ef36f3cdaa845ccc",
+        "2a4521d9f4a8a33680ad8ed2c5cd4c5842e314329aea7be81c27578656fdd143",
+        "09018241eef9990bb52823fa2d9ef9043c3b0d909885e2301d36c2d955bc588e",
+        "dd3c8ec00f7d2dce378d0dd2f162e90d390566e4b387b3e729f26a28e1962901"
+      ],
+      "bounds": [
+        [
+          13,
+          16,
+          35,
+          60
+        ],
+        [
+          13,
+          17,
+          36,
+          60
+        ],
+        [
+          13,
+          15,
+          36,
+          60
+        ],
+        [
+          13,
+          16,
+          35,
+          60
+        ],
+        [
+          13,
+          16,
+          36,
+          60
+        ],
+        [
+          13,
+          16,
+          35,
+          60
+        ]
+      ],
+      "sourceSha256": "58e5f356babcbd1ef88223f4b96a17e34448e7e37e54393f4984d9d9c7988b1e",
+      "sourceDirection": "right",
+      "mirrored": true
+    },
+    "walk-down": {
+      "url": "art/newgame/animation/walk-down.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true,
+      "frameHashes": [
+        "2d56e98ece1daa461f31897667a6f4d8ef5a56d6cd53e5d15c59f2ba6bd957da",
+        "64df40227ee6526ecf859943574707f70b29fac60a453718cb8d72bb3885d6d1",
+        "cc3baa544c67b8c86920d5c642729496a3eee9b49da60525324358afbffc1fe1",
+        "706d9bc2b0402e1cd8861f9ef25f3a0290504b8a1a77d737fa8ffd6284ec1d93",
+        "3ce507600ecd266589fc5138d87523c4f69546ff81ba5873ebc6028ef74c148e",
+        "3e842f59212f0fe7e75520f0d26ee4a7b601b5c4b69773bf63632cf36436b006",
+        "7f580ee7d541b8e2ec5b28b32e01d85f6d2d179c466fde4ae3ffb512dadf8e20",
+        "43cc8375a147015aff063868881ac05c6e1d7c2c8da0b5931a892b159c807c12"
+      ],
+      "bounds": [
+        [
+          11,
+          16,
+          37,
+          60
+        ],
+        [
+          10,
+          18,
+          38,
+          60
+        ],
+        [
+          10,
+          16,
+          38,
+          60
+        ],
+        [
+          10,
+          15,
+          38,
+          60
+        ],
+        [
+          9,
+          16,
+          38,
+          60
+        ],
+        [
+          10,
+          18,
+          38,
+          60
+        ],
+        [
+          10,
+          15,
+          38,
+          60
+        ],
+        [
+          11,
+          17,
+          37,
+          60
+        ]
+      ],
+      "sourceSha256": "afd04fe56960cfa5abc0b330f9d86c433e11e032ab1cf0c37ae154e671c67f76",
+      "sourceDirection": "down",
+      "mirrored": false
+    },
+    "walk-up": {
+      "url": "art/newgame/animation/walk-up.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true,
+      "frameHashes": [
+        "61b83d1a03a8115ac56692e2dc8a50a767e26825e3cce226c3be302372068b71",
+        "20ba44ac582632a2ec8588e051ffc0f3d57c0bc3496ba98726cf87ce18b7ca00",
+        "223f25efd588523cd232f8580096c021accbb7012a5e578a9dea14ded2f3bbb5",
+        "bbb308ed022093bf7db01124631df3912546b8bf9b808e2940caeef4d70a6f5d",
+        "edb50e631d649ca14848d4b74c01d5a0df4ac8de07dc155cdbb09b41ae504b66",
+        "6342a3a496babbb3a2967094dabce8c52c11913c91d651544e25480ab0cbbc36",
+        "07720913938bd597ea99d51792e9576f9128da1a4b4bab3e3194a1f54081a179",
+        "802c3701db9cbf80fd3e25c1990d1f3a55e370611af1b3a7026a99b7205b3d50"
+      ],
+      "bounds": [
+        [
+          9,
+          16,
+          38,
+          60
+        ],
+        [
+          10,
+          17,
+          38,
+          60
+        ],
+        [
+          10,
+          15,
+          38,
+          60
+        ],
+        [
+          11,
+          16,
+          37,
+          60
+        ],
+        [
+          9,
+          16,
+          38,
+          60
+        ],
+        [
+          10,
+          18,
+          38,
+          60
+        ],
+        [
+          10,
+          16,
+          37,
+          60
+        ],
+        [
+          11,
+          16,
+          37,
+          60
+        ]
+      ],
+      "sourceSha256": "e1576b9014fd5f723dc1fcb3f8839a9b256d3abd070d5a240f4f48feb6871fd6",
+      "sourceDirection": "up",
+      "mirrored": false
+    },
+    "walk-right": {
+      "url": "art/newgame/animation/walk-right.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true,
+      "frameHashes": [
+        "7d8070622961778693d9e2ed1b2b8000be9d8175cf542afeb0869cf702770d81",
+        "559a3e5e0a4b903542c7c0dc6aa8ab486d1b3616a0fdece97d814a1d0fce9d7b",
+        "6946b369675819e2666caa57fafb76f20903d5c9e8733e1958a7b3dc93a2f13c",
+        "29f2559dc93e8952c956fa554c7d010872ddf7e0becbed6a277eb40bba3caaab",
+        "d253ce7b3d8c992360456b0ddbd900f65cf16275938d80273c77321d12204db8",
+        "3d5dff1093c22b53c968f27e239951ecb70e9b67f429deaab03bee25273b61a9",
+        "2915f68da595b6584ac1aa30597e0d24485be33172701565c1ee86a337713404",
+        "edf0e05fdcb9c2a439b2286f32ba94512baa9c2be7823b7944ea734d43d4d0be"
+      ],
+      "bounds": [
+        [
+          11,
+          14,
+          36,
+          60
+        ],
+        [
+          12,
+          18,
+          36,
+          60
+        ],
+        [
+          12,
+          14,
+          36,
+          60
+        ],
+        [
+          12,
+          15,
+          36,
+          60
+        ],
+        [
+          12,
+          16,
+          36,
+          60
+        ],
+        [
+          12,
+          17,
+          36,
+          60
+        ],
+        [
+          12,
+          16,
+          36,
+          60
+        ],
+        [
+          12,
+          16,
+          36,
+          60
+        ]
+      ],
+      "sourceSha256": "9d05395d01946ccbad018aee024d514e094edc3e1b672eb9b24e2dbf42e4e55b",
+      "sourceDirection": "right",
+      "mirrored": false
+    },
+    "walk-left": {
+      "url": "art/newgame/animation/walk-left.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true,
+      "frameHashes": [
+        "ec433fd06e6a94c46882ef14a293c2c5fe5c144fdb1b567befd16d4ea389617f",
+        "959e54baac9484c5bfc27e2288b423b7c8ada3f7d950b7c0d2009150824e00f9",
+        "2b9e35a75e3edc49480e5e698837e4ebef2f91abb849e8479aee0abbaca42ca7",
+        "120c349e69309de8018a1a36913620c43d9e2d28f33e172c09aaf583ce66703c",
+        "d8a7101d214ce65a7d6d97ae5867f7f8cc324c1d0cd419efa62a932c6aaad1f8",
+        "71e8f4340edb319458cb9e1c3604bb2f42c33bf70746dcddf8c2b139d9e06ff1",
+        "76230bc7327f950a0c7abb31d9bb8f95516b355e8ac71c9f7bd58364d32d6080",
+        "7eb8f58e37ecc066367528ce48d916fc0eef3648d737d66f87ffec77662a4711"
+      ],
+      "bounds": [
+        [
+          12,
+          14,
+          37,
+          60
+        ],
+        [
+          12,
+          18,
+          36,
+          60
+        ],
+        [
+          12,
+          14,
+          36,
+          60
+        ],
+        [
+          12,
+          15,
+          36,
+          60
+        ],
+        [
+          12,
+          16,
+          36,
+          60
+        ],
+        [
+          12,
+          17,
+          36,
+          60
+        ],
+        [
+          12,
+          16,
+          36,
+          60
+        ],
+        [
+          12,
+          16,
+          36,
+          60
+        ]
+      ],
+      "sourceSha256": "9d05395d01946ccbad018aee024d514e094edc3e1b672eb9b24e2dbf42e4e55b",
+      "sourceDirection": "right",
+      "mirrored": true
+    },
+    "roll-down": {
+      "url": "art/newgame/animation/roll-down.png",
+      "frames": 8,
+      "fps": 20,
+      "loop": false,
+      "frameHashes": [
+        "b7cdcde3b86518c23b16f4b5c2c6ca5e3649bbc7dc1421e433132c02a3104192",
+        "e42611ed6e64af1c14f5559ad2aaf4daa465af248464dd549d4287080d0760ee",
+        "0b4ce52fe65a87d6d0cca8a36294b971b8f435eb020104c16efd9f02133c0e76",
+        "2f3d6ef190b2e5fed67328a5ac6842d2d5445df74d2b8a707892077eef438703",
+        "645988b119963af05fa9188c90cd80b6b52b533414fe8837b9f60003bfda02af",
+        "a7ce76742c9db71b5f4a95a1a7466941a0d0f3c73d31235a1a2d3c35b5c90d75",
+        "02abb9ebac726b4ce69a51f37c960d776219cf5b0c006aba0384dd1142105965",
+        "3ebb678d9d8118a248de96703201d6690a2f0493f68604d3c5785273c7439f25"
+      ],
+      "bounds": [
+        [
+          7,
+          11,
+          40,
+          60
+        ],
+        [
+          7,
+          18,
+          41,
+          60
+        ],
+        [
+          7,
+          20,
+          40,
+          60
+        ],
+        [
+          9,
+          21,
+          39,
+          60
+        ],
+        [
+          9,
+          16,
+          39,
+          60
+        ],
+        [
+          3,
+          23,
+          44,
+          60
+        ],
+        [
+          4,
+          15,
+          44,
+          60
+        ],
+        [
+          8,
+          8,
+          40,
+          60
+        ]
+      ],
+      "sourceSha256": "94c9aefe75d7e6600e5a10927154373d31b62221ed7a37f80aae998443198fb5",
+      "sourceDirection": "down",
+      "mirrored": false
+    },
+    "roll-up": {
+      "url": "art/newgame/animation/roll-up.png",
+      "frames": 8,
+      "fps": 20,
+      "loop": false,
+      "frameHashes": [
+        "fef8c83a9543212e771c42e14451baf80eb96f77df988d780ec9d2c195755e80",
+        "9a5480cad07455a74443434c1842dd9e28614c2783af1f167b9df55ea393cf74",
+        "3a0bc8fea94610f26b1eff48b49b7baae509360779ef91a0a2fa4fcfc68a83fd",
+        "73da6a588f0a2816a8590aa2b0e7fbe9ef439c76ad80b67310acd75a989f7364",
+        "f0d518ce04a95fdfd77d95fdc76f85455c9a5e06ebbd1662e6132540c399d68a",
+        "6daebb201f2300898aae293dc7ed1aeff41f9edee63d6247094fb586214dc514",
+        "d7a89148351f78d99dd796a8123e853939d2110b4a31d101bb3f2d6916710765",
+        "b09b304ca7cb119df6cf36addb6d2de50ebca187c209c4f8c8ba0e8395efc5c8"
+      ],
+      "bounds": [
+        [
+          7,
+          14,
+          41,
+          60
+        ],
+        [
+          8,
+          16,
+          39,
+          60
+        ],
+        [
+          6,
+          20,
+          42,
+          60
+        ],
+        [
+          7,
+          25,
+          41,
+          60
+        ],
+        [
+          7,
+          16,
+          40,
+          60
+        ],
+        [
+          6,
+          19,
+          41,
+          60
+        ],
+        [
+          5,
+          14,
+          43,
+          60
+        ],
+        [
+          8,
+          8,
+          40,
+          60
+        ]
+      ],
+      "sourceSha256": "0bc736d16bacf174ae948a3eac627f82972fe09d736b1f269437e0279de6ffb7",
+      "sourceDirection": "up",
+      "mirrored": false
+    },
+    "roll-right": {
+      "url": "art/newgame/animation/roll-right.png",
+      "frames": 8,
+      "fps": 20,
+      "loop": false,
+      "frameHashes": [
+        "7c014190618ecdc3c41215df275e4859af8acd4fd29142cb15995f3fafde93c4",
+        "3b189701a0d91172b40bf507629d15924cd202a49c97b21b516f5204a4e4596e",
+        "b8081b5f7f7da543e1f469422fc79e5361f6c43bada87e5020c707938f894b2a",
+        "54f523d20fc15aa79f642b654adc39132f7c74a2cbec7e07d69fd39209f51a11",
+        "2ea7fb5c69464f2aed1bf852c1768c3d26cb39766b825a711da0f87edbc63f49",
+        "faa0f3cd7707ea2bb0f5ed6c978ed866af07bb532c83a296dc4028ab519b0b62",
+        "4088043c00d03069089a69addb2a177b676ccd3d524ce72b4172e7ad355af898",
+        "13ad3146907964e59a1eb14720c6efd79677955bbaf3fd0a34ff59cd2c23a6c1"
+      ],
+      "bounds": [
+        [
+          8,
+          14,
+          40,
+          60
+        ],
+        [
+          3,
+          18,
+          44,
+          60
+        ],
+        [
+          6,
+          24,
+          41,
+          60
+        ],
+        [
+          5,
+          27,
+          43,
+          60
+        ],
+        [
+          3,
+          27,
+          45,
+          60
+        ],
+        [
+          4,
+          21,
+          44,
+          60
+        ],
+        [
+          8,
+          14,
+          39,
+          60
+        ],
+        [
+          11,
+          8,
+          37,
+          60
+        ]
+      ],
+      "sourceSha256": "c2eea7ae65776fc10ce3b3ab674b0e8a45c318d58eb78a36b99d48b40415a1b3",
+      "sourceDirection": "right",
+      "mirrored": false
+    },
+    "roll-left": {
+      "url": "art/newgame/animation/roll-left.png",
+      "frames": 8,
+      "fps": 20,
+      "loop": false,
+      "frameHashes": [
+        "95cdfd3af4cd43fcbc5c53c9403e7b1b86f027b06473dac914ba473339d15de5",
+        "22b907f07d1727e6bd2e723adf046f4ec8e8dbeeb55c55d2b1338146b1da91d1",
+        "4131d2370da62ba2afa9da30e3c8e08d388e3628fcd2435bba6b3f8678b23898",
+        "3f33e6c45c0a1ffde5568e0f599b04d93c29c8961f0e6b4c6339792a752df7cb",
+        "ae467765087153224b4cbfe4f4a8dec43b66fcd760209911fc5e8ed1bf1a4e21",
+        "7d92f0dad3f3ab6650212ce04e6af19e13a11a6feb26a353b6e55cdfdb269f2a",
+        "cd4f34926181a01ed1e1934c6d6945bbe0808c7ab406d96983d128875e69193d",
+        "37ce631f81db161219e3f34c34a48e741834427055ba53c08013820c370e9d65"
+      ],
+      "bounds": [
+        [
+          8,
+          14,
+          40,
+          60
+        ],
+        [
+          4,
+          18,
+          45,
+          60
+        ],
+        [
+          7,
+          24,
+          42,
+          60
+        ],
+        [
+          5,
+          27,
+          43,
+          60
+        ],
+        [
+          3,
+          27,
+          45,
+          60
+        ],
+        [
+          4,
+          21,
+          44,
+          60
+        ],
+        [
+          9,
+          14,
+          40,
+          60
+        ],
+        [
+          11,
+          8,
+          37,
+          60
+        ]
+      ],
+      "sourceSha256": "c2eea7ae65776fc10ce3b3ab674b0e8a45c318d58eb78a36b99d48b40415a1b3",
+      "sourceDirection": "right",
+      "mirrored": true
+    }
+  },
+  "provenance": {
+    "provider": "Google AI Studio / Gemini API",
+    "model": "gemini-nano-banana-2.1",
+    "status": "unapproved-animation-study",
+    "frameOrigin": "66 direct AI poses plus 22 horizontally mirrored left-facing versions of the AI right-facing clips; 88 playback frames.",
+    "processing": "Exterior flood-fill, uniform per-clip scaling, fixed palette, nearest-neighbor raster; left-facing clips mirror right-facing clips.",
+    "directAiPoses": 66,
+    "mirroredLeftPoses": 22,
+    "reference": "User screenshot: idle 4\u20136, walk 6\u20138, roll 4\u201310 frames."
+  }
+}

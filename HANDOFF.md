@@ -2,6 +2,25 @@
 
 Stand: 2026-11-29. Werkzeugneutraler Einstieg für die nächste KI/Sitzung.
 
+## Ergänzung 2026-11-30: isolierte `?newgame`-Animationsprobe
+
+Der neue Auftrag erlaubt ausschließlich in `?newgame` eine neue Spielerprobe:
+gröberer Pixelstil nach den Moonlighter-Referenzen, versiegelter Astronaut,
+vier Blickrichtungen sowie je Richtung 6 Idle-, 8 Lauf- und 8 Rollframes.
+Die direkten Posen werden mit dem hinterlegten Google-AI-Studio-Schlüssel erzeugt.
+Die Probe enthält 88 Abspielbilder: 66 direkte KI-Posen und 22 explizit
+gekennzeichnete gespiegelte Linksansichten, da die KI trotz Richtungsreferenz
+überwiegend falsche Linksbögen geliefert hat. Nicht als 88 Originalposen ausgeben.
+Hauptspiel und Produktionsgrafiken werden dadurch **nicht** freigegeben oder
+geändert; `?hdlab` bleibt deaktiviert. Kein Push ohne neuen Auftrag.
+
+Aktuelle Bedienung, Offline-Generierung, Herkunft, Quellen und offene Grenzen:
+[Neue Startladen- und Animationsprobe](artifacts/starlighter/docs/newgame-start-shop.md).
+Frühere Aussagen zu einer rein statischen `?newgame`-Pose gelten für die erste
+Studie, nicht für die aktuelle Animationsprobe. Kritisch bleiben eine visuelle
+Abnahme der KI-Posen und die spätere echte Spielintegration; ein erfolgreicher
+Build ist keine künstlerische Abnahme.
+
 ## Aktueller Stand: ?hdlab entfernt, Original-Astronaut wieder aktiv
 
 Der Nutzer hat den Grafik-Neustart-Prototyp abgelehnt und die Entfernung von
