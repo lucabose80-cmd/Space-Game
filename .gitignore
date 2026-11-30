@@ -54,5 +54,6 @@ Thumbs.db
 .cache/
 .local/
 /generated-artifacts/
+/V1/generated-artifacts/
 /.pythonlibs/
 __pycache__/

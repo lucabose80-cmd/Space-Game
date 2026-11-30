@@ -4,5 +4,6 @@
 # No need to store the pnpm store twice.
 .local
 /generated-artifacts/
+/V1/generated-artifacts/
 /.pythonlibs/
 __pycache__/

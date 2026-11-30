@@ -1,7 +1,7 @@
 kind = "web"
 previewPath = "/"
 title = "STARLIGHTER"
-description = "The original STARLIGHTER retro sci-fi action RPG and space shop game, preserving its canvas gameplay, artwork, local saves, and optional Galactic Network features."
+description = "The new STARLIGHTER project is being prepared; the existing V1 game remains served until the replacement is approved."
 version = "1.0.0"
 id = "artifacts/starlighter"
 router = "path"
@@ -12,12 +12,12 @@ paths = [ "/" ]
 localPort = 21237
 
 [services.development]
-run = "pnpm --filter @workspace/starlighter run dev"
+run = "pnpm --filter @workspace/starlighter-v1 run dev"
 
 [services.production]
-build = [ "pnpm", "--filter", "@workspace/starlighter", "run", "build" ]
+build = [ "pnpm", "--filter", "@workspace/starlighter-v1", "run", "build" ]
 serve = "static"
-publicDir = "artifacts/starlighter/dist/public"
+publicDir = "V1/starlighter/dist/public"
 
 [[services.production.rewrites]]
 from = "/*"
