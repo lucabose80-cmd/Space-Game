@@ -28,9 +28,9 @@ body.starlighter-newgame-preview .newgame-preview-bar {
   width: min(100%, 1600px);
   min-height: 52px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
   padding: 9px 14px 9px 17px;
   border: 1px solid rgba(212, 141, 89, 0.42);
   border-radius: 5px;
@@ -211,4 +211,36 @@ body.starlighter-newgame-preview #title-overlay {
     from { opacity: 0; transform: translateY(7px); }
     to { opacity: 1; transform: translateY(0); }
   }
+}
+
+body.starlighter-newgame-preview .newgame-preview-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+body.starlighter-newgame-preview .newgame-preview-controls { flex-wrap: wrap; }
+body.starlighter-newgame-preview .newgame-pilot-toggle:focus-within { outline: 2px solid var(--preview-mint); outline-offset: 3px; }
+body.starlighter-newgame-preview .newgame-anim { border-top: 1px dashed rgba(212, 141, 89, 0.28); padding-top: 6px; }
+body.starlighter-newgame-preview .newgame-anim summary {
+  width: max-content; cursor: pointer; color: var(--preview-copper);
+  font: 10px/1.6 var(--font-pixel, monospace); letter-spacing: 0.08em; text-transform: uppercase; border-radius: 3px; padding: 2px 4px;
+}
+body.starlighter-newgame-preview .newgame-anim summary:focus-visible,
+body.starlighter-newgame-preview .newgame-field select:focus-visible,
+body.starlighter-newgame-preview .newgame-seg label:focus-within { outline: 2px solid var(--preview-mint); outline-offset: 2px; }
+body.starlighter-newgame-preview .newgame-anim-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 8px 0 2px; }
+body.starlighter-newgame-preview .newgame-seg { display: inline-flex; margin: 0; padding: 0; border: 1px solid rgba(159, 214, 195, 0.34); border-radius: 4px; overflow: hidden; }
+body.starlighter-newgame-preview .newgame-seg label { position: relative; cursor: pointer; }
+body.starlighter-newgame-preview .newgame-seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+body.starlighter-newgame-preview .newgame-seg span { display: block; padding: 9px 11px; font: 600 12px/1 var(--font-ui, 'Chakra Petch', sans-serif); color: var(--preview-muted); background: rgba(14, 27, 30, 0.48); }
+body.starlighter-newgame-preview .newgame-seg input:checked + span { color: #17151d; background: var(--preview-mint); }
+body.starlighter-newgame-preview .newgame-field { display: inline-flex; align-items: center; gap: 7px; color: var(--preview-muted); font: 600 11px/1 var(--font-ui, 'Chakra Petch', sans-serif); }
+body.starlighter-newgame-preview .newgame-field select {
+  min-height: 32px; padding: 4px 8px; border: 1px solid rgba(212, 141, 89, 0.42); border-radius: 4px;
+  color: var(--preview-ink); background: #2b2230; font: 600 12px/1 var(--font-ui, 'Chakra Petch', sans-serif);
+}
+body.starlighter-newgame-preview .newgame-field select:disabled,
+body.starlighter-newgame-preview .newgame-pilot-toggle:has(input:disabled) { opacity: 0.45; cursor: not-allowed; }
+body.starlighter-newgame-preview .newgame-btns { display: inline-flex; gap: 6px; }
+body.starlighter-newgame-preview .newgame-readout {
+  margin-left: auto; padding: 6px 9px; border-radius: 3px; background: rgba(14, 27, 30, 0.55);
+  color: var(--preview-mint); font: 10px/1.4 var(--font-pixel, monospace); letter-spacing: 0.04em;
 }

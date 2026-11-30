@@ -21,6 +21,20 @@ Der Nutzer hat den Grafik-Neustart nach dem Prototyp gestoppt und zusätzlich de
 
 **How to apply:** Keine Laborroute oder Vorschau-Alias aktivieren; keine lokal gespeicherten Bewertungen löschen. Das Hauptspiel verwendet die vorherige feste Renderauflösung und den vorherigen Startablauf, ohne PC-Redesign-Licht-/Vignetteneffekte oder neue Spielerbilder. Ältere Art-Overhauls bleiben erhalten; neue Studien bleiben Archivmaterial.
 
+Der Nutzer hat später ausdrücklich eine separate Probe unter `?newgame`
+beauftragt. Diese Ausnahme erlaubt neue Laden-/Spieler- und Animationsstudien,
+nicht die Reaktivierung von `?hdlab` oder einen Austausch im Hauptspiel.
+Der Spieler soll gröbere, bewusst sichtbare Pixel wie in den Moonlighter-
+Referenzen haben; flüssige Stand-, Lauf- und Rollanimation ist wichtiger als
+hohe Detailauflösung eines einzelnen Figurenbildes.
+
+**Why:** Der Nutzer hat den statischen, zu fein detaillierten Astronauten
+beanstandet und die isolierte Animation mit dem eigenen AI-Studio-Zugang beauftragt.
+
+**How to apply:** Spielauflösung von Sprite-Art-Raster unterscheiden. Erst
+Bewegungsabläufe in der erlaubten Probe prüfen; keine statischen Figurenstudien
+als fertige Animation verkaufen und keine Übernahme in Produktion daraus ableiten.
+
 Gegnergrafiken sollen erst nach den übrigen Spielgrafiken überarbeitet werden.
 
 **Why:** Der Nutzer hat festgelegt, Gegner zuletzt anzugehen.

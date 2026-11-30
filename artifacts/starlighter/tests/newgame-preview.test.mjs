@@ -20,7 +20,8 @@ test('?newgame loads the art-only preview before the main game', () => {
   assert.match(preview, /const ART_WIDTH = 1920/);
   assert.match(preview, /const ART_HEIGHT = 1080/);
   assert.match(preview, /start-shop-fullhd\.webp/);
-  assert.match(preview, /player-idle\.png/);
+  assert.match(preview, /loadAnimation/);
+  assert.doesNotMatch(preview, /player-idle\.png/);
   assert.match(preview, /data-testid="button-newgame-fullscreen"/);
 });
 
