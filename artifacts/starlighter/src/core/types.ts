@@ -32,9 +32,10 @@ export interface InputSnapshot {
   shieldJustPressed: boolean;
   stimPressed: boolean;
   swapWeaponPressed: boolean;
+  interactPressed: boolean;
 }
 
-export type CaptainAction = 'idle' | 'walk' | 'dash' | 'attack' | 'shield';
+export type CaptainAction = 'idle' | 'walk' | 'dash' | 'attack' | 'shield' | 'stim' | 'fall';
 
 export interface CargoEntry {
   itemId: string;
@@ -65,14 +66,27 @@ export interface CaptainState {
   armorName: string;
   armorShortName: string;
 
-  // Dash
+  // Dodge Roll (true somersault roll)
   dashTicks: number;
+  dashTotalTicks: number;
   dashCooldownTicks: number;
   dashDirX: number;
   dashDirY: number;
   iFrameTicks: number;
 
-  // Weapon-Specific Combo State
+  // Pit-Fall State & Safe Floor Anchor
+  lastSafeX: number;
+  lastSafeY: number;
+  fallTicks: number;
+  fallTotalTicks: number;
+  fallPitCenterY: number;
+
+  // Stim Animation
+  stimTicks: number;
+  stimTotalTicks: number;
+
+  // Weapon-Specific Combo State (monotonic attackId ensures every combo hit resets animation!)
+  attackId: number;
   attackTicks: number;
   attackDuration: number;
   attackWindupTicks: number;
@@ -85,9 +99,10 @@ export interface CaptainState {
   attackSlashSpawned: boolean;
   activeAttackHitbox: Rect | null;
 
-  // Shield & Perfect Parry
+  // Shield, Perfect Parry & Guard-Break Lockout
   shieldHeld: boolean;
   shieldActiveTicks: number;
+  shieldBrokenTicks: number;
   parryWindowTicks: number;
   parryFlashTicks: number;
 
@@ -163,13 +178,9 @@ export interface CrateState {
   id: number;
   x: number;
   y: number;
-  hp: number;
-  maxHp: number;
-  hitFlashTicks: number;
-  breaking: boolean;
-  breakTicks: number;
-  broken: boolean;
-  dropItemId: string;
+  opened: boolean;
+  openingTicks: number;
+  lootItems: string[];
 }
 
 export interface LootState {
@@ -229,8 +240,25 @@ export interface DamageNumberState {
   vy: number;
   value: number;
   isCrit: boolean;
+  isHeal?: boolean;
   ageTicks: number;
   maxTicks: number;
+}
+
+export interface HealParticleState {
+  id: number;
+  x: number;
+  y: number;
+  vy: number;
+  ageTicks: number;
+  maxTicks: number;
+}
+
+export interface InteractPromptState {
+  x: number;
+  y: number;
+  key: string;
+  label: string;
 }
 
 export interface DoorFrameDef {
@@ -260,6 +288,8 @@ export interface DebugState {
   sceneName: string;
 }
 
+export type ActiveModal = 'none' | 'inventory' | 'map';
+
 export interface GoldenRoomSnapshot {
   tick: number;
   hitStopTicks: number;
@@ -276,6 +306,9 @@ export interface GoldenRoomSnapshot {
   impactRings: ImpactRingState[];
   smokePuffs: SmokePuffState[];
   damageNumbers: DamageNumberState[];
+  healParticles: HealParticleState[];
+  interactPrompt: InteractPromptState | null;
+  activeModal: ActiveModal;
   noticeText: string;
   noticeTicks: number;
   roomBannerTicks: number;

@@ -28,6 +28,10 @@ export class GoldenRoomScene {
 
     this.hud = new HudController(rootEl, {
       onToggleAudio: () => this.audio.toggleMute(),
+      onToggleInventory: () => this.sim.toggleModal('inventory'),
+      onToggleMap: () => this.sim.toggleModal('map'),
+      onCloseModal: () => this.sim.closeModal(),
+      onDiscardItem: (itemId) => this.sim.discardCargoItem(itemId),
       onToggleTexelGrid: () => {
         this.sim.state.debug.showTexelGrid = !this.sim.state.debug.showTexelGrid;
       },
@@ -45,6 +49,7 @@ export class GoldenRoomScene {
       onRespawnEnemies: () => this.sim.respawnEnemies(),
       onResetScene: () => this.sim.resetRoom(),
       onAddCredits: () => this.sim.addDebugCredits(10000),
+      onDebugDamage: () => this.sim.debugDamageCaptain(35),
     });
 
     this.hud.syncViewport(this.pixi.viewport);
@@ -55,6 +60,19 @@ export class GoldenRoomScene {
       },
       onToggleFullscreen: () => {
         void this.hud.toggleFullscreen();
+      },
+      onToggleInventory: () => {
+        this.sim.toggleModal('inventory');
+      },
+      onToggleMap: () => {
+        this.sim.toggleModal('map');
+      },
+      onCloseModal: () => {
+        if (this.sim.state.activeModal !== 'none') {
+          this.sim.closeModal();
+        } else if (this.sim.state.debug.open) {
+          this.sim.state.debug.open = false;
+        }
       },
       onUserGesture: () => {
         this.audio.unlock();
@@ -91,14 +109,12 @@ export class GoldenRoomScene {
       this.smoothFps = this.smoothFps * 0.9 + instantFps * 0.1;
     }
 
-    // Fixed 60 Hz deterministic core simulation
     const plan = this.clock.advance(nowMs / 1000);
     for (let i = 0; i < plan.steps; i++) {
       const snapshotInput = this.input.poll();
       this.sim.step(snapshotInput);
     }
 
-    // 3-Layer render: Layer 1 (640x360 PixelWorld) + Layer 2 (Native LightLayer) + Layer 3 (HTML HUD)
     const audit = this.pixi.renderFrame(this.sim.state, dtSeconds, this.elapsedSeconds);
     this.hud.update(this.sim.state, this.smoothFps, audit);
 

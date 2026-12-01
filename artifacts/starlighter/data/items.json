@@ -3,11 +3,11 @@
   "props": {
     "cargo_crate_sector1": {
       "id": "cargo_crate_sector1",
-      "name": "Korvetten-Frachtkiste",
-      "sheet": "assets/prod/prop_crate_sector1.png",
-      "cellWidth": 40,
-      "cellHeight": 40,
-      "frames": { "intact": 0, "broken": 1 },
+      "name": "Korvetten-Frachttruhe",
+      "sheet": "assets/prod/v7_crate_sector1.png",
+      "cellWidth": 32,
+      "cellHeight": 32,
+      "frames": { "closed": 0, "open": 1 },
       "dropPool": ["corvette_cell", "brass_gyro"]
     }
   },

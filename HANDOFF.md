@@ -2,11 +2,11 @@
 
 ## Status
 
-**Stufe 0 (Fundament)** und **Stufe 1 (Golden Room V7 · Retro-Keramik-Roboter Variante C)** sind
-vollständig implementiert, visuell geprüft und grün gebaut
-(`pnpm --filter @workspace/starlighter run build` → `tsc --noEmit && vite build`, 0 Fehler).
-Auf ausdrücklichen Nutzerauftrag wurde Golden Room V7 auf `main` gepusht, damit er direkt live
-auf Vercel getestet werden kann. `V1/` blieb komplett unberührt (Referenz & Rollback).
+**Stufe 0 (Fundament)** und **Stufe 1 (Golden Room V7.1 · Retro-Keramik-Roboter Variante C)** sind
+vollständig implementiert, nach dem ersten Vercel-Live-Playtest um alle **11 Gameplay-/Animations-Fixes**
+erweitert, grün gebaut (`pnpm --filter @workspace/starlighter run build` → `tsc --noEmit && vite build`,
+0 Fehler) und auf ausdrücklichen Nutzerauftrag auf `main` für den Vercel-Live-Test gepusht.
+`V1/` blieb komplett unberührt (Referenz & Rollback).
 
 ---
 
@@ -22,7 +22,7 @@ auf Vercel getestet werden kann. `V1/` blieb komplett unberührt (Referenz & Rol
 - **Daten-Manifeste:** `artifacts/starlighter/data/{animations.json,armors.json,enemies.json,items.json,weapons.json}` & `data/palettes/{captain.json,sector1_corvette.json}`
 - **Core (60 Hz, renderfrei):** `artifacts/starlighter/src/core/{EventBus.ts,FixedStepLoop.ts,types.ts,combat.ts,GoldenRoomSim.ts}`
 - **Renderer & Audio:** `artifacts/starlighter/src/render/{PixiApp.ts,PixelWorldLayer.ts,LightLayer.ts,SpriteAnimator.ts,PlaceholderAtlas.ts,AudioEngine.ts}`
-- **4-Ecken-HUD & Input:** `artifacts/starlighter/index.html`, `src/ui/{styles.css,HudController.ts,InputController.ts}`
+- **4-Ecken-HUD, Modals & Input:** `artifacts/starlighter/index.html`, `src/ui/{styles.css,HudController.ts,InputController.ts}`
 - **Szene & Einstieg:** `artifacts/starlighter/src/scenes/GoldenRoomScene.ts`, `src/main.ts`
 - **V7-Asset-Pipeline & Style-Anker (nie ins Web-Bundle):**
   - Kuratierte Stil-Referenzanker für zukünftige Generierungen (`--ref`):
@@ -39,37 +39,37 @@ auf Vercel getestet werden kann. `V1/` blieb komplett unberührt (Referenz & Rol
 
 ---
 
-## Was in Golden Room V7 umgesetzt ist
+## Was in Golden Room V7.1 umgesetzt ist (inkl. aller 11 Playtest-Fixes)
 
 ### 1. Helden-Kanon (Variante C — Retro-Keramik-Bergungsroboter)
-- Kompakte **`34 px`** Figur in `64×64`-Zellen (`anchor: [0.5, 1.0]`, Fußlinie `y = 62`, striktes `1×1`-Pixelgrid).
-- **Heller Fokus-Anker oben:** Warme Elfenbein-Keramikkuppel (`#f2ebd9`) + kleine Messing-Antenne.
-- **Ausdrucksstarkes Display-Gesicht:** Dunkler Bildschirm mit 2 leuchtenden Bio-Mint-Pixelaugen (sanftes Blinzeln im Idle, entschlossene verengte Augen bei Angriff & Block).
-- **Körper:** Gedeckter Terrakotta-Poncho (`#c26a40`), erdiger Leder-Rucksack (`#75523b`), dunkle Bot-Stiefel & warme dunkelbraune Innenschatten (`#281e22`, kein `#000000`, beleuchtete Oberkanten 100 % soft-lineless).
+- Kompakte **`34 px`** Figur in `64×64`-Zellen (Großklinge `80×64`), `anchor: [0.5, 1.0]`, Fußlinie `y = 62`, striktes `1×1`-Pixelgrid.
+- **Lebendige 4-Richtungen-Idles:** `idle_right`, `idle_left`, **`idle_down` (6f Atemzug + Blinzeln)** und **`idle_up` (6f Atemzug)**.
 
-### 2. Produzierte & visuell geprüfte V7-Sprites (`assets/prod/`)
-- **`armors/captain_mk1/` (`64×64`):** `idle_right.png` (6f inkl. 1-px-Atemzug & Augenblinzeln), `walk_right.png` (8f), `walk_down.png` (6f), `walk_up.png` (6f), `dash_right.png` (6f), `attack_light_right.png` (4f), `attack_heavy_right.png` (6f), `block_right.png` (2f).
-- **`armors/captain_mk2_titan/` (`64×64`):** `idle_right.png` (6f — echte physische Titan-MK-II-Silhouette mit genieteten Stahlblau-Schultern, Visier-Brauenkamm & Twin-Thruster-Pack; fehlende Bewegungsstates fallen sauber über `SpriteAnimator` auf `captain_mk1` zurück).
-- **Sektor-1-Gegner & Kiste (`32×32`):**
-  - `v7_mob_corvette_idle_right.png` (4f) & `v7_mob_corvette_move_right.png` (6f): `20 px` Bio-Kern Krabbeldrohne (`~59 %` der Heldenhöhe).
-  - `v7_crate_sector1.png` (2f): `22 px` gerade orthogonale 3/4-Top-Down-Frachtkiste (intakt + zertrümmert).
+### 2. Produzierte & visuell geprüfte V7.1-Sprites (`assets/prod/`)
+- **`armors/captain_mk1/`:**
+  - `idle_right.png` (6f), `idle_down.png` (6f), `idle_up.png` (6f)
+  - `walk_right.png` (8f), `walk_down.png` (6f), `walk_up.png` (6f)
+  - **`dash_right.png` (6f echte Überkopf-Purzelbaum-Rolle)** statt Gleit-Dash
+  - **`attack_light_right.png` (4f sichtbar in der Hand gehaltener leuchtender Bio-Mint-Plasmasäbel)**
+  - **`attack_heavy_right.png` (6f, `80×64`, echtes Sci-Fi-Gravitations-Großschwert mit Titan-Emitter & bernsteingoldener Energieklinge statt Mittelalter-Schwert)**
+  - `block_right.png` (2f)
+  - **`stim_right.png` (4f Bio-Stim-Injektor mit grünem Heilblitz & fröhlichen `^ ^`-Display-Augen)**
+- **`armors/captain_mk2_titan/` (`64×64`):** `idle_right.png` (6f Titan-Rüstung; fehlende States fallen sauber auf `captain_mk1` zurück).
+- **Sektor-1-Gegner & Moonlighter-Truhe (`32×32`):**
+  - `v7_mob_corvette_{idle,move}_right.png` (`20 px`, 4f/6f): Bio-Kern Krabbeldrohne.
+  - **`v7_crate_sector1.png` (2f: Frame 0 geschlossen, Frame 1 sauber mit aufgeklapptem Deckel geöffnet)**.
 - **Matte Flat-Pixel-Kampf-VFX (`assets/prod/vfx/`):**
-  - `vfx_plasma_slash{,_down,_up}.png` (`64×64`, 4f, 3-Ton-Mint/Elfenbein).
-  - `vfx_gravity_cleave{,_down,_up}.png` (`96×96`, 5f, 180°-Elfenbein/Gold/Ocker-Bogen).
-  - `vfx_energy_shield.png` (`48×48`, 4f inkl. goldenem Parade-Stern).
-  - Keine dauerhaft angeklebten Code-Waffen im Idle/Walk; kein Neon-Airbrush.
+  - `vfx_plasma_slash{,_down,_up}.png` (`64×64`, 4f)
+  - `vfx_gravity_cleave{,_down,_up}.png` (`96×96`, 5f)
+  - **`vfx_energy_shield{,_down,_up}.png` (`48×48`, 4f — echte 4-Wege-Schilde ohne Körper-Clipping: `±17 px` seitlich, `+1 px` vor Füßen unten, `-35 px` über Kopf oben)**.
 
-### 3. Live-Engine, Kampf-Juice & 4-Ecken-HUD
-- **Raum & Kontrast:** `sector1_cargo_deck_bg.png` mit beruhigtem Tint `0xa6b0be` (Boden-Luma ~59), proportionale gestufte `1×1`-Bodenschatten, 2 Bio-Kern-Drohnen außerhalb der Gruben (`(462,112)` & `(526,252)`), 2 Frachtkisten, `~18 %` kleinere Spieler-Hurtbox (`16×22`).
-- **2-stufiger Impact-Punch (`GoldenRoomSim.ts` + `PixelWorldLayer.ts`):**
-  - Signalrot-Flash (`#ff2424`) + flache weiße Pixel-Impact-Wolke + expandierender `1 px`-Pixel-Schockwellenring + handgepixelte orange/goldene Schadenszahlen (`18/22/34/46/64`) + Hit-Stop (`3f` leicht / `6f` schwer / `5f` Parade).
-- **Rauchwolken-Tod:** Besiegte Gegner (`5` Wölkchen) & zerstörte Kisten (`4` Wölkchen) zerplatzen in expandierende/schrumpfende Creme-/Weiß-Pixel-Rauchwolken statt Alpha-Fade.
-- **4-Ecken-Moonlighter-HUD (`index.html`, `styles.css`, `HudController.ts`):**
-  - **Oben links:** Weicher Creme-Herz-Kreis (`#e0cdaa`/`#9f9075`, ohne dicken schwarzen Rahmen) + flacher Korallen-HP-Balken (`#f44f3a`) + hauchdünne Cyan-EN-Linie + schwebende HP-Zahlen (`120/120`) & Coin/Credits.
-  - **Oben rechts:** Bio-Mint `I | II [Q]`-Wechsel-Pill + Audio/Fullscreen + 3 weiche Creme-Orbs (`[R]` Stim, `[K]` Schild, `[J]` Waffe).
-  - **Unten links:** Transluzente Teal-Minimap mit kleinem Elfenbein-Retro-Bot-Marker + `[M] Map`.
-  - **Unten rechts:** Dedizierter **Fracht-Rucksack (`[I]`, `0/24`)**.
-  - **Mitte:** Komplett leer (Raumtitel nur 1,5 s rahmenlos beim Start, dann `display: none`).
+### 3. Live-Engine, Kampf-Juice, Physik & 4-Ecken-HUD + Modals
+- **Öffenbare Moonlighter-Truhen (`[E]`):** Truhen sind unzerstörbar, zeigen bei Annäherung genau ein `[E]`-Pixel-Badge und klappen per `[E]` auf (`sfx:chest_open` + Relikt-Bogen).
+- **Phasen-gelockte Angriffe (`attackId`) & versetzte Schwert-VFX:** Jeder Kombo-Schlag startet zwingend bei Frame 0 (`windup → active → recovery` direkt an die Frames gebunden — kein eingefrorenes Großschwert am Boden bei Folge-Angriffen). Großschwert-VFX sitzen bei `+32 px` exakt vor der Klingenspitze; Plasmasäbel-VFX bei `+21 px`.
+- **Echter Schildbruch statt 0-EN-Zuckeln:** Fällt EN beim Blocken auf `0`, bricht der Schild mit Splitter-VFX, `sfx:shield_break`, rotem EN-/Orb-Warnstatus und `2,0 s` Lockout (`shieldBrokenTicks = 120`) sauber weg.
+- **Echte Abgrund-Fallphysik:** Sowohl Hineinlaufen als auch eine in der Grube endende Rolle lösen einen sichtbaren Absturz (`40` Ticks purzelnd in die Tiefe + `sfx:pit_fall` + `-15 HP`) mit Respawn am letzten sicheren Bodenpunkt (`lastSafeX/Y`) und i-Frames aus.
+- **Stim-Animation (`[R]`):** 4-Frame-Injektor-Animation mit `^ ^`-Augen, 8 aufsteigenden Bio-Mint-`+`-Partikeln und grünem `+45`-Heal-Popup (plus `[F9] -35 HP`-Testbutton).
+- **Funktionierendes Inventar (`[I]`) & Sektorkarte (`[M]`):** Pausieren sauber die Simulation, öffnen per Taste oder Klick auf Rucksack/Minimap (24-Slot-Frachtraum mit Relikt-Inspektor, Schätzwert & Abwerfen; taktische Sektor-1-Übersicht mit Live-Drohnen-/Truhen-Zähler; schließen mit `I`/`M`/`ESC`).
 
 ---
 

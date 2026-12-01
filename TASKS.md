@@ -28,6 +28,7 @@
 - [x] **1.3 Standard-Gegner, Kisten & Magnet-Loot** (2× `20 px` Bio-Kern Krabbeldrohnen mit Gruben-Umsteuerung, 2 orthogonale `22 px` Frachtkisten, Relikt-Drops im Bogen + magnetisches Einsammeln, keine direkten Credits)
 - [x] **1.4 Game Feel, Licht-Layer & Audio-Hooks** (3–6 Frames Hit-Stop, 2-stufiger Signalrot/Weiß-Impact-Punch + `1 px`-Schockwellenring + Pixel-Schadenszahlen + 5-Wölkchen-Rauch-Tod, Screenshake bis 0 %, gezähmte additive Pylon-Lichter, WebAudio-SFX)
 - [x] **1.5 Golden-Room V7 Art- & 4-Ecken-HUD-Umsetzung** (komplettes `1×1`-Retro-Bot-Set MK-I + MK-II Titan, Bio-Kern-Drohne, orthogonale Kiste, matte Flat-Pixel-VFX, wiederverwendbare Pipeline `scripts/extract_v7_prod.py` + `assets/refs/` & 4-Ecken-Moonlighter-HUD auf `main` gepusht)
+- [x] **1.6 Golden-Room V7.1 Playtest-Feinschliff (11 Fixes):** öffenbare `[E]`-Truhen, 4-Wege-Schilde ohne Clipping, `idle_down`/`idle_up`, echter Schildbruch-Cooldown, sichtbarer Plasmasäbel, Sci-Fi-Gravitations-Großschwert (`80×64`) + phasen-gelockte Kombo (`attackId`) + versetzte VFX, echte Purzelbaum-Rolle, echte Gruben-Absturzphysik, Stim-Animation (`^ ^`-Augen + `+`-Partikel) sowie funktionierendes Inventar (`[I]`) & Sektorkarte (`[M]`). (Grün gebaut & auf `main` gepusht.)
 
 ---
 

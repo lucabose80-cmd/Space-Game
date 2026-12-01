@@ -3,6 +3,9 @@ import type { InputSnapshot } from '../core/types.ts';
 export interface InputCallbacks {
   onToggleDebug: () => void;
   onToggleFullscreen: () => void;
+  onToggleInventory: () => void;
+  onToggleMap: () => void;
+  onCloseModal: () => void;
   onUserGesture: () => void;
 }
 
@@ -12,6 +15,7 @@ export class InputController {
   private dashQueued = false;
   private stimQueued = false;
   private swapWeaponQueued = false;
+  private interactQueued = false;
   private shieldMouseHeld = false;
   private shieldWasHeld = false;
   private readonly callbacks: InputCallbacks;
@@ -41,6 +45,21 @@ export class InputController {
       this.callbacks.onToggleFullscreen();
       return;
     }
+    if (e.code === 'Escape') {
+      e.preventDefault();
+      this.callbacks.onCloseModal();
+      return;
+    }
+    if (!e.repeat && (e.code === 'KeyI' || e.code === 'Tab')) {
+      e.preventDefault();
+      this.callbacks.onToggleInventory();
+      return;
+    }
+    if (!e.repeat && e.code === 'KeyM') {
+      e.preventDefault();
+      this.callbacks.onToggleMap();
+      return;
+    }
 
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
       e.preventDefault();
@@ -51,6 +70,7 @@ export class InputController {
       if (e.code === 'Space') this.dashQueued = true;
       if (e.code === 'KeyR' || e.code === 'KeyH') this.stimQueued = true;
       if (e.code === 'KeyQ') this.swapWeaponQueued = true;
+      if (e.code === 'KeyE') this.interactQueued = true;
     }
     this.keys.add(e.code);
   };
@@ -60,9 +80,15 @@ export class InputController {
   };
 
   private readonly onMouseDown = (e: MouseEvent): void => {
-    // Ignore clicks on HUD buttons / debug panel
     const target = e.target as HTMLElement | null;
-    if (target && (target.closest('button') || target.closest('#debug-panel'))) {
+    if (
+      target &&
+      (target.closest('button') ||
+        target.closest('#debug-panel') ||
+        target.closest('.modal-backdrop') ||
+        target.closest('.ml-cargo-corner') ||
+        target.closest('.ml-minimap'))
+    ) {
       return;
     }
     this.callbacks.onUserGesture();
@@ -110,12 +136,14 @@ export class InputController {
       shieldJustPressed,
       stimPressed: this.stimQueued,
       swapWeaponPressed: this.swapWeaponQueued,
+      interactPressed: this.interactQueued,
     };
 
     this.attackQueued = false;
     this.dashQueued = false;
     this.stimQueued = false;
     this.swapWeaponQueued = false;
+    this.interactQueued = false;
     return snapshot;
   }
 

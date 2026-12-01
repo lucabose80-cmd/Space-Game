@@ -113,6 +113,24 @@ export class AudioEngine {
         break;
       case 'sfx:stim':
         this.sweep('sine', 380, 760, 0.16, 0.12, now);
+        this.sweep('triangle', 640, 1080, 0.14, 0.08, now + 0.08);
+        break;
+      case 'sfx:chest_open':
+        this.sweep('triangle', 320, 480, 0.09, 0.12, now);
+        this.sweep('sine', 520, 820, 0.11, 0.11, now + 0.07);
+        this.sweep('sine', 820, 1180, 0.14, 0.1, now + 0.14);
+        break;
+      case 'sfx:shield_break':
+        this.noise(0.16, 0.2, now);
+        this.sweep('sawtooth', 420, 75, 0.22, 0.18, now);
+        this.sweep('square', 220, 52, 0.18, 0.14, now + 0.04);
+        break;
+      case 'sfx:pit_fall':
+        this.sweep('sine', 440, 72, 0.42, 0.14, now);
+        this.sweep('triangle', 260, 48, 0.36, 0.1, now + 0.06);
+        break;
+      case 'sfx:ui_toggle':
+        this.sweep('triangle', 460, 620, 0.05, 0.08, now);
         break;
       case 'sfx:player_hit':
         this.sweep('sawtooth', 160, 48, 0.15, 0.18, now);

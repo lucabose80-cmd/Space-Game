@@ -12,6 +12,7 @@ import {
 import { EventBus } from './EventBus.ts';
 import { FIXED_STEP_SECONDS } from './FixedStepLoop.ts';
 import type {
+  ActiveModal,
   ArmorId,
   CaptainState,
   CrateState,
@@ -27,13 +28,21 @@ import type {
 const BASE_CAPTAIN_HP = 120;
 const BASE_CAPTAIN_EN = 100;
 const CAPTAIN_SPEED = 114;
-const CAPTAIN_DASH_SPEED = 296;
-const CAPTAIN_DASH_TICKS = 12; // 0.20 s i-frames
+const CAPTAIN_ROLL_TICKS = 18; // 0.30 s readable Moonlighter somersault dodge-roll
+const CAPTAIN_ROLL_PEAK_SPEED = 252;
+const CAPTAIN_ROLL_END_SPEED = 138;
 const CAPTAIN_SHIELD_EN_START = 8;
-const CAPTAIN_SHIELD_EN_DRAIN = 18;
+const CAPTAIN_SHIELD_EN_DRAIN = 20;
 const CAPTAIN_EN_REGEN = 22;
+const CAPTAIN_EN_BROKEN_REGEN = 14;
+const SHIELD_BROKEN_LOCKOUT_TICKS = 120; // 2.0 s true guard-break lockout (eliminates 0-EN jitter!)
 const PARRY_WINDOW_TICKS = 10; // ~166 ms perfect parry window
 const PARRY_EN_RECOVER = 35;
+const STIM_ANIM_TICKS = 24; // 0.40 s stim canister animation + happy ^ ^ eyes
+const PIT_FALL_TICKS = 40; // 0.67 s visible drop into chasm before safe respawn
+const PIT_FALL_DAMAGE = 15;
+const PIT_EDGE_GRACE_PX = 5; // forgiving ledge rim before tipping into chasm
+const CHEST_INTERACT_RADIUS = 38;
 
 // Hurtbox is intentionally ~18% smaller than the 22x34 V7 Retro-Bot body for fair Moonlighter combat feel
 export const CAPTAIN_FOOT_BOX = { w: 14, h: 10 };
@@ -112,6 +121,9 @@ export class GoldenRoomSim {
       impactRings: [],
       smokePuffs: [],
       damageNumbers: [],
+      healParticles: [],
+      interactPrompt: null,
+      activeModal: 'none',
       noticeText: 'Frachtdeck · Signal stabil',
       noticeTicks: 0,
       roomBannerTicks: 90,
@@ -186,10 +198,19 @@ export class GoldenRoomSim {
       armorName: armor.name,
       armorShortName: armor.shortName,
       dashTicks: 0,
+      dashTotalTicks: CAPTAIN_ROLL_TICKS,
       dashCooldownTicks: 0,
       dashDirX: 1,
       dashDirY: 0,
       iFrameTicks: 0,
+      lastSafeX: 104,
+      lastSafeY: 196,
+      fallTicks: 0,
+      fallTotalTicks: PIT_FALL_TICKS,
+      fallPitCenterY: 196,
+      stimTicks: 0,
+      stimTotalTicks: STIM_ANIM_TICKS,
+      attackId: 0,
       attackTicks: 0,
       attackDuration: 0,
       attackWindupTicks: 0,
@@ -203,6 +224,7 @@ export class GoldenRoomSim {
       activeAttackHitbox: null,
       shieldHeld: false,
       shieldActiveTicks: 0,
+      shieldBrokenTicks: 0,
       parryWindowTicks: 0,
       parryFlashTicks: 0,
       hitFlashTicks: 0,
@@ -217,35 +239,27 @@ export class GoldenRoomSim {
   }
 
   private populateEntities(): void {
-    // Only spawn enemies that have approved production pixel-art PNGs in assets/prod/
     this.state.enemies = [
       this.spawnEnemy('corvette_crawler', 462, 112),
       this.spawnEnemy('corvette_crawler', 526, 252),
     ];
+    // Moonlighter-style OPENABLE Salvage Chests (interactive via [E], indestructible!)
     this.state.crates = [
       {
         id: this.nextId++,
         x: 278,
         y: 120,
-        hp: 2,
-        maxHp: 2,
-        hitFlashTicks: 0,
-        breaking: false,
-        breakTicks: 0,
-        broken: false,
-        dropItemId: 'corvette_cell',
+        opened: false,
+        openingTicks: 0,
+        lootItems: ['corvette_cell', 'bio_spore_vial'],
       },
       {
         id: this.nextId++,
         x: 362,
         y: 274,
-        hp: 2,
-        maxHp: 2,
-        hitFlashTicks: 0,
-        breaking: false,
-        breakTicks: 0,
-        broken: false,
-        dropItemId: 'brass_gyro',
+        opened: false,
+        openingTicks: 0,
+        lootItems: ['brass_gyro', 'corvette_cell'],
       },
     ];
     this.state.projectiles = [];
@@ -254,6 +268,8 @@ export class GoldenRoomSim {
     this.state.impactRings = [];
     this.state.smokePuffs = [];
     this.state.damageNumbers = [];
+    this.state.healParticles = [];
+    this.state.interactPrompt = null;
   }
 
   private spawnEnemy(typeId: 'corvette_crawler' | 'phase_stalker', x: number, y: number): EnemyState {
@@ -289,6 +305,32 @@ export class GoldenRoomSim {
     };
   }
 
+  // Modal API ([I] Cargo Inventory & [M] Sector Map)
+  toggleModal(modal: Exclude<ActiveModal, 'none'>): void {
+    this.state.activeModal = this.state.activeModal === modal ? 'none' : modal;
+    this.bus.sound('sfx:ui_toggle');
+  }
+
+  closeModal(): void {
+    if (this.state.activeModal !== 'none') {
+      this.state.activeModal = 'none';
+      this.bus.sound('sfx:ui_toggle');
+    }
+  }
+
+  discardCargoItem(itemId: string): void {
+    const c = this.state.captain;
+    const idx = c.cargo.findIndex((entry) => entry.itemId === itemId);
+    if (idx < 0) return;
+    const entry = c.cargo[idx]!;
+    if (entry.count > 1) {
+      entry.count -= 1;
+    } else {
+      c.cargo.splice(idx, 1);
+    }
+    this.bus.sound('sfx:ui_toggle');
+  }
+
   // Public Weapon & Armor API (Q key & F9 Debug)
   swapWeapon(): void {
     const c = this.state.captain;
@@ -297,7 +339,6 @@ export class GoldenRoomSim {
     c.weaponId = weapon.id;
     c.weaponName = weapon.name;
     c.weaponShortLabel = weapon.shortLabel;
-    // Cleanly reset active combo / shield when switching weapon
     c.attackTicks = 0;
     c.attackSubPhase = 'none';
     c.activeAttackHitbox = null;
@@ -340,35 +381,36 @@ export class GoldenRoomSim {
       this.spawnEnemy('corvette_crawler', 526, 252),
     ];
     this.state.projectiles = [];
-    if (this.state.crates.every((c) => c.broken)) {
+    if (this.state.crates.every((c) => c.opened)) {
       this.state.crates = [
         {
           id: this.nextId++,
           x: 278,
           y: 120,
-          hp: 2,
-          maxHp: 2,
-          hitFlashTicks: 0,
-          breaking: false,
-          breakTicks: 0,
-          broken: false,
-          dropItemId: 'corvette_cell',
+          opened: false,
+          openingTicks: 0,
+          lootItems: ['corvette_cell', 'bio_spore_vial'],
         },
         {
           id: this.nextId++,
           x: 362,
           y: 274,
-          hp: 2,
-          maxHp: 2,
-          hitFlashTicks: 0,
-          breaking: false,
-          breakTicks: 0,
-          broken: false,
-          dropItemId: 'brass_gyro',
+          opened: false,
+          openingTicks: 0,
+          lootItems: ['brass_gyro', 'corvette_cell'],
         },
       ];
     }
-    this.setNotice('Bio-Kern Krabbeldrohnen neu gespawnt', 120);
+    this.setNotice('Bio-Kern Drohnen & Truhen neu geladen', 120);
+  }
+
+  debugDamageCaptain(amount = 35): void {
+    const c = this.state.captain;
+    c.hp = Math.max(10, c.hp - amount);
+    c.hitFlashTicks = 6;
+    this.spawnDamageNumber(c.x, c.y - 26, amount, false, false);
+    this.triggerShake(3.2);
+    this.bus.sound('sfx:player_hit');
   }
 
   addDebugCredits(amount: number): void {
@@ -391,6 +433,7 @@ export class GoldenRoomSim {
     const prevArmor = this.state.captain.armorId;
     this.state.captain = this.createCaptain(prevWeapon, prevArmor);
     this.populateEntities();
+    this.state.activeModal = 'none';
     this.state.roomBannerTicks = 90;
     this.setNotice('Golden Room zurückgesetzt', 120);
   }
@@ -412,6 +455,11 @@ export class GoldenRoomSim {
   }
 
   step(input: InputSnapshot): void {
+    // Pause live combat simulation cleanly while [I] Inventory or [M] Sector Map overlay is open
+    if (this.state.activeModal !== 'none') {
+      return;
+    }
+
     this.state.tick += 1;
 
     if (this.state.roomBannerTicks > 0) {
@@ -443,14 +491,131 @@ export class GoldenRoomSim {
     this.updateCaptain(input);
     this.updateEnemies();
     this.updateProjectiles();
-    this.updateCrates();
+    this.updateCrates(input);
     this.updateLoots();
     this.updateVfx();
+  }
+
+  private triggerShieldBreak(c: CaptainState): void {
+    c.shieldHeld = false;
+    c.parryWindowTicks = 0;
+    c.shieldActiveTicks = 0;
+    c.shieldBrokenTicks = SHIELD_BROKEN_LOCKOUT_TICKS;
+    c.en = 0;
+    c.hitFlashTicks = 5;
+    const dir = this.facingToVec(c.facing);
+    this.spawnVfx(
+      `vfx_energy_shield_${c.facing}`,
+      c.x + dir.x * 16,
+      c.y + (c.facing === 'up' ? -18 : c.facing === 'down' ? 2 : -10),
+      0.24,
+      0x99f5ff,
+    );
+    this.spawnImpactRing(c.x, c.y - 14, 22, 0x6be3eb, true);
+    this.triggerShake(3.2);
+    this.bus.sound('sfx:shield_break');
+    this.setNotice('SCHILD GEBROCHEN! (2,0 s Cooldown)', 120);
+  }
+
+  private findContainingPit(x: number, y: number, margin = PIT_EDGE_GRACE_PX): Rect | null {
+    for (const pit of this.state.room.pits) {
+      if (
+        x > pit.x + margin &&
+        x < pit.x + pit.w - margin &&
+        y > pit.y + margin &&
+        y < pit.y + pit.h - margin
+      ) {
+        return pit;
+      }
+    }
+    return null;
+  }
+
+  private isSafeFromPits(x: number, y: number): boolean {
+    const safeMargin = 9;
+    for (const pit of this.state.room.pits) {
+      if (
+        x > pit.x - safeMargin &&
+        x < pit.x + pit.w + safeMargin &&
+        y > pit.y - safeMargin &&
+        y < pit.y + pit.h + safeMargin
+      ) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private startPitFall(c: CaptainState, pit: Rect): void {
+    c.action = 'fall';
+    c.fallTicks = PIT_FALL_TICKS;
+    c.fallTotalTicks = PIT_FALL_TICKS;
+    c.fallPitCenterY = pit.y + pit.h * 0.5;
+    c.dashTicks = 0;
+    c.attackTicks = 0;
+    c.attackSubPhase = 'none';
+    c.activeAttackHitbox = null;
+    c.shieldHeld = false;
+    c.parryWindowTicks = 0;
+    c.stimTicks = 0;
+    c.vx = 0;
+    c.vy = 0;
+    c.knockVx = 0;
+    c.knockVy = 0;
+    // Gently pull X slightly inside pit opening so the fall looks centered inside the shaft
+    c.x = clamp(c.x, pit.x + 12, pit.x + pit.w - 12);
+    this.spawnVfx('foot_dust_overlay', c.x, c.y, 0.24);
+    this.bus.sound('sfx:pit_fall');
   }
 
   private updateCaptain(input: InputSnapshot): void {
     const c = this.state.captain;
     const armor = getArmorProfile(c.armorId);
+
+    if (c.dashCooldownTicks > 0) c.dashCooldownTicks -= 1;
+    if (c.iFrameTicks > 0) c.iFrameTicks -= 1;
+    if (c.hitFlashTicks > 0) c.hitFlashTicks -= 1;
+    if (c.parryFlashTicks > 0) c.parryFlashTicks -= 1;
+    if (c.footDustCooldownTicks > 0) c.footDustCooldownTicks -= 1;
+    if (c.shieldBrokenTicks > 0) {
+      c.shieldBrokenTicks -= 1;
+      c.en = Math.min(c.maxEn, c.en + CAPTAIN_EN_BROKEN_REGEN * FIXED_STEP_SECONDS);
+    }
+
+    // 0) Active Pit Fall sequence: visible drop into abyss -> 15 HP damage -> respawn at lastSafeX/Y!
+    if (c.fallTicks > 0) {
+      c.fallTicks -= 1;
+      c.action = 'fall';
+      c.iFrameTicks = Math.max(c.iFrameTicks, 2);
+      if (c.fallTicks === 0) {
+        c.hp = Math.max(0, c.hp - PIT_FALL_DAMAGE);
+        c.x = c.lastSafeX;
+        c.y = c.lastSafeY;
+        c.iFrameTicks = 36;
+        c.hitFlashTicks = 8;
+        c.action = 'idle';
+        this.spawnImpactRing(c.x, c.y - 12, 16, 0xf44f3a, false);
+        this.spawnDamageNumber(c.x, c.y - 24, PIT_FALL_DAMAGE, false, false);
+        this.triggerShake(3.2);
+        this.bus.sound('sfx:player_hit');
+        if (c.hp <= 0) {
+          c.hp = c.maxHp;
+          c.en = c.maxEn;
+          c.x = 104;
+          c.y = 196;
+          c.lastSafeX = 104;
+          c.lastSafeY = 196;
+          this.setNotice('Notfall-Wiederherstellung nach Absturz', 140);
+        }
+      }
+      return;
+    }
+
+    // Update safe respawn anchor whenever standing clearly on solid floor away from pit rims
+    if (c.dashTicks === 0 && this.isSafeFromPits(c.x, c.y - 4)) {
+      c.lastSafeX = c.x;
+      c.lastSafeY = c.y;
+    }
 
     if (input.swapWeaponPressed) {
       this.swapWeapon();
@@ -459,11 +624,6 @@ export class GoldenRoomSim {
     const weapon = getWeaponProfile(c.weaponId);
     const bufferTicks = msToTicks(weapon.bufferMs);
 
-    if (c.dashCooldownTicks > 0) c.dashCooldownTicks -= 1;
-    if (c.iFrameTicks > 0) c.iFrameTicks -= 1;
-    if (c.hitFlashTicks > 0) c.hitFlashTicks -= 1;
-    if (c.parryFlashTicks > 0) c.parryFlashTicks -= 1;
-    if (c.footDustCooldownTicks > 0) c.footDustCooldownTicks -= 1;
     if (c.comboResetTicks > 0) {
       c.comboResetTicks -= 1;
       if (c.comboResetTicks === 0 && c.attackTicks === 0) c.comboStep = 0;
@@ -475,11 +635,34 @@ export class GoldenRoomSim {
       c.attackBufferTicks -= 1;
     }
 
-    if (input.stimPressed && c.stims > 0 && c.hp < c.maxHp) {
-      c.stims -= 1;
-      c.hp = Math.min(c.maxHp, c.hp + 45);
-      this.bus.sound('sfx:stim');
-      this.setNotice(`STIM injiziert (+45 HP · ${c.stims}/${c.maxStims})`, 110);
+    // 0b) Active Bio-Stim Animation ([R]) with rising emerald '+' particles & happy ^ ^ eyes!
+    if (c.stimTicks > 0) {
+      c.stimTicks -= 1;
+      c.action = 'stim';
+      c.vx = 0;
+      c.vy = 0;
+      if (c.stimTicks === 0) {
+        c.action = 'idle';
+      }
+      return;
+    }
+
+    if (input.stimPressed && c.dashTicks === 0 && c.attackTicks === 0) {
+      if (c.stims > 0 && c.hp < c.maxHp) {
+        c.stims -= 1;
+        const healAmt = Math.min(45, c.maxHp - c.hp);
+        c.hp = Math.min(c.maxHp, c.hp + 45);
+        c.stimTicks = STIM_ANIM_TICKS;
+        c.stimTotalTicks = STIM_ANIM_TICKS;
+        c.action = 'stim';
+        c.shieldHeld = false;
+        this.spawnHealBurst(c.x, c.y - 14, healAmt);
+        this.bus.sound('sfx:stim');
+        this.setNotice(`STIM injiziert (+${healAmt} HP · ${c.stims}/${c.maxStims})`, 110);
+        return;
+      } else if (c.stims > 0 && c.hp >= c.maxHp) {
+        this.setNotice('HP bereits voll (F9: -35 HP zum Testen)', 90);
+      }
     }
 
     let mx = input.moveX;
@@ -499,17 +682,24 @@ export class GoldenRoomSim {
       }
     };
 
-    // 1) Active Dash Roll (SPACE) — immediate takeoff dust + landing dust + crisp direction lock + 0.20s i-Frames
+    // 1) Active Somersault Dodge-Roll (SPACE) — smooth ease-out roll arc, crosses narrow gaps, falls if landing in pit!
     if (c.dashTicks > 0) {
       c.dashTicks -= 1;
       c.action = 'dash';
       c.attackSubPhase = 'none';
-      c.vx = c.dashDirX * CAPTAIN_DASH_SPEED;
-      c.vy = c.dashDirY * CAPTAIN_DASH_SPEED;
-      this.moveCaptainWithCollision(c.vx * FIXED_STEP_SECONDS, c.vy * FIXED_STEP_SECONDS, true);
+      const progress = 1 - c.dashTicks / Math.max(1, c.dashTotalTicks);
+      const rollSpeed = CAPTAIN_ROLL_PEAK_SPEED + (CAPTAIN_ROLL_END_SPEED - CAPTAIN_ROLL_PEAK_SPEED) * progress;
+      c.vx = c.dashDirX * rollSpeed;
+      c.vy = c.dashDirY * rollSpeed;
+      this.moveCaptainWithCollision(c.vx * FIXED_STEP_SECONDS, c.vy * FIXED_STEP_SECONDS);
       if (c.dashTicks === 0) {
-        this.pushOutOfPitsIfNeeded(c);
-        this.spawnVfx('foot_dust_overlay', c.x, c.y, 0.24);
+        // Check if roll ended over a pit chasm -> REAL FALL instead of silent teleport!
+        const pit = this.findContainingPit(c.x, c.y - 4);
+        if (pit) {
+          this.startPitFall(c, pit);
+        } else {
+          this.spawnVfx('foot_dust_overlay', c.x, c.y, 0.24);
+        }
       }
       return;
     }
@@ -519,8 +709,9 @@ export class GoldenRoomSim {
       const dir = this.facingToVec(c.facing);
       c.dashDirX = mag > 0.001 ? mx : dir.x;
       c.dashDirY = mag > 0.001 ? my : dir.y;
-      c.dashTicks = CAPTAIN_DASH_TICKS;
-      c.iFrameTicks = CAPTAIN_DASH_TICKS;
+      c.dashTicks = CAPTAIN_ROLL_TICKS;
+      c.dashTotalTicks = CAPTAIN_ROLL_TICKS;
+      c.iFrameTicks = CAPTAIN_ROLL_TICKS - 3; // crisp roll invulnerability
       c.dashCooldownTicks = armor.dashCooldownTicks;
       c.attackTicks = 0;
       c.attackSubPhase = 'none';
@@ -534,7 +725,7 @@ export class GoldenRoomSim {
       return;
     }
 
-    // 2) Active Weapon-Specific Attack (distinct Windup -> Active Sweep -> Recovery!)
+    // 2) Active Weapon-Specific Attack (Windup -> Active Sweep -> Recovery, synced via attackId!)
     if (c.attackTicks > 0) {
       c.attackTicks -= 1;
       c.action = 'attack';
@@ -546,39 +737,53 @@ export class GoldenRoomSim {
         c.activeAttackHitbox = null;
       } else if (elapsed <= c.attackActiveEndTicks) {
         c.attackSubPhase = 'active';
-        // Trigger matte flat-pixel slash smear & forward lunge cleanly right at start of active swing!
         if (!c.attackSlashSpawned) {
           c.attackSlashSpawned = true;
           const dir = this.facingToVec(c.facing);
-          const offset = weapon.weaponClass === 'heavy_greatsword' ? 20 : 14;
+          // Offset slash arc cleanly FORWARD past the blade hilt (aligned along outer blade tip!)
+          const isHeavy = weapon.weaponClass === 'heavy_greatsword';
+          const offsetX = isHeavy ? 32 : 21;
+          const offsetY = isHeavy ? 26 : 18;
           const isFinisher = c.comboStep === weapon.comboSteps;
           const tint = parseHexTint(isFinisher ? weapon.animSet.finisherTint : weapon.animSet.slashTint);
-          const slashDur = weapon.weaponClass === 'heavy_greatsword' ? 5 / 18 : 4 / 22;
-          this.spawnVfx(`${weapon.animSet.slashPrefix}_${c.facing}`, c.x + dir.x * offset, c.y + dir.y * 10, slashDur, tint);
+          const slashDur = isHeavy ? 5 / 18 : 4 / 22;
+          this.spawnVfx(
+            `${weapon.animSet.slashPrefix}_${c.facing}`,
+            c.x + dir.x * offsetX,
+            c.y + dir.y * offsetY,
+            slashDur,
+            tint,
+          );
           this.spawnVfx('foot_dust_overlay', c.x - dir.x * 5, c.y, 0.2);
           this.bus.sound(isFinisher ? weapon.sfx.finisher : weapon.sfx.swing);
-          if (weapon.weaponClass === 'heavy_greatsword') {
+          if (isHeavy) {
             this.triggerShake(2.2);
           }
         }
 
-        // Distribute weapon-specific forward lunge across active frames
         const activeLen = Math.max(1, c.attackActiveEndTicks - c.attackWindupTicks);
         const totalLunge = weapon.lungePx[stepIdx] ?? 5;
         const dir = this.facingToVec(c.facing);
-        this.moveCaptainWithCollision(dir.x * (totalLunge / activeLen), dir.y * (totalLunge / activeLen), false);
+        this.moveCaptainWithCollision(dir.x * (totalLunge / activeLen), dir.y * (totalLunge / activeLen));
 
         c.activeAttackHitbox = computeWeaponHitbox(c.x, c.y, c.facing, weapon);
         if (!c.attackHitApplied) {
           this.applyCaptainAttackHits(c, c.activeAttackHitbox);
+        }
+
+        // Check if lunge stepped into a pit
+        const pit = this.findContainingPit(c.x, c.y - 4);
+        if (pit) {
+          this.startPitFall(c, pit);
+          return;
         }
       } else {
         c.attackSubPhase = 'recovery';
         c.activeAttackHitbox = null;
       }
 
-      // Chain next combo hit seamlessly during late recovery if buffered
-      if (c.attackSubPhase === 'recovery' && c.attackTicks <= 5 && c.attackBufferTicks > 0 && c.comboStep < weapon.comboSteps) {
+      // Chain next combo hit cleanly at end of recovery (never fire VFX while blade is frozen!)
+      if (c.attackSubPhase === 'recovery' && c.attackTicks <= 3 && c.attackBufferTicks > 0 && c.comboStep < weapon.comboSteps) {
         updateFacingFromInput();
         this.startCaptainAttack(c, (c.comboStep + 1) as 1 | 2 | 3);
       } else if (c.attackTicks === 0) {
@@ -589,11 +794,15 @@ export class GoldenRoomSim {
       return;
     }
 
-    // 3) Energy Shield & Perfect Parry (only for shield-capable weapons like Plasma Blade!)
-    if (weapon.canShield && input.shieldHeld && c.en > 2) {
+    // 3) Energy Shield & Perfect Parry with TRUE Guard-Break Lockout (ZERO 0-EN jitter!)
+    if (weapon.canShield && c.shieldBrokenTicks === 0 && input.shieldHeld && c.en > 0) {
       updateFacingFromInput();
       if (!c.shieldHeld && input.shieldJustPressed) {
         c.en = Math.max(0, c.en - CAPTAIN_SHIELD_EN_START);
+        if (c.en <= 0) {
+          this.triggerShieldBreak(c);
+          return;
+        }
         c.parryWindowTicks = PARRY_WINDOW_TICKS;
         c.shieldActiveTicks = 0;
         this.bus.sound('sfx:shield_up');
@@ -602,19 +811,27 @@ export class GoldenRoomSim {
       c.shieldActiveTicks += 1;
       if (c.parryWindowTicks > 0) c.parryWindowTicks -= 1;
       c.en = Math.max(0, c.en - CAPTAIN_SHIELD_EN_DRAIN * FIXED_STEP_SECONDS);
+      if (c.en <= 0) {
+        this.triggerShieldBreak(c);
+        return;
+      }
       c.action = 'shield';
       c.attackSubPhase = 'none';
       const shieldSpeed = CAPTAIN_SPEED * 0.42;
       c.vx = mx * shieldSpeed + c.knockVx;
       c.vy = my * shieldSpeed + c.knockVy;
-      this.moveCaptainWithCollision(c.vx * FIXED_STEP_SECONDS, c.vy * FIXED_STEP_SECONDS, false);
+      this.moveCaptainWithCollision(c.vx * FIXED_STEP_SECONDS, c.vy * FIXED_STEP_SECONDS);
       c.knockVx *= 0.72;
       c.knockVy *= 0.72;
+      const pit = this.findContainingPit(c.x, c.y - 4);
+      if (pit) this.startPitFall(c, pit);
       return;
     } else {
       c.shieldHeld = false;
       c.parryWindowTicks = 0;
-      c.en = Math.min(c.maxEn, c.en + CAPTAIN_EN_REGEN * FIXED_STEP_SECONDS);
+      if (c.shieldBrokenTicks === 0) {
+        c.en = Math.min(c.maxEn, c.en + CAPTAIN_EN_REGEN * FIXED_STEP_SECONDS);
+      }
     }
 
     // 4) Trigger new buffered Attack
@@ -625,7 +842,7 @@ export class GoldenRoomSim {
       return;
     }
 
-    // 5) Snappy 8-way Movement with direct stop & grounded footstep dust puffs
+    // 5) Snappy 8-way Movement (walking off a pit ledge triggers real pit fall!)
     const wasMoving = Math.hypot(c.prevMoveX, c.prevMoveY) > 0.001;
     const isMoving = mag > 0.001;
     if (isMoving && c.footDustCooldownTicks === 0) {
@@ -649,8 +866,15 @@ export class GoldenRoomSim {
     c.knockVy *= 0.72;
 
     if (isMoving || c.knockVx !== 0 || c.knockVy !== 0) {
-      this.moveCaptainWithCollision(c.vx * FIXED_STEP_SECONDS, c.vy * FIXED_STEP_SECONDS, false);
+      this.moveCaptainWithCollision(c.vx * FIXED_STEP_SECONDS, c.vy * FIXED_STEP_SECONDS);
     }
+
+    const pit = this.findContainingPit(c.x, c.y - 4);
+    if (pit) {
+      this.startPitFall(c, pit);
+      return;
+    }
+
     c.action = isMoving ? 'walk' : 'idle';
     c.attackSubPhase = 'none';
   }
@@ -663,6 +887,7 @@ export class GoldenRoomSim {
     const recovery = msToTicks(weapon.recoveryMs[idx] ?? 110);
     const total = windup + active + recovery;
 
+    c.attackId += 1; // Guarantees sprite animation resets to Frame 0 on EVERY swing!
     c.comboStep = step;
     c.attackWindupTicks = windup;
     c.attackActiveEndTicks = windup + active;
@@ -697,14 +922,7 @@ export class GoldenRoomSim {
       }
     }
 
-    for (const crate of this.state.crates) {
-      if (crate.broken || crate.breaking) continue;
-      if (rectsOverlap(hitbox, getCrateRect(crate))) {
-        landed = true;
-        this.damageCrate(crate, isHeavy ? 2 : 1);
-      }
-    }
-
+    // Moonlighter chests are OPENABLE via [E], NOT destructible by sword hits!
     if (landed) {
       c.attackHitApplied = true;
       this.triggerHitStop(weapon.hitStopFrames);
@@ -731,14 +949,13 @@ export class GoldenRoomSim {
     enemy.knockVx = (dx / dist) * kbScale;
     enemy.knockVy = (dy / dist) * kbScale;
 
-    // 2-Step Moonlighter Impact Punch: flat white impact puff + expanding crisp white shockwave ring + floating orange damage number!
     this.spawnImpactRing(enemy.x, enemy.y - 10, isCrit ? 22 : 16, 0xfffaf0, true);
-    this.spawnDamageNumber(enemy.x, enemy.y - 18, dmg, isCrit);
+    this.spawnDamageNumber(enemy.x, enemy.y - 18, dmg, isCrit, false);
 
     if (enemy.hp <= 0) {
       enemy.phase = 'dead';
       enemy.invulnerable = false;
-      enemy.deathAnimTicks = 5; // crisp 5-tick pop snap, immediately bursts into 5 pixel smoke puffs!
+      enemy.deathAnimTicks = 5;
       enemy.activeAttackHitbox = null;
       this.spawnSmokeBurst(enemy.x, enemy.y - 9, 5);
       this.spawnImpactRing(enemy.x, enemy.y - 10, 26, 0xfffaf0, false);
@@ -751,24 +968,22 @@ export class GoldenRoomSim {
     }
   }
 
-  private damageCrate(crate: CrateState, dmg = 1): void {
-    crate.hp -= dmg;
-    crate.hitFlashTicks = 5;
-    this.spawnImpactRing(crate.x, crate.y - 10, 14, 0xfffaf0, true);
-    if (crate.hp <= 0) {
-      crate.breaking = true;
-      crate.breakTicks = 12;
-      this.spawnSmokeBurst(crate.x, crate.y - 10, 4);
-      this.bus.sound('sfx:crate_break');
-      this.bus.emit({ type: 'crate_break', x: crate.x, y: crate.y });
-      this.spawnRelicDrop(crate.dropItemId, crate.x, crate.y);
-    }
+  private openChest(chest: CrateState): void {
+    chest.opened = true;
+    chest.openingTicks = 16;
+    this.spawnImpactRing(chest.x, chest.y - 12, 20, 0xffe8a3, false);
+    this.bus.sound('sfx:chest_open');
+    chest.lootItems.forEach((itemId, idx) => {
+      const spreadAngle = -Math.PI * 0.5 + (idx - (chest.lootItems.length - 1) * 0.5) * 0.9;
+      this.spawnRelicDrop(itemId, chest.x, chest.y - 6, spreadAngle);
+    });
+    this.setNotice('Frachttruhe geöffnet · Relikte geborgen!', 120);
   }
 
-  private spawnRelicDrop(itemId: string, x: number, y: number): void {
+  private spawnRelicDrop(itemId: string, x: number, y: number, fixedAngle?: number): void {
     const item = itemsData.items[itemId as keyof typeof itemsData.items] ?? itemsData.items.corvette_cell;
-    const angle = this.nextRand() * Math.PI * 2;
-    const speed = 38 + this.nextRand() * 26;
+    const angle = fixedAngle ?? this.nextRand() * Math.PI * 2;
+    const speed = 42 + this.nextRand() * 24;
     this.state.loots.push({
       id: this.nextId++,
       itemId: item.id,
@@ -776,10 +991,10 @@ export class GoldenRoomSim {
       iconState: item.iconState,
       x,
       y,
-      z: 6,
+      z: 8,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
-      vz: 95,
+      vz: 105,
       ageTicks: 0,
       magnetized: false,
       collected: false,
@@ -827,10 +1042,6 @@ export class GoldenRoomSim {
     this.state.enemies = this.state.enemies.filter((e) => !e.remove);
   }
 
-  /**
-   * Archetype 1: Small Sector-1 Corvette Crawler (~60% player size)
-   * Flat Stop-and-Go: STALK -> PLANT_TELEGRAPH (0.45s) -> LUNGE (+dust) -> RECOVER (0.50s)
-   */
   private updateCrawler(enemy: EnemyState, cap: CaptainState): void {
     const def = enemiesData.enemies.corvette_crawler;
     const dx = cap.x - enemy.x;
@@ -876,8 +1087,8 @@ export class GoldenRoomSim {
         if (enemy.attackMode === 'ranged') {
           this.fireEnemyProjectile(enemy, enemy.lungeDirX, enemy.lungeDirY);
         } else {
-          enemy.vx = enemy.lungeDirX * 230;
-          enemy.vy = enemy.lungeDirY * 230;
+          enemy.vx = enemy.lungeDirX * 220;
+          enemy.vy = enemy.lungeDirY * 220;
         }
       }
     } else if (enemy.phase === 'lunge') {
@@ -887,10 +1098,10 @@ export class GoldenRoomSim {
         enemy.vx *= 0.88;
         enemy.vy *= 0.88;
         enemy.activeAttackHitbox = {
-          x: enemy.x + (enemy.facing === 'right' ? 2 : -24),
-          y: enemy.y - 20,
-          w: 22,
-          h: 18,
+          x: enemy.x + (enemy.facing === 'right' ? 2 : -22),
+          y: enemy.y - 18,
+          w: 20,
+          h: 16,
         };
         if (!enemy.attackHitApplied && rectsOverlap(enemy.activeAttackHitbox, getCaptainHurtboxRect(cap))) {
           enemy.attackHitApplied = true;
@@ -912,11 +1123,6 @@ export class GoldenRoomSim {
     }
   }
 
-  /**
-   * Archetype 2: Phase-Stalker (Moonlighter-inspired Phase-Shadow Jumper)
-   * STALK -> PHASE_VANISH (invulnerable shadow) -> PHASE_TELEGRAPH (0.60s glowing cyan target ring)
-   *       -> LUNGE (burst emergence + wide sweep) -> RECOVER (vulnerable punish window)
-   */
   private updatePhaseStalker(enemy: EnemyState, cap: CaptainState): void {
     const def = enemiesData.enemies.phase_stalker;
     const dx = cap.x - enemy.x;
@@ -943,7 +1149,6 @@ export class GoldenRoomSim {
       enemy.invulnerable = true;
       enemy.phaseTicks -= 1;
       if (enemy.phaseTicks <= 0) {
-        // Pick clean emergence target slightly offset from player, strictly outside pits & walls!
         const spot = this.findSafeEmergenceSpot(cap.x, cap.y);
         enemy.targetX = spot.x;
         enemy.targetY = spot.y;
@@ -951,7 +1156,7 @@ export class GoldenRoomSim {
         enemy.y = spot.y;
         enemy.facing = cap.x >= spot.x ? 'right' : 'left';
         enemy.phase = 'phase_telegraph';
-        enemy.phaseTicks = def.telegraphTicks; // 0.60 s = 36 ticks
+        enemy.phaseTicks = def.telegraphTicks;
         enemy.telegraphTotalTicks = def.telegraphTicks;
         enemy.attackHitApplied = false;
         this.bus.sound('sfx:phase_ring');
@@ -961,7 +1166,6 @@ export class GoldenRoomSim {
       enemy.phaseTicks -= 1;
       enemy.facing = cap.x >= enemy.x ? 'right' : 'left';
       if (enemy.phaseTicks <= 0) {
-        // Burst out with wide sweeping energy scythe attack!
         enemy.invulnerable = false;
         enemy.phase = 'lunge';
         enemy.phaseTicks = def.attackTicks;
@@ -972,13 +1176,7 @@ export class GoldenRoomSim {
     } else if (enemy.phase === 'lunge') {
       enemy.invulnerable = false;
       enemy.phaseTicks -= 1;
-      // Wide sweeping energy arc around emergence spot
-      enemy.activeAttackHitbox = {
-        x: enemy.x - 32,
-        y: enemy.y - 34,
-        w: 64,
-        h: 40,
-      };
+      enemy.activeAttackHitbox = { x: enemy.x - 30, y: enemy.y - 30, w: 60, h: 36 };
       if (!enemy.attackHitApplied && enemy.phaseTicks >= 6 && rectsOverlap(enemy.activeAttackHitbox, getCaptainHurtboxRect(cap))) {
         enemy.attackHitApplied = true;
         this.damageCaptain(def.meleeDamage, enemy.x, enemy.y, enemy);
@@ -1059,7 +1257,7 @@ export class GoldenRoomSim {
       const pRect: Rect = { x: p.x - p.radius, y: p.y - p.radius, w: p.radius * 2, h: p.radius * 2 };
 
       if (!p.fromPlayer) {
-        if (rectsOverlap(pRect, capHurt)) {
+        if (cap.fallTicks === 0 && rectsOverlap(pRect, capHurt)) {
           if (cap.shieldHeld && cap.parryWindowTicks > 0) {
             p.fromPlayer = true;
             p.color = 'parried';
@@ -1070,17 +1268,21 @@ export class GoldenRoomSim {
             cap.en = Math.min(cap.maxEn, cap.en + PARRY_EN_RECOVER);
             cap.parryFlashTicks = 12;
             this.spawnImpactRing(p.x, p.y, 24, 0xffe8a3, true);
-            this.triggerHitStop(weapon.parryHitStopFrames); // 5 frames crisp parry hit-stop
+            this.triggerHitStop(weapon.parryHitStopFrames);
             this.triggerShake(4.6);
             this.bus.sound('sfx:parry_perfect');
             this.bus.emit({ type: 'parry_perfect', x: p.x, y: p.y });
             this.setNotice('PERFEKT-PARADE! Projektil reflektiert (+35 EN)', 110);
-          } else if (cap.shieldHeld && cap.en >= 10) {
-            cap.en = Math.max(0, cap.en - 12);
+          } else if (cap.shieldHeld) {
             p.lifeTicks = 0;
-            this.spawnImpactRing(p.x, p.y, 12, 0x8ee8cc, false);
-            this.triggerShake(2.0);
-            this.bus.sound('sfx:block');
+            cap.en = Math.max(0, cap.en - 14);
+            if (cap.en <= 0) {
+              this.triggerShieldBreak(cap);
+            } else {
+              this.spawnImpactRing(p.x, p.y, 12, 0x8ee8cc, false);
+              this.triggerShake(2.0);
+              this.bus.sound('sfx:block');
+            }
           } else if (cap.iFrameTicks === 0) {
             p.lifeTicks = 0;
             this.damageCaptain(p.damage, p.x, p.y);
@@ -1107,9 +1309,8 @@ export class GoldenRoomSim {
   private damageCaptain(dmg: number, fromX: number, fromY: number, attacker?: EnemyState): void {
     const c = this.state.captain;
     const weapon = getWeaponProfile(c.weaponId);
-    if (c.iFrameTicks > 0) return;
+    if (c.iFrameTicks > 0 || c.fallTicks > 0) return;
 
-    // Perfect Parry against melee attack: 5 frames hit-stop, stun attacker & restore EN!
     if (c.shieldHeld && c.parryWindowTicks > 0) {
       c.en = Math.min(c.maxEn, c.en + PARRY_EN_RECOVER);
       c.parryFlashTicks = 12;
@@ -1133,16 +1334,20 @@ export class GoldenRoomSim {
       return;
     }
 
-    if (c.shieldHeld && c.en >= 12) {
-      c.en = Math.max(0, c.en - 15);
-      this.spawnImpactRing(c.x, c.y - 14, 13, 0x8ee8cc, false);
+    if (c.shieldHeld) {
+      c.en = Math.max(0, c.en - 18);
       const dx = c.x - fromX;
       const dy = c.y - fromY;
       const d = Math.hypot(dx, dy) || 1;
       c.knockVx = (dx / d) * 75;
       c.knockVy = (dy / d) * 75;
-      this.triggerShake(2.2);
-      this.bus.sound('sfx:block');
+      if (c.en <= 0) {
+        this.triggerShieldBreak(c);
+      } else {
+        this.spawnImpactRing(c.x, c.y - 14, 13, 0x8ee8cc, false);
+        this.triggerShake(2.2);
+        this.bus.sound('sfx:block');
+      }
       return;
     }
 
@@ -1154,6 +1359,7 @@ export class GoldenRoomSim {
     const d = Math.hypot(dx, dy) || 1;
     c.knockVx = (dx / d) * 155;
     c.knockVy = (dy / d) * 155;
+    this.spawnDamageNumber(c.x, c.y - 26, dmg, false, false);
     this.triggerHitStop(3);
     this.triggerShake(4.8);
     this.bus.sound('sfx:player_hit');
@@ -1163,20 +1369,40 @@ export class GoldenRoomSim {
       c.en = c.maxEn;
       c.x = 104;
       c.y = 196;
+      c.lastSafeX = 104;
+      c.lastSafeY = 196;
       this.setNotice('Notfall-Wiederherstellung im Golden Room', 140);
     }
   }
 
-  private updateCrates(): void {
+  private updateCrates(input: InputSnapshot): void {
+    const cap = this.state.captain;
+    let nearestChest: CrateState | null = null;
+    let nearestDist = CHEST_INTERACT_RADIUS;
+
     for (const crate of this.state.crates) {
-      if (crate.hitFlashTicks > 0) crate.hitFlashTicks -= 1;
-      if (crate.breaking) {
-        crate.breakTicks -= 1;
-        if (crate.breakTicks <= 0) {
-          crate.breaking = false;
-          crate.broken = true;
-        }
+      if (crate.openingTicks > 0) crate.openingTicks -= 1;
+      if (crate.opened) continue;
+      const dist = Math.hypot(cap.x - crate.x, cap.y - crate.y);
+      if (dist <= nearestDist) {
+        nearestDist = dist;
+        nearestChest = crate;
       }
+    }
+
+    if (nearestChest && cap.fallTicks === 0) {
+      this.state.interactPrompt = {
+        x: nearestChest.x,
+        y: nearestChest.y - 26,
+        key: 'E',
+        label: 'ÖFFNEN',
+      };
+      if (input.interactPressed) {
+        this.openChest(nearestChest);
+        this.state.interactPrompt = null;
+      }
+    } else {
+      this.state.interactPrompt = null;
     }
   }
 
@@ -1209,7 +1435,7 @@ export class GoldenRoomSim {
       loot.x = clamp(loot.x, b.x + 12, b.x + b.w - 12);
       loot.y = clamp(loot.y, b.y + 12, b.y + b.h - 12);
 
-      if (loot.ageTicks >= 16) {
+      if (loot.ageTicks >= 16 && cap.fallTicks === 0) {
         const dx = cap.x - loot.x;
         const dy = (cap.y - 10) - loot.y;
         const dist = Math.hypot(dx, dy);
@@ -1287,7 +1513,22 @@ export class GoldenRoomSim {
     }
   }
 
-  private spawnDamageNumber(x: number, y: number, value: number, isCrit: boolean): void {
+  private spawnHealBurst(x: number, y: number, healAmt: number): void {
+    this.spawnImpactRing(x, y, 22, 0x6be8c4, false);
+    this.spawnDamageNumber(x, y - 16, healAmt, false, true);
+    for (let i = 0; i < 8; i++) {
+      this.state.healParticles.push({
+        id: this.nextId++,
+        x: x + (this.nextRand() - 0.5) * 22,
+        y: y + (this.nextRand() - 0.5) * 14,
+        vy: -(18 + this.nextRand() * 18),
+        ageTicks: 0,
+        maxTicks: 24 + Math.floor(this.nextRand() * 10),
+      });
+    }
+  }
+
+  private spawnDamageNumber(x: number, y: number, value: number, isCrit: boolean, isHeal = false): void {
     const jitterX = Math.round((this.nextRand() - 0.5) * 10);
     this.state.damageNumbers.push({
       id: this.nextId++,
@@ -1296,8 +1537,9 @@ export class GoldenRoomSim {
       vy: isCrit ? -44 : -34,
       value,
       isCrit,
+      isHeal,
       ageTicks: 0,
-      maxTicks: 34,
+      maxTicks: 36,
     });
   }
 
@@ -1327,9 +1569,16 @@ export class GoldenRoomSim {
       d.vy *= 0.9;
     }
     this.state.damageNumbers = this.state.damageNumbers.filter((d) => d.ageTicks < d.maxTicks);
+
+    for (const hp of this.state.healParticles) {
+      hp.ageTicks += 1;
+      hp.y += hp.vy * FIXED_STEP_SECONDS;
+    }
+    this.state.healParticles = this.state.healParticles.filter((hp) => hp.ageTicks < hp.maxTicks);
   }
 
-  private moveCaptainWithCollision(dx: number, dy: number, ignorePits: boolean): void {
+  /** Captain moves freely over pit rims (triggers real pit fall on entry!), still collides with room walls & chests. */
+  private moveCaptainWithCollision(dx: number, dy: number): void {
     const c = this.state.captain;
     const b = this.state.room.walkBounds;
 
@@ -1340,7 +1589,7 @@ export class GoldenRoomSim {
       w: CAPTAIN_FOOT_BOX.w,
       h: CAPTAIN_FOOT_BOX.h,
     };
-    if (!this.collidesWithObstacles(testRectX, ignorePits)) {
+    if (!this.collidesWithObstacles(testRectX, true)) {
       c.x = nextX;
     }
 
@@ -1351,7 +1600,7 @@ export class GoldenRoomSim {
       w: CAPTAIN_FOOT_BOX.w,
       h: CAPTAIN_FOOT_BOX.h,
     };
-    if (!this.collidesWithObstacles(testRectY, ignorePits)) {
+    if (!this.collidesWithObstacles(testRectY, true)) {
       c.y = nextY;
     }
   }
@@ -1411,27 +1660,9 @@ export class GoldenRoomSim {
       }
     }
     for (const crate of this.state.crates) {
-      if (crate.broken || crate.breaking) continue;
       if (rectsOverlap(rect, getCrateRect(crate))) return true;
     }
     return false;
-  }
-
-  private pushOutOfPitsIfNeeded(c: CaptainState): void {
-    const foot = getCaptainFootRect(c);
-    for (const pit of this.state.room.pits) {
-      if (rectsOverlap(foot, pit)) {
-        const leftDist = Math.abs(c.x - pit.x);
-        const rightDist = Math.abs(pit.x + pit.w - c.x);
-        const topDist = Math.abs(c.y - pit.y);
-        const botDist = Math.abs(pit.y + pit.h - c.y);
-        const minDist = Math.min(leftDist, rightDist, topDist, botDist);
-        if (minDist === leftDist) c.x = pit.x - CAPTAIN_FOOT_BOX.w * 0.5 - 2;
-        else if (minDist === rightDist) c.x = pit.x + pit.w + CAPTAIN_FOOT_BOX.w * 0.5 + 2;
-        else if (minDist === topDist) c.y = pit.y - 2;
-        else c.y = pit.y + pit.h + CAPTAIN_FOOT_BOX.h + 2;
-      }
-    }
   }
 
   private facingToVec(facing: Direction4): { x: number; y: number } {

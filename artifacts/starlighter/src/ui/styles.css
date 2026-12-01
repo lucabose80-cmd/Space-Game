@@ -57,7 +57,6 @@ body {
   z-index: 1;
 }
 
-/* Soft 18% dark edge vignette synced to the exact 16:9 viewport */
 #screen-vignette {
   position: absolute;
   left: var(--vp-left);
@@ -73,7 +72,6 @@ body {
   );
 }
 
-/* Layer 3: True 4-Corner Moonlighter HUD — strict cqw scaling, >= 88% viewport completely free */
 #game-hud {
   position: absolute;
   left: var(--vp-left);
@@ -89,7 +87,6 @@ body {
   padding: 1.35cqw 1.65cqw;
 }
 
-/* Top-Center: Pure frameless text for 1.5s on room entry, then display: none (ZERO box!) */
 .room-banner {
   position: absolute;
   top: 1.5cqw;
@@ -121,7 +118,7 @@ body {
   justify-content: space-between;
 }
 
-/* --- TOP-LEFT: Soft Warm Cream Heart Circle (NO thick black border!) + Flat Coral HP + Razor-Thin Cyan EN --- */
+/* --- TOP-LEFT --- */
 .ml-vitals {
   display: flex;
   flex-direction: column;
@@ -192,10 +189,14 @@ body {
 .en-track {
   position: relative;
   width: 10.8cqw;
-  height: 0.34cqw;
+  height: 0.36cqw;
   background: rgba(24, 22, 32, 0.72);
   border-radius: 0.08cqw;
   overflow: hidden;
+}
+
+.en-track.is-broken {
+  box-shadow: 0 0 0 0.09cqw var(--hp-coral);
 }
 
 .en-fill {
@@ -204,6 +205,10 @@ body {
   width: 100%;
   background: var(--en-cyan);
   transition: width 55ms linear;
+}
+
+.en-track.is-broken .en-fill {
+  background: var(--hp-coral);
 }
 
 .vitals-readout {
@@ -247,7 +252,7 @@ body {
   display: inline-block;
 }
 
-/* --- TOP-RIGHT: Bio-Mint I|II [Q] Swap Pill + 3 Soft Borderless Cream Medallions --- */
+/* --- TOP-RIGHT --- */
 .ml-action-cluster {
   display: flex;
   flex-direction: column;
@@ -328,7 +333,6 @@ body {
   gap: 0.6cqw;
 }
 
-/* Soft Moonlighter cream orb (NO thick black outline; warm inner lower-right shade) */
 .soft-orb {
   position: relative;
   border-radius: 50%;
@@ -361,6 +365,13 @@ body {
   opacity: 0.42;
 }
 
+.orb-shield.is-broken {
+  opacity: 0.48;
+  box-shadow:
+    inset 0 0 0 0.16cqw var(--hp-coral),
+    0 0.2cqw 0.38cqw rgba(244, 79, 58, 0.45);
+}
+
 .orb-icon {
   font-size: 1.35cqw;
   line-height: 1;
@@ -375,6 +386,10 @@ body {
 
 .shield-icon {
   color: #2b7b82;
+}
+
+.orb-shield.is-broken .shield-icon {
+  color: var(--hp-coral);
 }
 
 .weapon-icon {
@@ -418,7 +433,7 @@ body {
   box-shadow: 0 0.1cqw 0 rgba(12, 10, 16, 0.6);
 }
 
-/* --- BOTTOM ROW: Minimal Teal Minimap (Bottom-Left) + Dedicated Cargo Bag [I] (Bottom-Right) --- */
+/* --- BOTTOM ROW --- */
 .hud-bottom {
   display: flex;
   align-items: flex-end;
@@ -426,11 +441,18 @@ body {
 }
 
 .ml-minimap {
+  pointer-events: auto;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 0.3cqw;
-  opacity: 0.86;
+  opacity: 0.88;
+  transition: opacity 120ms ease;
+}
+
+.ml-minimap:hover {
+  opacity: 1;
 }
 
 .minimap-grid {
@@ -455,7 +477,6 @@ body {
   border: 0.1cqw solid var(--mint-hi);
 }
 
-/* Tiny ivory-dome Retro-Bot marker with bio-mint eyes inside active minimap room! */
 .mm-bot {
   width: 0.56cqw;
   height: 0.46cqw;
@@ -492,12 +513,17 @@ body {
   margin-right: 0.2cqw;
 }
 
-/* Bottom-Right Cargo Backpack Corner */
 .ml-cargo-corner {
+  pointer-events: auto;
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 0.48cqw;
   flex-direction: row-reverse;
+}
+
+.ml-cargo-corner:hover .orb-cargo {
+  filter: brightness(1.06);
 }
 
 .cargo-readout {
@@ -508,15 +534,14 @@ body {
   letter-spacing: 0.03em;
 }
 
-/* Optional bottom control hint (hidden by default; F9 toggle) */
 .control-line {
   display: inline-flex;
   align-items: center;
-  gap: 0.85cqw;
-  padding: 0.26cqw 0.78cqw;
-  background: rgba(24, 26, 38, 0.78);
+  gap: 0.7cqw;
+  padding: 0.26cqw 0.72cqw;
+  background: rgba(24, 26, 38, 0.82);
   border: 0.1cqw solid rgba(224, 205, 170, 0.32);
-  font-size: 0.68cqw;
+  font-size: 0.62cqw;
   font-weight: 700;
   color: var(--text-dim);
   white-space: nowrap;
@@ -527,19 +552,375 @@ body {
 }
 
 .control-line kbd {
-  padding: 0.08cqw 0.26cqw;
+  padding: 0.08cqw 0.24cqw;
   background: #2c2934;
   border: 0.08cqw solid var(--brass);
   color: var(--text-main);
+  font: 700 0.6cqw/1 inherit;
+}
+
+/* --- [I] INVENTORY & [M] MAP MODALS --- */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: auto;
+  background: rgba(11, 14, 24, 0.68);
+  display: grid;
+  place-items: center;
+  padding: 2cqw;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: 66cqw;
+  background: #212536;
+  border: 0.2cqw solid var(--ink);
+  box-shadow:
+    0 0.8cqw 2.4cqw rgba(0, 0, 0, 0.65),
+    inset 0 0 0 0.14cqw var(--cream-shade);
+  padding: 1.35cqw 1.6cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05cqw;
+}
+
+.map-card {
+  width: 54cqw;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 0.12cqw solid rgba(224, 205, 170, 0.24);
+  padding-bottom: 0.65cqw;
+}
+
+.modal-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6cqw;
+  font-size: 1.0cqw;
+  color: var(--cream-hi);
+}
+
+.modal-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6cqw;
+  height: 1.6cqw;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 0.86cqw;
+  font-weight: 700;
+  border-radius: 0.22cqw;
+}
+
+.modal-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.9cqw;
+  font-size: 0.74cqw;
+  color: var(--text-dim);
+}
+
+.meta-gold {
+  color: var(--brass-hi);
+}
+
+.inv-body {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 1.2cqw;
+  align-items: start;
+}
+
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.45cqw;
+}
+
+.inv-slot {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: rgba(18, 20, 30, 0.78);
+  border: 0.12cqw solid rgba(159, 144, 117, 0.35);
+  border-radius: 0.24cqw;
+  display: grid;
+  place-items: center;
+  cursor: default;
+  padding: 0.25cqw;
+}
+
+.inv-slot.has-item {
+  cursor: pointer;
+  background: rgba(34, 42, 56, 0.9);
+  border-color: rgba(142, 232, 204, 0.55);
+}
+
+.inv-slot.is-selected {
+  border-color: var(--brass-hi);
+  box-shadow: inset 0 0 0 0.1cqw var(--brass-hi);
+}
+
+.slot-glyph {
+  font-size: 1.45cqw;
+  line-height: 1;
+}
+
+.slot-glyph.common {
+  color: var(--mint-hi);
+}
+
+.slot-glyph.uncommon {
+  color: #6be8c4;
+}
+
+.slot-glyph.rare {
+  color: var(--brass-hi);
+}
+
+.slot-count {
+  position: absolute;
+  right: 0.22cqw;
+  bottom: 0.15cqw;
+  font-size: 0.64cqw;
+  font-weight: 700;
+  color: var(--cream-hi);
+  text-shadow: 0.1cqw 0.1cqw 0 #000;
+}
+
+.inv-inspector {
+  min-height: 16cqw;
+  background: rgba(16, 19, 28, 0.72);
+  border: 0.12cqw solid rgba(224, 205, 170, 0.22);
+  padding: 0.95cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.inv-detail-empty {
+  font-size: 0.74cqw;
+  line-height: 1.55;
+  color: var(--text-dim);
+}
+
+.inv-detail-empty kbd,
+.modal-footer kbd {
+  padding: 0.08cqw 0.26cqw;
+  background: var(--cream);
+  color: var(--ink);
+  border-radius: 0.14cqw;
   font: 700 0.64cqw/1 inherit;
 }
 
-/* F9 Debug Panel (hard stepped pixel frame, cqw-scaled) */
+.inv-detail-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75cqw;
+}
+
+.inv-detail-card[hidden] {
+  display: none;
+}
+
+.inv-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65cqw;
+}
+
+.inv-big-icon {
+  width: 2.8cqw;
+  height: 2.8cqw;
+  border-radius: 0.3cqw;
+  background: rgba(42, 54, 68, 0.85);
+  border: 0.12cqw solid var(--cream-shade);
+  display: grid;
+  place-items: center;
+  font-size: 1.5cqw;
+}
+
+.inv-detail-head h3 {
+  margin: 0 0 0.2cqw;
+  font-size: 0.86cqw;
+  color: var(--cream-hi);
+}
+
+.rarity-tag {
+  font-size: 0.64cqw;
+  padding: 0.1cqw 0.35cqw;
+  border-radius: 0.18cqw;
+  background: rgba(117, 204, 184, 0.18);
+  color: var(--mint-hi);
+}
+
+.inv-detail-desc {
+  margin: 0;
+  font-size: 0.7cqw;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+.inv-detail-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3cqw;
+  font-size: 0.72cqw;
+  color: var(--text-dim);
+  border-top: 0.1cqw solid rgba(255, 255, 255, 0.08);
+  padding-top: 0.55cqw;
+}
+
+.inv-detail-stats b {
+  color: var(--brass-hi);
+}
+
+.discard-btn {
+  margin-top: 0.3cqw;
+  align-self: flex-start;
+  padding: 0.42cqw 0.75cqw;
+  background: #472226;
+  border: 0.12cqw solid var(--hp-coral);
+  color: #ffd7cc;
+  font: 700 0.68cqw/1 inherit;
+  cursor: pointer;
+}
+
+.discard-btn:hover {
+  background: #612b30;
+}
+
+/* Sector Tactical Map Body */
+.map-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.0cqw;
+}
+
+.map-canvas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8cqw;
+  padding: 0.8cqw;
+  background: rgba(14, 18, 28, 0.78);
+  border: 0.12cqw solid rgba(117, 204, 184, 0.25);
+}
+
+.map-node {
+  min-height: 5.4cqw;
+  padding: 0.55cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.26cqw;
+  text-align: center;
+}
+
+.map-sealed {
+  background: rgba(24, 34, 42, 0.52);
+  border: 0.12cqw dashed rgba(117, 204, 184, 0.4);
+  color: var(--text-dim);
+}
+
+.map-current {
+  background: rgba(44, 76, 78, 0.78);
+  border: 0.16cqw solid var(--mint-hi);
+  color: var(--cream-hi);
+  box-shadow: 0 0 0.9cqw rgba(142, 232, 204, 0.22);
+}
+
+.node-tag {
+  font-size: 0.74cqw;
+  font-weight: 700;
+}
+
+.map-node small {
+  font-size: 0.6cqw;
+  opacity: 0.8;
+}
+
+.map-bot-icon {
+  width: 1.05cqw;
+  height: 0.85cqw;
+  border-radius: 0.4cqw 0.4cqw 0.14cqw 0.14cqw;
+  background: #f2ebd9;
+  box-shadow: inset 0 -0.28cqw 0 #2b3f44;
+  position: relative;
+  display: block;
+}
+
+.map-bot-icon::after {
+  content: '';
+  position: absolute;
+  left: 0.24cqw;
+  bottom: 0.12cqw;
+  width: 0.56cqw;
+  height: 0.16cqw;
+  background: #8ee8cc;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.0cqw;
+  font-size: 0.68cqw;
+  color: var(--text-dim);
+}
+
+.map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35cqw;
+}
+
+.leg-dot {
+  width: 0.65cqw;
+  height: 0.65cqw;
+  border-radius: 0.14cqw;
+  display: inline-block;
+}
+
+.leg-now {
+  background: var(--mint-hi);
+}
+
+.leg-chest {
+  background: var(--brass-hi);
+}
+
+.leg-mob {
+  background: var(--hp-coral);
+}
+
+.leg-lock {
+  background: rgba(117, 204, 184, 0.35);
+  border: 0.08cqw dashed var(--mint);
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 0.1cqw solid rgba(224, 205, 170, 0.18);
+  padding-top: 0.55cqw;
+  font-size: 0.66cqw;
+  color: var(--text-dim);
+}
+
+/* F9 Debug Panel */
 .debug-panel {
   position: absolute;
   top: 6.4cqw;
   right: 1.65cqw;
-  width: 21cqw;
+  width: 22cqw;
   pointer-events: auto;
   background: var(--slate-bg);
   border: 0.16cqw solid var(--ink);
@@ -590,7 +971,7 @@ body {
   border: 0.12cqw solid var(--ink);
   box-shadow: inset 0 0 0 0.08cqw var(--slate-hi);
   color: var(--text-main);
-  font: 700 0.64cqw/1.1 inherit;
+  font: 700 0.62cqw/1.1 inherit;
   cursor: pointer;
 }
 
