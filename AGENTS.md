@@ -114,6 +114,10 @@
   Schlüsselwerte ausgeben, kopieren oder ins Browser-Bundle bringen.
 - Ergebnisse, Prüfungen, offene Grenzen und Änderungen an der V1-Auslieferung
   in `HANDOFF.md` dokumentieren. Ein Push ist keine Deploy-Bestätigung.
+- **Art-Referenzen (nur Stil-/Qualitäts-Referenz, nie kopieren oder bundlen):**
+  Bilder/GIFs/WebPs/kleine MP4s liegen unter `references/moonlighter-art/{avif,gif,webp,mp4}/`;
+  große `.mp4`-Videos (> 25 MB) liegen im GitHub-Pre-Release **`art-references`**
+  (`gh release download art-references --repo lucabose80-cmd/Space-Game --dir /tmp/moonlighter-mp4`).
 
 ## Kontext- & Token-Disziplin (ohne Qualitätsverlust)
 

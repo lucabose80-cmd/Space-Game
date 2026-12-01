@@ -18,6 +18,7 @@ implementiert und kompiliert (`tsc --noEmit && vite build` grün, 0 Fehler).
 - HTML-UI & Steuerung: `artifacts/starlighter/src/ui/{styles.css,HudController.ts,InputController.ts}`
 - Szene & Einstieg: `artifacts/starlighter/src/scenes/GoldenRoomScene.ts`, `artifacts/starlighter/src/main.ts`
 - Sprite-/Hintergrund-Pipeline: `artifacts/starlighter/scripts/pixelize_sheet.py`
+- Art-Referenzen (nur Stil-/Lesbarkeits-Referenz, nie ins Bundle): `references/moonlighter-art/{avif,gif,webp,mp4}/` sowie für große `.mp4`-Videos (> 25 MB) das GitHub-Pre-Release **`art-references`** (`gh release download art-references --repo lucabose80-cmd/Space-Game --dir /tmp/moonlighter-mp4`)
 - Archivübersicht: `V1/README.md`
 
 ## Schutz der bisherigen Version & Vercel-Auslieferung

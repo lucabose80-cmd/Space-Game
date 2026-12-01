@@ -10,9 +10,19 @@ Dieser Ordner dient ausschließlich als visuelle Referenz für **Lesbarkeit, Kon
 - `avif/` — `.avif`-Referenzen
 - `gif/` — `.gif`-Animationen
 - `webp/` — `.webp`-Bilder & -Animationen
-- `mp4/` — `.mp4`-Videos
+- `mp4/` — kleinere `.mp4`-Videos (≤ 25 MB)
 
-## Hochladen über GitHub
+## Große `.mp4`-Videos (> 25 MB) — GitHub Release `art-references`
+Große Referenz-Videos (bis **2 GB pro Datei**) liegen außerhalb des Git-Baums im GitHub-Pre-Release **`art-references`**:
+- **Übersicht:** https://github.com/lucabose80-cmd/Space-Game/releases/tag/art-references
+- **Hochladen (Drag & Drop):** https://github.com/lucabose80-cmd/Space-Game/releases/edit/art-references
+- **Herunterladen zur Analyse (für Agenten/zukünftige Chats):**
+  ```bash
+  gh release view art-references --repo lucabose80-cmd/Space-Game --json assets --jq '.assets[].name'
+  gh release download art-references --repo lucabose80-cmd/Space-Game --dir /tmp/moonlighter-mp4
+  ```
+
+## Hochladen über GitHub (Dateien ≤ 25 MB)
 1. Den passenden Format-Ordner öffnen (`avif/`, `gif/`, `webp/` oder `mp4/`).
 2. Oben rechts auf **Add file** → **Upload files** klicken.
 3. Referenzbilder/-videos per Drag & Drop hineinziehen und mit **Commit changes** speichern.
