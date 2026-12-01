@@ -32,15 +32,19 @@
 
 ## Drei Render-Schichten — niemals vermischen
 
-1. **Pixelwelt:** `640x360` RenderTexture, `scaleMode: 'nearest'`, Räume,
+1. **Pixelwelt:** `640x360` RenderTexture (`scaleMode: 'nearest'`), intern
+   ganzzahlig auf `4x` (`2560x1440`, `nearest`) vorskalieren und per
+   **Sharp Bilinear** (`linear`) rand-zu-rand auf die maximal mögliche
+   16:9-Fläche (`min(100vw, 100vh * 16 / 9)`) anzeigen — gestochen scharfe
+   Pixel, null Flimmern, echtes Vollbild auch bei 125 %/150 % OS-Skalierung.
    Kacheln (`32x32`, `20x11` Raster, begehbarer Raum ca. `14x7` Kacheln mit
    dicken 3/4-Wänden), Chibi-Figuren (`44–48 px` in `64x64`-Zelle, Slashes
-   `96x96`), Gegner (`40–56 px`), Props und Bodenschatten. Ganzzahlig skalieren:
-   3x = 1080p, 4x = 1440p, 6x = 4K. Keine Sprite-Rotation, keine schräge
-   Skalierung, kein Anti-Aliasing und keine gemischten Pixelgrößen.
-2. **Licht und Atmosphäre:** PixiJS in nativer Display-Auflösung, warme additive
-   Licht-Sprites (Pylone, Türen, Visier-Glow), dezenter Bloom, weiche Vignette
-   (15–20 %) und Ambient-Partikel.
+   `96x96`), Gegner (`40–56 px`), Props und Bodenschatten. Keine Sprite-Rotation,
+   keine schräge Skalierung innerhalb der `640x360`-Welt und keine gemischten Pixelgrößen.
+2. **Licht und Atmosphäre:** PixiJS in nativer Display-Auflösung, dezente warme
+   additive Licht-Sprites (Pylone/Türen ohne Überstrahlen), kein heller
+   Lichtkreis über dem Kapitän (maximal subtiler Glow `alpha <= 0.12` hinter
+   der Figur), weiche Vignette (15–20 %) und Ambient-Partikel.
 3. **UI:** kompaktes Retro-Sci-Fi-Pixel-HUD mit harten `#141828`-Pixelrahmen
    (ohne Glas-/Web-Karten), `container-type: size` + `cqw`-Skalierung synchron
    mit dem 16:9-Viewport (mind. 85–90 % der Spielfläche frei).
@@ -59,9 +63,13 @@
    Aufträge/Kopfgelder und Marktereignisse.
 5. Simulation läuft mit 60 FPS; Pixel-Sprites mit 10–15 FPS, Angriffs-Smears
    kurz mit 20–24 FPS, gesteuert über `data/animations.json`. Waffen-Slashes,
-   Schilde und Effekte bleiben eigene Overlay-Sprites.
+   Schilde und Effekte bleiben eigene Overlay-Sprites. Keine prozeduralen
+   Code-Platzhalter-Figuren im aktiven Spiel: fehlende States nutzen sauber das
+   vorhandene Produktions-Sprite plus klares visuelles Feedback.
 6. Paletten unter `data/palettes/*.json` folgen der Master-Spezifikation:
-   `#141828` als Outline-Anker, kein `#000000`, entsättigte Böden.
+   weiche, materialfarbene Kanten (zartes Sel-Out / fast lineless wie in
+   Moonlighter, keine dicken Cartoon-Outlines), kein `#000000`, entsättigte
+   und leicht abgedunkelte Böden für natürlichen Helligkeits-/Temperaturkontrast.
 7. Gegner-Angriffe erhalten Telegraphing (2–4 Frames, Flash und Sound-Cue).
    Treffer erzeugen 3 Frames/~50 ms Hit-Stop, 100 % White-Flash und Screenshake.
    Die Spieler-Hurtbox ist 15–20 % kleiner als das Sprite.

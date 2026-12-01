@@ -73,12 +73,19 @@ export class HudController {
   async toggleFullscreen(): Promise<void> {
     try {
       if (!document.fullscreenElement) {
-        await this.rootEl.requestFullscreen();
+        const target = document.documentElement ?? this.rootEl;
+        await target.requestFullscreen();
       } else {
         await document.exitFullscreen();
       }
     } catch {
-      // Fullscreen may be blocked in restricted iframes; silently ignore
+      try {
+        if (!document.fullscreenElement) {
+          await this.rootEl.requestFullscreen();
+        }
+      } catch {
+        // Fullscreen may be blocked in restricted iframes; silently ignore
+      }
     }
   }
 
@@ -88,7 +95,7 @@ export class HudController {
     style.setProperty('--vp-top', `${metrics.offsetY}px`);
     style.setProperty('--vp-width', `${metrics.viewportWidth}px`);
     style.setProperty('--vp-height', `${metrics.viewportHeight}px`);
-    this.debugScale.textContent = `${metrics.integerScale}×`;
+    this.debugScale.textContent = `${metrics.displayScale.toFixed(2)}× SB`;
   }
 
   update(snapshot: GoldenRoomSnapshot, fps: number, audit: PixelAuditReport): void {

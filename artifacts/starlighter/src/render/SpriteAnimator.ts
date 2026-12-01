@@ -6,6 +6,7 @@ export interface AnimationStateDef {
   sheet: string;
   placeholder?: string;
   frames: number;
+  startFrame?: number;
   fps: number;
   loop: boolean;
   flipX?: boolean;
@@ -50,6 +51,7 @@ function sliceSheetToTextures(
   frames: number,
   cellW: number,
   cellH: number,
+  startFrame = 0,
 ): Texture[] {
   const baseTexture = Texture.from({
     resource: source,
@@ -57,7 +59,7 @@ function sliceSheetToTextures(
   });
   const list: Texture[] = [];
   for (let i = 0; i < frames; i++) {
-    const frameRect = new Rectangle(i * cellW, 0, cellW, cellH);
+    const frameRect = new Rectangle((startFrame + i) * cellW, 0, cellW, cellH);
     list.push(
       new Texture({
         source: baseTexture.source,
@@ -86,27 +88,39 @@ export class SpriteAnimatorRegistry {
       }
     }
 
-    // Attempt loading real PNGs from assets/prod/ first; fall back to palette-locked procedural pixel sheets
+    // Attempt loading real PNGs from assets/prod/ first
     await Promise.all(
       Array.from(sheetPaths).map(async (sheetPath) => {
         const loaded = await tryLoadImage(`/${sheetPath}`);
         if (loaded) {
           this.sourceCache.set(sheetPath, loaded);
-        } else {
-          const fallbackKey = placeholderMap.get(sheetPath) ?? sheetPath;
-          this.sourceCache.set(sheetPath, generatePlaceholderSheet(fallbackKey));
+        } else if (placeholderMap.has(sheetPath)) {
+          // Only VFX/props explicitly opting into a placeholder key use procedural sheets
+          this.sourceCache.set(sheetPath, generatePlaceholderSheet(placeholderMap.get(sheetPath)!));
         }
       }),
     );
 
-    // Slice every state in animations.json into crisp nearest-neighbor frame textures
+    // Slice every state in animations.json; if a character state PNG is missing, reuse its first loaded prod sheet
     for (const [entityKey, entityDef] of Object.entries(this.manifest.entities)) {
+      let entityFallbackSource: HTMLImageElement | HTMLCanvasElement | undefined;
+      for (const stateDef of Object.values(entityDef.states)) {
+        const candidate = this.sourceCache.get(stateDef.sheet);
+        if (candidate) {
+          entityFallbackSource = candidate;
+          break;
+        }
+      }
+
       for (const [stateKey, stateDef] of Object.entries(entityDef.states)) {
-        const source = this.sourceCache.get(stateDef.sheet);
+        const source = this.sourceCache.get(stateDef.sheet) ?? entityFallbackSource;
         if (!source) continue;
         const cellW = stateDef.cellWidth ?? entityDef.cellWidth;
         const cellH = stateDef.cellHeight ?? entityDef.cellHeight;
-        const textures = sliceSheetToTextures(source, stateDef.frames, cellW, cellH);
+        const maxFrames = Math.max(1, Math.floor(source.width / cellW));
+        const startFrame = Math.min(stateDef.startFrame ?? 0, maxFrames - 1);
+        const frameCount = Math.min(stateDef.frames, maxFrames - startFrame);
+        const textures = sliceSheetToTextures(source, frameCount, cellW, cellH, startFrame);
         this.clips.set(`${entityKey}:${stateKey}`, {
           textures,
           fps: stateDef.fps,

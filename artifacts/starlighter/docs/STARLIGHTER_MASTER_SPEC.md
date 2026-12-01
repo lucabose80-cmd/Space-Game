@@ -45,9 +45,9 @@ Port Solaris verändert sich nach Meilensteinen sichtbar: Lichter gehen wieder a
 ## 3. Technische Grafik- & 1080p/4K-Architektur
 
 
-### Raster & Maßstab (Hi-Bit-Standard · Moonlighter-Zoom)
-- **Logische Pixel-Welt:** `640x360` px.
-  - Exaktes Integer-Scaling ohne Rest: `3x` = `1920x1080` (Full HD), `4x` = `2560x1440` (WQHD), `6x` = `3840x2160` (4K).
+### Raster & Maßstab (Hi-Bit-Standard · Moonlighter-Zoom & Sharp Bilinear)
+- **Logische Pixel-Welt:** `640x360` px (`RenderTexture`, `scaleMode: 'nearest'`).
+  - **Sharp-Bilinear-Vollbild:** Die `640x360`-Pixel-Welt wird intern ganzzahlig auf `4x` (`2560x1440`, `nearest`) vorskaliert und anschließend mit `linear`-Filterung rand-zu-rand auf die maximal mögliche 16:9-Fläche (`min(100vw, 100vh * 16 / 9)`) ausgegeben — gestochen scharfe Pixel, null Flimmern und echtes Vollbild auch bei 125 %/150 % OS-Skalierung.
 - **Basis-Tile:** `32x32` px (`20` Tiles breit, `11` Tiles hoch plus `4 px` oberer/unterer Wandabschluss = exakt `640x360`).
 - **Raumproportionen:** Begehbare Bodenfläche ca. `14x7` Kacheln (`448x224` px), eingerahmt von massiven 3/4-Top-Down-Wänden (ca. `2` Tiles dick oben mit klarer Frontfläche und weicher Wand-Boden-Schattenkante).
 - **Standard-Maße (streng einheitliche Texel-Dichte, Chibi-Proportionen):**
@@ -57,16 +57,16 @@ Port Solaris verändert sich nach Meilensteinen sichtbar: Lichter gehen wieder a
   - Minibosse: `80x80` bis `112x112` px.
   - Sektor-Hauptbosse: `144x144` bis `192x192` px.
   - Shop-Vitrinen: `40x40` px (breit, klar lesbare Top-Down-Fläche mit freiem vertikalem Raum darüber).
-  - Sektor-1-Farbidentität: Warme, leicht verwitterte Bronze-/Braungrau-Metallplatten statt sterilem Einheitsgrau, dunkle perspektivische Schacht-Abgründe (ohne riesige Warnstreifen-Kästen), gedämpfte Bio-Ranken in den Ecken und 2–4 warme bernsteinfarbene Energie-Pylone als Lichtanker.
+  - Sektor-1-Farbidentität: Warme, leicht abgedunkelte Schiefer-/Bronze-Metallplatten statt sterilem Einheitsgrau, dunkle perspektivische Schacht-Abgründe (ohne riesige Warnstreifen-Kästen), gedämpfte Bio-Ranken in den Ecken und 2–4 dezente bernsteinfarbene Energie-Pylone als Lichtanker.
 
 
 ### Visuelle DNA & Lesbarkeit
-- **Stil:** Handgepixelte 16-/32-Bit Hi-Bit-Pixel-Art mit klaren Pixelclustern und kompakten Chibi-Proportionen.
+- **Stil:** Weiche, moderne 16-/32-Bit Hi-Bit-Pixel-Art mit klaren, ruhigen Farbclustern und kompakten Chibi-Proportionen (wie Moonlighter).
 - **Perspektive:** Durchgängige 3/4-Top-Down-Draufsicht (~60 Grad) in allen Räumen (inkl. Astro-Barter, Quartier, Promenade, Raumhafen und Sektoren). Keine isometrische Rautenperspektive.
-- **Outlines (Sel-Out):** Kräftige dunkle Marineblau-, Violett- oder Anthrazit-Konturen (`#141828`) passend zum Material; kein reines `#000000`, kein Airbrush, keine Rauschpixel.
+- **Kanten (Weiches Sel-Out / fast lineless):** Weiche, materialfarbene Kanten und tonale Abstufungen (zartes Sel-Out / fast lineless wie in Moonlighter) statt dicker dunkler Cartoon-Outlines, damit Figuren organisch im Raum stehen und nicht wie Aufkleber wirken. Kein reines `#000000`, kein Airbrush, keine Rauschpixel.
 - **Bodenschatten:** Jede Figur, jeder Gegner, jedes schwebende Objekt und jede Kiste hat einen weichen, halbtransparenten ovalen Schatten exakt auf der Boden-Hitbox (`anchor: [0.5, 1.0]`).
 - **Dynamik getrennt von Statik:** Türen, Gitter, Käfige, Beute, NPCs und HUD dürfen niemals in statische Raum-Hintergründe eingebrannt werden.
-- **Moderne 1080p/4K-Schicht:** Über der scharfen `640x360`-Pixel-Welt liegen klar sichtbare native WebGL-Licht-Sprites (warme Pylon-/Tür-Lichthöfe, sanfter Visier-Glow), weiche Vignette (15–20 %), langsam schwebende Staub-/Sporen-Partikel und ein kompaktes Retro-Sci-Fi-Pixel-HUD (`container-type: size`, `cqw`-skaliert).
+- **Moderne 1080p/4K-Schicht:** Über der scharfen `640x360`-Pixel-Welt liegen dezente native WebGL-Licht-Sprites (sanftes Pylon-/Tür-Flackern ohne weißes Überstrahlen, kein heller Lichtkreis über dem Kapitän — maximal `alpha <= 0.12` hinter der Figur), weiche Vignette (15–20 %), langsam schwebende Staub-/Sporen-Partikel und ein kompaktes Retro-Sci-Fi-Pixel-HUD (`container-type: size`, `cqw`-skaliert).
 
 
 ### Paletten-Generierungsregeln (für KI-Agenten)
@@ -93,6 +93,11 @@ Engine-Simulation und Bewegung laufen auf **60 FPS**. Sprite-Animationen laufen 
 | **Minibosse** | 2 Richtungen (gespiegelt) | Idle/Move `6-10`, Spezialangriffe `8-15` | Bewegliche Details (Umhänge, schwebende Zellen, schwere Waffen) Bild für Bild animieren. |
 | **Hauptbosse** | Frontale 3/4-Ansicht | Intro `20-35`, Idle `8-12`, Angriffe/Phasen `10-25` | Kombiniert mit 1080p-Licht-Shadern, Kamera-Zoom und Screenshake. |
 | **NPCs & Kunden** | 1-2 Richtungen | Idle `4-6`, Walk `6` (Kunden) | Gemeinsamer Fußpunkt, klare Silhouetten. |
+
+
+### Verbindliche Qualitäts- & Abnahme-Regeln für Sprite-Sheets
+- **Proportionen-Lock (Kapitän):** Der Kapitän behält in **allen** Animations-Sheets exakt die kurzen, klobigen Chibi-Beine und den großen runden Helm (~40–45 % der Gesamthöhe) der Master-Referenz. Gestreckte oder dünne Beine in Laufzyklen sind unzulässig.
+- **Bewegungs-Qualität (Abnahme-Regel):** Jedes Walk-/Move-Sheet muss klar unterscheidbare Extremposen zeigen (deutlich abwechselnde Beine/Arme plus `1–2 px` vertikales Körper-Wippen). Sheets mit nahezu identischen oder eingefrorenen Folgeframes werden abgelehnt.
 
 
 ### Verbindliches Schema für `data/animations.json`
@@ -219,10 +224,11 @@ Do NOT include characters, enemies, movable doors, cages, loot, HUD, text, label
 
 ### Prompt: Animations-Strip (Charakter / Gegner)
 ```text
-Create a horizontal sprite sheet strip of [N] frames in a clean [N]x1 grid showing [exact animation, e.g., 6-frame right-facing walk cycle] in crisp 16-bit Hi-Bit pixel art (3/4 top-down RPG view, compact readable proportions like Moonlighter).
-Match reference 1 for exact identity, silhouette, proportions, palette and outline weight across every frame.
-[For Captain ALWAYS include: anonymous fully sealed salvage astronaut, opaque blue-teal visor with no visible face/eyes/skin/hair, closed orange-and-charcoal suit with brass details and small backpack/jetpack.]
-Use clean dark colored outlines (#141828, no pure black) and crisp clustered shading. Isolate every frame centered in its cell on a pure flat white (#FFFFFF) background with generous padding. No text, grid lines, floor shadows, borders, airbrush or anti-aliasing.
+Create a horizontal sprite sheet strip of [N] frames in a clean [N]x1 grid showing [exact animation, e.g., 6-frame right-facing walk cycle with clearly alternating front/back legs and subtle vertical bounce] in soft modern 16-bit Hi-Bit pixel art matching the visual integration of Moonlighter.
+CRITICAL STYLE RULE: Use soft colored shading and subtle tonal edges (near-lineless / delicate colored Sel-Out, like Moonlighter). Do NOT draw thick black or dark-navy cartoon outlines around the character.
+Keep clean, simple, smooth color clusters with zero noisy pixel speckling.
+Match reference 1 for exact compact chibi proportions (large round teal-blue visor, short legs, orange-and-charcoal salvage suit, brass belt, small backpack, anonymous fully sealed astronaut with no face/skin/hair).
+Isolate each frame centered on a pure flat white (#FFFFFF) background with generous padding. No text, grid lines, floor shadows or airbrush blur.
 ```
 
 

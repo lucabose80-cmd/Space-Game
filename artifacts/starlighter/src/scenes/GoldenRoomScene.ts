@@ -62,7 +62,7 @@ export class GoldenRoomScene {
     });
 
     window.addEventListener('resize', this.onResize);
-    document.addEventListener('fullscreenchange', this.onResize);
+    document.addEventListener('fullscreenchange', this.onFullscreenChange);
 
     const nowSec = performance.now() / 1000;
     this.clock.reset(nowSec);
@@ -70,7 +70,13 @@ export class GoldenRoomScene {
     this.rafId = requestAnimationFrame(this.frame);
   }
 
+  private readonly onFullscreenChange = (): void => {
+    this.onResize();
+    requestAnimationFrame(() => this.onResize());
+  };
+
   private readonly onResize = (): void => {
+    this.pixi.app.resize();
     const metrics = this.pixi.recomputeLayout();
     this.hud.syncViewport(metrics);
   };
@@ -102,7 +108,7 @@ export class GoldenRoomScene {
   destroy(): void {
     cancelAnimationFrame(this.rafId);
     window.removeEventListener('resize', this.onResize);
-    document.removeEventListener('fullscreenchange', this.onResize);
+    document.removeEventListener('fullscreenchange', this.onFullscreenChange);
     this.input.destroy();
     this.audio.destroy();
     this.pixi.destroy();

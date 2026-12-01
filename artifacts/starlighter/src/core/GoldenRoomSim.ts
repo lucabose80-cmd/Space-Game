@@ -129,9 +129,9 @@ export class GoldenRoomSim {
     return {
       walkBounds: { x: 64, y: 76, w: 512, h: 232 },
       pits: [
-        // 2 clean recessed pit shafts aligned to the drawn dark shafts in sector1_cargo_deck_bg.png
-        { x: 144, y: 120, w: 88, h: 142 },
-        { x: 408, y: 120, w: 88, h: 142 },
+        // 2 recessed pit shafts compacted vertically (132..250) so top (56px) & bottom (58px) dodging passages stay roomy
+        { x: 148, y: 132, w: 80, h: 118 },
+        { x: 412, y: 132, w: 80, h: 118 },
       ],
       doors: [
         { id: 'north', x: 288, y: 20, w: 64, h: 52, orientation: 'horizontal' },
@@ -140,16 +140,16 @@ export class GoldenRoomSim {
         { id: 'east', x: 578, y: 156, w: 36, h: 56, orientation: 'vertical' },
       ],
       reactorLights: [
-        // 4 warm amber energy pylons in room corners (clearly visible atmospheric pools)
-        { x: 80, y: 90, color: 0xf2ad4b, radius: 130, intensity: 0.72 },
-        { x: 560, y: 90, color: 0xf2ad4b, radius: 130, intensity: 0.72 },
-        { x: 80, y: 286, color: 0xf2ad4b, radius: 122, intensity: 0.65 },
-        { x: 560, y: 286, color: 0xf2ad4b, radius: 122, intensity: 0.65 },
+        // 4 warm amber energy pylons in room corners (subtle warm flicker, no white blowout)
+        { x: 80, y: 90, color: 0xf2ad4b, radius: 108, intensity: 0.18 },
+        { x: 560, y: 90, color: 0xf2ad4b, radius: 108, intensity: 0.18 },
+        { x: 80, y: 286, color: 0xf2ad4b, radius: 102, intensity: 0.16 },
+        { x: 560, y: 286, color: 0xf2ad4b, radius: 102, intensity: 0.16 },
         // Doorway frame subtle ambient lights
-        { x: 320, y: 48, color: 0xf2ad4b, radius: 105, intensity: 0.36 },
-        { x: 320, y: 322, color: 0x75ccb8, radius: 90, intensity: 0.28 },
-        { x: 44, y: 184, color: 0x75ccb8, radius: 90, intensity: 0.3 },
-        { x: 596, y: 184, color: 0x75ccb8, radius: 90, intensity: 0.3 },
+        { x: 320, y: 48, color: 0xf2ad4b, radius: 85, intensity: 0.1 },
+        { x: 320, y: 322, color: 0x75ccb8, radius: 75, intensity: 0.09 },
+        { x: 44, y: 184, color: 0x75ccb8, radius: 75, intensity: 0.09 },
+        { x: 596, y: 184, color: 0x75ccb8, radius: 75, intensity: 0.09 },
       ],
     };
   }
