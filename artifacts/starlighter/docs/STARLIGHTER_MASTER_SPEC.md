@@ -123,24 +123,26 @@ Der `SpriteAnimator` lädt alle Zyklen ausschließlich aus diesem Manifest, soda
 
 ## 5. Kern-Gameplay-Loop & Mechaniken
 
+> Verbindliche mathematische Formeln, Zustandsautomaten (`PlayerCombatFSM`, `ShopActorFSM`, `GameLoopFSM`), 4-Layer-Kollisions-Bugfixes und Generator-Algorithmen sind vollständig in [STARLIGHTER_SYSTEMS_BLUEPRINT.md](STARLIGHTER_SYSTEMS_BLUEPRINT.md) und [ENEMY_DESIGN_AI_GUIDELINE.md](ENEMY_DESIGN_AI_GUIDELINE.md) spezifiziert.
 
-### Tag-/Schicht-Rhythmus
-1. **Vorbereitung (Port Solaris / Astro-Barter):** Marktereignisse prüfen, bei Kael/Lyra/Vex aufrüsten, Vitrinen bestücken oder direkt auf Expedition starten.
-2. **Expedition (Sektoren 1-4 & Rifts):** Über Raumhafen-Docks I-IV in prozedurale Ebenen (3 Ebenen x 10-14 Räume + Boss-Kammer). Sonderraum-Typen: Start-Deck, Kampf, Heilquelle, gefangene Crew (Käfig-Zustand), Geheimabgrund, instabiler Rift, Miniboss, Bossraum. Raumwechsel über 0,35 s weichen Kamera-Scroll (`640x360`-Sprung).
-3. **Risiko vs. Extraktion:** Notfall-Teleporter (`E` gedrückt halten mit Ladekreis) gegen Gebühr. Bei Tod geht die ungesicherte Fracht verloren; nur die oberste Sicherheitsreihe (4 Slots) bleibt erhalten.
-4. **Verkaufsschicht (Astro-Barter):** Relikte verkaufen, Preise austesten, Diebe abfangen, Aufträge erfüllen, Station und Laden ausbauen.
+### Tag-/Schicht-Rhythmus (Diskreter `TAG ↔ NACHT`-Automat)
+- **Keine laufende Echtzeit-Uhr auf Port Solaris:** Untätiges Stehen lässt keine Zeit verstreichen. `TAG ↔ NACHT` schaltet ausschließlich durch Fortschritts-Aktionen weiter (Verkaufsschicht beenden, Expedition starten/beenden, Kollaps, Schlafen in der Koje → frischt morgens Kojen-Overheal & Schild-Ladungen auf).
+1. **Vorbereitung (Port Solaris / Astro-Barter):** Marktereignisse & Aufträge prüfen, bei Kael/Lyra/Vex aufrüsten (kein XP-/Levelsystem — reine Ausrüstungs-, Mod-, Kojen- & Drohnen-Progression), Vitrinen bestücken oder direkt auf Expedition starten.
+2. **Expedition (Sektoren 1–4 & Rifts):** Über Raumhafen-Docks I–IV in prozedurale Ebenen (`7×7`-Grid, 3 Ebenen × 10–14 Räume + Boss-Kammer). **6 Pflicht-Invarianten:** gegnerfreier Start + 1 Sackgassen-Wracklager, 1 Heilquelle zwingend `1–2` Räume vor dem Boss, Cross-Sector-Teaser-Raum, Post-Boss-Challenge-Raum bei Folgebesuchen, `1–2` Geheimabgründe (`1,5 s` Glitzer-Cue beim Erstbetritt) und ein **BFS-Erreichbarkeits-Validator** (verhindert unerreichbare Kisten/Geheimabgründe). Raumwechsel über `0,35 s` weichen Kamera-Scroll (`640×360`-Sprung).
+3. **Risiko vs. Extraktion:** Notfall-Teleporter (1-Weg, `E` halten) oder **Sprung-Bake** (2-Wege-Rückkehrportal ab Sektor 1 Ebene 3, deckt Minimap auf & setzt Ebenen-Timer zurück). Bei Kollaps gehen die ungesicherten Fracht-Slots verloren; nur die oberste Sicherheitsreihe (4 Slots), Ausrüstung & Lager-Drohne bleiben erhalten.
+4. **Verkaufsschicht (Astro-Barter):** Relikte verkaufen, Preise austesten, Diebe per Dash abfangen, Aufträge erfüllen, Station und Laden ausbauen.
 
 
 ### Kampfsystem & Steuerung (Tastatur/Maus + Gamepad)
-- **Ressourcen:** `HP`, `EN` (Energie für Schild/Spezialfähigkeiten), `STIM` (Heil-Ladungen, z. B. `2/2`).
+- **Ressourcen:** `HP` (vorgelagert: Kojen-Schildladungen + oranger Overheal-Balken), `EN` (Energie für Schild/Spezialfähigkeiten), `STIM` (Heil-Ladungen, z. B. `2/2`).
 - **Steuerung:**
-  - `WASD` / Left Stick: 8-Wege-Bewegung.
-  - `LMB / J`: 3-Hit-Kombo (`140 ms` Input-Buffer, 3. Treffer mit Finisher-Knockback).
-  - `RMB / K`: **Energieschild & Perfekt-Parade** (verbraucht `EN`; perfektes Blocken kurz vor Treffer reflektiert Projektile, betäubt Gegner und stellt `EN` wieder her).
-  - `Q`: Sofortwechsel Primär-/Sekundärwaffe (Plasma-Klinge, Energie-Speer, Gravitations-Hammer, Impuls-Blaster).
-  - `SPACE`: **Thruster-Dash** (`0,18-0,20 s` i-Frames), überquert Abgründe, fängt im Shop Diebe ab.
+  - `WASD` / Left Stick: 8-Wege-Bewegung (Angriffe auf 4 Kardinalachsen eingerastet).
+  - `LMB / J`: 3-Hit-Kombo (`140 ms` Input-Buffer, 3. Treffer = **`2,0×` Basisschaden** + Finisher-Knockback).
+  - `RMB / K`: **Energieschild & Perfekt-Parade** (bei Plasma-Klinge: Block-Cancel ab Recovery → sofort Roll-Cancel; blockt gerade Projektile, Guard-Break nach 3 schweren Treffern, blockt keine Pfützen/AoE/Schock; perfekte Parade reflektiert Projektile, betäubt Gegner & stellt `EN` her) bzw. **Geladene Spezialattacke** bei Großklinge (360°-Wirbel mit I-Frames), Speer (Abgrund-Sprung-Stoß), Handschuhen (Rush) & Blaster (durchschlagender Kurven-Schuss).
+  - `Q`: Sofortwechsel Primär-/Sekundärwaffe inkl. **Weapon-Swap-Kombo-Transfer** (`comboStep` liegt im Combat-Controller → schnelle Hit 1–2 + `[Q]` lösen sofort den `2,0×`-Finisher der Zweitwaffe aus).
+  - `SPACE`: **Thruster-Dash** (`0,18–0,26 s` i-Frames, `100 ms` Buffer, überquert Abgründe, fängt Diebe im Shop ab — **wird durch schwere Rüstung niemals verlangsamt**).
   - `E`: Interagieren / Teleporter-Extraktion (halten).
-  - `I`: Split-Screen Frachtraum (`24` Slots: 4x5 + 4 Sicherheits-Slots) & Händler-Codex.
+  - `I`: Split-Screen Frachtraum (`24` Slots: 4 Sicherheits-Slots oben + 4×5 Fracht-Grid inkl. räumlicher **Relikt-Anomalien**) & Händler-Codex (`pauseFloorTimerInInventory = true`).
   - `O`: Laden öffnen/schließen (im Astro-Barter).
   - `F11`: Vollbildmodus umschalten.
 - **Waffenspezifisches Kampfsystem (`data/weapons.json` & `data/animations.json`):** Jede Waffenklasse definiert eigene Werte für `comboSteps`, `windupMs`, `activeMs`, `recoveryMs`, `hitStopFrames`, `shakeIntensity`, `lungePx`, `reachPx`, `arcDeg`, `enCost`, `animSet` und `sfx`. **Striktes Verbot von Programmer Art:** Im Idle/Laufen trägt der Kapitän keine im Code gezeichneten Waffen-Striche; Kampf-Posen (`attack_light_right` 4–5 Frames @ 20 FPS, `attack_heavy_right` 6 Frames @ 16 FPS, `block_right` 2 Frames @ 10 FPS — links per `flipX`) und separate VFX-Overlays (`assets/prod/vfx/vfx_plasma_slash.png` `96×96` 4 Frames @ 22 FPS, `assets/prod/vfx/vfx_gravity_cleave.png` `96×96` 5 Frames @ 18 FPS, `assets/prod/vfx/vfx_energy_shield.png` `64×64` 4 Frames @ 14 FPS) erscheinen ausschließlich beim Angreifen bzw. Blocken als reine PNG-Sprites (keine `PIXI.Graphics`-Striche oder Code-Bögen, sobald PNGs vorhanden sind):
@@ -152,37 +154,39 @@ Der `SpriteAnimator` lädt alle Zyklen ausschließlich aus diesem Manifest, soda
   - `crystal_mk3` (`captain_mk3_crystal`): Dunkelviolettes Kristall-Geflecht mit leuchtenden Cyan-Schulterfinnen und kurzem Sci-Fi-Scout-Umhang (`+20 HP`, `+35 EN`, schneller Dash).
   - `elder_mk4` (`captain_mk4_elder`): Weiß-Keramik und Antik-Gold Exo-Anzug, hoher Kragen, schwebender Energie-Ring am Rückenpack (`+60 HP`, `+50 EN`, schneller Dash).
   - **Sauberer Produktions-Fallback:** Fehlt ein Rüstungs-PNG noch im jeweiligen Ordner, fällt der Renderer automatisch auf `captain_mk1` zurück (ohne Code-Platzhalter); sobald PNGs abgelegt werden, lädt das Spiel sie automatisch. Testbar über `[F9]` Rüstungs-Umschalter.
-- **Game Feel:** Waffenspezifischer Hit-Stop (`3–6` Frames), `100 %` White-Flash auf Treffer, exponentiell abklingender Screenshake, Fußstaub beim Anlaufen/Dash/Angriff, magnetischer Loot-Bogen, Spieler-Hurtbox 15–20 % kleiner als Sprite.
+- **Game Feel & Kollisions-Härtung:** Waffenspezifischer Hit-Stop (`3–6` Frames), `100 %` White-Flash auf Treffer, exponentiell abklingender Screenshake (skalierbar bis auf **echte `0 %`** ohne Kamera-Nachfedern), Fußstaub beim Anlaufen/Dash/Angriff, magnetischer Loot-Bogen, Spieler-Hurtbox 15–20 % kleiner als Sprite. Pflicht-Bug-Absicherungen: `maxDeltaTime = 0,05 s`, `lastSafePosition` nur auf 4 sicheren Fuß-Ecken, swept `MoveAndSlide`-Knockback und Status-Reset bei Raumwechsel.
 
 
 ### Shop-Simulation & Ökonomie
 - **Wirtschaftsregel:** Keine direkten Credit-Drops in Dungeons.
-- **Vitrinen:** Start mit 4 breiten Top-Down-Vitrinen, ausbaubar auf 8-12 (inkl. Sicherheits-Glaskästen für Boss-Relikte und automatische Kassendrohne).
-- **4-Stufen-Preisreaktion** basierend auf `Preis / (Basiswert * Nachfrage * Marktereignis)`:
-  - `< 0.75x`: Ekstase (sofortiger Kauf, Marge verschenkt).
-  - `0.75x - 1.05x`: Zufrieden (optimaler Preis, sofortiger Kauf).
-  - `1.06x - 1.25x`: Zögerlich (kauft nur bei hoher Nachfrage/Event).
-  - `> 1.25x`: Verärgert (bricht ab).
-- **Codex & Nachfrage:** Jede Preisreaktion wird automatisch im Codex gespeichert. Hoher Verkauf senkt Nachfrage (roter Pfeil), Knappheit steigert sie (grüner Pfeil).
+- **Vitrinen & Ausbau:** Start mit 4 breiten Top-Down-Verkaufstischen, ausbaubar auf bis zu 14–16 Tische + 4 diebstahlsichere **Sicherheits-Vitrinen** (~200 % Preis bei wohlhabenden Käufern, Chance auf `+1` Nachfrage), Schnellverkauf-Box, Deko-Module (9 Multiplikatoren) und optionale Kassendrohne (ohne Trinkgeld-/Quest-Boni im Autopilot).
+- **Deterministische 5-Stufen-Preis-Engine (Festkomma-Arithmetik gegen Float-Ceil-Bugs, Details in `STARLIGHTER_SYSTEMS_BLUEPRINT.md`):**
+  - `Cheap` (`<= ceil(B_eff * 0,90) - 1`): sofortiger Kauf, Marge verschenkt.
+  - `Perfect` (`<= ceil(B_eff * M_perf)`, `M_perf = 1,10 + 0,25[HIGH] + 0,15[RICH]`): optimaler Gewinn ohne Nachfrageverlust.
+  - `Expensive` (`+0,05`): kauft noch, senkt Item-Nachfrage auf `LOW` (`0,75×`-Basis).
+  - `Overpriced` (`<= 2,00× B_eff`): kauft nicht (`2×` hintereinander → verlässt Laden).
+  - `VeryOverpriced` (`> 2,00× B_eff`): bricht ab und schädigt Laden-Reputation.
+- **Codex & Nachfrage:** Preisreaktionen werden nur bei `NEUTRAL && !RICH && !TIMEOUT` verlässlich im Codex gespeichert.
 - **Marktereignisse:** Täglich rotierend (z. B. Gießerei-Hochkonjunktur +25 % auf Sektor-3-Relikte, Messe +10 %).
-- **Aktives Shop-Gameplay:** Kassen-Warteschlange mit Geduldsbalken, Nachbestücken, Diebstahl-Event (rotes Ausrufezeichen + Dash-Abfangen), Wishlist-Pins auf benötigten Crafting-Drops im Dungeon.
+- **Aktives Shop-Gameplay:** Kassen-Warteschlange mit Geduldsbalken (Timeout → Kunde zahlt nur `floor(Stückpreis / 2)` für 1 Stück), unentschlossene Kunden (`?`), Nachbestücken, Diebstahl-Event (rotes Ausrufezeichen + Dash-Abfangen), Aufträge (3-Tage-Frist), Feld-Konverter (25–35 % Soforterlös mit Mehrfachauswahl) und reaktiver **Wishlist-Container-Sync** (Fracht + Quartier + Laden-Lager).
 
 
 ## 6. HUD, UX & Audio-Events
 
 
 ### HUD-Layout (Moonlighter-inspiriertes Retro-Sci-Fi-Pixel-HUD, `container-type: size` + `cqw`)
-- **Stil & Lesbarkeit:** Warme, helle Beige/Creme-Messing-Medaillons (`#faf2df`–`#cbbba0`) mit dunklen Innen-Icons und harten `#141828`-Konturen (keine dunklen Neon-Kreise, keine Glas-Karten/`backdrop-filter`). Sauber skalierende Retro-Pixel-Font (`Silkscreen`) mit 2px-Schlagschatten ohne Text-Overkill oder Überlappung. Mindestens **85–90 %** des Raums bleiben frei sichtbar.
+- **Stil & Lesbarkeit:** Warme, helle Beige/Creme-Messing-Medaillons (`#faf2df`–`#cbbba0`) mit dunklen Innen-Icons und harten `#141828`-Konturen (keine dunklen Neon-Kreise, keine Glas-Karten/`backdrop-filter`). Sauber skalierende Retro-Pixel-Font (`Silkscreen`) mit 2px-Schlagschatten ohne Text-Overkill oder Überlappung. Mindestens **85–90 %** des Raums bleiben frei sichtbar. *(Finale visuelle Feinausrichtung erfolgt zusammen mit dem Referenzmaterial unter `references/moonlighter-art/`.)*
 - **Oben Mitte:** Im Kampf komplett frei; Raumname blendet nur beim Betreten für `1,5 s` als reiner Text **ohne Rahmen** ein und verschwindet dann (`display: none`).
-- **Oben links (Vitalität & Status):** Warmes Creme-/Messing-Herz-Medaillon direkt verbunden mit dicker roter `HP`-Leiste (inkl. gelbem Verzögerungs-Trail) und dünner cyanfarbener `EN`-Leiste darunter; darunter nur sauber `100/100` + kleines Credit-Icon mit Zahl (kein `BERGUNG MK-I`-Kasten, kein `EN 100`-Textlabel); links darunter das runde grüne `STIM`-Medaillon (`2/2`).
-- **Oben rechts (Kompakter Action-Cluster):** Warme helle Creme-/Messing-Medaillons mit klarem Abstand — Fracht-Rucksack (`0/24`, `[I]`), Dash (`[SPC]`), Schild (`[K]`), große Hauptwaffe (`[J]`, `[Q]`-Wechsel-Pip), plus winzige Sound-/Vollbild-Icons ganz in der Ecke.
-- **Unten links (Minimap):** Kompakte, halbtransparente Pixel-Minimap ohne dicken Rahmen mit kleinem Kapitäns-Helm-Icon im aktuellen Raum und `[M] Map`-Hinweis.
+- **Oben links (Vitalität & Status):** Warmes Creme-/Messing-Herz-Medaillon direkt verbunden mit dicker roter `HP`-Leiste (inkl. gelbem Verzögerungs-Trail, plus optionalem Kojen-Overheal & Schild-Icons) und dünner cyanfarbener `EN`-Leiste darunter; darunter nur sauber `100/100` + kleines Credit-Icon mit Zahl (kein `BERGUNG MK-I`-Kasten, kein `EN 100`-Textlabel); links darunter das runde grüne `STIM`-Medaillon (`2/2`).
+- **Oben rechts (Kompakter Action-Cluster):** Warme helle Creme-/Messing-Medaillons mit klarem Abstand — Fracht-Rucksack (`0/24`, `[I]`, pulsiert bei vollem Inventar), Dash (`[SPC]`), Schild (`[K]`), große Hauptwaffe (`[J]`, `[Q]`-Wechsel-Pip), plus winzige Sound-/Vollbild-Icons ganz in der Ecke.
+- **Unten links (Minimap):** Kompakte, halbtransparente Pixel-Minimap ohne dicken Rahmen mit kleinem Kapitäns-Helm-Icon im aktuellen Raum, Raum-Icons (Heilquelle, Geheimraum, Boss) und `[M] Map`-Hinweis.
 - **Unten Mitte/Rechts:** Frei im Kampf (Steuerungs-Hilfe standardmäßig ausgeblendet, nur optional über `F9` einblendbar; Boss-HP-Leiste nur im Bosskampf).
+- **Duales Eingabe- & Menü-System:** Strikt getrennte `InputActionMap.Gameplay` und `InputActionMap.UI` (geänderte Kampftasten brechen nie Menüs); im Fracht-/Codex-/Shop-UI volle **Maus-Bedienung (Drag-and-Drop + Quick-Click)** parallel zu Tastatur-/Gamepad-Grid-Steuerung.
 - **Kontext-Prompts:** Maximal ein dynamischer `[E]`-Prompt gleichzeitig. Statische Raum-Labels entfallen, wo diegetische Architektur (Schilder, Symbole) reicht.
 
 
 ### Audio-Hook-Architektur (WebAudio)
-Jede Aktion feuert ein benanntes Event (`sfx:slash`, `sfx:hit`, `sfx:parry_perfect`, `sfx:dash`, `sfx:telegraph`, `sfx:relic_pickup`, `sfx:cash_register`, `sfx:customer_happy`, `sfx:customer_angry`, `sfx:thief_alert`, `sfx:door_unlock`, `sfx:warp`). Musik-Stems blenden weich zwischen Port Solaris, Astro-Barter, Sektor und Boss um.
+Jede Aktion feuert ein benanntes Event (`sfx:slash`, `sfx:hit`, `sfx:hit_blocked`, `sfx:parry_perfect`, `sfx:dash`, `sfx:telegraph`, `sfx:relic_pickup`, `sfx:cash_register`, `sfx:customer_happy`, `sfx:customer_angry`, `sfx:thief_alert`, `sfx:door_unlock`, `sfx:warp`). Musik-Stems blenden weich zwischen Port Solaris, Astro-Barter, Sektor und Boss um.
 
 
 ## 7. Verzeichnisstruktur

@@ -90,11 +90,15 @@
    wenig Mikro-Details, kein Pixel-Rauschen, kein `#000000`; dunkle Pixel nur
    gezielt als kleine Innenschatten). Böden bleiben entsättigt und leicht
    abgedunkelt für natürlichen Helligkeits-/Temperaturkontrast.
-7. Gegner-Angriffe erhalten klares Telegraphing (Flash, Boden-Zielringe und
-   Sound-Cue). Treffer erzeugen waffenspezifischen Hit-Stop (`3–6` Frames),
-   100 % White-Flash und Screenshake. Die Spieler-Hurtbox ist 15–20 % kleiner
-   als das Sprite. Boden-Gegner respektieren Bodengruben zwingend als feste
-   Hindernisse und umlaufen sie.
+7. **Gegner-Design & KI (`artifacts/starlighter/docs/ENEMY_DESIGN_AI_GUIDELINE.md`):**
+   Gegner folgen verbindlich der 4-Phasen-Kampflogik (`POSITION → TELEGRAPH`
+   mit `aimLock` + Flash/Zielring/Sound-Cue → `EXECUTE` → `VULNERABLE/RECOVER`),
+   den 6 Archetypen und dem modularen `data/enemies.json`-Schema inkl.
+   `sfx:hit_blocked`-Feedback bei Schild/Panzerung. Treffer erzeugen
+   waffenspezifischen Hit-Stop (`3–6` Frames), 100 % White-Flash und
+   Screenshake. Die Spieler-Hurtbox ist 15–20 % kleiner als das Sprite.
+   Boden-Gegner respektieren Bodengruben zwingend als feste Hindernisse
+   (`canFlyOverPits: false`).
 8. Keine überlappenden Dauer-Labels; maximal ein `[E]`-Prompt über dem nächsten
    Interaktionspunkt.
 9. Ungeprüfte Rohbilder gehören nach `assets/staging/`, freigegebene Pixel-Assets

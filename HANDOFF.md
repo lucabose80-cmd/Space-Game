@@ -11,6 +11,8 @@ implementiert und kompiliert (`tsc --noEmit && vite build` grün, 0 Fehler).
 
 - Neues Projekt: `artifacts/starlighter/`
 - Master-Spezifikation: `artifacts/starlighter/docs/STARLIGHTER_MASTER_SPEC.md`
+- Technik- & System-Blaupause (Deep-Research-Integration): `artifacts/starlighter/docs/STARLIGHTER_SYSTEMS_BLUEPRINT.md`
+- Gegner-Design & KI-Guideline: `artifacts/starlighter/docs/ENEMY_DESIGN_AI_GUIDELINE.md`
 - Paletten & Vorschau: `artifacts/starlighter/data/palettes/{captain.json,sector1_corvette.json,preview.html}`
 - Daten-Manifeste: `artifacts/starlighter/data/{animations.json,armors.json,enemies.json,items.json,weapons.json}`
 - Core (60 Hz, renderfrei): `artifacts/starlighter/src/core/{EventBus.ts,FixedStepLoop.ts,types.ts,combat.ts,GoldenRoomSim.ts}`
@@ -29,17 +31,27 @@ umgestellt, damit der Golden Room direkt über Vercel getestet werden kann.
 `V1/` selbst (Code, Saves, Firebase, alte Bilder und Dokumentation) bleibt als
 unverändertes Archiv und Rollback-Material erhalten.
 
-## Aktueller Stand (Stufe 0 + Stufe 1 · Golden Room V6 · Clean Pixel-Art & Sprite-Set-Architektur)
+## Aktueller Stand (Stufe 0 + Stufe 1 · Golden Room V6 · Stand vor Referenz-Neuanlauf)
 
-- **Striktes Programmer-Art-Verbot (`AGENTS.md`, `PixelWorldLayer.ts`, `GoldenRoomSim.ts`):** Der lila Phasen-Stalker und der dauerhaft angeklebte Code-Waffenstock im Idle/Laufen sind komplett entfernt. Im Golden Room spawnt aktuell ausschließlich der echte Pixel-Art-Käfer (`corvette_crawler`, kompakt auf `28 px` ≈ 60 % des Kapitäns).
-- **Echtes Rüstungs-Sprite-System (`data/armors.json`, `SpriteAnimator.ts`):** Umstellung von reinem Color-Swap auf eigenständige `64×64`-Sprite-Sets pro Rüstung (`assets/prod/armors/{captain_mk1,captain_mk2_titan,captain_mk3_crystal,captain_mk4_elder}/`) mit automatischem Fallback auf `captain_mk1`, solange neue PNGs noch in Arbeit sind (`[F9]` Rüstungs-Umschalter aktiv). `captain_mk2_titan/idle_right.png` (echtes Titan-Redesign) ist bereits live eingebunden.
-- **Datengetriebene Kampf-Animationen & PNG-VFX (`data/animations.json`, `data/weapons.json`):** `[Q]`-Wechsel zwischen Plasma-Klinge (`captain_mk1/attack_light_right.png`, 3f Hit-Stop, Energieschild `[K]`/`RMB`) und Gravitations-Großklinge (`captain_mk1/attack_heavy_right.png`, 6f Hit-Stop). Echte PNG-Overlays live unter `assets/prod/vfx/{vfx_plasma_slash.png,vfx_energy_shield.png}` (`96×96` / `64×64`).
-- **Warmes Moonlighter-HUD (`index.html`, `styles.css`, `HudController.ts`):** Oben Mitte komplett frei (Raumname nur 1,5 s als reiner Text ohne Rahmen), warme helle Creme-/Beige-Messing-Medaillons mit dunklen Icons, `Silkscreen`-Pixel-Font mit 2px-Schlagschatten, kein `BERGUNG MK-I`- oder `EN 100`-Text-Overkill.
-- **Build-Status:** `pnpm --filter @workspace/starlighter run build` (`tsc --noEmit && vite build`) grün mit 0 Fehlern; auf ausdrücklichen Nutzerauftrag auf `main` gepusht.
+- **Commit auf `main`:** `aaadb19` (`pnpm --filter @workspace/starlighter run build` grün, 0 Fehler).
+- **Was gut funktioniert & als Basis bleibt:**
+  - **Raum-Hintergrund (`assets/prod/sector1_cargo_deck_bg.png`):** Gefällt dem Nutzer weiterhin ganz okay (abgedunkelter Schiefer-Bronze-Tint `0xc2c9d4`, 3/4-Top-Down-Wände, 2 kompakte Bodengruben, gezähmtes warmes Pylon-Licht `0.16–0.18`, kein heller Glow über dem Kapitän).
+  - **Engine & Architektur:** `640×360` → `4×` Nearest → **Sharp Bilinear** Rand-zu-Rand-Vollbild (`min(100vw, 100vh * 16 / 9)`), renderfreie 60-Hz-Simulation (`src/core/GoldenRoomSim.ts`, `src/core/combat.ts`), `[Q]`-Waffenwechsel (Plasma-Klinge 3f Hit-Stop + Schild `[K]` vs. Gravitations-Großklinge 6f Hit-Stop), `[F9]`-Debugmenü, eigenständige Rüstungs-Sprite-Set-Architektur (`assets/prod/armors/<spriteSetId>/`) mit Fallback auf `captain_mk1` sowie reine PNG-VFX-Pfade (`assets/prod/vfx/`).
+- **Erkenntnisse & protokollierte Versuche (V1–V6 — was visuell noch NICHT überzeugt):**
+  1. **Programmer-Art-Irrweg (zurückgebaut):** Dauerhaft im Code angeklebte Waffen-Linien beim Idle/Laufen (blauer Stock) und der lila Phasen-Stalker zerstörten den Pixel-Look komplett. Beide wurden komplett entfernt und das strikte Programmer-Art-Verbot verbindlich in `AGENTS.md` verankert.
+  2. **Kapitän-, Rüstungs- & Gegner-Sprites (noch nicht überzeugend):** Getestet wurden mehrere Stil-Generationen über `scripts/gen_asset.py` (`gemini-3-pro-image-preview`) + `scripts/pixelize_sheet.py` (`nearest` und `box`, `64×64`):
+     - Erste Entwürfe mit dunklen Outlines → zu stickerhaft/hart.
+     - Chibi-Proportionen-Lock (~45 % Helm, kurze Beine) & Lineless-Versuche (`captain_chibi_*`, `crawler_chibi_*` auf 60 % / `28 px`, `prop_crate_sector1.png` orthogonal 3/4) → technisch sauber, aber künstlerisch noch nicht stimmig genug.
+     - 5 neue Kampf-/VFX-/Rüstungs-Sheets (`captain_mk1/attack_light_right.png`, `captain_mk1/attack_heavy_right.png`, `captain_mk2_titan/idle_right.png`, `vfx_plasma_slash.png`, `vfx_energy_shield.png`) → technisch per 2D-Connected-Components + Flood-Fill sauber freigestellt, überzeugen im Spiel-Gesamtbild aber noch nicht.
+     - **Pipeline-Beobachtung:** Ohne echtes Stil-Referenzmaterial erzeugt `gemini-3-pro-image-preview` teils Bodenlinien, vertikale Trennstriche oder doch wieder dunkle Außenkanten (z. B. bei Titan MK-II) und trifft den gewünschten Look ohne direkte Bildreferenzen nicht zuverlässig.
+  3. **HUD-Iterationen (noch nachzuschärfen):** Von dunklen Rechteck-Kästen → dunklen Neon-Kreisen → warmen Creme-/Messing-Medaillons mit `Silkscreen`-Font (oben Mitte frei nach 1,5 s rahmenlosem Titel, ohne `BERGUNG MK-I`/`EN 100`-Text-Overkill). Muss beim nächsten Anlauf direkt am hochgeladenen Referenzmaterial ausgerichtet werden.
+  4. **Preview-Format:** Große 2,7-MB-GIFs luden beim Nutzer nicht zuverlässig; leichtgewichtige HTML-Embeds (`<agent-embed>`) oder kompakte Standbilder/Lite-GIFs funktionieren deutlich besser.
 
 ## Nächster Schritt
 
-- Live-Test im Browser (Waffenwechsel `[Q]`, neue Kampf-Animationen & PNG-VFX, `[F9]` Rüstung `MK-II Titan`, warmes Moonlighter-HUD), danach weitere Rüstungs-Sheets (`MK-II` Walk/Attack, `MK-III`, `MK-IV`) und `vfx_gravity_cleave.png` ergänzen.
+- **Konzeptfundament steht:** `STARLIGHTER_MASTER_SPEC.md`, `STARLIGHTER_SYSTEMS_BLUEPRINT.md` (Deep-Research-Integration: 9-Layer-Pipeline, Weapon-Swap-Kombo-Transfer, 4-Layer-Kollisions-Bugfixes, BFS-Dungeon-Invarianten, Festkomma-5-Stufen-Preis-Engine, Fracht-Anomalien, Dual-Input-Maps) und `ENEMY_DESIGN_AI_GUIDELINE.md` sind vollständig abgestimmt.
+- **Warten auf Referenzmaterial:** Der Nutzer lädt demnächst umfangreiches visuelles Referenzmaterial hoch (Ordner `references/moonlighter-art/` ist bereits angelegt).
+- Danach gezielter **Neuanlauf für Figuren, Gegner, Props, Kampf-VFX und HUD** auf Basis der Referenzen — der bestehende Raum-Hintergrund und das technische Engine-Fundament bleiben als Basis erhalten.
 
 ## Prüfungen der Vorbereitung
 
