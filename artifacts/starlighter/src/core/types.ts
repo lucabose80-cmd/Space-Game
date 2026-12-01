@@ -1,8 +1,8 @@
 export const WORLD_WIDTH = 640;
 export const WORLD_HEIGHT = 360;
-export const TILE_SIZE = 16;
-export const GRID_COLS = 40;
-export const GRID_ROWS = 22;
+export const TILE_SIZE = 32;
+export const GRID_COLS = 20;
+export const GRID_ROWS = 11;
 export const WALL_TRIM_Y = 4;
 
 export type Direction4 = 'down' | 'up' | 'right' | 'left';
@@ -185,6 +185,7 @@ export interface DebugState {
   showTexelGrid: boolean;
   showHitboxes: boolean;
   showLightLayer: boolean;
+  showControlHint: boolean;
   sealLevel: number;
   chapter: number;
   sceneName: string;

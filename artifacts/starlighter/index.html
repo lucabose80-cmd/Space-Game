@@ -8,72 +8,85 @@
       content="STARLIGHTER – ein PC-first Sci-Fi-Pixel-Action-RPG."
     />
     <meta name="theme-color" content="#101522" />
-    <title>STARLIGHTER · Fundament</title>
+    <title>STARLIGHTER · Golden Room</title>
   </head>
   <body>
     <main id="game-root" aria-label="STARLIGHTER">
       <div id="pixi-root" aria-hidden="true"></div>
       <div id="screen-vignette" aria-hidden="true"></div>
+
       <section id="game-hud" class="hud" aria-label="Spielstatus">
         <div class="hud-top">
-          <section class="status-panel" aria-label="Kapitänsstatus">
-            <div class="vital-row">
-              <span class="stat-icon hp-icon">H</span>
-              <div class="meter-block">
-                <div class="meter-label"><span>HÜLLE</span><strong id="hp-value">120 / 120</strong></div>
-                <div class="meter"><span id="hp-meter" class="meter-fill hp-fill"></span></div>
+          <!-- Top-Left: Compact HP + EN bars + STIM pips (no big web card) -->
+          <div class="hud-vitals" aria-label="Kapitänsstatus">
+            <div class="vital-line">
+              <span class="px-tag hp-tag">HP</span>
+              <div class="px-bar">
+                <span id="hp-meter" class="px-bar-fill hp-fill"></span>
+                <b id="hp-value" class="px-bar-num">120/120</b>
               </div>
             </div>
-            <div class="vital-row">
-              <span class="stat-icon en-icon">E</span>
-              <div class="meter-block">
-                <div class="meter-label"><span>ENERGIE</span><strong id="en-value">100 / 100</strong></div>
-                <div class="meter"><span id="en-meter" class="meter-fill en-fill"></span></div>
+            <div class="vital-line">
+              <span class="px-tag en-tag">EN</span>
+              <div class="px-bar">
+                <span id="en-meter" class="px-bar-fill en-fill"></span>
+                <b id="en-value" class="px-bar-num">100/100</b>
               </div>
             </div>
-            <div class="status-foot">
-              <span id="stim-value">STIM <b>2 / 2</b></span>
-              <span class="weapon-chip"><i></i> PLASMA-KLINGE</span>
+            <div class="stim-row">
+              <span id="stim-value" class="px-stim">STIM <b>2/2</b></span>
             </div>
-          </section>
-
-          <div class="sector-title">
-            <span class="sector-kicker">VERLASSENE KORVETTE</span>
-            <strong>SEKTOR 1 <i>·</i> FRACHTDECK</strong>
           </div>
 
-          <section class="utility-panel" aria-label="Spieloptionen">
-            <div class="cargo-readout"><span class="cargo-glyph">◇</span><span>FRACHT</span><b id="cargo-count">0 / 24</b></div>
-            <button id="audio-toggle" class="icon-button" type="button" aria-label="Ton umschalten" title="Ton umschalten">♫</button>
-            <button id="fullscreen-toggle" class="icon-button" type="button" aria-label="Vollbild umschalten" title="Vollbild · F11">⛶</button>
-          </section>
+          <!-- Top-Center: Ultra-slim single-line sector title -->
+          <div class="sector-pill">
+            <span>SEKTOR 1 <i>·</i> FRACHTDECK</span>
+          </div>
+
+          <!-- Top-Right: Compact weapon, cargo count, sound & fullscreen icons -->
+          <div class="hud-utils" aria-label="Ausrüstung und Optionen">
+            <span class="px-chip weapon-chip"><i class="blade-pip"></i>PLASMA</span>
+            <span class="px-chip cargo-chip"><i class="cargo-pip"></i><b id="cargo-count">0/24</b></span>
+            <button id="audio-toggle" class="px-btn" type="button" aria-label="Ton umschalten" title="Ton">♪</button>
+            <button id="fullscreen-toggle" class="px-btn" type="button" aria-label="Vollbild umschalten" title="Vollbild · F11">⛶</button>
+          </div>
         </div>
 
+        <!-- Bottom-Center: Ultra-slim single-line control hint (toggleable in F9 Debug) -->
         <div class="hud-bottom">
-          <div class="control-strip">
-            <span><kbd>W A S D</kbd> BEWEGEN</span>
-            <span><kbd>SPACE</kbd> THRUSTER-DASH</span>
-            <span><kbd>J</kbd> / <kbd>LMB</kbd> SCHLAG</span>
-            <span><kbd>K</kbd> / <kbd>RMB</kbd> SCHILD</span>
+          <div id="control-strip" class="control-line">
+            <span><kbd>WASD</kbd> LAUFEN</span>
+            <span><kbd>SPACE</kbd> DASH</span>
+            <span><kbd>LMB/J</kbd> HIEB</span>
+            <span><kbd>RMB/K</kbd> SCHILD</span>
+            <span><kbd>R</kbd> STIM</span>
             <span><kbd>F9</kbd> DEBUG</span>
           </div>
-          <div class="room-status"><span class="signal-dot"></span><span id="room-message">Frachtdeck · Signal stabil</span></div>
         </div>
 
+        <!-- F9 Debug Panel (hard pixel frame) -->
         <aside id="debug-panel" class="debug-panel" hidden aria-label="Entwicklerdiagnose">
-          <div class="debug-header"><div><small>ENGINE TELEMETRY</small><strong>F9 · PIXEL AUDIT</strong></div><button id="debug-close" type="button" aria-label="Debug schließen">×</button></div>
-          <div class="debug-metrics"><span>RENDER <b id="debug-fps">60 FPS</b></span><span>PIXEL SCALE <b id="debug-scale">—</b></span><span>SIM <b>60 HZ FIXED</b></span></div>
-          <div class="debug-actions">
-            <button id="debug-grid" type="button" aria-pressed="false">TEXEL-GRID</button>
-            <button id="debug-hitboxes" type="button" aria-pressed="false">HITBOXEN</button>
-            <button id="debug-lights" type="button" aria-pressed="true">LICHTE LAYER</button>
-            <button id="debug-respawn" type="button">ALIEN RESPAWN</button>
-            <button id="debug-scene" type="button">SZENE · GOLDEN ROOM</button>
-            <button id="debug-seal" type="button">SIEGEL · 1 → 2</button>
-            <button id="debug-chapter" type="button">KAPITEL · 1 → 2</button>
-            <button id="debug-credits" type="button">+10.000 CR · DEBUG</button>
+          <div class="debug-header">
+            <strong>F9 · PIXEL AUDIT</strong>
+            <button id="debug-close" class="px-btn" type="button" aria-label="Debug schließen">×</button>
           </div>
-          <div id="debug-note" class="debug-note">Pixelwelt: 640 × 360 · Nearest Neighbor · Rotation 0° · Mixels 0</div>
+          <div class="debug-metrics">
+            <span>FPS <b id="debug-fps">60</b></span>
+            <span>SCALE <b id="debug-scale">—</b></span>
+            <span>SIM <b>60HZ</b></span>
+          </div>
+          <div class="debug-actions">
+            <button id="debug-grid" type="button" aria-pressed="false">32PX-GRID</button>
+            <button id="debug-hitboxes" type="button" aria-pressed="false">HITBOXEN</button>
+            <button id="debug-lights" type="button" aria-pressed="true">LICHT-LAYER</button>
+            <button id="debug-controls" type="button" aria-pressed="true">STEUERUNG</button>
+            <button id="debug-respawn" type="button">RESPAWN</button>
+            <button id="debug-scene" type="button">RESET RAUM</button>
+            <button id="debug-seal" type="button">SIEGEL 1/4</button>
+            <button id="debug-chapter" type="button">KAPITEL 1</button>
+            <button id="debug-credits" type="button">+10K CR</button>
+          </div>
+          <div id="debug-note" class="debug-note">640×360 · Nearest · Rot 0 · Mixels 0</div>
         </aside>
 
         <div id="boot-error" class="boot-error" hidden role="alert"></div>

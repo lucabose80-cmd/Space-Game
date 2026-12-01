@@ -37,6 +37,9 @@ export class GoldenRoomScene {
       onToggleLights: () => {
         this.sim.state.debug.showLightLayer = !this.sim.state.debug.showLightLayer;
       },
+      onToggleControls: () => {
+        this.sim.state.debug.showControlHint = !this.sim.state.debug.showControlHint;
+      },
       onRespawnEnemies: () => this.sim.respawnEnemies(),
       onResetScene: () => this.sim.resetRoom(),
       onCycleSeal: () => this.sim.cycleSeal(),

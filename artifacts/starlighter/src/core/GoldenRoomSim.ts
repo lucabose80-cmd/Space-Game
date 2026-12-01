@@ -28,10 +28,12 @@ const CAPTAIN_EN_REGEN = 22; // EN/s
 const PARRY_WINDOW_TICKS = 10; // ~166 ms perfect parry window
 const PARRY_EN_RECOVER = 35;
 
-// Hurtbox is intentionally 15-20% smaller than the 32x40 sprite body for fair combat feel
-export const CAPTAIN_FOOT_BOX = { w: 14, h: 10 };
-export const CAPTAIN_HURTBOX = { w: 18, h: 24 };
-export const CRATE_BOX = { w: 24, h: 18 };
+// Hurtbox is intentionally 15-20% smaller than the 32x46 Chibi sprite body for fair combat feel
+export const CAPTAIN_FOOT_BOX = { w: 18, h: 12 };
+export const CAPTAIN_HURTBOX = { w: 22, h: 30 };
+export const CRATE_BOX = { w: 30, h: 22 };
+const ENEMY_FOOT_HALF_W = 14;
+const ENEMY_FOOT_H = 14;
 
 function rectsOverlap(a: Rect, b: Rect): boolean {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -107,6 +109,7 @@ export class GoldenRoomSim {
         showTexelGrid: false,
         showHitboxes: false,
         showLightLayer: true,
+        showControlHint: true,
         sealLevel: 1,
         chapter: 1,
         sceneName: 'GOLDEN ROOM',
@@ -121,39 +124,40 @@ export class GoldenRoomSim {
   }
 
   private createRoomGeometry(): RoomGeometry {
-    // 640x360 = 40x22 tiles (16x16) + 4px top/bottom wall trim
-    // Top bulkhead wall: y 0..68 (3/4 oblique top-down front face)
-    // Bottom wall: y 324..360, Left wall: x 0..48, Right wall: x 592..640
+    // 640x360 = 20x11 tiles (32x32) + 4px top/bottom wall trim
+    // Pixel-aligned to warm Sector 1 Cargo Deck background (thick 3/4 walls, 2 clean pit shafts, 4 corner amber pylons)
     return {
-      walkBounds: { x: 48, y: 68, w: 544, h: 256 },
+      walkBounds: { x: 64, y: 76, w: 512, h: 232 },
       pits: [
-        // 2 symmetric recessed floor pits aligned to 16x16 tiles for thruster-dash traversal
-        { x: 144, y: 148, w: 48, h: 64 },
-        { x: 448, y: 148, w: 48, h: 64 },
+        // 2 clean recessed pit shafts aligned to the drawn dark shafts in sector1_cargo_deck_bg.png
+        { x: 144, y: 120, w: 88, h: 142 },
+        { x: 408, y: 120, w: 88, h: 142 },
       ],
       doors: [
-        { id: 'north', x: 288, y: 20, w: 64, h: 48, orientation: 'horizontal' },
-        { id: 'south', x: 288, y: 320, w: 64, h: 36, orientation: 'horizontal' },
-        { id: 'west', x: 16, y: 156, w: 32, h: 56, orientation: 'vertical' },
-        { id: 'east', x: 592, y: 156, w: 32, h: 56, orientation: 'vertical' },
+        { id: 'north', x: 288, y: 20, w: 64, h: 52, orientation: 'horizontal' },
+        { id: 'south', x: 288, y: 304, w: 64, h: 44, orientation: 'horizontal' },
+        { id: 'west', x: 26, y: 156, w: 36, h: 56, orientation: 'vertical' },
+        { id: 'east', x: 578, y: 156, w: 36, h: 56, orientation: 'vertical' },
       ],
       reactorLights: [
-        { x: 112, y: 54, color: 0xe17455, radius: 95, intensity: 0.55 },
-        { x: 528, y: 54, color: 0xe17455, radius: 95, intensity: 0.55 },
-        { x: 320, y: 44, color: 0x36a7a6, radius: 115, intensity: 0.5 },
-        { x: 320, y: 336, color: 0x36a7a6, radius: 85, intensity: 0.35 },
-        { x: 32, y: 184, color: 0x36a7a6, radius: 85, intensity: 0.38 },
-        { x: 608, y: 184, color: 0x36a7a6, radius: 85, intensity: 0.38 },
-        { x: 168, y: 180, color: 0x25848a, radius: 70, intensity: 0.35 },
-        { x: 472, y: 180, color: 0x25848a, radius: 70, intensity: 0.35 },
+        // 4 warm amber energy pylons in room corners (clearly visible atmospheric pools)
+        { x: 80, y: 90, color: 0xf2ad4b, radius: 130, intensity: 0.72 },
+        { x: 560, y: 90, color: 0xf2ad4b, radius: 130, intensity: 0.72 },
+        { x: 80, y: 286, color: 0xf2ad4b, radius: 122, intensity: 0.65 },
+        { x: 560, y: 286, color: 0xf2ad4b, radius: 122, intensity: 0.65 },
+        // Doorway frame subtle ambient lights
+        { x: 320, y: 48, color: 0xf2ad4b, radius: 105, intensity: 0.36 },
+        { x: 320, y: 322, color: 0x75ccb8, radius: 90, intensity: 0.28 },
+        { x: 44, y: 184, color: 0x75ccb8, radius: 90, intensity: 0.3 },
+        { x: 596, y: 184, color: 0x75ccb8, radius: 90, intensity: 0.3 },
       ],
     };
   }
 
   private createCaptain(): CaptainState {
     return {
-      x: 112,
-      y: 204,
+      x: 104,
+      y: 196,
       vx: 0,
       vy: 0,
       facing: 'right',
@@ -191,11 +195,12 @@ export class GoldenRoomSim {
   }
 
   private populateEntities(): void {
-    this.state.enemies = [this.spawnCrawler(496, 200)];
+    // Spawn enemy strictly clear of the right pit (pit is x: 408..496, wall is 576)
+    this.state.enemies = [this.spawnCrawler(536, 196)];
     this.state.crates = [
       {
         id: this.nextId++,
-        x: 256,
+        x: 276,
         y: 124,
         hp: 2,
         maxHp: 2,
@@ -207,8 +212,8 @@ export class GoldenRoomSim {
       },
       {
         id: this.nextId++,
-        x: 384,
-        y: 268,
+        x: 364,
+        y: 274,
         hp: 2,
         maxHp: 2,
         hitFlashTicks: 0,
@@ -251,14 +256,14 @@ export class GoldenRoomSim {
 
   // Debug API (F9)
   respawnEnemies(): void {
-    this.state.enemies = [this.spawnCrawler(496, 200)];
+    this.state.enemies = [this.spawnCrawler(536, 196)];
     this.state.projectiles = [];
     // Also restore broken crates so the player can re-test full room loop
     if (this.state.crates.every((c) => c.broken)) {
       this.state.crates = [
         {
           id: this.nextId++,
-          x: 256,
+          x: 276,
           y: 124,
           hp: 2,
           maxHp: 2,
@@ -270,8 +275,8 @@ export class GoldenRoomSim {
         },
         {
           id: this.nextId++,
-          x: 384,
-          y: 268,
+          x: 364,
+          y: 274,
           hp: 2,
           maxHp: 2,
           hitFlashTicks: 0,
@@ -1020,19 +1025,54 @@ export class GoldenRoomSim {
 
   private moveEnemyWithCollision(enemy: EnemyState, dx: number, dy: number): void {
     const b = this.state.room.walkBounds;
-    const halfW = 11;
-    const h = 12;
+    const halfW = ENEMY_FOOT_HALF_W;
+    const h = ENEMY_FOOT_H;
 
+    let movedX = false;
     const nextX = clamp(enemy.x + dx, b.x + halfW, b.x + b.w - halfW);
     const rectX: Rect = { x: nextX - halfW, y: enemy.y - h, w: halfW * 2, h };
     if (!this.collidesWithObstacles(rectX, false)) {
       enemy.x = nextX;
+      movedX = Math.abs(dx) > 0.01;
     }
 
+    let movedY = false;
     const nextY = clamp(enemy.y + dy, b.y + h, b.y + b.h);
     const rectY: Rect = { x: enemy.x - halfW, y: nextY - h, w: halfW * 2, h };
     if (!this.collidesWithObstacles(rectY, false)) {
       enemy.y = nextY;
+      movedY = Math.abs(dy) > 0.01;
+    }
+
+    // Smart pit-avoidance steering: if blocked horizontally by a pit, steer cleanly around top/bottom edge
+    if (!movedX && Math.abs(dx) > 0.15) {
+      const probeX = clamp(enemy.x + Math.sign(dx) * 8, b.x + halfW, b.x + b.w - halfW);
+      const probeRect: Rect = { x: probeX - halfW, y: enemy.y - h, w: halfW * 2, h };
+      const blockingPit = this.state.room.pits.find((pit) => rectsOverlap(probeRect, pit));
+      if (blockingPit) {
+        const pitMidY = blockingPit.y + blockingPit.h * 0.5;
+        const steerDir = enemy.y < pitMidY ? -1 : 1;
+        const steerStep = steerDir * Math.hypot(dx, dy) * 0.95;
+        const altY = clamp(enemy.y + steerStep, b.y + h, b.y + b.h);
+        const altRect: Rect = { x: enemy.x - halfW, y: altY - h, w: halfW * 2, h };
+        if (!this.collidesWithObstacles(altRect, false)) {
+          enemy.y = altY;
+        }
+      }
+    } else if (!movedY && Math.abs(dy) > 0.15) {
+      const probeY = clamp(enemy.y + Math.sign(dy) * 8, b.y + h, b.y + b.h);
+      const probeRect: Rect = { x: enemy.x - halfW, y: probeY - h, w: halfW * 2, h };
+      const blockingPit = this.state.room.pits.find((pit) => rectsOverlap(probeRect, pit));
+      if (blockingPit) {
+        const pitMidX = blockingPit.x + blockingPit.w * 0.5;
+        const steerDir = enemy.x < pitMidX ? -1 : 1;
+        const steerStep = steerDir * Math.hypot(dx, dy) * 0.95;
+        const altX = clamp(enemy.x + steerStep, b.x + halfW, b.x + b.w - halfW);
+        const altRect: Rect = { x: altX - halfW, y: enemy.y - h, w: halfW * 2, h };
+        if (!this.collidesWithObstacles(altRect, false)) {
+          enemy.x = altX;
+        }
+      }
     }
   }
 

@@ -1,4 +1,4 @@
-﻿# STARLIGHTER: Master-Spezifikation (Clean Reset Edition)
+# STARLIGHTER: Master-Spezifikation (Clean Reset Edition)
 
 
 ## 1. Kurzpitch & Zielgefühl
@@ -45,26 +45,28 @@ Port Solaris verändert sich nach Meilensteinen sichtbar: Lichter gehen wieder a
 ## 3. Technische Grafik- & 1080p/4K-Architektur
 
 
-### Raster & Maßstab (Hi-Bit-Standard)
+### Raster & Maßstab (Hi-Bit-Standard · Moonlighter-Zoom)
 - **Logische Pixel-Welt:** `640x360` px.
   - Exaktes Integer-Scaling ohne Rest: `3x` = `1920x1080` (Full HD), `4x` = `2560x1440` (WQHD), `6x` = `3840x2160` (4K).
-- **Basis-Tile:** `16x16` px (`40` Tiles breit, `22` Tiles hoch plus `4 px` oberer/unterer Wandabschluss = exakt `640x360`).
-- **Standard-Maße (streng einheitliche Texel-Dichte):**
-  - Kapitän & Humanoide NPCs: ca. `32x40` px in `48x48`-Zelle (Waffen-Overlays/Slashes `64x64`).
-  - Item- & Relikt-Icons: `24x24` px (oder `32x32` px für große UI-Ansichten).
-  - Standard-Gegner: `32x32` bis `48x48` px.
-  - Minibosse: `64x64` bis `96x96` px.
-  - Sektor-Hauptbosse: `128x128` bis `192x192` px.
-  - Shop-Vitrinen: `32x32` px (breit, klar lesbare Top-Down-Fläche mit freiem vertikalem Raum darüber).
+- **Basis-Tile:** `32x32` px (`20` Tiles breit, `11` Tiles hoch plus `4 px` oberer/unterer Wandabschluss = exakt `640x360`).
+- **Raumproportionen:** Begehbare Bodenfläche ca. `14x7` Kacheln (`448x224` px), eingerahmt von massiven 3/4-Top-Down-Wänden (ca. `2` Tiles dick oben mit klarer Frontfläche und weicher Wand-Boden-Schattenkante).
+- **Standard-Maße (streng einheitliche Texel-Dichte, Chibi-Proportionen):**
+  - Kapitän & Humanoide NPCs: ca. **`44–48 px` hoch × `32 px` breit** (~13–15 % der Raumhöhe) in **`64x64`-Zelle** (großer runder blau-türkiser Helm ~40–45 % der Gesamthöhe, kompakter orange-anthrazitfarbener Anzug, markanter Rucksack, dicke Stiefel; Waffen-Overlays/Slashes **`96x96`**).
+  - Item- & Relikt-Icons: `28x28` px (oder `32x32` px für große UI-Ansichten).
+  - Standard-Gegner: **`40–56 px`** im selben kompakten Chibi-Maßstab (`64x64`-Zelle).
+  - Minibosse: `80x80` bis `112x112` px.
+  - Sektor-Hauptbosse: `144x144` bis `192x192` px.
+  - Shop-Vitrinen: `40x40` px (breit, klar lesbare Top-Down-Fläche mit freiem vertikalem Raum darüber).
+  - Sektor-1-Farbidentität: Warme, leicht verwitterte Bronze-/Braungrau-Metallplatten statt sterilem Einheitsgrau, dunkle perspektivische Schacht-Abgründe (ohne riesige Warnstreifen-Kästen), gedämpfte Bio-Ranken in den Ecken und 2–4 warme bernsteinfarbene Energie-Pylone als Lichtanker.
 
 
 ### Visuelle DNA & Lesbarkeit
-- **Stil:** Handgepixelte 16-/32-Bit Hi-Bit-Pixel-Art mit klaren Pixelclustern und kompakten, gut lesbaren Proportionen.
+- **Stil:** Handgepixelte 16-/32-Bit Hi-Bit-Pixel-Art mit klaren Pixelclustern und kompakten Chibi-Proportionen.
 - **Perspektive:** Durchgängige 3/4-Top-Down-Draufsicht (~60 Grad) in allen Räumen (inkl. Astro-Barter, Quartier, Promenade, Raumhafen und Sektoren). Keine isometrische Rautenperspektive.
-- **Outlines (Sel-Out):** Dunkle Marineblau-, Violett- oder Anthrazit-Konturen passend zum Material; kein reines `#000000`, kein Airbrush, keine Rauschpixel.
+- **Outlines (Sel-Out):** Kräftige dunkle Marineblau-, Violett- oder Anthrazit-Konturen (`#141828`) passend zum Material; kein reines `#000000`, kein Airbrush, keine Rauschpixel.
 - **Bodenschatten:** Jede Figur, jeder Gegner, jedes schwebende Objekt und jede Kiste hat einen weichen, halbtransparenten ovalen Schatten exakt auf der Boden-Hitbox (`anchor: [0.5, 1.0]`).
-- **Dynamik getrennt von Statik:** Türen, Gitter, Käfige, Abgründe, Beute, NPCs und HUD dürfen niemals in statische Raum-Hintergründe eingebrannt werden.
-- **Moderne 1080p/4K-Schicht:** Über der scharfen `640x360`-Pixel-Welt liegen native WebGL-Licht-Sprites (Sprite Superposition), dezenter Bloom auf Energie/Lasern, schwebende Partikel und gestochen scharfes HTML/CSS-UI.
+- **Dynamik getrennt von Statik:** Türen, Gitter, Käfige, Beute, NPCs und HUD dürfen niemals in statische Raum-Hintergründe eingebrannt werden.
+- **Moderne 1080p/4K-Schicht:** Über der scharfen `640x360`-Pixel-Welt liegen klar sichtbare native WebGL-Licht-Sprites (warme Pylon-/Tür-Lichthöfe, sanfter Visier-Glow), weiche Vignette (15–20 %), langsam schwebende Staub-/Sporen-Partikel und ein kompaktes Retro-Sci-Fi-Pixel-HUD (`container-type: size`, `cqw`-skaliert).
 
 
 ### Paletten-Generierungsregeln (für KI-Agenten)
@@ -100,15 +102,15 @@ Der `SpriteAnimator` lädt alle Zyklen ausschließlich aus diesem Manifest, soda
 ```json
 {
   "captain": {
-    "cellWidth": 48,
-    "cellHeight": 48,
+    "cellWidth": 64,
+    "cellHeight": 64,
     "anchor": [0.5, 1.0],
     "states": {
-      "idle_down": { "sheet": "assets/prod/captain_idle_down.png", "frames": 4, "fps": 8, "loop": true },
+      "idle_down": { "sheet": "assets/prod/captain_idle_down.png", "frames": 4, "fps": 10, "loop": true },
       "walk_right": { "sheet": "assets/prod/captain_walk_right.png", "frames": 6, "fps": 12, "loop": true },
       "walk_left": { "sheet": "assets/prod/captain_walk_right.png", "frames": 6, "fps": 12, "loop": true, "flipX": true },
       "dash_right": { "sheet": "assets/prod/captain_dash_right.png", "frames": 6, "fps": 20, "loop": false },
-      "attack_slash_overlay": { "sheet": "assets/prod/vfx_plasma_slash.png", "frames": 5, "fps": 22, "loop": false, "cellWidth": 64, "cellHeight": 64 }
+      "attack_slash_overlay": { "sheet": "assets/prod/vfx_plasma_slash.png", "frames": 5, "fps": 22, "loop": false, "cellWidth": 96, "cellHeight": 96 }
     }
   }
 }
@@ -156,11 +158,12 @@ Der `SpriteAnimator` lädt alle Zyklen ausschließlich aus diesem Manifest, soda
 ## 6. HUD, UX & Audio-Events
 
 
-### HUD-Layout (HTML/CSS-Overlay, Safe-Zone 32 px auf 1080p)
-- **Oben links:** Hub: Tag, Credits, aktive Marktereignis-Badges; Dungeon: `HP`-Balken, `EN`-Balken, Credits, `STIM`, aktive & sekundäre Waffe.
-- **Oben Mitte:** Kompakter Orts-/Sektor-Banner.
-- **Oben rechts:** Hub: `[O] ÖFFNEN`, `[I] FRACHT`, Vollbild- & Audio-Toggles; Dungeon: Minimap, Run-Timer, `[I] FRACHT`.
-- **Unten Mitte:** Boss-HP-Leiste im Bosskampf; Tag/Schicht-Uhr im Shop.
+### HUD-Layout (Kompaktes Retro-Sci-Fi-Pixel-HUD, `container-type: size` + `cqw`-Skalierung)
+- **Stil & Platzbudget:** Harte 90-Grad-/abgestufte Pixel-Rahmen (`#141828`-Kontur, dezente Messing-/Schiefer-Akzente, keine Glas-Karten/`backdrop-filter`, keine runden Web-Karten). Mindestens **85–90 %** des Raums bleiben frei sichtbar; alle Größen skalieren in `cqw` relativ zum 16:9-Container (`640x360` bis 4K).
+- **Oben links:** Kompakte `HP`- und `EN`-Balken mit kleinem Icon & Zahlenwert + `STIM`-Anzeige direkt darunter (ohne großen Kasten).
+- **Oben Mitte:** Sehr schmaler, einzeiliger Orts-/Sektor-Titel.
+- **Oben rechts:** Kompaktes Waffen-Icon, Fracht-Zähler (`0/24`) sowie kleine Sound- & Vollbild-Icons.
+- **Unten:** Maximal eine sehr schmale, einzeilige Steuerungs-Hilfe (im F9-Debug-Menü ausblendbar); Boss-HP-Leiste im Bosskampf. Keine Status-Box unten rechts.
 - **Kontext-Prompts:** Maximal ein dynamischer `[E]`-Prompt gleichzeitig. Statische Raum-Labels entfallen, wo diegetische Architektur (Schilder, Symbole) reicht.
 
 

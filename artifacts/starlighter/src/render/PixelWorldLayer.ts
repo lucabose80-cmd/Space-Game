@@ -73,7 +73,7 @@ export class PixelWorldLayer {
     this.bgLayer.addChild(this.bgSprite);
     void this.tryLoadProdBackground('/assets/prod/sector1_cargo_deck_bg.png');
 
-    this.shadowTex = Texture.from({ resource: generateOvalShadowCanvas(24, 10), scaleMode: 'nearest' });
+    this.shadowTex = Texture.from({ resource: generateOvalShadowCanvas(32, 12), scaleMode: 'nearest' });
     this.doorHorizTex = Texture.from({ resource: generateDoorFrameCanvas('horizontal'), scaleMode: 'nearest' });
     this.doorVertTex = Texture.from({ resource: generateDoorFrameCanvas('vertical'), scaleMode: 'nearest' });
     this.projBioTex = Texture.from({ resource: generateProjectileCanvas('bio'), scaleMode: 'nearest' });
@@ -89,6 +89,8 @@ export class PixelWorldLayer {
     ];
   }
 
+  private prodBgLoaded = false;
+
   private async tryLoadProdBackground(url: string): Promise<void> {
     const img = await new Promise<HTMLImageElement | null>((resolve) => {
       const el = new Image();
@@ -99,6 +101,7 @@ export class PixelWorldLayer {
     });
     if (img && img.naturalWidth === WORLD_WIDTH && img.naturalHeight === WORLD_HEIGHT) {
       this.bgSprite.texture = Texture.from({ resource: img, scaleMode: 'nearest' });
+      this.prodBgLoaded = true;
     }
   }
 
@@ -117,12 +120,14 @@ export class PixelWorldLayer {
       Math.round(snapshot.shakeOffsetY),
     );
 
-    // 1) Dynamic 4 Door Frames (separate from static room background)
-    for (const door of snapshot.room.doors) {
-      const sprite = new Sprite(door.orientation === 'horizontal' ? this.doorHorizTex : this.doorVertTex);
-      sprite.position.set(Math.round(door.x), Math.round(door.y));
-      sprite.zIndex = door.id === 'south' ? WORLD_HEIGHT + 5 : Math.round(door.y + door.h);
-      this.ySortLayer.addChild(sprite);
+    // 1) Dynamic 4 Door Frames (only drawn as fallback if prod room background isn't loaded)
+    if (!this.prodBgLoaded) {
+      for (const door of snapshot.room.doors) {
+        const sprite = new Sprite(door.orientation === 'horizontal' ? this.doorHorizTex : this.doorVertTex);
+        sprite.position.set(Math.round(door.x), Math.round(door.y));
+        sprite.zIndex = door.id === 'south' ? WORLD_HEIGHT + 5 : Math.round(door.y + door.h);
+        this.ySortLayer.addChild(sprite);
+      }
     }
 
     // 2) Destructible Cargo Crates

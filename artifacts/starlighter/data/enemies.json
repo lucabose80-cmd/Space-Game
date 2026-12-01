@@ -1,23 +1,23 @@
 {
-  "version": 1,
+  "version": 2,
   "enemies": {
     "corvette_crawler": {
       "id": "corvette_crawler",
       "name": "Korvetten-Pirscher",
       "sector": 1,
       "maxHp": 90,
-      "speed": 58,
-      "preferredRange": 88,
-      "meleeRange": 42,
-      "rangedRange": 190,
+      "speed": 62,
+      "preferredRange": 96,
+      "meleeRange": 52,
+      "rangedRange": 210,
       "telegraphTicks": 18,
       "attackTicks": 14,
       "cooldownTicks": 46,
       "meleeDamage": 18,
       "projectileDamage": 14,
-      "projectileSpeed": 155,
+      "projectileSpeed": 160,
       "knockbackResist": 0.2,
-      "hurtbox": { "width": 24, "height": 22 },
+      "hurtbox": { "width": 32, "height": 28 },
       "dropTable": ["corvette_cell", "bio_spore_vial"]
     }
   }

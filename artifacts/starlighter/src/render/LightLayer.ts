@@ -78,21 +78,21 @@ export class LightLayer {
     this.combatGlow.alpha = 0;
     this.container.addChild(this.combatGlow);
 
-    // Floating bio-spore particles in native display resolution
-    for (let i = 0; i < 24; i++) {
+    // Floating dust & bio-spore particles in native display resolution
+    for (let i = 0; i < 30; i++) {
       const sp = new Sprite(this.glowTex);
       sp.anchor.set(0.5);
-      sp.tint = i % 3 === 0 ? 0xf7b45c : 0x61cbc0;
+      sp.tint = i % 2 === 0 ? 0xffe08c : 0x75ccb8;
       sp.blendMode = 'add';
       this.container.addChild(sp);
       this.spores.push({
         sprite: sp,
-        x: 56 + ((i * 89) % (WORLD_WIDTH - 112)),
-        y: 72 + ((i * 53) % (WORLD_HEIGHT - 120)),
-        vx: ((i % 2 === 0 ? 1 : -1) * (3 + (i % 4))),
-        vy: -(4 + (i % 5)),
+        x: 68 + ((i * 89) % (WORLD_WIDTH - 136)),
+        y: 78 + ((i * 53) % (WORLD_HEIGHT - 136)),
+        vx: ((i % 2 === 0 ? 1 : -1) * (2.5 + (i % 4))),
+        vy: -(3.5 + (i % 4)),
         phase: i * 0.83,
-        baseAlpha: 0.25 + (i % 4) * 0.08,
+        baseAlpha: 0.36 + (i % 4) * 0.09,
       });
     }
   }
@@ -111,7 +111,7 @@ export class LightLayer {
     const sy = this.viewportH / WORLD_HEIGHT;
 
     for (const light of this.staticLights) {
-      const pulse = 0.9 + Math.sin(elapsedSeconds * 2.2 + light.phase) * 0.1;
+      const pulse = 0.92 + Math.sin(elapsedSeconds * 2.0 + light.phase) * 0.08;
       light.sprite.position.set(
         (light.wx + snapshot.shakeOffsetX) * sx,
         (light.wy + snapshot.shakeOffsetY) * sy,
@@ -122,16 +122,16 @@ export class LightLayer {
       light.sprite.alpha = light.baseAlpha * pulse;
     }
 
-    // Captain visor glow
+    // Soft cyan visor glow centered on the Chibi captain's oversized helmet
     const cap = snapshot.captain;
     this.visorGlow.position.set(
       (cap.x + snapshot.shakeOffsetX) * sx,
-      (cap.y - 26 + snapshot.shakeOffsetY) * sy,
+      (cap.y - 34 + snapshot.shakeOffsetY) * sy,
     );
-    const visorDia = (cap.action === 'dash' ? 92 : 68) * sx;
+    const visorDia = (cap.action === 'dash' ? 112 : 84) * sx;
     this.visorGlow.width = visorDia;
     this.visorGlow.height = visorDia;
-    this.visorGlow.alpha = cap.action === 'dash' ? 0.48 : 0.28;
+    this.visorGlow.alpha = cap.action === 'dash' ? 0.56 : 0.38;
 
     // Combat glow (shield, parry flash, active slash)
     if (cap.parryFlashTicks > 0) {

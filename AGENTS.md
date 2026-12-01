@@ -33,12 +33,17 @@
 ## Drei Render-Schichten — niemals vermischen
 
 1. **Pixelwelt:** `640x360` RenderTexture, `scaleMode: 'nearest'`, Räume,
-   Kacheln (`16x16`), Figuren, Gegner, Props, Slashes und Bodenschatten.
-   Ganzzahlig skalieren: 3x = 1080p, 4x = 1440p, 6x = 4K. Kein Sprite-Rotation,
-   keine schräge Skalierung, kein Anti-Aliasing und keine gemischten Pixelgrößen.
-2. **Licht und Atmosphäre:** PixiJS in nativer Display-Auflösung, additive
-   Licht-Sprites, dezenter Bloom, Vignette und Ambient-Partikel.
-3. **UI:** scharfer HTML/CSS-Text und Menüs, synchron mit dem 16:9-Viewport.
+   Kacheln (`32x32`, `20x11` Raster, begehbarer Raum ca. `14x7` Kacheln mit
+   dicken 3/4-Wänden), Chibi-Figuren (`44–48 px` in `64x64`-Zelle, Slashes
+   `96x96`), Gegner (`40–56 px`), Props und Bodenschatten. Ganzzahlig skalieren:
+   3x = 1080p, 4x = 1440p, 6x = 4K. Keine Sprite-Rotation, keine schräge
+   Skalierung, kein Anti-Aliasing und keine gemischten Pixelgrößen.
+2. **Licht und Atmosphäre:** PixiJS in nativer Display-Auflösung, warme additive
+   Licht-Sprites (Pylone, Türen, Visier-Glow), dezenter Bloom, weiche Vignette
+   (15–20 %) und Ambient-Partikel.
+3. **UI:** kompaktes Retro-Sci-Fi-Pixel-HUD mit harten `#141828`-Pixelrahmen
+   (ohne Glas-/Web-Karten), `container-type: size` + `cqw`-Skalierung synchron
+   mit dem 16:9-Viewport (mind. 85–90 % der Spielfläche frei).
 
 ## Verbindliche Spiel- und Qualitätsregeln
 
