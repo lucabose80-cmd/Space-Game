@@ -1,5 +1,5 @@
 import itemsData from '../../data/items.json';
-import type { ArmorId, GoldenRoomSnapshot } from '../core/types.ts';
+import type { ArmorId, CargoEntry, ContainerSlotRef, GoldenRoomSnapshot } from '../core/types.ts';
 import type { PixelAuditReport } from '../render/PixelWorldLayer.ts';
 import type { ViewportMetrics } from '../render/PixiApp.ts';
 
@@ -8,7 +8,10 @@ export interface HudActions {
   onToggleInventory: () => void;
   onToggleMap: () => void;
   onCloseModal: () => void;
-  onDiscardItem: (itemId: string) => void;
+  onTransferSlot: (from: ContainerSlotRef, to: ContainerSlotRef) => boolean;
+  onQuickTransferSlot: (from: ContainerSlotRef) => boolean;
+  onTakeAllChest: () => number;
+  onDiscardSlot: (ref: ContainerSlotRef, entireStack?: boolean) => void;
   onToggleTexelGrid: () => void;
   onToggleHitboxes: () => void;
   onToggleLights: () => void;
@@ -31,14 +34,23 @@ interface ItemMeta {
   description: string;
 }
 
-const ITEM_GLYPHS: Record<string, string> = {
-  corvette_cell: '⚡',
-  bio_spore_vial: '❖',
-  brass_gyro: '◎',
+const ITEM_ICON_URLS: Record<string, string> = {
+  corvette_cell: '/assets/prod/ui/icons/corvette_cell.png',
+  bio_spore_vial: '/assets/prod/ui/icons/bio_spore_vial.png',
+  brass_gyro: '/assets/prod/ui/icons/brass_gyro.png',
 };
+
+function sameSlotRef(a: ContainerSlotRef | null, b: ContainerSlotRef | null): boolean {
+  if (!a || !b || a.container !== b.container || a.index !== b.index) return false;
+  if (a.container === 'chest' && b.container === 'chest') {
+    return a.chestId === b.chestId;
+  }
+  return true;
+}
 
 export class HudController {
   private readonly rootEl: HTMLElement;
+  private readonly actions: HudActions;
   private readonly roomBanner = document.getElementById('room-banner')!;
   private readonly hpCurrent = document.getElementById('hp-current')!;
   private readonly hpMax = document.getElementById('hp-max')!;
@@ -51,7 +63,7 @@ export class HudController {
   private readonly cargoCount = document.getElementById('cargo-count')!;
   private readonly orbShield = document.getElementById('orb-shield')!;
   private readonly orbWeapon = document.getElementById('orb-weapon')!;
-  private readonly weaponIcon = document.getElementById('weapon-icon')!;
+  private readonly weaponIcon = document.getElementById('weapon-icon') as HTMLImageElement;
   private readonly slotI = document.getElementById('slot-i')!;
   private readonly slotII = document.getElementById('slot-ii')!;
   private readonly controlStrip = document.getElementById('control-strip')!;
@@ -60,11 +72,17 @@ export class HudController {
   private readonly hudCargoBtn = document.getElementById('hud-cargo-btn')!;
   private readonly hudMinimapBtn = document.getElementById('hud-minimap-btn')!;
 
-  // [I] Moonlighter Parchment Logbook Inventory elements
+  // [I] & [E] Art-Gen Parchment Logbook + Open Salvage Chest Menu elements
   private readonly invModal = document.getElementById('inventory-modal')!;
   private readonly invBeltGrid = document.getElementById('inv-belt-grid')!;
   private readonly invGrid = document.getElementById('inv-grid')!;
+  private readonly invRightEquipment = document.getElementById('inv-right-equipment')!;
+  private readonly invRightChest = document.getElementById('inv-right-chest')!;
+  private readonly chestSlotGrid = document.getElementById('chest-slot-grid')!;
+  private readonly chestTakeAllBtn = document.getElementById('chest-take-all-btn') as HTMLButtonElement;
+  private readonly chestCloseBtn = document.getElementById('chest-close-btn') as HTMLButtonElement;
   private readonly invNameplate = document.getElementById('inv-nameplate')!;
+  private readonly invKeyHints = document.getElementById('inv-key-hints')!;
   private readonly invDiscardBtn = document.getElementById('inv-discard-btn') as HTMLButtonElement;
   private readonly invSet1 = document.getElementById('inv-set-1') as HTMLButtonElement;
   private readonly invSet2 = document.getElementById('inv-set-2') as HTMLButtonElement;
@@ -78,7 +96,7 @@ export class HudController {
   private readonly statSpd = document.getElementById('stat-spd')!;
   private readonly statCargo = document.getElementById('stat-cargo')!;
 
-  // [M] Floating Wireframe Dungeon Map elements
+  // [M] Art-Gen Floating Wireframe Dungeon Map elements
   private readonly mapModal = document.getElementById('map-modal')!;
   private readonly wfMobPip = document.getElementById('wf-mob-pip')!;
   private readonly wfChestPip = document.getElementById('wf-chest-pip')!;
@@ -102,13 +120,17 @@ export class HudController {
   private readonly debugNote = document.getElementById('debug-note')!;
 
   private displayedTrailPct = 100;
-  private selectedCargoItemId: string | null = null;
-  private lastCargoRenderHash = '';
+  private selectedSlot: ContainerSlotRef | null = null;
+  private pickedSlot: ContainerSlotRef | null = null;
+  private draggingSlot: ContainerSlotRef | null = null;
+  private lastModalRenderHash = '';
+  private lastWeaponHeavy: boolean | null = null;
   private lastHeroPreviewArmor: ArmorId | null = null;
   private readonly heroPreviewImages = new Map<string, HTMLImageElement>();
 
   constructor(rootEl: HTMLElement, actions: HudActions) {
     this.rootEl = rootEl;
+    this.actions = actions;
 
     this.preloadHeroPreview('salvage_mk1', '/assets/prod/armors/captain_mk1/idle_down.png');
     this.preloadHeroPreview('titan_mk2', '/assets/prod/armors/captain_mk2_titan/idle_right.png');
@@ -127,9 +149,22 @@ export class HudController {
     this.hudMinimapBtn.addEventListener('click', () => actions.onToggleMap());
 
     this.invModal.addEventListener('click', (e) => {
-      if (e.target === this.invModal) actions.onCloseModal();
+      if (e.target === this.invModal) {
+        this.pickedSlot = null;
+        actions.onCloseModal();
+      }
     });
     this.mapModal.addEventListener('click', () => actions.onCloseModal());
+
+    this.chestTakeAllBtn.addEventListener('click', () => {
+      actions.onTakeAllChest();
+      this.pickedSlot = null;
+      this.lastModalRenderHash = '';
+    });
+    this.chestCloseBtn.addEventListener('click', () => {
+      this.pickedSlot = null;
+      actions.onCloseModal();
+    });
 
     this.invSet1.addEventListener('click', () => {
       if (!this.invSet1.classList.contains('is-active')) actions.onSwapWeapon();
@@ -139,10 +174,31 @@ export class HudController {
     });
     this.invArmorHead.addEventListener('click', () => actions.onCycleArmor());
     this.invArmorBody.addEventListener('click', () => actions.onCycleArmor());
+
+    // Salvage Recycler Ring: click discards 1x of selected slot, OR drop an item onto it to dismantle!
     this.invDiscardBtn.addEventListener('click', () => {
-      if (this.selectedCargoItemId) {
-        actions.onDiscardItem(this.selectedCargoItemId);
-        this.lastCargoRenderHash = '';
+      const target = this.pickedSlot ?? this.selectedSlot;
+      if (target) {
+        actions.onDiscardSlot(target, false);
+        this.pickedSlot = null;
+        this.lastModalRenderHash = '';
+      }
+    });
+    this.invDiscardBtn.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      this.invDiscardBtn.classList.add('is-drag-over');
+    });
+    this.invDiscardBtn.addEventListener('dragleave', () => {
+      this.invDiscardBtn.classList.remove('is-drag-over');
+    });
+    this.invDiscardBtn.addEventListener('drop', (e) => {
+      e.preventDefault();
+      this.invDiscardBtn.classList.remove('is-drag-over');
+      if (this.draggingSlot) {
+        actions.onDiscardSlot(this.draggingSlot, true);
+        this.draggingSlot = null;
+        this.pickedSlot = null;
+        this.lastModalRenderHash = '';
       }
     });
 
@@ -183,15 +239,8 @@ export class HudController {
     if (!ctx) return;
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, 64, 64);
-
-    // Subtle soft oval shadow under our Retro-Bot inside the parchment character box
-    ctx.fillStyle = 'rgba(136, 118, 90, 0.45)';
-    ctx.beginPath();
-    ctx.ellipse(32, 56, 11, 4, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Draw Frame 0 of the real 64x64 Retro-Bot sprite centered cleanly
-    ctx.drawImage(img, 0, 0, 64, 64, 0, -5, 64, 64);
+    // Draw Frame 0 of our real Retro-Bot PNG directly over the hand-drawn oval shadow on the parchment!
+    ctx.drawImage(img, 0, 0, 64, 64, 0, -2, 64, 64);
   }
 
   async toggleFullscreen(): Promise<void> {
@@ -222,91 +271,240 @@ export class HudController {
     this.debugScale.textContent = `${metrics.displayScale.toFixed(2)}× SB`;
   }
 
+  private lookupEntry(snapshot: GoldenRoomSnapshot, ref: ContainerSlotRef | null): CargoEntry | null {
+    if (!ref) return null;
+    if (ref.container === 'cargo') {
+      return snapshot.captain.cargoSlots[ref.index] ?? null;
+    }
+    const chest = snapshot.crates.find((c) => c.id === ref.chestId);
+    return chest?.slots[ref.index] ?? null;
+  }
+
   private buildSlotElement(
-    entry: { itemId: string; name: string; count: number } | undefined,
-    itemCatalog: Record<string, ItemMeta>,
+    entry: CargoEntry | null,
+    ref: ContainerSlotRef | null,
     snapshot: GoldenRoomSnapshot,
     unused = false,
   ): HTMLElement {
     const slot = document.createElement('div');
     slot.className = 'inv-slot';
-    if (unused) {
+    if (unused || !ref) {
       slot.classList.add('is-belt-unused');
       return slot;
     }
+
+    if (sameSlotRef(ref, this.selectedSlot)) {
+      slot.classList.add('is-selected');
+    }
+    if (sameSlotRef(ref, this.pickedSlot)) {
+      slot.classList.add('is-picked');
+    }
+
     if (entry) {
-      const meta = itemCatalog[entry.itemId];
       slot.classList.add('has-item');
-      if (entry.itemId === this.selectedCargoItemId) {
-        slot.classList.add('is-selected');
-      }
-      const glyph = document.createElement('span');
-      glyph.className = `slot-glyph ${meta?.rarity ?? 'common'}`;
-      glyph.textContent = ITEM_GLYPHS[entry.itemId] ?? '◆';
+      slot.draggable = true;
+      slot.title = `${entry.name} (${entry.count}×) · Ziehen oder Rechtsklick`;
+
+      const img = document.createElement('img');
+      img.className = 'slot-item-img';
+      img.src = ITEM_ICON_URLS[entry.itemId] ?? '/assets/prod/ui/icons/corvette_cell.png';
+      img.alt = entry.name;
+      img.draggable = false;
+
       const cnt = document.createElement('b');
       cnt.className = 'slot-count';
       cnt.textContent = `${entry.count}`;
-      slot.append(glyph, cnt);
-      slot.title = `${entry.name} (${entry.count}×)`;
-      slot.addEventListener('click', () => {
-        this.selectedCargoItemId = entry.itemId;
-        this.lastCargoRenderHash = '';
-        this.renderInventoryModal(snapshot);
+      slot.append(img, cnt);
+
+      slot.addEventListener('dragstart', (e) => {
+        this.draggingSlot = ref;
+        this.selectedSlot = ref;
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', `${ref.container}:${ref.index}`);
+        }
+      });
+
+      slot.addEventListener('dragend', () => {
+        this.draggingSlot = null;
       });
     }
+
+    // Drop target on EVERY active slot (both filled & empty!)
+    slot.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      slot.classList.add('is-drag-over');
+    });
+
+    slot.addEventListener('dragleave', () => {
+      slot.classList.remove('is-drag-over');
+    });
+
+    slot.addEventListener('drop', (e) => {
+      e.preventDefault();
+      slot.classList.remove('is-drag-over');
+      if (this.draggingSlot) {
+        this.actions.onTransferSlot(this.draggingSlot, ref);
+        this.selectedSlot = ref;
+        this.pickedSlot = null;
+        this.draggingSlot = null;
+        this.lastModalRenderHash = '';
+      }
+    });
+
+    // Click: Shift-click quick-transfers; otherwise Click-Pick & Click-Place for effortless Moonlighter moving!
+    slot.addEventListener('click', (e) => {
+      if (e.shiftKey && entry) {
+        this.actions.onQuickTransferSlot(ref);
+        this.pickedSlot = null;
+        this.selectedSlot = null;
+        this.lastModalRenderHash = '';
+        return;
+      }
+
+      if (this.pickedSlot) {
+        if (sameSlotRef(this.pickedSlot, ref)) {
+          this.pickedSlot = null;
+        } else {
+          this.actions.onTransferSlot(this.pickedSlot, ref);
+          this.pickedSlot = null;
+          this.selectedSlot = ref;
+        }
+        this.lastModalRenderHash = '';
+        return;
+      }
+
+      if (entry) {
+        this.selectedSlot = ref;
+        this.pickedSlot = ref;
+      } else {
+        this.selectedSlot = ref;
+      }
+      this.lastModalRenderHash = '';
+      this.renderLogbookOrChestModal(snapshot);
+    });
+
+    // Right-click or Double-click: instant Moonlighter Quick-Transfer between Chest <-> Backpack!
+    slot.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      if (entry) {
+        this.actions.onQuickTransferSlot(ref);
+        this.pickedSlot = null;
+        this.lastModalRenderHash = '';
+      }
+    });
+
+    slot.addEventListener('dblclick', () => {
+      if (entry) {
+        this.actions.onQuickTransferSlot(ref);
+        this.pickedSlot = null;
+        this.lastModalRenderHash = '';
+      }
+    });
+
     return slot;
   }
 
-  private renderInventoryModal(snapshot: GoldenRoomSnapshot): void {
+  private renderLogbookOrChestModal(snapshot: GoldenRoomSnapshot): void {
     const c = snapshot.captain;
+    const isChestMode = snapshot.activeModal === 'chest';
+    const activeChest = isChestMode
+      ? snapshot.crates.find((ch) => ch.id === snapshot.activeChestId) ?? null
+      : null;
+
+    this.invRightEquipment.hidden = isChestMode;
+    this.invRightChest.hidden = !isChestMode;
+
     const isHeavy = c.weaponId === 'grav_greatsword';
-    this.drawHeroPreview(c.armorId);
-    this.invArmorCaption.textContent = c.armorName.toUpperCase();
-    this.invSet1.classList.toggle('is-active', !isHeavy);
-    this.invSet2.classList.toggle('is-active', isHeavy);
+    const totalCount = c.cargoSlots.reduce((sum, entry) => sum + (entry ? entry.count : 0), 0);
 
-    const totalCount = c.cargo.reduce((sum, entry) => sum + entry.count, 0);
-    this.statHp.textContent = `${Math.ceil(c.hp)}`;
-    this.statAtk.textContent = isHeavy ? '46' : '18';
-    this.statEn.textContent = `${Math.round(c.maxEn)}`;
-    this.statSpd.textContent = '114';
-    this.statCargo.textContent = `${totalCount}/${c.maxCargoSlots}`;
-
-    const hash = `${c.cargo.map((e) => `${e.itemId}:${e.count}`).join(',')}|${this.selectedCargoItemId ?? ''}|${c.weaponId}|${c.armorId}`;
-    if (hash === this.lastCargoRenderHash) return;
-    this.lastCargoRenderHash = hash;
-
-    const itemCatalog = itemsData.items as unknown as Record<string, ItemMeta>;
-    if (this.selectedCargoItemId && !c.cargo.some((e) => e.itemId === this.selectedCargoItemId)) {
-      this.selectedCargoItemId = c.cargo[0]?.itemId ?? null;
-    } else if (!this.selectedCargoItemId && c.cargo.length > 0) {
-      this.selectedCargoItemId = c.cargo[0]!.itemId;
+    if (!isChestMode) {
+      this.drawHeroPreview(c.armorId);
+      this.invArmorCaption.textContent = c.armorName.toUpperCase();
+      this.invSet1.classList.toggle('is-active', !isHeavy);
+      this.invSet2.classList.toggle('is-active', isHeavy);
+      this.statHp.textContent = `${Math.ceil(c.hp)}`;
+      this.statAtk.textContent = isHeavy ? '46' : '18';
+      this.statEn.textContent = `${Math.round(c.maxEn)}`;
+      this.statSpd.textContent = '114';
+      this.statCargo.textContent = `${totalCount}/${c.maxCargoSlots}`;
     }
 
-    // Top Belt Row: 4 active slots + 1 reserved slot (4 + 20 = 24 cargo slots)
+    const cargoHash = c.cargoSlots.map((e, i) => (e ? `${i}:${e.itemId}:${e.count}` : '')).join(',');
+    const chestHash = activeChest
+      ? activeChest.slots.map((e, i) => (e ? `${i}:${e.itemId}:${e.count}` : '')).join(',')
+      : '';
+    const selHash = this.selectedSlot ? `${this.selectedSlot.container}:${this.selectedSlot.index}` : '';
+    const pickHash = this.pickedSlot ? `${this.pickedSlot.container}:${this.pickedSlot.index}` : '';
+    const hash = `${snapshot.activeModal}|${snapshot.activeChestId ?? ''}|${cargoHash}|${chestHash}|${selHash}|${pickHash}|${c.weaponId}|${c.armorId}`;
+    if (hash === this.lastModalRenderHash) return;
+    this.lastModalRenderHash = hash;
+
+    // 1) Left Page Belt Row (slots 0..3 active, slot 4 reserved)
     this.invBeltGrid.innerHTML = '';
     for (let i = 0; i < 5; i++) {
       this.invBeltGrid.appendChild(
-        this.buildSlotElement(i < 4 ? c.cargo[i] : undefined, itemCatalog, snapshot, i === 4),
+        this.buildSlotElement(
+          i < 4 ? (c.cargoSlots[i] ?? null) : null,
+          i < 4 ? { container: 'cargo', index: i } : null,
+          snapshot,
+          i === 4,
+        ),
       );
     }
 
-    // Main Cargo Grid: 4 rows x 5 cols = 20 backpack slots
+    // 2) Left Page Main Backpack Grid (slots 4..23 = 20 slots)
     this.invGrid.innerHTML = '';
     for (let i = 0; i < 20; i++) {
+      const slotIdx = 4 + i;
       this.invGrid.appendChild(
-        this.buildSlotElement(c.cargo[4 + i], itemCatalog, snapshot, false),
+        this.buildSlotElement(
+          c.cargoSlots[slotIdx] ?? null,
+          { container: 'cargo', index: slotIdx },
+          snapshot,
+          false,
+        ),
       );
     }
 
-    const activeEntry = c.cargo.find((e) => e.itemId === this.selectedCargoItemId);
-    this.invDiscardBtn.disabled = !activeEntry;
-    if (!activeEntry) {
-      this.invNameplate.textContent = 'Frachtraum leer — öffne Truhen mit [E] oder besiege Drohnen';
+    // 3) Right Panel Chest Grid (21 slots: 7x3) in Chest Mode
+    if (isChestMode && activeChest) {
+      this.chestSlotGrid.innerHTML = '';
+      let chestRemaining = 0;
+      for (let i = 0; i < activeChest.slots.length; i++) {
+        const entry = activeChest.slots[i] ?? null;
+        if (entry) chestRemaining += entry.count;
+        this.chestSlotGrid.appendChild(
+          this.buildSlotElement(entry, { container: 'chest', chestId: activeChest.id, index: i }, snapshot, false),
+        );
+      }
+      this.chestTakeAllBtn.disabled = chestRemaining === 0;
+      this.invKeyHints.innerHTML =
+        '<span><kbd>ZIEHEN</kbd> Verschieben</span>' +
+        '<span><kbd>RECHTSKLICK</kbd> Schnell-Transfer</span>' +
+        '<span><kbd>E</kbd> Alles nehmen</span>' +
+        '<span><kbd>ESC</kbd> Schließen</span>';
     } else {
-      const meta = itemCatalog[activeEntry.itemId];
+      this.invKeyHints.innerHTML =
+        '<span><kbd>ZIEHEN</kbd> Sortieren</span>' +
+        '<span><kbd>RING</kbd> Entsorgen</span>' +
+        '<span><kbd>Q</kbd> Waffe</span>' +
+        '<span><kbd>I</kbd> / <kbd>ESC</kbd> Zurück</span>';
+    }
+
+    // 4) Bottom Cream Nameplate
+    const itemCatalog = itemsData.items as unknown as Record<string, ItemMeta>;
+    const inspected = this.lookupEntry(snapshot, this.pickedSlot ?? this.selectedSlot);
+    if (!inspected) {
+      this.invNameplate.textContent = isChestMode
+        ? 'Frachttruhe — Relikte per Drag & Drop verschieben oder [E] für Alles nehmen'
+        : 'Frachtraum — öffne Truhen mit [E] oder ziehe Relikte auf den Recycler-Ring';
+    } else {
+      const meta = itemCatalog[inspected.itemId];
       const val = meta?.baseValue ?? 140;
-      this.invNameplate.textContent = `${meta?.name ?? activeEntry.name} (${activeEntry.count}×) · Basiswert ${val} CR — ${meta?.description ?? ''}`;
+      const pickedHint = this.pickedSlot ? ' [AUSGEWÄHLT — Zielslot anklicken]' : '';
+      this.invNameplate.textContent = `${meta?.name ?? inspected.name} (${inspected.count}×) · Basiswert ${val} CR — ${meta?.description ?? ''}${pickedHint}`;
     }
   }
 
@@ -333,7 +531,7 @@ export class HudController {
     this.creditValue.textContent = c.credits.toLocaleString('de-DE');
     this.stimValue.textContent = `${c.stims}/${c.maxStims}`;
 
-    const totalCargo = c.cargo.reduce((sum, item) => sum + item.count, 0);
+    const totalCargo = c.cargoSlots.reduce((sum, item) => sum + (item ? item.count : 0), 0);
     this.cargoCount.textContent = `${totalCargo}/${c.maxCargoSlots}`;
 
     const isHeavy = c.weaponId === 'grav_greatsword';
@@ -342,24 +540,34 @@ export class HudController {
     this.orbShield.classList.toggle('is-broken', !isHeavy && shieldBroken);
     this.slotI.classList.toggle('is-active', !isHeavy);
     this.slotII.classList.toggle('is-active', isHeavy);
-    this.weaponIcon.textContent = isHeavy ? '⚔' : '✦';
+    if (this.lastWeaponHeavy !== isHeavy) {
+      this.lastWeaponHeavy = isHeavy;
+      this.weaponIcon.src = isHeavy
+        ? '/assets/prod/ui/icons/laser_greatsword.png'
+        : '/assets/prod/ui/icons/plasma_saber.png';
+    }
 
     const ticks = snapshot.roomBannerTicks;
-    this.roomBanner.classList.toggle('is-fading', ticks > 0 && ticks <= 24);
-    this.roomBanner.classList.toggle('is-hidden', ticks <= 0);
+    const anyModal = snapshot.activeModal !== 'none';
+    this.roomBanner.classList.toggle('is-fading', !anyModal && ticks > 0 && ticks <= 24);
+    this.roomBanner.classList.toggle('is-hidden', anyModal || ticks <= 0);
 
-    const invOpen = snapshot.activeModal === 'inventory';
+    const logbookOrChestOpen = snapshot.activeModal === 'inventory' || snapshot.activeModal === 'chest';
     const mapOpen = snapshot.activeModal === 'map';
-    this.invModal.hidden = !invOpen;
+    if (!logbookOrChestOpen && this.pickedSlot) {
+      this.pickedSlot = null;
+    }
+    this.invModal.hidden = !logbookOrChestOpen;
     this.mapModal.hidden = !mapOpen;
-    if (invOpen) {
-      this.renderInventoryModal(snapshot);
+
+    if (logbookOrChestOpen) {
+      this.renderLogbookOrChestModal(snapshot);
     } else if (mapOpen) {
-      const unopened = snapshot.crates.filter((ch) => !ch.opened).length;
+      const chestsWithLoot = snapshot.crates.filter((ch) => ch.slots.some((s) => s !== null)).length;
       const aliveMobs = snapshot.enemies.filter((e) => e.phase !== 'dead').length;
       this.wfMobPip.classList.toggle('is-cleared', aliveMobs === 0);
-      this.wfChestPip.classList.toggle('is-cleared', unopened === 0);
-      this.mapLiveSummary.textContent = `SEKTOR 1 · FRACHTDECK · ${aliveMobs} DROHNEN · ${unopened} TRUHEN`;
+      this.wfChestPip.classList.toggle('is-cleared', chestsWithLoot === 0);
+      this.mapLiveSummary.textContent = `SEKTOR 1 · FRACHTDECK · ${aliveMobs} DROHNEN · ${chestsWithLoot} TRUHEN`;
     }
 
     const d = snapshot.debug;

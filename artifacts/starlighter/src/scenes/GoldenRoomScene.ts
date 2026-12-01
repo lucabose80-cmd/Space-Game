@@ -31,7 +31,10 @@ export class GoldenRoomScene {
       onToggleInventory: () => this.sim.toggleModal('inventory'),
       onToggleMap: () => this.sim.toggleModal('map'),
       onCloseModal: () => this.sim.closeModal(),
-      onDiscardItem: (itemId) => this.sim.discardCargoItem(itemId),
+      onTransferSlot: (from, to) => this.sim.transferSlot(from, to),
+      onQuickTransferSlot: (from) => this.sim.quickTransferSlot(from),
+      onTakeAllChest: () => this.sim.takeAllFromActiveChest(),
+      onDiscardSlot: (ref, entireStack) => this.sim.discardSlot(ref, entireStack),
       onToggleTexelGrid: () => {
         this.sim.state.debug.showTexelGrid = !this.sim.state.debug.showTexelGrid;
       },
@@ -62,7 +65,11 @@ export class GoldenRoomScene {
         void this.hud.toggleFullscreen();
       },
       onToggleInventory: () => {
-        this.sim.toggleModal('inventory');
+        if (this.sim.state.activeModal === 'chest') {
+          this.sim.closeModal();
+        } else {
+          this.sim.toggleModal('inventory');
+        }
       },
       onToggleMap: () => {
         this.sim.toggleModal('map');
@@ -73,6 +80,16 @@ export class GoldenRoomScene {
         } else if (this.sim.state.debug.open) {
           this.sim.state.debug.open = false;
         }
+      },
+      onTakeAllChest: () => {
+        if (this.sim.state.activeModal === 'chest') {
+          const moved = this.sim.takeAllFromActiveChest();
+          if (moved === 0) {
+            this.sim.closeModal();
+          }
+          return true;
+        }
+        return false;
       },
       onUserGesture: () => {
         this.audio.unlock();

@@ -114,10 +114,14 @@ export interface CaptainState {
   prevMoveY: number;
   footDustCooldownTicks: number;
 
-  // Cargo (24 slots max)
-  cargo: CargoEntry[];
+  // Cargo (24 fixed slots: 0..3 quick-belt, 4..23 backpack — preserves exact drag-and-drop placement!)
+  cargoSlots: (CargoEntry | null)[];
   maxCargoSlots: number;
 }
+
+export type ContainerSlotRef =
+  | { container: 'cargo'; index: number }
+  | { container: 'chest'; chestId: number; index: number };
 
 export type EnemyArchetype = 'crawler' | 'phase_stalker';
 
@@ -182,7 +186,7 @@ export interface CrateState {
   y: number;
   opened: boolean;
   openingTicks: number;
-  lootItems: string[];
+  slots: (CargoEntry | null)[];
 }
 
 export interface LootState {
@@ -291,7 +295,7 @@ export interface DebugState {
   sceneName: string;
 }
 
-export type ActiveModal = 'none' | 'inventory' | 'map';
+export type ActiveModal = 'none' | 'inventory' | 'map' | 'chest';
 
 export interface GoldenRoomSnapshot {
   tick: number;
@@ -312,6 +316,7 @@ export interface GoldenRoomSnapshot {
   healParticles: HealParticleState[];
   interactPrompt: InteractPromptState | null;
   activeModal: ActiveModal;
+  activeChestId: number | null;
   noticeText: string;
   noticeTicks: number;
   roomBannerTicks: number;

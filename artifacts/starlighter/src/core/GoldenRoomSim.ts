@@ -15,6 +15,8 @@ import type {
   ActiveModal,
   ArmorId,
   CaptainState,
+  CargoEntry,
+  ContainerSlotRef,
   CrateState,
   Direction4,
   EnemyState,
@@ -24,6 +26,11 @@ import type {
   RoomGeometry,
   WeaponId,
 } from './types.ts';
+
+const NAV_CELL = 16;
+const NAV_COLS = 40;
+const NAV_ROWS = 22;
+const CHEST_SLOT_COUNT = 21; // 7x3 pixel-art salvage crate bay grid
 
 const BASE_CAPTAIN_HP = 120;
 const BASE_CAPTAIN_EN = 100;
@@ -101,6 +108,9 @@ export class GoldenRoomSim {
   readonly state: GoldenRoomSnapshot;
   private nextId = 1;
   private rngSeed = 0x51a716;
+  private readonly navDist = new Int16Array(NAV_COLS * NAV_ROWS);
+  private readonly navQueue = new Int16Array(NAV_COLS * NAV_ROWS);
+  private navTargetCell = -1;
 
   constructor(bus: EventBus) {
     this.bus = bus;
@@ -124,6 +134,7 @@ export class GoldenRoomSim {
       healParticles: [],
       interactPrompt: null,
       activeModal: 'none',
+      activeChestId: null,
       noticeText: 'Frachtdeck · Signal stabil',
       noticeTicks: 0,
       roomBannerTicks: 90,
@@ -233,9 +244,20 @@ export class GoldenRoomSim {
       prevMoveX: 0,
       prevMoveY: 0,
       footDustCooldownTicks: 0,
-      cargo: [],
+      cargoSlots: Array.from({ length: 24 }, () => null),
       maxCargoSlots: 24,
     };
+  }
+
+  private createChestSlots(entries: Array<{ slot: number; itemId: keyof typeof itemsData.items; count: number }>): (CargoEntry | null)[] {
+    const slots: (CargoEntry | null)[] = Array.from({ length: CHEST_SLOT_COUNT }, () => null);
+    for (const e of entries) {
+      const meta = itemsData.items[e.itemId];
+      if (meta && e.slot >= 0 && e.slot < CHEST_SLOT_COUNT) {
+        slots[e.slot] = { itemId: meta.id, name: meta.name, count: e.count };
+      }
+    }
+    return slots;
   }
 
   private populateEntities(): void {
@@ -243,7 +265,7 @@ export class GoldenRoomSim {
       this.spawnEnemy('corvette_crawler', 462, 112),
       this.spawnEnemy('corvette_crawler', 526, 252),
     ];
-    // Moonlighter-style OPENABLE Salvage Chests (interactive via [E], indestructible!)
+    // Moonlighter-style OPENABLE Salvage Chests (interactive via [E] -> opens split-screen chest loot menu!)
     this.state.crates = [
       {
         id: this.nextId++,
@@ -251,7 +273,11 @@ export class GoldenRoomSim {
         y: 120,
         opened: false,
         openingTicks: 0,
-        lootItems: ['corvette_cell', 'bio_spore_vial'],
+        slots: this.createChestSlots([
+          { slot: 1, itemId: 'corvette_cell', count: 2 },
+          { slot: 3, itemId: 'bio_spore_vial', count: 1 },
+          { slot: 5, itemId: 'brass_gyro', count: 1 },
+        ]),
       },
       {
         id: this.nextId++,
@@ -259,7 +285,11 @@ export class GoldenRoomSim {
         y: 274,
         opened: false,
         openingTicks: 0,
-        lootItems: ['brass_gyro', 'corvette_cell'],
+        slots: this.createChestSlots([
+          { slot: 0, itemId: 'brass_gyro', count: 2 },
+          { slot: 2, itemId: 'corvette_cell', count: 1 },
+          { slot: 4, itemId: 'bio_spore_vial', count: 2 },
+        ]),
       },
     ];
     this.state.projectiles = [];
@@ -270,6 +300,7 @@ export class GoldenRoomSim {
     this.state.damageNumbers = [];
     this.state.healParticles = [];
     this.state.interactPrompt = null;
+    this.navTargetCell = -1;
   }
 
   private spawnEnemy(typeId: 'corvette_crawler' | 'phase_stalker', x: number, y: number): EnemyState {
@@ -307,28 +338,141 @@ export class GoldenRoomSim {
     };
   }
 
-  // Modal API ([I] Cargo Inventory & [M] Sector Map)
-  toggleModal(modal: Exclude<ActiveModal, 'none'>): void {
-    this.state.activeModal = this.state.activeModal === modal ? 'none' : modal;
+  // Modal API ([I] Cargo Inventory, [M] Sector Map, [E] Chest Split-Screen Menu)
+  toggleModal(modal: Exclude<ActiveModal, 'none' | 'chest'>): void {
+    if (this.state.activeModal === modal) {
+      this.state.activeModal = 'none';
+      this.state.activeChestId = null;
+    } else {
+      this.state.activeModal = modal;
+      this.state.activeChestId = null;
+    }
     this.bus.sound('sfx:ui_toggle');
   }
 
   closeModal(): void {
     if (this.state.activeModal !== 'none') {
       this.state.activeModal = 'none';
+      this.state.activeChestId = null;
       this.bus.sound('sfx:ui_toggle');
     }
   }
 
-  discardCargoItem(itemId: string): void {
-    const c = this.state.captain;
-    const idx = c.cargo.findIndex((entry) => entry.itemId === itemId);
-    if (idx < 0) return;
-    const entry = c.cargo[idx]!;
-    if (entry.count > 1) {
+  private getSlotArray(ref: ContainerSlotRef): (CargoEntry | null)[] | null {
+    if (ref.container === 'cargo') {
+      return this.state.captain.cargoSlots;
+    }
+    const chest = this.state.crates.find((ch) => ch.id === ref.chestId);
+    return chest ? chest.slots : null;
+  }
+
+  transferSlot(from: ContainerSlotRef, to: ContainerSlotRef): boolean {
+    if (
+      from.container === to.container &&
+      from.index === to.index &&
+      (from.container === 'cargo' || (to.container === 'chest' && from.chestId === to.chestId))
+    ) {
+      return false;
+    }
+    const srcArr = this.getSlotArray(from);
+    const dstArr = this.getSlotArray(to);
+    if (!srcArr || !dstArr) return false;
+    if (from.index < 0 || from.index >= srcArr.length || to.index < 0 || to.index >= dstArr.length) return false;
+
+    const srcItem = srcArr[from.index];
+    if (!srcItem) return false;
+    const dstItem = dstArr[to.index];
+
+    if (!dstItem) {
+      dstArr[to.index] = { ...srcItem };
+      srcArr[from.index] = null;
+    } else if (dstItem.itemId === srcItem.itemId) {
+      dstItem.count += srcItem.count;
+      srcArr[from.index] = null;
+    } else {
+      dstArr[to.index] = { ...srcItem };
+      srcArr[from.index] = { ...dstItem };
+    }
+    this.bus.sound('sfx:relic_pickup');
+    return true;
+  }
+
+  quickTransferSlot(from: ContainerSlotRef): boolean {
+    const srcArr = this.getSlotArray(from);
+    if (!srcArr) return false;
+    const item = srcArr[from.index];
+    if (!item) return false;
+
+    if (from.container === 'chest') {
+      const moved = this.insertEntryIntoArray(this.state.captain.cargoSlots, item);
+      if (moved) {
+        srcArr[from.index] = null;
+        this.bus.sound('sfx:relic_pickup');
+        return true;
+      }
+      return false;
+    }
+
+    if (this.state.activeModal === 'chest' && this.state.activeChestId !== null) {
+      const chest = this.state.crates.find((ch) => ch.id === this.state.activeChestId);
+      if (chest && this.insertEntryIntoArray(chest.slots, item)) {
+        srcArr[from.index] = null;
+        this.bus.sound('sfx:ui_toggle');
+        return true;
+      }
+    }
+    return false;
+  }
+
+  takeAllFromActiveChest(): number {
+    if (this.state.activeModal !== 'chest' || this.state.activeChestId === null) return 0;
+    const chest = this.state.crates.find((ch) => ch.id === this.state.activeChestId);
+    if (!chest) return 0;
+
+    let movedCount = 0;
+    for (let i = 0; i < chest.slots.length; i++) {
+      const entry = chest.slots[i];
+      if (!entry) continue;
+      if (this.insertEntryIntoArray(this.state.captain.cargoSlots, entry)) {
+        movedCount += entry.count;
+        chest.slots[i] = null;
+      }
+    }
+    if (movedCount > 0) {
+      this.bus.sound('sfx:relic_pickup');
+      this.setNotice(`${movedCount}× Relikte in Frachtraum übernommen`, 110);
+    }
+    return movedCount;
+  }
+
+  private insertEntryIntoArray(arr: (CargoEntry | null)[], entry: CargoEntry): boolean {
+    // 1) Try stacking onto existing identical relic first
+    for (let i = 0; i < arr.length; i++) {
+      const existing = arr[i];
+      if (existing && existing.itemId === entry.itemId) {
+        existing.count += entry.count;
+        return true;
+      }
+    }
+    // 2) Otherwise put in first empty slot
+    for (let i = 0; i < arr.length; i++) {
+      if (!arr[i]) {
+        arr[i] = { ...entry };
+        return true;
+      }
+    }
+    return false;
+  }
+
+  discardSlot(ref: ContainerSlotRef, entireStack = false): void {
+    const arr = this.getSlotArray(ref);
+    if (!arr) return;
+    const entry = arr[ref.index];
+    if (!entry) return;
+    if (!entireStack && entry.count > 1) {
       entry.count -= 1;
     } else {
-      c.cargo.splice(idx, 1);
+      arr[ref.index] = null;
     }
     this.bus.sound('sfx:ui_toggle');
   }
@@ -383,7 +527,7 @@ export class GoldenRoomSim {
       this.spawnEnemy('corvette_crawler', 526, 252),
     ];
     this.state.projectiles = [];
-    if (this.state.crates.every((c) => c.opened)) {
+    if (this.state.crates.every((c) => c.opened && c.slots.every((s) => s === null))) {
       this.state.crates = [
         {
           id: this.nextId++,
@@ -391,7 +535,11 @@ export class GoldenRoomSim {
           y: 120,
           opened: false,
           openingTicks: 0,
-          lootItems: ['corvette_cell', 'bio_spore_vial'],
+          slots: this.createChestSlots([
+            { slot: 1, itemId: 'corvette_cell', count: 2 },
+            { slot: 3, itemId: 'bio_spore_vial', count: 1 },
+            { slot: 5, itemId: 'brass_gyro', count: 1 },
+          ]),
         },
         {
           id: this.nextId++,
@@ -399,7 +547,11 @@ export class GoldenRoomSim {
           y: 274,
           opened: false,
           openingTicks: 0,
-          lootItems: ['brass_gyro', 'corvette_cell'],
+          slots: this.createChestSlots([
+            { slot: 0, itemId: 'brass_gyro', count: 2 },
+            { slot: 2, itemId: 'corvette_cell', count: 1 },
+            { slot: 4, itemId: 'bio_spore_vial', count: 2 },
+          ]),
         },
       ];
     }
@@ -436,6 +588,7 @@ export class GoldenRoomSim {
     this.state.captain = this.createCaptain(prevWeapon, prevArmor);
     this.populateEntities();
     this.state.activeModal = 'none';
+    this.state.activeChestId = null;
     this.state.roomBannerTicks = 90;
     this.setNotice('Golden Room zurückgesetzt', 120);
   }
@@ -728,8 +881,7 @@ export class GoldenRoomSim {
       c.shieldHeld = false;
       c.parryWindowTicks = 0;
       c.action = 'dash';
-      this.spawnVfx('dash_dust_overlay', c.x, c.y, 0.24);
-      this.spawnVfx('foot_dust_overlay', c.x, c.y, 0.2);
+      this.spawnVfx('dash_dust_overlay', c.x - c.dashDirX * 6, c.y, 0.28);
       this.bus.sound('sfx:dash');
       return;
     }
@@ -979,15 +1131,16 @@ export class GoldenRoomSim {
   }
 
   private openChest(chest: CrateState): void {
-    chest.opened = true;
-    chest.openingTicks = 16;
-    this.spawnImpactRing(chest.x, chest.y - 12, 20, 0xffe8a3, false);
-    this.bus.sound('sfx:chest_open');
-    chest.lootItems.forEach((itemId, idx) => {
-      const spreadAngle = -Math.PI * 0.5 + (idx - (chest.lootItems.length - 1) * 0.5) * 0.9;
-      this.spawnRelicDrop(itemId, chest.x, chest.y - 6, spreadAngle);
-    });
-    this.setNotice('Frachttruhe geöffnet · Relikte geborgen!', 120);
+    if (!chest.opened) {
+      chest.opened = true;
+      chest.openingTicks = 16;
+      this.spawnImpactRing(chest.x, chest.y - 12, 20, 0xffe8a3, false);
+      this.bus.sound('sfx:chest_open');
+    } else {
+      this.bus.sound('sfx:ui_toggle');
+    }
+    this.state.activeModal = 'chest';
+    this.state.activeChestId = chest.id;
   }
 
   private spawnRelicDrop(itemId: string, x: number, y: number, fixedAngle?: number): void {
@@ -1013,6 +1166,8 @@ export class GoldenRoomSim {
 
   private updateEnemies(): void {
     const cap = this.state.captain;
+    // Recompute ultra-fast 40x22 BFS flow-field around pits & chests whenever Captain moves cells
+    this.updateNavFlowField(cap.x, cap.y);
 
     for (const enemy of this.state.enemies) {
       if (enemy.hitFlashTicks > 0) enemy.hitFlashTicks -= 1;
@@ -1067,8 +1222,10 @@ export class GoldenRoomSim {
     enemy.invulnerable = false;
 
     if (enemy.phase === 'stalk') {
-      enemy.facing = dx >= 0 ? 'right' : 'left';
-      if (dist <= def.meleeRange) {
+      const clearPath = this.hasClearGroundPath(enemy.x, enemy.y, cap.x, cap.y);
+      // Smallest standard mob is MELEE-ONLY & NEVER attacks across a pit!
+      if (dist <= def.meleeRange && clearPath && cap.fallTicks === 0) {
+        enemy.facing = dx >= 0 ? 'right' : 'left';
         enemy.phase = 'plant_telegraph';
         enemy.attackMode = 'melee';
         enemy.phaseTicks = def.telegraphTicks;
@@ -1077,18 +1234,19 @@ export class GoldenRoomSim {
         enemy.lungeDirY = dy / dist;
         enemy.attackHitApplied = false;
         this.bus.sound('sfx:telegraph');
-      } else if (dist <= def.rangedRange && dist > 110 && this.state.tick % 115 === 0) {
-        enemy.phase = 'plant_telegraph';
-        enemy.attackMode = 'ranged';
-        enemy.phaseTicks = def.telegraphTicks;
-        enemy.telegraphTotalTicks = def.telegraphTicks;
-        enemy.lungeDirX = dx / dist;
-        enemy.lungeDirY = dy / dist;
-        enemy.attackHitApplied = false;
-        this.bus.sound('sfx:telegraph');
       } else {
-        const mvx = (dx / dist) * def.speed + enemy.knockVx;
-        const mvy = (dy / dist) * def.speed + enemy.knockVy;
+        let dirX = dx / dist;
+        let dirY = dy / dist;
+        if (!clearPath) {
+          const flow = this.sampleNavFlowDir(enemy.x, enemy.y);
+          dirX = flow.x;
+          dirY = flow.y;
+        }
+        if (Math.abs(dirX) > 0.08) {
+          enemy.facing = dirX >= 0 ? 'right' : 'left';
+        }
+        const mvx = dirX * def.speed + enemy.knockVx;
+        const mvy = dirY * def.speed + enemy.knockVy;
         this.moveEnemyWithCollision(enemy, mvx * FIXED_STEP_SECONDS, mvy * FIXED_STEP_SECONDS);
       }
     } else if (enemy.phase === 'plant_telegraph') {
@@ -1096,32 +1254,39 @@ export class GoldenRoomSim {
       enemy.facing = enemy.lungeDirX >= 0 ? 'right' : 'left';
       enemy.telegraphFlash = Math.floor(enemy.phaseTicks / 4) % 2 === 0;
       if (enemy.phaseTicks <= 0) {
+        // Re-verify lunge won't immediately slam into a pit wall (if player rolled across a pit!)
+        if (!this.hasClearGroundPath(enemy.x, enemy.y, enemy.x + enemy.lungeDirX * 26, enemy.y + enemy.lungeDirY * 26)) {
+          enemy.phase = 'stalk';
+          return;
+        }
         enemy.phase = 'lunge';
         enemy.phaseTicks = def.attackTicks;
         this.spawnVfx('foot_dust_overlay', enemy.x - enemy.lungeDirX * 10, enemy.y, 0.22);
-        if (enemy.attackMode === 'ranged') {
-          this.fireEnemyProjectile(enemy, enemy.lungeDirX, enemy.lungeDirY);
-        } else {
-          enemy.vx = enemy.lungeDirX * 220;
-          enemy.vy = enemy.lungeDirY * 220;
-        }
+        enemy.vx = enemy.lungeDirX * 215;
+        enemy.vy = enemy.lungeDirY * 215;
       }
     } else if (enemy.phase === 'lunge') {
       enemy.phaseTicks -= 1;
-      if (enemy.attackMode === 'melee') {
-        this.moveEnemyWithCollision(enemy, enemy.vx * FIXED_STEP_SECONDS, enemy.vy * FIXED_STEP_SECONDS);
+      const prevX = enemy.x;
+      const prevY = enemy.y;
+      this.moveEnemyWithCollision(enemy, enemy.vx * FIXED_STEP_SECONDS, enemy.vy * FIXED_STEP_SECONDS);
+      // If blocked by pit edge mid-lunge, halt velocity cleanly instead of vibrating against chasm!
+      if (Math.hypot(enemy.x - prevX, enemy.y - prevY) < 0.25) {
+        enemy.vx = 0;
+        enemy.vy = 0;
+      } else {
         enemy.vx *= 0.88;
         enemy.vy *= 0.88;
-        enemy.activeAttackHitbox = {
-          x: enemy.x + (enemy.facing === 'right' ? 2 : -22),
-          y: enemy.y - 18,
-          w: 20,
-          h: 16,
-        };
-        if (!enemy.attackHitApplied && rectsOverlap(enemy.activeAttackHitbox, getCaptainHurtboxRect(cap))) {
-          enemy.attackHitApplied = true;
-          this.damageCaptain(def.meleeDamage, enemy.x, enemy.y, enemy);
-        }
+      }
+      enemy.activeAttackHitbox = {
+        x: enemy.x + (enemy.facing === 'right' ? 2 : -22),
+        y: enemy.y - 18,
+        w: 20,
+        h: 16,
+      };
+      if (!enemy.attackHitApplied && rectsOverlap(enemy.activeAttackHitbox, getCaptainHurtboxRect(cap))) {
+        enemy.attackHitApplied = true;
+        this.damageCaptain(def.meleeDamage, enemy.x, enemy.y, enemy);
       }
       if (enemy.phaseTicks <= 0) {
         enemy.phase = 'recover';
@@ -1231,22 +1396,6 @@ export class GoldenRoomSim {
     return { x: 320, y: 184 };
   }
 
-  private fireEnemyProjectile(enemy: EnemyState, dirX: number, dirY: number): void {
-    const def = enemiesData.enemies.corvette_crawler;
-    this.state.projectiles.push({
-      id: this.nextId++,
-      x: enemy.x + dirX * 12,
-      y: enemy.y - 12 + dirY * 6,
-      vx: dirX * def.projectileSpeed,
-      vy: dirY * def.projectileSpeed,
-      radius: 5,
-      damage: def.projectileDamage,
-      fromPlayer: false,
-      lifeTicks: 180,
-      color: 'bio',
-    });
-    this.bus.sound('sfx:projectile');
-  }
 
   private updateProjectiles(): void {
     const cap = this.state.captain;
@@ -1397,7 +1546,6 @@ export class GoldenRoomSim {
 
     for (const crate of this.state.crates) {
       if (crate.openingTicks > 0) crate.openingTicks -= 1;
-      if (crate.opened) continue;
       const dist = Math.hypot(cap.x - crate.x, cap.y - crate.y);
       if (dist <= nearestDist) {
         nearestDist = dist;
@@ -1406,11 +1554,12 @@ export class GoldenRoomSim {
     }
 
     if (nearestChest && cap.fallTicks === 0) {
+      const remaining = nearestChest.slots.reduce((sum, s) => sum + (s ? s.count : 0), 0);
       this.state.interactPrompt = {
         x: nearestChest.x,
         y: nearestChest.y - 26,
         key: 'E',
-        label: 'ÖFFNEN',
+        label: !nearestChest.opened ? 'ÖFFNEN' : remaining > 0 ? `TRUHE (${remaining})` : 'TRUHE',
       };
       if (input.interactPressed) {
         this.openChest(nearestChest);
@@ -1472,13 +1621,8 @@ export class GoldenRoomSim {
 
   private addCargoItem(itemId: string, name: string): void {
     const c = this.state.captain;
-    const existing = c.cargo.find((entry) => entry.itemId === itemId);
-    if (existing) {
-      existing.count += 1;
-    } else if (c.cargo.length < c.maxCargoSlots) {
-      c.cargo.push({ itemId, name, count: 1 });
-    }
-    const totalCount = c.cargo.reduce((sum, item) => sum + item.count, 0);
+    this.insertEntryIntoArray(c.cargoSlots, { itemId, name, count: 1 });
+    const totalCount = c.cargoSlots.reduce((sum, item) => sum + (item ? item.count : 0), 0);
     this.bus.sound('sfx:relic_pickup');
     this.bus.emit({ type: 'relic_pickup', itemId, name, count: totalCount });
     this.setNotice(`Relikt geborgen: ${name}`, 130);
@@ -1600,6 +1744,140 @@ export class GoldenRoomSim {
     this.state.healParticles = this.state.healParticles.filter((hp) => hp.ageTicks < hp.maxTicks);
   }
 
+  // ============================================================================
+  // DETERMINISTIC 40x22 BFS FLOW-FIELD NAVIGATION (ZERO PIT-STUCK ENEMIES!)
+  // ============================================================================
+  private isNavCellWalkable(cx: number, cy: number): boolean {
+    if (cx < 0 || cx >= NAV_COLS || cy < 0 || cy >= NAV_ROWS) return false;
+    const b = this.state.room.walkBounds;
+    const wx = cx * NAV_CELL + NAV_CELL * 0.5;
+    const wy = cy * NAV_CELL + NAV_CELL * 0.5;
+    if (wx < b.x + ENEMY_FOOT_HALF_W || wx > b.x + b.w - ENEMY_FOOT_HALF_W) return false;
+    if (wy < b.y + ENEMY_FOOT_H || wy > b.y + b.h) return false;
+    const rect: Rect = {
+      x: wx - (ENEMY_FOOT_HALF_W + 2),
+      y: wy - (ENEMY_FOOT_H + 2),
+      w: (ENEMY_FOOT_HALF_W + 2) * 2,
+      h: ENEMY_FOOT_H + 4,
+    };
+    return !this.collidesWithObstacles(rect, false);
+  }
+
+  private findNearestWalkableCell(wx: number, wy: number): number {
+    const startCx = clamp(Math.floor(wx / NAV_CELL), 0, NAV_COLS - 1);
+    const startCy = clamp(Math.floor(wy / NAV_CELL), 0, NAV_ROWS - 1);
+    if (this.isNavCellWalkable(startCx, startCy)) {
+      return startCy * NAV_COLS + startCx;
+    }
+    for (let r = 1; r <= 6; r++) {
+      for (let dy = -r; dy <= r; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+          const cx = startCx + dx;
+          const cy = startCy + dy;
+          if (this.isNavCellWalkable(cx, cy)) {
+            return cy * NAV_COLS + cx;
+          }
+        }
+      }
+    }
+    return -1;
+  }
+
+  private updateNavFlowField(targetX: number, targetY: number): void {
+    const targetCell = this.findNearestWalkableCell(targetX, targetY);
+    if (targetCell < 0 || targetCell === this.navTargetCell) return;
+    this.navTargetCell = targetCell;
+    this.navDist.fill(-1);
+
+    let head = 0;
+    let tail = 0;
+    this.navDist[targetCell] = 0;
+    this.navQueue[tail++] = targetCell;
+
+    const dirs = [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ];
+
+    while (head < tail) {
+      const idx = this.navQueue[head++]!;
+      const cx = idx % NAV_COLS;
+      const cy = (idx - cx) / NAV_COLS;
+      const nextDist = this.navDist[idx]! + 1;
+
+      for (const [ox, oy] of dirs) {
+        const nx = cx + ox!;
+        const ny = cy + oy!;
+        if (!this.isNavCellWalkable(nx, ny)) continue;
+        const nIdx = ny * NAV_COLS + nx;
+        if (this.navDist[nIdx] === -1) {
+          this.navDist[nIdx] = nextDist;
+          this.navQueue[tail++] = nIdx;
+        }
+      }
+    }
+  }
+
+  private hasClearGroundPath(x1: number, y1: number, x2: number, y2: number): boolean {
+    const dist = Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.max(2, Math.ceil(dist / 6));
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const sx = x1 + (x2 - x1) * t;
+      const sy = y1 + (y2 - y1) * t;
+      const rect: Rect = {
+        x: sx - ENEMY_FOOT_HALF_W,
+        y: sy - ENEMY_FOOT_H,
+        w: ENEMY_FOOT_HALF_W * 2,
+        h: ENEMY_FOOT_H,
+      };
+      if (this.collidesWithObstacles(rect, false)) return false;
+    }
+    return true;
+  }
+
+  private sampleNavFlowDir(ex: number, ey: number): { x: number; y: number } {
+    const startIdx = this.findNearestWalkableCell(ex, ey);
+    if (startIdx < 0) return { x: 0, y: 0 };
+    const cx = startIdx % NAV_COLS;
+    const cy = (startIdx - cx) / NAV_COLS;
+    let bestDist = this.navDist[startIdx]!;
+    if (bestDist < 0) bestDist = 9999;
+    let bestCx = cx;
+    let bestCy = cy;
+
+    for (let oy = -1; oy <= 1; oy++) {
+      for (let ox = -1; ox <= 1; ox++) {
+        if (ox === 0 && oy === 0) continue;
+        const nx = cx + ox;
+        const ny = cy + oy;
+        if (nx < 0 || nx >= NAV_COLS || ny < 0 || ny >= NAV_ROWS) continue;
+        // Prevent diagonal corner clipping into pit corner
+        if (ox !== 0 && oy !== 0) {
+          if (!this.isNavCellWalkable(cx + ox, cy) || !this.isNavCellWalkable(cx, cy + oy)) {
+            continue;
+          }
+        }
+        const d = this.navDist[ny * NAV_COLS + nx]!;
+        if (d >= 0 && d < bestDist) {
+          bestDist = d;
+          bestCx = nx;
+          bestCy = ny;
+        }
+      }
+    }
+
+    const goalX = bestCx * NAV_CELL + NAV_CELL * 0.5;
+    const goalY = bestCy * NAV_CELL + NAV_CELL * 0.5;
+    const vx = goalX - ex;
+    const vy = goalY - ey;
+    const mag = Math.hypot(vx, vy) || 1;
+    return { x: vx / mag, y: vy / mag };
+  }
+
   /** Captain moves freely over pit rims (triggers real pit fall on entry!), still collides with room walls & chests. */
   private moveCaptainWithCollision(dx: number, dy: number): void {
     const c = this.state.captain;
@@ -1633,46 +1911,16 @@ export class GoldenRoomSim {
     const halfW = ENEMY_FOOT_HALF_W;
     const h = ENEMY_FOOT_H;
 
-    let movedX = false;
     const nextX = clamp(enemy.x + dx, b.x + halfW, b.x + b.w - halfW);
     const rectX: Rect = { x: nextX - halfW, y: enemy.y - h, w: halfW * 2, h };
     if (!this.collidesWithObstacles(rectX, false)) {
       enemy.x = nextX;
-      movedX = Math.abs(dx) > 0.01;
     }
 
-    let movedY = false;
     const nextY = clamp(enemy.y + dy, b.y + h, b.y + b.h);
     const rectY: Rect = { x: enemy.x - halfW, y: nextY - h, w: halfW * 2, h };
     if (!this.collidesWithObstacles(rectY, false)) {
       enemy.y = nextY;
-      movedY = Math.abs(dy) > 0.01;
-    }
-
-    if (!movedX && Math.abs(dx) > 0.15) {
-      const probeX = clamp(enemy.x + Math.sign(dx) * 8, b.x + halfW, b.x + b.w - halfW);
-      const probeRect: Rect = { x: probeX - halfW, y: enemy.y - h, w: halfW * 2, h };
-      const blockingPit = this.state.room.pits.find((pit) => rectsOverlap(probeRect, pit));
-      if (blockingPit) {
-        const pitMidY = blockingPit.y + blockingPit.h * 0.5;
-        const steerDir = enemy.y < pitMidY ? -1 : 1;
-        const steerStep = steerDir * Math.hypot(dx, dy) * 0.95;
-        const altY = clamp(enemy.y + steerStep, b.y + h, b.y + b.h);
-        const altRect: Rect = { x: enemy.x - halfW, y: altY - h, w: halfW * 2, h };
-        if (!this.collidesWithObstacles(altRect, false)) enemy.y = altY;
-      }
-    } else if (!movedY && Math.abs(dy) > 0.15) {
-      const probeY = clamp(enemy.y + Math.sign(dy) * 8, b.y + h, b.y + b.h);
-      const probeRect: Rect = { x: enemy.x - halfW, y: probeY - h, w: halfW * 2, h };
-      const blockingPit = this.state.room.pits.find((pit) => rectsOverlap(probeRect, pit));
-      if (blockingPit) {
-        const pitMidX = blockingPit.x + blockingPit.w * 0.5;
-        const steerDir = enemy.x < pitMidX ? -1 : 1;
-        const steerStep = steerDir * Math.hypot(dx, dy) * 0.95;
-        const altX = clamp(enemy.x + steerStep, b.x + halfW, b.x + b.w - halfW);
-        const altRect: Rect = { x: altX - halfW, y: enemy.y - h, w: halfW * 2, h };
-        if (!this.collidesWithObstacles(altRect, false)) enemy.x = altX;
-      }
     }
   }
 

@@ -6,6 +6,7 @@ export interface InputCallbacks {
   onToggleInventory: () => void;
   onToggleMap: () => void;
   onCloseModal: () => void;
+  onTakeAllChest: () => boolean;
   onUserGesture: () => void;
 }
 
@@ -63,6 +64,12 @@ export class InputController {
 
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
       e.preventDefault();
+    }
+
+    if (!e.repeat && (e.code === 'KeyE' || e.code === 'Space')) {
+      if (this.callbacks.onTakeAllChest()) {
+        return;
+      }
     }
 
     if (!e.repeat) {

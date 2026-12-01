@@ -381,34 +381,19 @@ body {
   filter: saturate(0.45);
 }
 
-.orb-icon {
-  font-size: 1.35cqw;
-  line-height: 1;
-  color: #2f2a2d;
+.orb-sprite {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+  filter: drop-shadow(0 0.1cqw 0 rgba(20, 16, 22, 0.35));
 }
 
-.stim-icon {
-  font-size: 1.5cqw;
-  font-weight: 700;
-  color: #2c8a6b;
-}
-
-.shield-icon {
-  color: #2b7b82;
-}
-
-.weapon-icon {
-  font-size: 1.75cqw;
-  color: #1f6d76;
-}
-
-.orb-weapon.is-heavy .weapon-icon {
-  color: #7c3b18;
-}
-
-.cargo-icon {
-  font-size: 1.28cqw;
-  color: #6b482f;
+.orb-weapon .orb-sprite {
+  width: 78%;
+  height: 78%;
 }
 
 .orb-float-val {
@@ -438,7 +423,7 @@ body {
   box-shadow: 0 0.1cqw 0 rgba(12, 10, 16, 0.6);
 }
 
-/* --- BOTTOM ROW --- */
+/* --- BOTTOM ROW: ART-GEN PIXEL-SPRITE MINIMAP & BACKPACK --- */
 .hud-bottom {
   display: flex;
   align-items: flex-end;
@@ -453,55 +438,79 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.3cqw;
-  opacity: 0.88;
-  transition: opacity 120ms ease;
+  gap: 0.28cqw;
+  opacity: 0.94;
+  transition: opacity 120ms ease, transform 120ms ease;
 }
 
 .ml-minimap:hover {
   opacity: 1;
+  transform: translateY(-0.1cqw);
 }
 
-.minimap-grid {
+.minimap-art-box {
+  position: relative;
+  width: 6.8cqw;
+  height: 6.8cqw;
+  background: rgba(14, 22, 28, 0.68);
+  border-radius: 0.3cqw;
+}
+
+.minimap-frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.minimap-sprite-grid {
+  position: absolute;
+  inset: 14%;
   display: grid;
-  grid-template-columns: repeat(3, 1.32cqw);
-  grid-template-rows: repeat(3, 0.88cqw);
-  gap: 0.2cqw;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 0.18cqw;
+  align-items: center;
+  justify-items: center;
+  z-index: 1;
 }
 
-.mm-cell {
+.mm-sp-empty {
+  width: 100%;
+  height: 100%;
+}
+
+.mm-sp-room {
+  width: 100%;
+  height: 82%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.mm-sp-adj {
+  opacity: 0.72;
+}
+
+.mm-sp-current {
+  position: relative;
+  width: 100%;
+  height: 100%;
   display: grid;
   place-items: center;
 }
 
-.mm-adj {
-  background: rgba(24, 34, 42, 0.45);
-  border: 0.08cqw solid rgba(117, 204, 184, 0.48);
-}
-
-.mm-current {
-  background: rgba(44, 72, 74, 0.72);
-  border: 0.1cqw solid var(--mint-hi);
-}
-
-.mm-bot {
-  width: 0.56cqw;
-  height: 0.46cqw;
-  border-radius: 0.22cqw 0.22cqw 0.08cqw 0.08cqw;
-  background: #f2ebd9;
-  box-shadow: inset 0 -0.15cqw 0 #2b3f44, inset 0 0.14cqw 0 #f2ebd9;
-  position: relative;
-  display: block;
-}
-
-.mm-bot::after {
-  content: '';
+.mm-sp-bot {
   position: absolute;
-  left: 0.14cqw;
-  bottom: 0.08cqw;
-  width: 0.28cqw;
-  height: 0.1cqw;
-  background: #8ee8cc;
+  width: 56%;
+  height: 56%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 .mm-label {
@@ -567,420 +576,451 @@ body {
 }
 
 /* ============================================================================
-   [I] AUTHENTIC MOONLIGHTER WARM PARCHMENT TWO-PAGE LOGBOOK INVENTORY
+   [I] & [E] ART-GEN PIXEL-SPRITE PARCHMENT LOGBOOK & OPEN SALVAGE CRATE MENU
    ============================================================================ */
 .ml-overlay {
   position: absolute;
   inset: 0;
   z-index: 20;
   pointer-events: auto;
-  background: rgba(10, 12, 18, 0.64);
+  background: rgba(10, 12, 18, 0.66);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.1cqw;
-  padding-top: 2.2cqw;
+  gap: 1.0cqw;
+  padding-top: 1.6cqw;
 }
 
 .ml-overlay[hidden] {
   display: none;
 }
 
-.parchment-spread {
+.sprite-spread {
   display: flex;
   align-items: center;
-  gap: 1.8cqw;
+  justify-content: center;
+  gap: 2.2cqw;
 }
 
-.parchment-page {
+.art-panel {
   position: relative;
-  background: var(--parchment);
-  color: #362e29;
-  padding: 1.25cqw 1.35cqw 1.3cqw;
-  box-shadow:
-    -0.5cqw 0.45cqw 0 var(--parchment-back),
-    0 0.7cqw 2.0cqw rgba(0, 0, 0, 0.55);
+  flex-shrink: 0;
+  filter: drop-shadow(0 0.7cqw 1.6cqw rgba(0, 0, 0, 0.62));
+}
+
+.art-panel[hidden],
+.art-chest-wrap[hidden] {
+  display: none;
+}
+
+.art-bg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Exact aspect ratios matching our Art-Gen pixel-art panels (260x342, 320x262, 336x252) */
+.art-page-left {
+  width: 31.2cqw;
+  aspect-ratio: 260 / 342;
+}
+
+.art-page-right {
+  width: 44.0cqw;
+  aspect-ratio: 320 / 262;
+}
+
+.art-chest-wrap {
   display: flex;
   flex-direction: column;
-  gap: 0.72cqw;
-}
-
-.page-left {
-  width: 34.5cqw;
-}
-
-.parchment-page-wrap {
-  display: flex;
   align-items: center;
+  gap: 0.7cqw;
 }
 
-.page-right {
-  width: 28.5cqw;
-  box-shadow:
-    0.45cqw 0.45cqw 0 var(--parchment-back),
-    0 0.7cqw 2.0cqw rgba(0, 0, 0, 0.55);
+.art-chest-panel {
+  width: 46.5cqw;
+  aspect-ratio: 336 / 252;
 }
 
-.page-chevron {
-  height: 0.9cqw;
-  width: 100%;
-  background: repeating-linear-gradient(
-    90deg,
-    #dfd1b1 0 1.4cqw,
-    transparent 1.4cqw 2.0cqw
-  );
-  opacity: 0.85;
-}
-
-.inv-top-row,
-.inv-pack-row {
+/* Pixel-exact interactive slot grid layers aligned over the drawn parchment & chest boxes */
+.art-slot-grid {
+  position: absolute;
   display: grid;
-  grid-template-columns: 2.4cqw 1fr;
-  gap: 0.65cqw;
-  align-items: start;
 }
 
-.teal-tab-icon {
-  height: 3.7cqw;
-  display: grid;
-  place-items: center;
-  font-size: 1.65cqw;
-  color: var(--teal-ui);
-}
-
-.teal-divider {
-  width: 100%;
-  height: 0.18cqw;
-  background: var(--teal-ui);
-  opacity: 0.82;
-}
-
-.inv-belt-grid {
-  display: grid;
+.belt-layer {
+  left: 18.0%;
+  top: 11.4%;
+  width: 69.8%;
+  height: 9.4%;
   grid-template-columns: repeat(5, 1fr);
-  gap: 0.52cqw;
+  column-gap: 3.6%;
 }
 
-.inv-pack-grid {
-  display: grid;
+.pack-layer {
+  left: 18.0%;
+  top: 25.1%;
+  width: 69.8%;
+  height: 42.2%;
   grid-template-columns: repeat(5, 1fr);
-  gap: 0.52cqw;
+  grid-template-rows: repeat(4, 1fr);
+  column-gap: 3.6%;
+  row-gap: 4.1%;
+}
+
+.chest-layer {
+  left: 9.8%;
+  top: 46.0%;
+  width: 80.5%;
+  height: 41.2%;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  column-gap: 3.0%;
+  row-gap: 6.2%;
 }
 
 .inv-slot {
   position: relative;
-  aspect-ratio: 1 / 1;
-  background: var(--parchment-slot);
-  border: 0.13cqw solid var(--parchment-line);
+  width: 100%;
+  height: 100%;
   display: grid;
   place-items: center;
+  background: transparent;
+  border: none;
   cursor: default;
+  user-select: none;
+  transition: background-color 80ms ease;
 }
 
 .inv-slot.is-belt-unused {
-  opacity: 0.45;
-  border-style: dashed;
-}
-
-.inv-slot.has-item {
-  cursor: pointer;
-  background: #e3d4b3;
-}
-
-/* Iconic Moonlighter Emerald-Teal L-Corner Selection Brackets! */
-.inv-slot.is-selected {
-  background: #f5ebd4;
-  border-color: var(--teal-ui);
-  box-shadow: inset 0 0 0 0.16cqw var(--teal-ui);
-}
-
-.inv-slot.is-selected::before,
-.inv-slot.is-selected::after {
-  content: '';
-  position: absolute;
-  width: 0.65cqw;
-  height: 0.65cqw;
-  border: 0.18cqw solid var(--teal-ui-dark);
+  opacity: 0.25;
   pointer-events: none;
 }
 
-.inv-slot.is-selected::before {
-  top: -0.14cqw;
-  left: -0.14cqw;
-  border-right: none;
-  border-bottom: none;
+.inv-slot.has-item {
+  cursor: grab;
 }
 
+.inv-slot.has-item:active {
+  cursor: grabbing;
+}
+
+.inv-slot:hover:not(.is-belt-unused) {
+  background: rgba(52, 197, 158, 0.14);
+}
+
+.inv-slot.is-drag-over {
+  background: rgba(52, 197, 158, 0.34);
+  box-shadow: inset 0 0 0 0.16cqw #34c59e;
+}
+
+.inv-slot.is-picked {
+  background: rgba(244, 199, 82, 0.26);
+}
+
+/* Art-Gen Hand-Drawn Emerald-Teal L-Corner Selection Reticle PNG! */
 .inv-slot.is-selected::after {
-  bottom: -0.14cqw;
-  right: -0.14cqw;
-  border-left: none;
-  border-top: none;
+  content: '';
+  position: absolute;
+  inset: -6%;
+  background: url('/assets/prod/ui/map/slot_select.png') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+  z-index: 4;
 }
 
-.slot-glyph {
-  font-size: 1.55cqw;
-  line-height: 1;
-  text-shadow: 0 0.1cqw 0 rgba(36, 27, 32, 0.25);
-}
-
-.slot-glyph.common {
-  color: #1e7f74;
-}
-
-.slot-glyph.uncommon {
-  color: #1f9d75;
-}
-
-.slot-glyph.rare {
-  color: #b87320;
+.slot-item-img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+  filter: drop-shadow(0 0.12cqw 0 rgba(24, 18, 22, 0.38));
 }
 
 .slot-count {
   position: absolute;
-  right: 0.22cqw;
-  bottom: 0.12cqw;
+  right: 4%;
+  bottom: 0%;
   font-size: 0.68cqw;
   font-weight: 700;
-  color: #2e2622;
+  color: #2c241e;
+  text-shadow: 0.08cqw 0.08cqw 0 rgba(245, 238, 220, 0.9);
+  pointer-events: none;
+  z-index: 3;
 }
 
-/* Left Page Bottom Tools: Salvage Recycler Ring + Beacon Medallions */
-.inv-left-tools {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 0.35cqw;
+.chest-layer .slot-count {
+  color: #f6eedb;
+  text-shadow: 0.1cqw 0.1cqw 0 #14120e;
 }
 
-.recycler-ring {
-  width: 5.2cqw;
-  height: 5.2cqw;
-  border-radius: 50%;
-  background: radial-gradient(circle, #b4ead6 0%, #98ddc4 62%, #d9c59e 63%, #c99756 100%);
-  border: 0.18cqw solid #7a5c3a;
-  box-shadow: 0 0.18cqw 0 rgba(36, 27, 32, 0.35);
-  display: grid;
-  place-items: center;
+/* Left Page Bottom: Ornate Recycler Ring Drop Target & Art-Gen Beacon Pads */
+.art-recycler-drop {
+  position: absolute;
+  left: 18.0%;
+  top: 76.0%;
+  width: 12.6%;
+  height: 9.4%;
+  background: transparent;
+  border: none;
   cursor: pointer;
   padding: 0;
-}
-
-.recycler-ring:hover {
-  filter: brightness(1.06);
-}
-
-.recycler-ring:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.recycler-core {
-  width: 2.3cqw;
-  height: 2.3cqw;
-  background: rgba(120, 180, 158, 0.55);
-  display: grid;
-  place-items: center;
-  font-size: 1.05cqw;
-  font-weight: 700;
-  color: #1c5a4a;
-}
-
-.beacon-pair {
-  display: flex;
-  gap: 1.1cqw;
-}
-
-.beacon-medallion {
-  position: relative;
-  width: 4.8cqw;
-  height: 4.8cqw;
-  border-radius: 50%;
-  background: #e1d2b1;
-  border: 0.12cqw solid #cbb892;
   display: grid;
   place-items: center;
 }
 
-.beacon-glyph {
-  font-size: 1.8cqw;
-  color: #8f5c30;
+.art-recycler-drop:hover,
+.art-recycler-drop.is-drag-over {
+  background: rgba(244, 79, 58, 0.24);
+  box-shadow: inset 0 0 0 0.16cqw #f44f3a;
+}
+
+.art-beacon {
+  position: absolute;
+  top: 75.8%;
+  width: 16.4%;
+  height: 12.4%;
+  display: grid;
+  place-items: center;
+}
+
+.beacon-left { left: 50.8%; }
+.beacon-right { left: 71.0%; }
+
+.beacon-sprite {
+  width: 76%;
+  height: 76%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 .beacon-pill {
   position: absolute;
-  bottom: -0.45cqw;
+  bottom: -24%;
   display: inline-flex;
   align-items: center;
-  gap: 0.2cqw;
-  padding: 0.14cqw 0.45cqw;
-  border-radius: 0.7cqw;
+  gap: 0.18cqw;
+  padding: 0.12cqw 0.42cqw;
+  border-radius: 0.6cqw;
   background: var(--teal-ui);
   color: #f4f2e6;
-  font-size: 0.62cqw;
+  font-size: 0.58cqw;
   font-weight: 700;
   white-space: nowrap;
+  box-shadow: 0 0.12cqw 0 rgba(16, 20, 22, 0.42);
 }
 
 .mini-coin {
-  width: 0.56cqw;
-  height: 0.56cqw;
+  width: 0.5cqw;
+  height: 0.5cqw;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fff4bc 0%, var(--brass-hi) 65%, var(--brass) 100%);
   display: inline-block;
 }
 
-/* Right Page: Loadout Weapons + Armor Slots + Live Pixel Retro-Bot Stage */
-.loadout-weapons {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.7cqw;
-}
-
-.weapon-set-group {
+/* Right Page ([I] Equipment & Spiral Teal Stat Bookmark Overlay) */
+.art-eq-btn {
   position: relative;
-  display: inline-flex;
-  align-items: center;
   background: transparent;
   border: none;
-  padding: 0 0 0.55cqw;
+  padding: 0;
+  display: grid;
+  place-items: center;
   cursor: pointer;
 }
 
-.eq-slot {
-  width: 3.6cqw;
-  height: 3.6cqw;
-  background: var(--parchment-slot);
-  border: 0.14cqw solid var(--parchment-line);
-  display: grid;
-  place-items: center;
-  font-size: 1.45cqw;
-  color: #2f5b62;
-  padding: 0;
+.eq-w1 {
+  position: absolute;
+  left: 28.4%;
+  top: 13.0%;
+  width: 10.2%;
+  height: 12.6%;
 }
 
-.weapon-set-group.is-active .eq-slot {
-  border-color: var(--teal-ui);
-  background: #f5ebd4;
+.eq-w2 {
+  position: absolute;
+  left: 49.5%;
+  top: 13.0%;
+  width: 10.2%;
+  height: 12.6%;
 }
 
-.weapon-set-group:not(.is-active) {
+.art-eq-btn:not(.is-active).eq-w1,
+.art-eq-btn:not(.is-active).eq-w2 {
   opacity: 0.58;
 }
 
-.eq-link {
-  width: 0.7cqw;
-  height: 0.18cqw;
-  background: var(--teal-ui);
+.art-eq-btn.is-active::after {
+  content: '';
+  position: absolute;
+  inset: -8%;
+  background: url('/assets/prod/ui/map/slot_select.png') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
 }
 
-.eq-slot.is-empty {
-  color: #a69678;
+.eq-icon-img {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
 }
 
 .set-badge {
   position: absolute;
-  bottom: 0;
-  right: 0.8cqw;
-  width: 1.3cqw;
-  height: 1.3cqw;
+  bottom: -24%;
+  right: -12%;
+  width: 1.2cqw;
+  height: 1.2cqw;
   border-radius: 50%;
   background: #c8b691;
   color: #f6eedb;
   font-style: normal;
-  font-size: 0.68cqw;
+  font-size: 0.64cqw;
   font-weight: 700;
   display: grid;
   place-items: center;
+  box-shadow: 0 0.1cqw 0 rgba(0, 0, 0, 0.35);
 }
 
-.weapon-set-group.is-active .set-badge {
+.art-eq-btn.is-active .set-badge {
   background: var(--teal-ui);
 }
 
-.loadout-main {
-  display: grid;
-  grid-template-columns: 3.8cqw 1fr;
-  gap: 0.9cqw;
-  align-items: stretch;
-}
-
-.armor-col {
+.art-armor-col {
+  position: absolute;
+  left: 10.8%;
+  top: 32.5%;
+  width: 10.2%;
+  height: 57.2%;
   display: flex;
   flex-direction: column;
-  gap: 0.55cqw;
+  justify-content: space-between;
 }
 
-.armor-slot {
-  cursor: pointer;
-  color: #6b5842;
+.armor-btn {
+  width: 100%;
+  height: 22.0%;
 }
 
-.armor-slot:hover {
-  border-color: var(--teal-ui);
+.armor-btn:hover {
+  background: rgba(52, 197, 158, 0.18);
 }
 
-.hero-stage {
-  background: #dfd0ad;
-  border: 0.12cqw solid #cbb892;
+/* Live Pixel-Art Retro-Bot Pedestal aligned cleanly over drawn floor shadow! */
+.art-hero-stage {
+  position: absolute;
+  left: 27.2%;
+  top: 32.5%;
+  width: 34.0%;
+  height: 57.0%;
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   align-items: center;
-  justify-content: center;
-  gap: 0.4cqw;
-  padding: 0.6cqw;
+  justify-content: space-between;
+  padding: 5% 0 4%;
+  pointer-events: none;
 }
 
 #inv-hero-canvas {
-  width: 12.2cqw;
-  height: 12.2cqw;
+  width: 96%;
+  aspect-ratio: 1 / 1;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+  margin-bottom: -4%;
 }
 
 .hero-stage-label {
-  font-size: 0.68cqw;
+  font-size: 0.6cqw;
   font-weight: 700;
-  color: #5c4c39;
+  color: #6b5842;
   letter-spacing: 0.05em;
 }
 
-/* Spiral-Bound Emerald-Teal Stat Bookmark Tab (Iconic Moonlighter Right Edge!) */
-.teal-stat-bookmark {
-  margin-left: -0.25cqw;
-  z-index: 3;
-  background: var(--teal-ui);
-  padding: 0.7cqw 0.8cqw 0.7cqw 0.95cqw;
-  border-left: 0.34cqw dotted #352b26;
-  box-shadow: 0.25cqw 0.35cqw 0 rgba(0, 0, 0, 0.38);
-  display: flex;
-  flex-direction: column;
-  gap: 0.55cqw;
-  min-width: 7.4cqw;
-}
-
-.stat-pill {
+/* Live Stat Readouts Aligned Directly Inside the 5 Hand-Drawn Teal Stat Bars */
+.bm-stat {
+  position: absolute;
+  left: 83.2%;
+  width: 15.2%;
+  height: 11.4%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5cqw;
-  font-size: 0.78cqw;
+  justify-content: center;
+  font-size: 0.86cqw;
   font-weight: 700;
   color: #f6f0de;
+  text-shadow: 0.1cqw 0.1cqw 0 rgba(14, 48, 38, 0.8);
+  pointer-events: none;
 }
 
-.stat-circle {
-  width: 1.95cqw;
-  height: 1.95cqw;
-  border-radius: 50%;
+.bm-hp    { top: 16.4%; }
+.bm-atk   { top: 30.6%; }
+.bm-en    { top: 44.8%; }
+.bm-spd   { top: 59.0%; }
+.bm-cargo { top: 73.2%; font-size: 0.72cqw; }
+
+/* Chest Action Bar below the Open Salvage Crate */
+.chest-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9cqw;
+}
+
+.chest-take-all-btn,
+.chest-close-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45cqw;
+  padding: 0.45cqw 1.05cqw;
+  font: 700 0.74cqw/1 'Silkscreen', ui-monospace, monospace;
+  cursor: pointer;
+  border: 0.14cqw solid #1c1816;
+  box-shadow: 0 0.2cqw 0 rgba(0, 0, 0, 0.5);
+}
+
+.chest-take-all-btn {
+  background: var(--teal-ui);
+  color: #f6f1e0;
+}
+
+.chest-take-all-btn:hover {
+  background: var(--teal-ui-hi);
+}
+
+.chest-take-all-btn:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+
+.chest-close-btn {
   background: var(--parchment);
-  color: var(--teal-ui-dark);
-  display: grid;
-  place-items: center;
-  font-size: 0.98cqw;
-  flex-shrink: 0;
+  color: #2f2620;
+}
+
+.chest-close-btn:hover {
+  background: #f8eed8;
+}
+
+.chest-take-all-btn kbd,
+.chest-close-btn kbd {
+  padding: 0.12cqw 0.34cqw;
+  border-radius: 0.18cqw;
+  background: rgba(20, 22, 28, 0.85);
+  color: #f4efe0;
+  font: 700 0.64cqw/1 inherit;
 }
 
 /* Bottom Floating Cream Nameplate & Keycap Legend */
@@ -988,17 +1028,17 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.55cqw;
+  gap: 0.48cqw;
 }
 
 .inv-nameplate {
   min-width: 24cqw;
-  max-width: 64cqw;
-  padding: 0.42cqw 1.35cqw;
+  max-width: 72cqw;
+  padding: 0.4cqw 1.35cqw;
   background: var(--parchment);
   border: 0.14cqw solid var(--ink);
   color: #2f2620;
-  font-size: 0.78cqw;
+  font-size: 0.76cqw;
   font-weight: 700;
   text-align: center;
   box-shadow: 0 0.22cqw 0 rgba(0, 0, 0, 0.45);
@@ -1008,7 +1048,7 @@ body {
   display: flex;
   align-items: center;
   gap: 1.1cqw;
-  font-size: 0.7cqw;
+  font-size: 0.68cqw;
   color: var(--cream-hi);
   text-shadow: 0.12cqw 0.12cqw 0 #000;
 }
@@ -1020,19 +1060,19 @@ body {
   background: #3a3d4c;
   border: 0.1cqw solid #181a24;
   color: #f4efe0;
-  font: 700 0.66cqw/1 inherit;
+  font: 700 0.64cqw/1 inherit;
   margin-right: 0.2cqw;
 }
 
 /* ============================================================================
-   [M] AUTHENTIC MOONLIGHTER FLOATING WIREFRAME DUNGEON MAP (ZERO MODAL BOX!)
+   [M] AUTHENTIC ART-GEN PIXEL-SPRITE FLOATING WIREFRAME DUNGEON MAP
    ============================================================================ */
 .ml-map-overlay {
   position: absolute;
   inset: 0;
   z-index: 20;
   pointer-events: auto;
-  background: rgba(8, 12, 16, 0.56);
+  background: rgba(8, 12, 16, 0.58);
   display: grid;
   place-items: center;
 }
@@ -1041,137 +1081,113 @@ body {
   display: none;
 }
 
-.map-edge-arrow {
+.map-arrow-sprite {
   position: absolute;
-  font-size: 1.75cqw;
-  color: var(--parchment);
-  text-shadow: 0 0.16cqw 0 rgba(0, 0, 0, 0.65);
+  width: 2.2cqw;
+  height: 2.2cqw;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
   pointer-events: none;
+  filter: drop-shadow(0 0.16cqw 0 rgba(0, 0, 0, 0.65));
 }
 
 .arrow-n { top: 2.2cqw; left: 50%; transform: translateX(-50%); }
-.arrow-s { bottom: 2.2cqw; left: 50%; transform: translateX(-50%); }
-.arrow-w { left: 2.2cqw; top: 50%; transform: translateY(-50%); }
-.arrow-e { right: 2.2cqw; top: 50%; transform: translateY(-50%); }
+.arrow-s { bottom: 2.2cqw; left: 50%; transform: translateX(-50%) rotate(180deg); }
+.arrow-w { left: 2.2cqw; top: 50%; transform: translateY(-50%) rotate(-90deg); }
+.arrow-e { right: 2.2cqw; top: 50%; transform: translateY(-50%) rotate(90deg); }
 
-.ml-wireframe-cluster {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9cqw;
+.ml-sprite-map-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 9.6cqw);
+  grid-template-rows: repeat(3, 7.2cqw);
+  column-gap: 1.9cqw;
+  row-gap: 1.8cqw;
 }
 
-.wf-row {
-  display: flex;
-  align-items: center;
-  gap: 0.9cqw;
+.smap-empty {
+  width: 100%;
+  height: 100%;
 }
 
-.wf-spacer,
-.wf-room {
-  width: 8.8cqw;
-  height: 5.8cqw;
+.smap-room {
   position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
 }
 
-.wf-room {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75cqw;
-  background: rgba(14, 24, 28, 0.42);
-}
-
-.wf-adj {
-  border: 0.28cqw solid var(--teal-ui-hi);
-  opacity: 0.78;
-}
-
-.wf-current {
-  border: 0.3cqw solid #f4ebd4;
-  background: rgba(20, 32, 34, 0.62);
-  box-shadow: 0 0 1.2cqw rgba(244, 235, 212, 0.22);
-}
-
-/* Crisp open doorway corridors cutting seamlessly through room outlines */
-.wf-door-s::after,
-.wf-door-all::after {
-  content: '';
+.smap-frame {
   position: absolute;
-  z-index: 2;
-  bottom: -1.18cqw;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+}
+
+.smap-adj .smap-frame {
+  opacity: 0.84;
+}
+
+.smap-current {
+  filter: drop-shadow(0 0 0.9cqw rgba(244, 235, 212, 0.24));
+}
+
+.smap-conn-e {
+  position: absolute;
+  right: -2.05cqw;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.2cqw;
+  height: 1.45cqw;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+}
+
+.smap-conn-s {
+  position: absolute;
+  bottom: -1.95cqw;
   left: 50%;
   transform: translateX(-50%);
   width: 1.5cqw;
-  height: 1.48cqw;
-  border-left: 0.24cqw solid var(--teal-ui-hi);
-  border-right: 0.24cqw solid var(--teal-ui-hi);
-  background: rgba(14, 24, 28, 0.92);
+  height: 2.1cqw;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
 }
 
-.wf-door-e::before,
-.wf-door-all::before {
-  content: '';
-  position: absolute;
-  z-index: 2;
-  right: -1.18cqw;
-  top: 50%;
-  transform: translateY(-50%);
-  height: 1.35cqw;
-  width: 1.48cqw;
-  border-top: 0.24cqw solid var(--teal-ui-hi);
-  border-bottom: 0.24cqw solid var(--teal-ui-hi);
-  background: rgba(14, 24, 28, 0.92);
-}
-
-.wf-bot-icon {
-  width: 1.5cqw;
-  height: 1.25cqw;
-  border-radius: 0.55cqw 0.55cqw 0.18cqw 0.18cqw;
-  background: #f2ebd9;
-  box-shadow: inset 0 -0.4cqw 0 #2b3f44, 0 0.14cqw 0 #141820;
+.smap-markers {
   position: relative;
-  display: block;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45cqw;
 }
 
-.wf-bot-icon::after {
-  content: '';
-  position: absolute;
-  left: 0.34cqw;
-  bottom: 0.18cqw;
-  width: 0.82cqw;
-  height: 0.22cqw;
-  background: #8ee8cc;
+.smap-marker {
+  width: 2.2cqw;
+  height: 2.2cqw;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 0.12cqw 0 rgba(12, 16, 20, 0.8));
 }
 
-.wf-icon {
-  font-size: 1.45cqw;
-  line-height: 1;
-}
-
-.wf-skull {
-  color: var(--parchment);
-  text-shadow: 0.12cqw 0.12cqw 0 #141820;
-}
-
-.wf-chest {
-  color: var(--brass-hi);
-  text-shadow: 0.12cqw 0.12cqw 0 #141820;
-}
-
-.wf-icon.is-cleared {
+.smap-marker.is-cleared {
   display: none;
 }
 
-.wf-dim {
-  font-size: 1.1cqw;
-  color: rgba(117, 204, 184, 0.58);
-}
-
-.wf-stairs-pip {
-  position: absolute;
-  bottom: -0.15cqw;
-  font-size: 0.9cqw;
-  color: var(--teal-ui-hi);
+.smap-q {
+  position: relative;
+  z-index: 2;
+  font-size: 1.25cqw;
+  font-weight: 700;
+  color: rgba(117, 204, 184, 0.62);
 }
 
 .map-bottom-hint {

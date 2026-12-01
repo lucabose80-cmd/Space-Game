@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <title>STARLIGHTER · Golden Room V7.2</title>
+    <title>STARLIGHTER · Golden Room V7.3</title>
   </head>
   <body>
     <main id="game-root" aria-label="STARLIGHTER">
@@ -48,7 +48,7 @@
             </div>
           </div>
 
-          <!-- TOP-RIGHT: Utility toggles + Bio-Mint I|II [Q] Swap Pill + 3 Soft Borderless Cream Medallions -->
+          <!-- TOP-RIGHT: Utility toggles + Bio-Mint I|II [Q] Swap Pill + 3 Art-Gen Pixel-Sprite Medallions -->
           <div class="ml-action-cluster" aria-label="Ausrüstung und Optionen">
             <div class="top-right-meta">
               <div id="weapon-swap-pill" class="swap-pill" title="Waffen-Set wechseln [Q]">
@@ -65,35 +65,43 @@
 
             <div class="medallion-cluster">
               <div id="orb-stim" class="soft-orb orb-stim" title="Stim-Injektor [R]">
-                <span class="orb-icon stim-icon">+</span>
+                <img class="orb-sprite" src="/assets/prod/ui/icons/bio_stim.png" alt="Stim" draggable="false" />
                 <b id="stim-value" class="orb-float-val">2/2</b>
                 <kbd class="soft-keycap">R</kbd>
               </div>
               <div id="orb-shield" class="soft-orb orb-shield" title="Energieschild & Parade [K/RMB]">
-                <span class="orb-icon shield-icon">⬡</span>
+                <img class="orb-sprite" src="/assets/prod/ui/icons/energy_shield.png" alt="Schild" draggable="false" />
                 <kbd class="soft-keycap">K</kbd>
               </div>
               <div id="orb-weapon" class="soft-orb orb-weapon" title="Waffe angreifen [J/LMB] · Wechseln [Q]">
-                <span id="weapon-icon" class="orb-icon weapon-icon">✦</span>
+                <img id="weapon-icon" class="orb-sprite" src="/assets/prod/ui/icons/plasma_saber.png" alt="Waffe" draggable="false" />
                 <kbd class="soft-keycap">J</kbd>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- BOTTOM ROW: Bottom-Left Minimal Teal Minimap [M] + Optional F9 Hint + Bottom-Right Cargo Backpack [I] -->
+        <!-- BOTTOM ROW: Art-Gen Pixel-Art Minimap [M] + Optional F9 Hint + Art-Gen Backpack [I] -->
         <div class="hud-bottom">
           <div id="hud-minimap-btn" class="ml-minimap" role="button" tabindex="0" aria-label="Sektorkarte öffnen [M]" title="Sektorkarte [M]">
-            <div class="minimap-grid">
-              <span class="mm-cell mm-empty"></span>
-              <span class="mm-cell mm-adj"></span>
-              <span class="mm-cell mm-empty"></span>
-              <span class="mm-cell mm-adj"></span>
-              <span class="mm-cell mm-current" title="Frachtdeck"><i class="mm-bot"></i></span>
-              <span class="mm-cell mm-adj"></span>
-              <span class="mm-cell mm-empty"></span>
-              <span class="mm-cell mm-adj"></span>
-              <span class="mm-cell mm-empty"></span>
+            <div class="minimap-art-box">
+              <img class="minimap-frame-img" src="/assets/prod/ui/map/minimap_frame.png" alt="" draggable="false" />
+              <div class="minimap-sprite-grid">
+                <span class="mm-sp-empty"></span>
+                <img class="mm-sp-room mm-sp-adj" src="/assets/prod/ui/map/room_adj.png" alt="" draggable="false" />
+                <span class="mm-sp-empty"></span>
+
+                <img class="mm-sp-room mm-sp-adj" src="/assets/prod/ui/map/room_adj.png" alt="" draggable="false" />
+                <span class="mm-sp-current" title="Frachtdeck">
+                  <img class="mm-sp-room" src="/assets/prod/ui/map/room_current.png" alt="" draggable="false" />
+                  <img class="mm-sp-bot" src="/assets/prod/ui/map/marker_bot.png" alt="" draggable="false" />
+                </span>
+                <img class="mm-sp-room mm-sp-adj" src="/assets/prod/ui/map/room_adj.png" alt="" draggable="false" />
+
+                <span class="mm-sp-empty"></span>
+                <img class="mm-sp-room mm-sp-adj" src="/assets/prod/ui/map/room_adj.png" alt="" draggable="false" />
+                <span class="mm-sp-empty"></span>
+              </div>
             </div>
             <span class="mm-label"><kbd>M</kbd> Map</span>
           </div>
@@ -112,93 +120,93 @@
 
           <div id="hud-cargo-btn" class="ml-cargo-corner" role="button" tabindex="0" aria-label="Frachtraum öffnen [I]" title="Frachtraum [I]">
             <div class="soft-orb orb-cargo">
-              <span class="orb-icon cargo-icon">▤</span>
+              <img class="orb-sprite" src="/assets/prod/ui/icons/backpack.png" alt="Fracht" draggable="false" />
               <kbd class="soft-keycap">I</kbd>
             </div>
             <b id="cargo-count" class="cargo-readout">0/24</b>
           </div>
         </div>
 
-        <!-- [I] MOONLIGHTER-INSPIRED WARM PARCHMENT TWO-PAGE LOGBOOK INVENTORY -->
-        <div id="inventory-modal" class="ml-overlay" hidden role="dialog" aria-modal="true" aria-label="Fracht-Rucksack">
-          <div class="parchment-spread">
-            <!-- LEFT PAGE: 4 Quick-Belt + 20 Cargo Backpack Slots + Recycler Ring & Jump-Beacon Medallions -->
-            <div class="parchment-page page-left">
-              <div class="page-chevron" aria-hidden="true"></div>
+        <!-- [I] & [E] ART-GEN PIXEL-SPRITE PARCHMENT LOGBOOK & OPEN SALVAGE CRATE SPLIT-SCREEN MENU -->
+        <div id="inventory-modal" class="ml-overlay" hidden role="dialog" aria-modal="true" aria-label="Fracht-Logbuch">
+          <div class="sprite-spread">
+            <!-- LEFT PAGE: Art-Gen Hand-Drawn Pixel-Art Parchment Logbook (4 Belt + 20 Cargo + Recycler Ring + Beacons) -->
+            <div class="art-panel art-page-left">
+              <img class="art-bg" src="/assets/prod/ui/ui_parchment_left.png" alt="" draggable="false" />
 
-              <div class="inv-top-row">
-                <div class="teal-tab-icon" title="Gürtel-Slots">◈</div>
-                <div id="inv-belt-grid" class="inv-belt-grid"></div>
+              <div id="inv-belt-grid" class="art-slot-grid belt-layer"></div>
+              <div id="inv-grid" class="art-slot-grid pack-layer" aria-label="Frachtplätze"></div>
+
+              <!-- Drop item onto the hand-drawn ornate circular recycler ring OR click to dismantle selected item -->
+              <button id="inv-discard-btn" class="art-recycler-drop" type="button" title="Item hierher ziehen oder klicken zum Entsorgen"></button>
+
+              <!-- Art-Gen Beacons positioned cleanly over the 2 hand-drawn circular parchment pads -->
+              <div class="art-beacon beacon-left" title="Notfall-Teleporter (Stufe 2)">
+                <img class="beacon-sprite" src="/assets/prod/ui/icons/beacon_return.png" alt="" draggable="false" />
+                <span class="beacon-pill">50<i class="mini-coin"></i></span>
               </div>
-
-              <div class="teal-divider"></div>
-
-              <div class="inv-pack-row">
-                <div class="teal-tab-icon" title="Fracht-Rucksack (20 Slots)">▤</div>
-                <div id="inv-grid" class="inv-pack-grid" aria-label="Frachtplätze"></div>
-              </div>
-
-              <div class="inv-left-tools">
-                <button id="inv-discard-btn" class="recycler-ring" type="button" title="1× ausgewähltes Relikt entsorgen / abwerfen">
-                  <span class="recycler-core">✕</span>
-                </button>
-                <div class="beacon-pair">
-                  <div class="beacon-medallion" title="Notfall-Teleporter (Stufe 2)">
-                    <span class="beacon-glyph">◎</span>
-                    <span class="beacon-pill">50<i class="mini-coin"></i></span>
-                  </div>
-                  <div class="beacon-medallion" title="2-Wege-Sprungbake (Stufe 2)">
-                    <span class="beacon-glyph">❖</span>
-                    <span class="beacon-pill">2000<i class="mini-coin"></i></span>
-                  </div>
-                </div>
+              <div class="art-beacon beacon-right" title="2-Wege-Sprungbake (Stufe 2)">
+                <img class="beacon-sprite" src="/assets/prod/ui/icons/beacon_portal.png" alt="" draggable="false" />
+                <span class="beacon-pill">2000<i class="mini-coin"></i></span>
               </div>
             </div>
 
-            <!-- RIGHT PAGE: Weapon Sets I/II + Chassis Armor Slots + Live Pixel-Art Retro-Bot + Spiral Teal Stat Tab -->
-            <div class="parchment-page-wrap">
-              <div class="parchment-page page-right">
-                <div class="page-chevron" aria-hidden="true"></div>
+            <!-- RIGHT PAGE (MODE [I]): Art-Gen Hand-Drawn Equipment Page + Spiral-Bound Emerald-Teal Stat Bookmark -->
+            <div id="inv-right-equipment" class="art-panel art-page-right">
+              <img class="art-bg" src="/assets/prod/ui/ui_parchment_right.png" alt="" draggable="false" />
 
-                <div class="loadout-weapons">
-                  <button id="inv-set-1" class="weapon-set-group is-active" type="button" title="Waffen-Set I: Plasmasäbel + Schild">
-                    <span class="eq-slot">✦</span>
-                    <span class="eq-link"></span>
-                    <span class="eq-slot">⬡</span>
-                    <i class="set-badge">I</i>
-                  </button>
-                  <button id="inv-set-2" class="weapon-set-group" type="button" title="Waffen-Set II: Gravitations-Laser-Großklinge">
-                    <span class="eq-slot">⚔</span>
-                    <span class="eq-link"></span>
-                    <span class="eq-slot is-empty">—</span>
-                    <i class="set-badge">II</i>
-                  </button>
+              <button id="inv-set-1" class="art-eq-btn eq-w1 is-active" type="button" title="Waffen-Set I: Plasmasäbel + Schild">
+                <img class="eq-icon-img" src="/assets/prod/ui/icons/plasma_saber.png" alt="Plasmasäbel" draggable="false" />
+                <i class="set-badge">I</i>
+              </button>
+              <button id="inv-set-2" class="art-eq-btn eq-w2" type="button" title="Waffen-Set II: Gravitations-Laser-Großklinge">
+                <img class="eq-icon-img" src="/assets/prod/ui/icons/laser_greatsword.png" alt="Laser-Großklinge" draggable="false" />
+                <i class="set-badge">II</i>
+              </button>
+
+              <div class="art-armor-col">
+                <button id="inv-armor-slot-head" class="art-eq-btn armor-btn" type="button" title="Keramik-Kuppel (Klick zum Wechseln MK-I ↔ MK-II)">
+                  <img class="eq-icon-img" src="/assets/prod/ui/icons/armor_head.png" alt="Helm" draggable="false" />
+                </button>
+                <button id="inv-armor-slot-body" class="art-eq-btn armor-btn" type="button" title="Bergungs-Poncho (Klick zum Wechseln MK-I ↔ MK-II)">
+                  <img class="eq-icon-img" src="/assets/prod/ui/icons/armor_body.png" alt="Rüstung" draggable="false" />
+                </button>
+                <div class="art-eq-btn armor-btn" title="Schub-Stiefel">
+                  <img class="eq-icon-img" src="/assets/prod/ui/icons/armor_boots.png" alt="Stiefel" draggable="false" />
                 </div>
-
-                <div class="teal-divider"></div>
-
-                <div class="loadout-main">
-                  <div class="armor-col">
-                    <button id="inv-armor-slot-head" class="eq-slot armor-slot" type="button" title="Keramik-Kuppel (Klick zum Wechseln)">◐</button>
-                    <button id="inv-armor-slot-body" class="eq-slot armor-slot" type="button" title="Rüstungs-Chassis">▣</button>
-                    <div class="eq-slot armor-slot" title="Schub-Stiefel">▟</div>
-                    <div class="eq-slot armor-slot" title="Stim-Injektor">✚</div>
-                  </div>
-                  <div class="hero-stage">
-                    <canvas id="inv-hero-canvas" width="64" height="64"></canvas>
-                    <span id="inv-armor-caption" class="hero-stage-label">BERGUNG MK-I</span>
-                  </div>
+                <div class="art-eq-btn armor-btn" title="Bio-Stim-Injektor">
+                  <img class="eq-icon-img" src="/assets/prod/ui/icons/bio_stim.png" alt="Stim" draggable="false" />
                 </div>
               </div>
 
-              <!-- Spiral-Bound Emerald-Teal Stat Bookmark Tab -->
-              <aside class="teal-stat-bookmark" aria-label="Kapitänswerte">
-                <div class="stat-pill"><span class="stat-circle">♥</span><b id="stat-hp">120</b></div>
-                <div class="stat-pill"><span class="stat-circle">⚔</span><b id="stat-atk">18</b></div>
-                <div class="stat-pill"><span class="stat-circle">⬡</span><b id="stat-en">100</b></div>
-                <div class="stat-pill"><span class="stat-circle">»</span><b id="stat-spd">114</b></div>
-                <div class="stat-pill"><span class="stat-circle">▤</span><b id="stat-cargo">0/24</b></div>
-              </aside>
+              <!-- Live Pixel-Art Retro-Bot Standing Directly on the Hand-Drawn Pedestal Shadow! -->
+              <div class="art-hero-stage">
+                <canvas id="inv-hero-canvas" width="64" height="64"></canvas>
+                <span id="inv-armor-caption" class="hero-stage-label">BERGUNG MK-I</span>
+              </div>
+
+              <!-- Live Numbers Aligned Directly Inside the 5 Hand-Drawn Teal Stat Bookmark Bars! -->
+              <b id="stat-hp" class="bm-stat bm-hp">120</b>
+              <b id="stat-atk" class="bm-stat bm-atk">18</b>
+              <b id="stat-en" class="bm-stat bm-en">100</b>
+              <b id="stat-spd" class="bm-stat bm-spd">114</b>
+              <b id="stat-cargo" class="bm-stat bm-cargo">0/24</b>
+            </div>
+
+            <!-- RIGHT PANEL (MODE [E] CHEST): Art-Gen Open Sci-Fi Salvage Crate (21 Slots + Drag&Drop + Alles Nehmen!) -->
+            <div id="inv-right-chest" class="art-chest-wrap" hidden>
+              <div class="art-panel art-chest-panel">
+                <img class="art-bg" src="/assets/prod/ui/ui_chest_panel.png" alt="" draggable="false" />
+                <div id="chest-slot-grid" class="art-slot-grid chest-layer" aria-label="Truheninhalt"></div>
+              </div>
+              <div class="chest-action-bar">
+                <button id="chest-take-all-btn" class="chest-take-all-btn" type="button">
+                  <kbd>E</kbd> ALLES NEHMEN
+                </button>
+                <button id="chest-close-btn" class="chest-close-btn" type="button">
+                  <kbd>ESC</kbd> SCHLIESSEN
+                </button>
+              </div>
             </div>
           </div>
 
@@ -207,52 +215,62 @@
             <div id="inv-nameplate" class="inv-nameplate">
               Frachtraum leer — öffne Truhen mit [E] oder besiege Drohnen
             </div>
-            <div class="inv-key-hints">
-              <span><kbd>KLICK</kbd> Auswählen</span>
+            <div id="inv-key-hints" class="inv-key-hints">
+              <span><kbd>ZIEHEN</kbd> Verschieben</span>
+              <span><kbd>RECHTSKLICK</kbd> Schnell-Transfer</span>
               <span><kbd>Q</kbd> Waffe</span>
-              <span><kbd>✕</kbd> Abwerfen</span>
               <span><kbd>I</kbd> / <kbd>ESC</kbd> Zurück</span>
             </div>
           </div>
         </div>
 
-        <!-- [M] AUTHENTIC MOONLIGHTER FLOATING WIREFRAME DUNGEON MAP (NO MODAL BOX!) -->
+        <!-- [M] AUTHENTIC ART-GEN PIXEL-SPRITE FLOATING WIREFRAME DUNGEON MAP (ZERO MODAL BOX!) -->
         <div id="map-modal" class="ml-map-overlay" hidden role="dialog" aria-modal="true" aria-label="Sektorkarte">
-          <span class="map-edge-arrow arrow-n" aria-hidden="true">▲</span>
-          <span class="map-edge-arrow arrow-s" aria-hidden="true">▼</span>
-          <span class="map-edge-arrow arrow-w" aria-hidden="true">◄</span>
-          <span class="map-edge-arrow arrow-e" aria-hidden="true">►</span>
+          <img class="map-arrow-sprite arrow-n" src="/assets/prod/ui/map/arrow_up.png" alt="" draggable="false" />
+          <img class="map-arrow-sprite arrow-s" src="/assets/prod/ui/map/arrow_up.png" alt="" draggable="false" />
+          <img class="map-arrow-sprite arrow-w" src="/assets/prod/ui/map/arrow_up.png" alt="" draggable="false" />
+          <img class="map-arrow-sprite arrow-e" src="/assets/prod/ui/map/arrow_up.png" alt="" draggable="false" />
 
-          <div class="ml-wireframe-cluster">
-            <div class="wf-row">
-              <div class="wf-spacer"></div>
-              <div class="wf-room wf-adj wf-door-s" title="Nord-Sektor (Stufe 2)">
-                <span class="wf-icon wf-dim">?</span>
-              </div>
-              <div class="wf-spacer"></div>
+          <div class="ml-sprite-map-grid">
+            <!-- Row 1: North Room -->
+            <div class="smap-empty"></div>
+            <div class="smap-room smap-adj" title="Nord-Sektor (Stufe 2)">
+              <img class="smap-frame" src="/assets/prod/ui/map/room_adj.png" alt="" draggable="false" />
+              <span class="smap-q">?</span>
+              <img class="smap-conn-s" src="/assets/prod/ui/map/door_v.png" alt="" draggable="false" />
+            </div>
+            <div class="smap-empty"></div>
+
+            <!-- Row 2: West - CURRENT - East -->
+            <div class="smap-room smap-adj" title="West-Sektor (Stufe 2)">
+              <img class="smap-frame" src="/assets/prod/ui/map/room_adj.png" alt="" draggable="false" />
+              <span class="smap-q">?</span>
+              <img class="smap-conn-e" src="/assets/prod/ui/map/door_h.png" alt="" draggable="false" />
             </div>
 
-            <div class="wf-row">
-              <div class="wf-room wf-adj wf-door-e" title="West-Sektor (Stufe 2)">
-                <span class="wf-icon wf-dim">?</span>
+            <div class="smap-room smap-current" title="Sektor 1 · Frachtdeck">
+              <img class="smap-frame" src="/assets/prod/ui/map/room_current.png" alt="" draggable="false" />
+              <div class="smap-markers">
+                <img class="smap-marker m-bot" src="/assets/prod/ui/map/marker_bot.png" alt="Kapitän" draggable="false" />
+                <img id="wf-mob-pip" class="smap-marker m-skull" src="/assets/prod/ui/map/marker_skull.png" alt="Drohnen" draggable="false" />
+                <img id="wf-chest-pip" class="smap-marker m-chest" src="/assets/prod/ui/map/marker_chest.png" alt="Truhen" draggable="false" />
               </div>
-              <div class="wf-room wf-current wf-door-all" title="Sektor 1 · Frachtdeck">
-                <i class="wf-bot-icon"></i>
-                <span id="wf-mob-pip" class="wf-icon wf-skull" title="Aktive Drohnen">☠</span>
-                <span id="wf-chest-pip" class="wf-icon wf-chest" title="Ungeöffnete Truhen">▤</span>
-              </div>
-              <div class="wf-room wf-adj wf-door-w" title="Ost-Sektor (Stufe 2)">
-                <span class="wf-icon wf-dim">?</span>
-              </div>
+              <img class="smap-conn-e" src="/assets/prod/ui/map/door_h.png" alt="" draggable="false" />
+              <img class="smap-conn-s" src="/assets/prod/ui/map/door_v.png" alt="" draggable="false" />
             </div>
 
-            <div class="wf-row">
-              <div class="wf-spacer"></div>
-              <div class="wf-room wf-adj wf-door-n wf-entry-stairs" title="Süd-Eingang">
-                <span class="wf-stairs-pip">▲</span>
-              </div>
-              <div class="wf-spacer"></div>
+            <div class="smap-room smap-adj" title="Ost-Sektor (Stufe 2)">
+              <img class="smap-frame" src="/assets/prod/ui/map/room_adj.png" alt="" draggable="false" />
+              <span class="smap-q">?</span>
             </div>
+
+            <!-- Row 3: South Entrance -->
+            <div class="smap-empty"></div>
+            <div class="smap-room smap-adj" title="Süd-Schleuse">
+              <img class="smap-frame" src="/assets/prod/ui/map/room_adj.png" alt="" draggable="false" />
+              <img class="smap-marker m-stairs" src="/assets/prod/ui/map/marker_stairs.png" alt="Eingang" draggable="false" />
+            </div>
+            <div class="smap-empty"></div>
           </div>
 
           <div class="map-bottom-hint">

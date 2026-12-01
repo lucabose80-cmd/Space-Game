@@ -390,14 +390,28 @@ export class PixelWorldLayer {
       const elapsed = cap.attackDuration - cap.attackTicks;
       let frameIdx = 0;
       if (isHeavy) {
-        // 4-frame Pure Sci-Fi Hard-Light Plasma Greatblade strictly locked to Windup (0) -> Active (1) -> Follow-Through (2) -> Upright Ready (3)
-        if (cap.attackSubPhase === 'windup') {
-          frameIdx = 0;
-        } else if (cap.attackSubPhase === 'active') {
-          frameIdx = 1;
+        const isSide = cap.facing === 'right' || cap.facing === 'left';
+        if (isSide) {
+          // 5-frame weighty overhead slam: 0=High Windup, 1=Mid-Slam Arc, 2=Low Impact Slam, 3=Strained Drag, 4=Ready
+          if (cap.attackSubPhase === 'windup') {
+            frameIdx = 0;
+          } else if (cap.attackSubPhase === 'active') {
+            const at = (elapsed - cap.attackWindupTicks) / Math.max(1, cap.attackActiveEndTicks - cap.attackWindupTicks);
+            frameIdx = at < 0.55 ? 1 : 2;
+          } else {
+            const rt = (elapsed - cap.attackActiveEndTicks) / Math.max(1, cap.attackDuration - cap.attackActiveEndTicks);
+            frameIdx = rt < 0.36 ? 2 : rt < 0.74 ? 3 : 4;
+          }
         } else {
-          const rt = (elapsed - cap.attackActiveEndTicks) / Math.max(1, cap.attackDuration - cap.attackActiveEndTicks);
-          frameIdx = rt < 0.62 ? 2 : 3;
+          // 4-frame directional down/up heavy sweep: 0=Shoulder Windup, 1=Full Sweeping Arc, 2=Low Follow-Through, 3=Recovery
+          if (cap.attackSubPhase === 'windup') {
+            frameIdx = 0;
+          } else if (cap.attackSubPhase === 'active') {
+            frameIdx = 1;
+          } else {
+            const rt = (elapsed - cap.attackActiveEndTicks) / Math.max(1, cap.attackDuration - cap.attackActiveEndTicks);
+            frameIdx = rt < 0.58 ? 2 : 3;
+          }
         }
       } else {
         // 4-frame Glowing Plasma Saber strictly locked to Windup (0) -> Active (1-2) -> Recovery (3)

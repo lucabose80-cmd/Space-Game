@@ -2,10 +2,11 @@
 
 ## Status
 
-**Stufe 0 (Fundament)** und **Stufe 1 (Golden Room V7.2 · Retro-Keramik-Roboter Variante C)** sind
-vollständig implementiert, nach dem zweiten Vercel-Live-Playtest um alle **7 Feinschliff-Fixes**
+**Stufe 0 (Fundament)** und **Stufe 1 (Golden Room V7.3 · Retro-Keramik-Roboter Variante C)** sind
+vollständig implementiert, nach dem dritten Vercel-Live-Playtest um alle **9 Art-Gen-UI-, Animations- & KI-Fixes**
 erweitert, grün gebaut (`pnpm --filter @workspace/starlighter run build` → `tsc --noEmit && vite build`,
-0 Fehler) und auf ausdrücklichen Nutzerauftrag auf `main` für den Vercel-Live-Test gepusht.
+0 Fehler), per Headless-Sim & Live-Browser-Screenshots geprüft und auf ausdrücklichen Nutzerauftrag auf `main`
+für den Vercel-Live-Test gepusht.
 `V1/` blieb komplett unberührt (Referenz & Rollback).
 
 ---
@@ -22,7 +23,7 @@ erweitert, grün gebaut (`pnpm --filter @workspace/starlighter run build` → `t
 - **Daten-Manifeste:** `artifacts/starlighter/data/{animations.json,armors.json,enemies.json,items.json,weapons.json}` & `data/palettes/{captain.json,sector1_corvette.json}`
 - **Core (60 Hz, renderfrei):** `artifacts/starlighter/src/core/{EventBus.ts,FixedStepLoop.ts,types.ts,combat.ts,GoldenRoomSim.ts}`
 - **Renderer & Audio:** `artifacts/starlighter/src/render/{PixiApp.ts,PixelWorldLayer.ts,LightLayer.ts,SpriteAnimator.ts,PlaceholderAtlas.ts,AudioEngine.ts}`
-- **4-Ecken-HUD, Modals & Input:** `artifacts/starlighter/index.html`, `src/ui/{styles.css,HudController.ts,InputController.ts}`
+- **4-Ecken-HUD, Art-Gen Modals & Input:** `artifacts/starlighter/index.html`, `src/ui/{styles.css,HudController.ts,InputController.ts}`
 - **Szene & Einstieg:** `artifacts/starlighter/src/scenes/GoldenRoomScene.ts`, `src/main.ts`
 - **V7-Asset-Pipeline & Style-Anker (nie ins Web-Bundle):**
   - Kuratierte Stil-Referenzanker für zukünftige Generierungen (`--ref`):
@@ -30,7 +31,8 @@ erweitert, grün gebaut (`pnpm --filter @workspace/starlighter run build` → `t
   - Offline-Generator (`gemini-3-pro-image-preview`): `artifacts/starlighter/scripts/gen_asset.py`
   - Wiederverwendbarer `1×1`-Extraktor: `artifacts/starlighter/scripts/extract_v7_prod.py`
   - Rohbilder-Staging (gitignored außer `.gitkeep`): `artifacts/starlighter/assets/staging/`
-  - Freigegebene Produktions-Sprites (werden beim Build nach `dist/public/assets/prod/` kopiert): `artifacts/starlighter/assets/prod/`
+  - Freigegebene Produktions-Sprites (werden beim Build nach `dist/public/assets/prod/` kopiert):
+    `artifacts/starlighter/assets/prod/{armors/,vfx/,ui/,ui/icons/,ui/map/}`
 - **Art-Referenzen (nur Stil-/Qualitätsreferenz, nie kopieren oder bundlen):**
   - Repo: `references/moonlighter-art/{avif,gif,webp,mp4}/`
   - Alle 80 unkomprimierten Originale (inkl. 51 animierter GIF/WebP + 3 nativer `640×360` MP4s):
@@ -39,39 +41,39 @@ erweitert, grün gebaut (`pnpm --filter @workspace/starlighter run build` → `t
 
 ---
 
-## Was in Golden Room V7.2 umgesetzt ist (11 V7.1- + 7 V7.2-Playtest-Fixes)
+## Was in Golden Room V7.3 umgesetzt ist (alle Playtest-Runden V7.1 + V7.2 + V7.3)
 
 ### 1. Helden-Kanon (Variante C — Retro-Keramik-Bergungsroboter)
 - Kompakte **`34 px`** Figur in `64×64`-Zellen (Großklinge `80×64`), `anchor: [0.5, 1.0]`, Fußlinie `y = 62`, striktes `1×1`-Pixelgrid.
-- **Ruhige 4-Richtungen-Idles (V7.2):** `idle_right`, `idle_left`, `idle_down` und `idle_up` laufen alle im identischen ruhigen **`12f @ 6 FPS` (2,0 s)** Rhythmus — **ohne Torso-/Rucksack-Quetschen** (komplett intakte Figur + dezenter 1px-Antennen-Glint + natürliches Augen-Blinzeln).
+- **Lebendige Moonlighter-4-Richtungen-Idles (V7.3):** `idle_right`, `idle_left`, `idle_down` und `idle_up` laufen im identischen **`16f @ 7 FPS`** Atemrhythmus mit sauber geerdeten Füßen — der gesamte intakte Oberkörper + Rucksack atmet unterhalb `y = 56` (unterhalb des Rucksacks!) sanft `1 px` mit, inkl. Antennen-Glint und Bio-Mint-Augenblinzeln.
 
-### 2. Produzierte & visuell geprüfte V7.2-Sprites (`assets/prod/`)
+### 2. Produzierte & visuell geprüfte V7.3-Sprites (`assets/prod/`)
 - **`armors/captain_mk1/`:**
-  - `idle_right.png` (12f), `idle_down.png` (12f), `idle_up.png` (12f)
-  - `walk_right.png` (8f), `walk_down.png` (6f), `walk_up.png` (6f)
-  - `dash_right.png` (6f echte Überkopf-Purzelbaum-Rolle)
-  - `attack_light_right.png` (4f sichtbar in der Hand gehaltener leuchtender Bio-Mint-Plasmasäbel)
-  - **`attack_heavy_right.png` (4f, `80×64`, V7.2 reine Sci-Fi-Hartlicht-Laser-Großklinge mit Zwillings-Emitter-Griff & bernsteingoldener/weißer Plasmastrahl-Klinge — null Mittelalter-Optik, lückenloser 4-Frame-Schwung ohne Hochklappen)**
-  - `block_right.png` (2f)
-  - `stim_right.png` (4f Bio-Stim-Injektor mit grünem Heilblitz & fröhlichen `^ ^`-Display-Augen)
-- **`armors/captain_mk2_titan/` (`64×64`):** `idle_right.png` (12f Titan-Rüstung; fehlende States fallen sauber auf `captain_mk1` zurück).
-- **Sektor-1-Gegner & Moonlighter-Truhe (`32×32`):**
-  - `v7_mob_corvette_{idle,move}_right.png` (`20 px`, 4f/6f): Bio-Kern Krabbeldrohne.
-  - `v7_crate_sector1.png` (2f: Frame 0 geschlossen, Frame 1 sauber mit aufgeklapptem Deckel geöffnet).
-- **Matte Flat-Pixel-Kampf-VFX (`assets/prod/vfx/`):**
-  - `vfx_plasma_slash{,_down,_up}.png` (`64×64`, 4f)
-  - `vfx_gravity_cleave{,_down,_up}.png` (`96×96`, 5f)
-  - `vfx_energy_shield{,_down,_up}.png` (`48×48`, 4f — echte 4-Wege-Schilde ohne Körper-Clipping + eigener 1-Frame-Splitter-Clip `vfx_shield_break_*` ab Frame 3).
+  - `idle_{right,down,up}.png` (`16f`, lebendige Moonlighter-Atmung + Blinzeln, null Rucksack-Quetschen)
+  - `walk_{right,down,up}.png` (`8f`/`6f`/`6f`)
+  - `dash_right.png` (`6f` echte Überkopf-Purzelbaum-Rolle)
+  - `attack_light_right.png` (`4f` Bio-Mint-Plasmasäbel)
+  - **`attack_heavy_right.png` (`5f`, `80×64`, wuchtiger 2-Hand-Überkopf-Slam mit Sci-Fi-Hartlicht-Laser-Großklinge & angestrengten `> <`-Augen)**
+  - **`attack_heavy_down.png` (`4f`, `80×64`, echte nach-unten gerichtete Laser-Großklingen-Bewegung)** & **`attack_heavy_up.png` (`4f`, `80×64`, nach-oben gerichteter Überkopf-Schwung)**
+  - `block_right.png` (`2f`), `stim_right.png` (`4f` mit `^ ^`-Augen)
+- **`armors/captain_mk2_titan/` (`64×64`):** `idle_right.png` (`16f` Titan-Rüstung).
+- **Sektor-1-Gegner, Truhe & Relikte:**
+  - `v7_mob_corvette_{idle,move}_right.png` (`20 px`, `4f`/`6f`): reine Nahkampf-Bio-Kern-Krabbeldrohne.
+  - `v7_crate_sector1.png` (`2f`: geschlossen / aufgeklappt).
+  - **`relic_{corvette_cell,bio_spore_vial,brass_gyro}.png` (`28×28`, `4f` echte Art-Gen-Relikt-Sprites)**.
+- **Matte Flat-Pixel-Kampf- & Bewegungs-VFX (`assets/prod/vfx/`):**
+  - `vfx_plasma_slash{,_down,_up}.png` (`64×64`, `4f`), `vfx_gravity_cleave{,_down,_up}.png` (`96×96`, `5f`)
+  - `vfx_energy_shield{,_down,_up}.png` (`48×48`, `4f` + `vfx_shield_break_*` Splitter am Kapitän)
+  - **`vfx_dash_dust.png` (`32×24`, `5f`) & `vfx_foot_dust.png` (`24×24`, `4f`)**: zarte, gezeichnete Moonlighter-Staubwölkchen statt grober Platzhalter-Blöcke.
+- **100 % Art-Gen Pixel-Art-UI-Sprites (`assets/prod/ui/`):**
+  - Panels: `ui_parchment_left.png`, `ui_parchment_right.png` (mit spiralgebundenem Smaragd-Teal-Tab), `ui_chest_panel.png` (offene Sci-Fi-Frachttruhe mit `7×3` Slots)
+  - 13 Item-/Ausrüstungs-Icons (`assets/prod/ui/icons/*.png`): 3 Relikte, Plasmasäbel, Energieschild, Laser-Großklinge, Helm, Poncho, Schub-Stiefel, Bio-Stim, 2 Sprungbaken & Rucksack
+  - 11 Map-/Minimap-Sprites (`assets/prod/ui/map/*.png`): `minimap_frame`, `room_current`, `room_adj`, `door_h/v`, `slot_select`, `marker_{bot,skull,chest,stairs}`, `arrow_up`.
 
-### 3. Live-Engine, Kampf-Juice, Physik & Moonlighter-UI (V7.2)
-- **Öffenbare Moonlighter-Truhen (`[E]`):** Unzerstörbar, genau ein `[E]`-Pixel-Badge, Deckel klappt auf (`sfx:chest_open` + Relikt-Bogen).
-- **Nahtloser 4-Frame-Großklingen-Schwung:** Phasen strikt gebunden (`windup → 0`, `active → 1`, `recovery → 2 → 3`), versetzte Schwert-VFX (`+32 px` Großklinge / `+21 px` Plasmasäbel).
-- **Verlängerte Purzelbaum-Rolle (`~84 px`):** `CAPTAIN_ROLL_PEAK_SPEED = 335`, `CAPTAIN_ROLL_END_SPEED = 225` (18 Ticks) — überwindet die `80 px`-Schlucht wieder souverän bei voller Purzelbaum-Animation.
-- **Sauberer, nicht-roter Schildbruch am Kapitän:** Kein roter Charakter-Flash & kein roter EN-Balken mehr (stattdessen gedämpftes Cyan-Schiefer `#5f8794`); Splitter-VFX (`vfx_shield_break_*`) bleiben per `followCaptainOffset` sauber an der Figur verankert und blenden weich aus.
-- **Schlanke Moonlighter-Gegner-HP-Leisten:** Schmale `18×2 px` Leiste (warmer Sand-Hintergrund `#b7a685`, goldgelber Schadenstrail `#f4c752`, Korallen-HP `#f44f3a`, feine `1 px` Bio-Mint-Endkappen `#52c9a6` — kein klobiger schwarzer Kasten mehr).
-- **Authentisches `[I]`-Pergament-Logbuch-Inventar:** Zwei warme Pergamentseiten (`#efe3c8` mit Rückseite & Chevron-Kopf), Smaragd-Teal-Trenner (`#269f82`) & L-Ecken-Auswahlrahmen, 4 Gürtel- + 20 Rucksack-Slots (`24`), Recycler-Ring & Sprungbaken-Medaillons, klickbare Waffen-Sets `I`/`II`, 4 Rüstungs-Slots, **Live-Pixel-Canvas unseres Retro-Bots** + spiralgebundener Smaragd-Teal-Wertetab.
-- **Authentische `[M]`-Floating-Wireframe-Karte:** Keine Modal-Box — frei schwebende Pixel-Linien-Raumumrisse (`#f4ebd4` aktueller Raum mit Retro-Bot & Live-Drohnen-/Truhen-Icons, `#34c59e` Nachbarräume mit offenen Tür-Korridoren) über dezent abgedunkeltem Bild + 4 Creme-Randpfeilen (`▲ ▼ ◄ ►`).
-- **Echte Abgrund-Fallphysik & Stim-Animation (`[R]`):** Hineinlaufen oder in Grube endende Rolle löst sichtbaren 40-Tick-Absturz + Respawn aus; Stim zeigt `^ ^`-Augen + aufsteigende Bio-Mint-`+`-Partikel.
+### 3. Live-Engine, KI & Moonlighter-Truhenmenü (V7.3)
+- **Interaktives Moonlighter-Truhenmenü (`[E]`):** Truhen öffnen ein Split-Screen-Menü (links gezeichnetes Pergament-Logbuch mit `24` festen Slots, rechts gezeichnete offene Sci-Fi-Truhe mit `21` Slots) — **Drag & Drop**, Klick-Aufnehmen/Ablegen, Rechtsklick-/Shift-Schnelltransfer & **`[E]` / „ALLES NEHMEN"** für alle Relikte gleichzeitig (inkl. Recycler-Ring zum Entsorgen).
+- **BFS-Flow-Field-Navigation (`40×22`) & reine Nahkampf-Drohnen:** `corvette_crawler` greift ausschließlich im Nahkampf an (keine Code-Projektile), steuert per deterministischem BFS-Flow-Field sauber um alle Abgründe herum (null Hängenbleiben) und startet Angriffe nur bei freier Bodenlinie (`hasClearGroundPath`).
+- **Vollständig gezeichnetes HUD, Inventar, Minimap & Sektorkarte:** Alle HUD-Medaillons, die Minimap unten links, das `[I]`-Inventar, das `[E]`-Truhenmenü und die `[M]`-Sektorkarte bestehen aus handgezeichneten Art-Gen-Pixel-Sprites.
 
 ---
 
