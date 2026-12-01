@@ -13,6 +13,7 @@ implementiert und kompiliert (`tsc --noEmit && vite build` grün, 0 Fehler).
 - Master-Spezifikation: `artifacts/starlighter/docs/STARLIGHTER_MASTER_SPEC.md`
 - Technik- & System-Blaupause (Deep-Research-Integration): `artifacts/starlighter/docs/STARLIGHTER_SYSTEMS_BLUEPRINT.md`
 - Gegner-Design & KI-Guideline: `artifacts/starlighter/docs/ENEMY_DESIGN_AI_GUIDELINE.md`
+- Visuelle Referenz-Analyse (80 Referenzen): `artifacts/starlighter/docs/VISUAL_REFERENCE_ANALYSIS.md`
 - Paletten & Vorschau: `artifacts/starlighter/data/palettes/{captain.json,sector1_corvette.json,preview.html}`
 - Daten-Manifeste: `artifacts/starlighter/data/{animations.json,armors.json,enemies.json,items.json,weapons.json}`
 - Core (60 Hz, renderfrei): `artifacts/starlighter/src/core/{EventBus.ts,FixedStepLoop.ts,types.ts,combat.ts,GoldenRoomSim.ts}`
@@ -49,9 +50,8 @@ unverändertes Archiv und Rollback-Material erhalten.
 
 ## Nächster Schritt
 
-- **Konzeptfundament steht:** `STARLIGHTER_MASTER_SPEC.md`, `STARLIGHTER_SYSTEMS_BLUEPRINT.md` (Deep-Research-Integration: 9-Layer-Pipeline, Weapon-Swap-Kombo-Transfer, 4-Layer-Kollisions-Bugfixes, BFS-Dungeon-Invarianten, Festkomma-5-Stufen-Preis-Engine, Fracht-Anomalien, Dual-Input-Maps) und `ENEMY_DESIGN_AI_GUIDELINE.md` sind vollständig abgestimmt.
-- **Warten auf Referenzmaterial:** Der Nutzer lädt demnächst umfangreiches visuelles Referenzmaterial hoch (Ordner `references/moonlighter-art/` ist bereits angelegt).
-- Danach gezielter **Neuanlauf für Figuren, Gegner, Props, Kampf-VFX und HUD** auf Basis der Referenzen — der bestehende Raum-Hintergrund und das technische Engine-Fundament bleiben als Basis erhalten.
+- **Konzept- & Referenzfundament komplett:** Alle 80 unkomprimierten Original-Referenzen aus Release `art-references` (inkl. **54 voll animierter Clips**: 51 animierte GIFs/WebPs + 3 native `640×360` MP4s) sind Bild für Bild ausgewertet und in `VISUAL_REFERENCE_ANALYSIS.md` festgehalten: echte Größe `22×33 px` (statt `46 px`), `1×1`-Pixelgrid, Soft-Lineless + heller Helm-Fokus, 8-Frame-Lauf (`0/-1/-2/0 px` Bob + Rucksack-Follow-Through), 1–2f Flat-Pixel-Smears, 2-stufiger Rot/Weiß-Impact + Pixel-Schockwellenring + Rauchwolken-Tod, Gegner-Telegraphen und leichtes 4-Ecken-HUD (Rucksack `[I]` unten rechts).
+- **Warten auf Nutzer-Freigabe** für die korrigierte Zielgröße (`30–34 px` Kapitän / `16–22 px` Standard-Mobs) & das 4-Ecken-HUD — danach gezielter **Golden-Room-V7-Sichtprototyp** (erst 1:1-Standbild mit neuem Kapitän, neuem Mob & neuem HUD auf dem bestehenden Raum-Hintergrund, bevor volle Sheets generiert werden).
 
 ## Prüfungen der Vorbereitung
 

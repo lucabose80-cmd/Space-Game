@@ -9,14 +9,14 @@ Gegner in STARLIGHTER sind keine stumpfen Verfolger, die blind auf den Spieler z
 
 ## 2. Größen-Hierarchie & Visuelle Integration
 
-Alle Gegner laufen auf dem `640x360`-Pixel-Raster im **strictly lineless** Stil (keine schwarzen/dunklen Comic-Outlines) mit sauberem, dunklem Oval-Schatten exakt auf der Boden-Hitbox (`anchor: [0.5, 1.0]`).
+Alle Gegner laufen auf dem `640×360`-Pixel-Raster im **Soft-Lineless `1×1`-Pixelgrid** (beleuchtete Oberkanten lineless, feine `1 px`-Innenschatten nur in Vertiefungen in warmem Dunkelbraun/Pflaume, keine Comic-Outlines) mit sauberem, flachem Pixel-Oval-Schatten exakt auf der Boden-Hitbox (`anchor: [0.5, 1.0]`).
 
-| Kategorie | Maßstab (vs. Kapitän ~44-48 px) | Typische Rolle |
+| Kategorie | Maßstab (vs. Kapitän `30–34 px` in `640×360`) | Typische Rolle |
 | :--- | :--- | :--- |
-| **Kleiner Standard-Mob** | `55-75 %` (`24-34 px`) | Huscher, Drohnen, kleine Schützen, Schwarm-Gegner |
-| **Mittlerer Taktik-Mob** | `80-100 %` (`36-46 px`) | Schildträger, stationäre gepanzerte Geschütze/Kerne |
-| **Elite / Miniboss** | `125-160 %` (`60-76 px`) | Raum-Wächter, schwere Konstrukte mit Mehrphasen-Kombo |
-| **Sektor-Hauptboss** | `280-400 %` (`130-192 px`) | Sektor-Endgegner mit eigenem Intro und Raum-Mechaniken |
+| **Kleiner Standard-Mob** | `55–68 %` (`16–22 px`) | Kompakte Huscher, Bio-Schleime, Drohnen, kleine Schützen |
+| **Mittlerer Taktik-Mob** | `85–100 %` (`26–34 px`) | Schildträger, stationäre aufklappbare Geschütze/Kerne |
+| **Elite / Miniboss** | `135–165 %` (`44–56 px`) | Raum-Wächter, schwere Konstrukte mit Corrupted-Ebene-2-Variante |
+| **Sektor-Hauptboss** | `350–480 %` (`115–165 px`) | Sektor-Endgegner mit eigenem Intro und Arena-Mechaniken |
 
 ### Integrations-Regeln
 - **Sektor-Zugehörigkeit:** Jeder Gegner wirkt wie ein logischer Bewohner seines Sektors (z. B. überwucherte Wartungsbots und Bio-Käfer in Sektor 1, schwebende Prisma-Konstrukte in Sektor 2, Schmelz-Automaten in Sektor 3, Astral-Wächter in Sektor 4).

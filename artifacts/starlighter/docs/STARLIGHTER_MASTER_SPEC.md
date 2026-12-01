@@ -50,53 +50,54 @@ Port Solaris verändert sich nach Meilensteinen sichtbar: Lichter gehen wieder a
   - **Sharp-Bilinear-Vollbild:** Die `640x360`-Pixel-Welt wird intern ganzzahlig auf `4x` (`2560x1440`, `nearest`) vorskaliert und anschließend mit `linear`-Filterung rand-zu-rand auf die maximal mögliche 16:9-Fläche (`min(100vw, 100vh * 16 / 9)`) ausgegeben — gestochen scharfe Pixel, null Flimmern und echtes Vollbild auch bei 125 %/150 % OS-Skalierung.
 - **Basis-Tile:** `32x32` px (`20` Tiles breit, `11` Tiles hoch plus `4 px` oberer/unterer Wandabschluss = exakt `640x360`).
 - **Raumproportionen:** Begehbare Bodenfläche ca. `14x7` Kacheln (`448x224` px), eingerahmt von massiven 3/4-Top-Down-Wänden (ca. `2` Tiles dick oben mit klarer Frontfläche und weicher Wand-Boden-Schattenkante).
-- **Verbindliche Größen-Hierarchie (streng einheitliche Texel-Dichte, Chibi-Proportionen):**
-  - **Kapitän (Referenz `100 %`):** ca. **`44–48 px` hoch × `32 px` breit** (~13 % der Raumhöhe) in **`64x64`-Zelle** (großer runder Helm ~40–45 % der Gesamthöhe, sehr kurze klobige Chibi-Beine, sichtbares Waffen-Layer + Slashes **`96x96`**).
-  - **Standard-Gegner (`55–75 %` der Spielergröße):** ca. **`26–34 px`** Höhe/Breite (in `64x64`-Zelle, Fußpunkt unten ausgerichtet) — sofort als normaler Mob lesbar, niemals so groß wie ein Miniboss.
-  - **Elite-Gegner / Minibosse (`125–160 %` der Spielergröße):** ca. **`60–76 px`**.
-  - **Sektor-Hauptbosse (`280–400 %` der Spielergröße):** **`130–192 px`**, dominieren den halben Raum.
-  - Item- & Relikt-Icons: `28x28` px (`32x32` px in großen UI-Ansichten); Shop-Vitrinen: `40x40` px.
-  - Sektor-1-Farbidentität: Warme, leicht abgedunkelte Schiefer-/Bronze-Metallplatten, dunkle perspektivische Schacht-Abgründe, gedämpfte Bio-Ranken und 4 dezente bernsteinfarbene Energie-Pylone.
+- **Verbindliche Größen-Hierarchie (gemessen an 80 nativen `640×360`-Referenzen, strenges `1×1`-Pixelgrid):**
+  - **Kapitän (Referenz `100 %`):** **`22–26 px` breit × `30–34 px` hoch** (`~8,5–9,5 %` der Raumhöhe) in **`48×48`/`64×64`-Zelle** (Extra-Padding ausschließlich für Waffenschwünge/Umhang; Slashes `64×64`–`96×96`).
+  - **Kleiner Standard-Mob (`55–68 %` der Spielergröße):** **`16–22 px`** (`~4,5–6 %` Raumhöhe, kompakte ikonische Silhouette statt überdetaillierter Realismus-Tiere).
+  - **Mittlerer Taktik-Mob (`85–100 %`):** **`26–34 px`**.
+  - **Elite-Gegner / Minibosse (`135–165 %`):** **`44–56 px`**.
+  - **Sektor-Hauptbosse (`350–480 %`):** **`115–165 px`**, dominieren die Arena.
+  - Item- & Relikt-Icons: `16×16`–`24×24` px im Raster (`32×32` in UI-Ansichten); Kisten/Props: `22–28 px`.
+  - Sektor-1-Farbidentität: Ruhige, abgedunkelte Schiefer-/Bronze-Metallplatten (`Luma ~52–58`), dunkle perspektivische Schacht-Abgründe, gedämpfte Bio-Ranken und 4 dezente bernsteinfarbene Energie-Pylone.
 
 
-### Visuelle DNA & Lesbarkeit
-- **Stil (Strictly Lineless):** Moderne, minimalistische 16-/32-Bit Hi-Bit-Pixel-Art wie in Moonlighter: Formen von Figuren, Gegnern und Props entstehen **rein über ruhige, schlichte Farbblöcke** (nur 2–3 Töne pro Material, weiches minimalistisches Shading) — **keine** schwarzen, dunkelblauen oder sonstigen dunklen Außenlinien (keine Comic-/Sticker-Outlines) und keine dunklen Trennlinien zwischen Rüstungsteilen. Dunkle Pixel nur gezielt als kleine Innenschatten (z. B. unter Schuhen).
-- **Weniger Mikro-Details:** Keine winzigen Nähte, Knieschoner, Gurtschnallen oder Pixel-Rauschen auf kleinen Sprites (`40–48 px`), damit Figuren sauber und ruhig statt verpixelt wirken.
-- **Strikte orthogonale 3/4-Top-Down-Perspektive:** Durchgängige ~60-Grad-Draufsicht in allen Räumen und bei **allen Props** (Kisten, Vitrinen, Tische, Schiffe) mit flacher horizontaler Vorder- und Oberkante. Keine 45-Grad-isometrischen Rauten-Kisten und keine isometrische Raum-Perspektive.
-- **Bodenschatten:** Jede Figur, jeder Gegner, jedes schwebende Objekt und jede Kiste hat einen weichen, halbtransparenten ovalen Schatten exakt auf der Boden-Hitbox (`anchor: [0.5, 1.0]`).
+### Visuelle DNA & Lesbarkeit (Referenz-Analyse: [VISUAL_REFERENCE_ANALYSIS.md](VISUAL_REFERENCE_ANALYSIS.md))
+- **Echte `1×1`-Pixel-Dichte & Soft-Lineless:** Jeder sichtbare Sprite-Pixel entspricht exakt **1 Pixel** im `640×360`-Raster (keine groben `2×2`-Fake-Blöcke, kein `BOX`-Blur). Beleuchtete Oberkanten (Helm-Krone, Schultern, Kisten-Deckel) sind **100 % lineless**; dunkle Pixel sitzen nur als gezielte `1 px`-Innenschatten in Vertiefungen in warmem Dunkelbraun/Pflaume (`#281e22`, niemals `#000000`).
+- **Malerisch entsättigte Palette + 1 heller Fokus-Anker:** Keine plastikhaften Neonfarben. Der Kapitän trägt gedecktes Terrakotta/Rost-Ocker + erdigen Rucksack + **helle Creme-/Elfenbein-Helmkuppel & klares Eis-Mint-Visier** ganz oben als sofortigen Blickfang über dunklen Böden (`>= 30 %` Graustufen-Kontrast).
+- **Strikte orthogonale 3/4-Top-Down-Perspektive:** Durchgängige ~60-Grad-Draufsicht in allen Räumen und bei **allen Props** (Kisten, Vitrinen, Tische, Schiffe) mit flacher horizontaler Vorder- und Oberkante. Keine 45-Grad-isometrischen Rauten-Kisten.
+- **Bodenschatten:** Flache, gestufte dunkle Pixel-Oval-Schatten (`~35 %` Bodentönung) exakt auf der Boden-Hitbox (`anchor: [0.5, 1.0]`), beim Laufen auf `0 px` Y-Abweichung festgenagelt.
 - **Dynamik getrennt von Statik:** Türen, Gitter, Käfige, Beute, NPCs und HUD dürfen niemals in statische Raum-Hintergründe eingebrannt werden.
-- **Moderne 1080p/4K-Schicht:** Über der scharfen `640x360`-Pixel-Welt liegen dezente native WebGL-Licht-Sprites (moderate Laternen-Lichter ohne Ausbrennen, kein heller additiver Glow über dem Kapitän — maximal `alpha <= 0.12` hinter der Figur), weiche Vignette (15–20 %), langsam schwebende Staub-/Sporen-Partikel und ein kompaktes Retro-Sci-Fi-Pixel-HUD (`container-type: size`, `cqw`-skaliert).
+- **Moderne 1080p/4K-Schicht:** Über der scharfen `640×360`-Pixel-Welt liegen dezente native WebGL-Licht-Sprites (Sprite-Superposition statt PBR, kein heller Glow über dem Kapitän — maximal `alpha <= 0.12` hinter der Figur), weiche Vignette (15–20 %), Ambient-Partikel und das leichte 4-Ecken-HUD (`container-type: size`, `cqw`-skaliert).
 
 
 ### Paletten-Generierungsregeln (für KI-Agenten)
 Wenn eine neue Palette unter `data/palettes/<name>.json` erstellt wird (für Sektoren, Gegner, NPCs oder Props), gelten verbindlich diese Regeln:
-1. **Kein `#000000` & kein Outline-Zwang:** Reines `#000000` ist verboten. `#141828` dient ausschließlich als tiefster Schatten-/Innenakzent (z. B. Raumrand, Schacht-Tiefe, Schuh-Innenschatten) — niemals als erzwungene dunkle Außenkontur um Figuren oder Props.
-2. **Größenlimit:** 12 bis 20 abgestufte Farben pro Figur/Gegner, 20 bis 32 Farben pro Sektor-Tileset.
-3. **Farbrampen mit Hue-Shifting:** Jedes Material besteht aus 2 bis 3 ruhigen Stufen (plus maximal 1 kleinem Highlight). Schatten verschieben den Farbton leicht Richtung Blau/Violett, Highlights leicht Richtung Warmgelb oder Hellcyan (kein bloßes Mischen mit Schwarz/Weiß).
+1. **Kein `#000000` & kein Sticker-Outline-Zwang:** Reines `#000000` ist verboten. Warmes Dunkelbraun/Pflaume (`#281e22`) oder Tief-Indigo (`#141828`) dient ausschließlich als tiefster Innen-/Schacht-Schatten — niemals als rundum laufende Comic-Außenlinie.
+2. **Größenlimit:** 12 bis 16 abgestufte Farben pro Figur/Gegner, 20 bis 32 Farben pro Sektor-Tileset.
+3. **Farbrampen mit Hue-Shifting:** Jedes Material besteht aus 2 bis 3 ruhigen Stufen (plus maximal 1 kleinem Highlight). Schatten wandern Richtung Kalt/Pflaume, Highlights Richtung Warm-Creme oder Hell-Mint.
 4. **Kontrast-Budget (Figur vs. Umgebung):**
-   - **Böden & Wände:** Sättigung maximal 20-40 %, Helligkeit 15-50 % (leicht abgedunkelt für ruhigen Bodenkontrast; Ausnahme: kleine Licht-Akzente wie Pylone oder Sporen).
-   - **Figuren, Gegner, Loot & VFX:** Sättigung 55-90 %, Highlights bis 85-95 % Helligkeit für sofortige Lesbarkeit im Kampf.
-5. **Schnellprüfung:** Beim Erstellen einer neuen Palette erzeugt der Agent eine kompakte HTML- oder PNG-Farbvorschau (Swatch-Streifen direkt neben `captain.json`), damit Kontrast und Zusammengehörigkeit vor der Sprite-Generierung prüfbar sind.
+   - **Böden & Wände:** Ruhig entsättigt, `Luma ~48–58` für klaren Wertabstand (`>= 30 %` im Graustufen-Check).
+   - **Figuren, Gegner, Loot & VFX:** Malerisch gedämpfte Körperfarben + **1 heller Fokus-Anker** (Helm-Krone / Gegner-Leuchtkern) für sofortige Lesbarkeit im Kampf.
+5. **Schnellprüfung:** Beim Erstellen einer neuen Palette erzeugt der Agent eine kompakte Vorschau (Swatch-Streifen direkt neben der Palette), damit Kontrast und Zusammengehörigkeit vor der Sprite-Generierung prüfbar sind.
 
 
 ## 4. Animations-Budget & Manifest (`data/animations.json`)
 
 
-Engine-Simulation und Bewegung laufen auf **60 FPS**. Sprite-Animationen laufen auf **10-15 FPS** (schnelle Hiebe/Smears kurzzeitig **20-24 FPS**). Pixel-Sprites werden in der Engine niemals rotiert oder krumm skaliert.
+Engine-Simulation und Bewegung laufen auf **60 FPS**. Sprite-Animationen laufen auf **10–15 FPS** (explosive Flat-Pixel-Smears `1–2` Frames bei **18–22 FPS**). Pixel-Sprites werden in der Engine niemals rotiert oder krumm skaliert.
 
 
 | Entität | Blickrichtungen | Frame-Budget pro State | Technische Umsetzung |
 | :--- | :--- | :--- | :--- |
-| **Kapitän** | 3 gezeichnet (Oben, Unten, Rechts) + Links gespiegelt | Idle `4-6`, Walk `6-8`, Dash `6`, Angriff `6-10` | Waffen, Plasma-Slashes (Smear-Frames), Schild und Staubwolken als separate Overlay-Sprites. |
-| **Standard-Gegner** | 1 gezeichnet (Rechts) + Links gespiegelt | Move/Idle `4-6`, Telegraph `2-4`, Attacke+Smear `3-6`, Tod `4-8` | Telegraph immer mit kurzem weißem/rotem Aufblitzen + Sound-Cue. |
-| **Minibosse** | 2 Richtungen (gespiegelt) | Idle/Move `6-10`, Spezialangriffe `8-15` | Bewegliche Details (Umhänge, schwebende Zellen, schwere Waffen) Bild für Bild animieren. |
-| **Hauptbosse** | Frontale 3/4-Ansicht | Intro `20-35`, Idle `8-12`, Angriffe/Phasen `10-25` | Kombiniert mit 1080p-Licht-Shadern, Kamera-Zoom und Screenshake. |
-| **NPCs & Kunden** | 1-2 Richtungen | Idle `4-6`, Walk `6` (Kunden) | Gemeinsamer Fußpunkt, klare Silhouetten. |
+| **Kapitän** | 3 gezeichnet (Oben, Unten, Rechts) + Links gespiegelt | Idle `6–8` (10 FPS), Walk `8` (`0/-1/-2/0 px` Bob), Dash `6–8`, Angriff `5–8` | Rucksack mit 1-Frame-Follow-Through; matte Flat-Pixel-Smears (`1–2` Frames), Schild & Staubringe als eigene Overlays. |
+| **Standard-Gegner** | 1 gezeichnet (Rechts) + Links gespiegelt | Move/Idle `6–8`, Telegraph `2–4`, Attacke `3–6`, Rauchwolken-Tod `4–6` | Klarer Silhouette-Test; 2-stufiger Rot-Impact-Flash + weiße Pixel-Impact-Wolke + Schockwellen-Ring. |
+| **Minibosse** | 2 Richtungen (gespiegelt) | Idle/Move `6–10`, Spezialangriffe `8–15` | Bewegliche Details & Corrupted-Zusatzmechanik ab Ebene 2. |
+| **Hauptbosse** | Frontale 3/4-Ansicht | Intro `20–35`, Idle `8–12`, Angriffe/Phasen `10–25` | Weiß-Rosa → Rot Hit-Flash, Bodenschatten-Telegraphen, Kamera-Zoom & Screenshake. |
+| **NPCs & Kunden** | 1–2 Richtungen | Idle `6–8` (10 FPS), Walk `6–8` | Gemeinsamer Fußpunkt, runde Creme-Emote-Blasen. |
 
 
 ### Verbindliche Qualitäts- & Abnahme-Regeln für Sprite-Sheets
-- **Proportionen-Lock (Kapitän):** Der Kapitän behält in **allen** Animations-Sheets exakt die kurzen, klobigen Chibi-Beine und den großen runden Helm (~40–45 % der Gesamthöhe) der Master-Referenz. Gestreckte oder dünne Beine in Laufzyklen sind unzulässig.
-- **Bewegungs-Qualität (Abnahme-Regel):** Jedes Walk-/Move-Sheet muss klar unterscheidbare Extremposen zeigen (deutlich abwechselnde Beine/Arme plus `1–2 px` vertikales Körper-Wippen). Sheets mit nahezu identischen oder eingefrorenen Folgeframes werden abgelehnt.
+- **Proportionen- & `1×1`-Dichte-Lock (Kapitän):** Alle Sheets halten strikt `30–34 px` Figurenhöhe im exakten `1×1`-Pixelgrid (keine `2×2`-Blöcke, keine gestreckten Beine, konstanter heller Helm-Fokus).
+- **Bewegungs-Qualität (Abnahme-Regel):** Walk-Sheets folgen dem gemessenen 8-Frame-Rhythmus (`0 → -1 → -2 → 0 px` Bob je Schritt, Bodenschatten `0 px` fest, 1-Frame-Rucksack-Nachlauf). Sheets mit steifen/identischen Folgeframes werden abgelehnt.
 
 
 ### Verbindliches Schema für `data/animations.json`
@@ -174,15 +175,16 @@ Der `SpriteAnimator` lädt alle Zyklen ausschließlich aus diesem Manifest, soda
 ## 6. HUD, UX & Audio-Events
 
 
-### HUD-Layout (Moonlighter-inspiriertes Retro-Sci-Fi-Pixel-HUD, `container-type: size` + `cqw`)
-- **Stil & Lesbarkeit:** Warme, helle Beige/Creme-Messing-Medaillons (`#faf2df`–`#cbbba0`) mit dunklen Innen-Icons und harten `#141828`-Konturen (keine dunklen Neon-Kreise, keine Glas-Karten/`backdrop-filter`). Sauber skalierende Retro-Pixel-Font (`Silkscreen`) mit 2px-Schlagschatten ohne Text-Overkill oder Überlappung. Mindestens **85–90 %** des Raums bleiben frei sichtbar. *(Finale visuelle Feinausrichtung erfolgt zusammen mit dem Referenzmaterial unter `references/moonlighter-art/`.)*
+### HUD-Layout (Echtes 4-Ecken-Moonlighter-HUD, `container-type: size` + `cqw`)
+- **Stil & Lesbarkeit:** Weiche, rahmenlos wirkende **Creme-Medaillons** (`#e0cdaa` mit sanftem unterem Schattenbogen `#9f9075`, **keine** dicken schwarzen Kastenrahmen oder dunklen Neon-Kreise) mit dunklen Pixel-Icons und scharfer Pixel-Typografie (`Silkscreen`) mit 2px-Schlagschatten. Mindestens **88–92 %** des Raums bleiben frei sichtbar.
 - **Oben Mitte:** Im Kampf komplett frei; Raumname blendet nur beim Betreten für `1,5 s` als reiner Text **ohne Rahmen** ein und verschwindet dann (`display: none`).
-- **Oben links (Vitalität & Status):** Warmes Creme-/Messing-Herz-Medaillon direkt verbunden mit dicker roter `HP`-Leiste (inkl. gelbem Verzögerungs-Trail, plus optionalem Kojen-Overheal & Schild-Icons) und dünner cyanfarbener `EN`-Leiste darunter; darunter nur sauber `100/100` + kleines Credit-Icon mit Zahl (kein `BERGUNG MK-I`-Kasten, kein `EN 100`-Textlabel); links darunter das runde grüne `STIM`-Medaillon (`2/2`).
-- **Oben rechts (Kompakter Action-Cluster):** Warme helle Creme-/Messing-Medaillons mit klarem Abstand — Fracht-Rucksack (`0/24`, `[I]`, pulsiert bei vollem Inventar), Dash (`[SPC]`), Schild (`[K]`), große Hauptwaffe (`[J]`, `[Q]`-Wechsel-Pip), plus winzige Sound-/Vollbild-Icons ganz in der Ecke.
-- **Unten links (Minimap):** Kompakte, halbtransparente Pixel-Minimap ohne dicken Rahmen mit kleinem Kapitäns-Helm-Icon im aktuellen Raum, Raum-Icons (Heilquelle, Geheimraum, Boss) und `[M] Map`-Hinweis.
-- **Unten Mitte/Rechts:** Frei im Kampf (Steuerungs-Hilfe standardmäßig ausgeblendet, nur optional über `F9` einblendbar; Boss-HP-Leiste nur im Bosskampf).
+- **Oben links (Vitalität & Credits):** Weicher Creme-Herz-Kreis direkt am flachen **korallenroten `HP`-Balken** (`~74×10 px` in `640×360`, `#f44f3a`, gelber Verzögerungs-Trail + optionaler Kojen-Overheal & Schild-Icons) mit hauchdünner cyanfarbener `EN`-Linie (`3 px`) direkt darunter; schwebend daneben/darunter nur `100/100` und kleines Gold-Credit-Icon mit Zahl (null Rahmen-Kästen!).
+- **Oben rechts (Waffen- & Aktions-Kreise):** 2–3 weiche Creme-Kreise (`~29–30 px` in `640×360`) mit winzigen dunklen Keycaps unten links: kleines `[Q]`-Wechsel-Symbol + **Hauptwaffe (`[J]`)**, **Schild/Dash (`[K]`/`[SPC]`)** und **Stim (`[R]`)**, plus unauffällige Ton-/Vollbild-Icons in der Ecke.
+- **Unten links (Minimal-Minimap):** Halbdurchsichtige dunkle Minimap (`~44×36 px`), hauchdünne `1 px` Mint-Teal-Raumlinien, winziger Kapitäns-Helm im aktuellen Raum und `[M]`.
+- **Unten rechts (Fracht-Rucksack):** Einzelner warmer Creme-Kreis (`~30–32 px`) mit Fracht-Rucksack-Icon, `[I]`-Keycap und Zähler (`0/24`, pulsiert bei vollem Inventar) — entlastet oben rechts komplett!
+- **Unten Mitte:** Frei im Kampf (Steuerungs-Hilfe nur optional über `F9`; schlanke rote Boss-HP-Leiste nur im Bosskampf).
+- **Menüs, Codex & In-World-Prompts:** Warme Pergament-Karten (`#e8dec2` / `#d6c9a6`) + Mint-Teal-Akzente (`#3aa382`) + dunkle Schrift (`#2d2522`); Interaktions-Prompts (`[E]`) als kleine warme Creme-Sprechblase mit dunklem Keycap.
 - **Duales Eingabe- & Menü-System:** Strikt getrennte `InputActionMap.Gameplay` und `InputActionMap.UI` (geänderte Kampftasten brechen nie Menüs); im Fracht-/Codex-/Shop-UI volle **Maus-Bedienung (Drag-and-Drop + Quick-Click)** parallel zu Tastatur-/Gamepad-Grid-Steuerung.
-- **Kontext-Prompts:** Maximal ein dynamischer `[E]`-Prompt gleichzeitig. Statische Raum-Labels entfallen, wo diegetische Architektur (Schilder, Symbole) reicht.
 
 
 ### Audio-Hook-Architektur (WebAudio)

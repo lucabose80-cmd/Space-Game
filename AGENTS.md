@@ -38,34 +38,43 @@
    16:9-Fläche (`min(100vw, 100vh * 16 / 9)`) anzeigen — gestochen scharfe
    Pixel, null Flimmern, echtes Vollbild auch bei 125 %/150 % OS-Skalierung.
    Kacheln (`32x32`, `20x11` Raster, begehbarer Raum ca. `14x7` Kacheln mit
-   dicken 3/4-Wänden). **Verbindliche Größen-Hierarchie:** Kapitän = `100 %`
-   (`44–48 px` in `64x64`-Zelle, Slashes `96x96`), Standard-Gegner = `55–75 %`
-   (`26–34 px`), Elite/Minibosse = `125–160 %` (`60–76 px`), Sektor-Hauptbosse =
-   `280–400 %` (`130–192 px`). Keine Sprite-Rotation, keine schräge Skalierung
-   innerhalb der `640x360`-Welt und keine gemischten Pixelgrößen.
+   dicken 3/4-Wänden). **Verbindliche Größen-Hierarchie (gemessen an nativen `640x360`-Referenzen):**
+   Kapitän = `100 %` (**`22–26 px` breit × `30–34 px` hoch**, `~8,5–9,5 %` der Raumhöhe,
+   in `48x48`/`64x64`-Zelle mit Padding für Hiebe/Umhang, Slashes `64x64`–`96x96`),
+   Kleiner Standard-Mob = `55–68 %` (**`16–22 px`**), Mittlerer Taktik-Mob = `85–100 %` (**`26–34 px`**),
+   Elite/Minibosse = `135–165 %` (**`44–56 px`**), Sektor-Hauptbosse = `350–480 %` (**`115–165 px`**).
+   **Striktes `1x1`-Pixelgrid:** Jeder sichtbare Sprite-Pixel entspricht exakt `1x1` Pixel
+   im `640x360`-Raster (identisch zum Hintergrund — keine groben `2x2`-Fake-Blöcke, kein
+   `BOX`-Weichzeichnen, keine Sprite-Rotation, keine schräge Skalierung, keine Mixels).
 2. **Licht und Atmosphäre:** PixiJS in nativer Display-Auflösung, dezente warme
    additive Licht-Sprites (Pylone/Türen ohne Überstrahlen), kein heller
    Lichtkreis über dem Kapitän (maximal subtiler Glow `alpha <= 0.12` hinter
    der Figur), weiche Vignette (15–20 %) und Ambient-Partikel.
-3. **UI:** kompaktes Moonlighter-inspiriertes Retro-Sci-Fi-Pixel-HUD mit
+3. **UI (Echtes 4-Ecken-Moonlighter-HUD):** kompaktes Retro-Sci-Fi-Pixel-HUD mit
    `container-type: size` + `cqw`-Skalierung synchron mit dem 16:9-Viewport
-   (mind. 85–90 % der Spielfläche frei, oben Mitte im Kampf frei — Raumname
-   nur 1,5 s als reiner Text ohne Rahmen). Warme helle Beige/Creme-Messing-
-   Medaillons mit dunklen Icons und sauber skalierender Retro-Pixel-Font
-   (`Silkscreen`) mit 2px-Schlagschatten ohne Text-Overkill.
+   (mind. 85–90 % der Spielfläche frei; oben Mitte und unten Mitte im Standardkampf
+   komplett leer — Raumname nur 1,5 s als reiner Text ohne Rahmen).
+   - **Oben links:** Weicher Creme-Herz-Kreis (`#e0cdaa`, ohne dicken schwarzen Rahmen) +
+     flacher Korallen-HP-Balken (`#f44f3a`) + hauchdünne Cyan-EN-Linie + schwebende Zahlen
+     (`100/100`, Gold-Coin + Credits).
+   - **Oben rechts:** 2–3 weiche Creme-Kreise ohne dicke Konturen (Waffe `[J]` + `[Q]`-Wechsel-Pip,
+     Schild/Dash `[K]`/`[SPC]`, Stim `[R]`).
+   - **Unten links:** Minimal-Minimap (`1 px` Mint-Teal + Kapitäns-Helm + `[M]`).
+   - **Unten rechts:** **Fracht-Rucksack (`[I]`, `0/24`)** — entlastet oben rechts komplett.
 
 ## Verbindliche Spiel- und Qualitätsregeln
 
 1. Moonlighter ist nur eine Referenz für Lesbarkeit und Qualität. Keine Figuren,
    Namen, Raumpläne, Logos oder Assets kopieren.
-2. Der Kapitän trägt einen geschlossenen Bergungsanzug mit Messingdetails,
-   kleinem Rucksack/Jetpack und blickdichtem Visier (~40–45 % der Körperhöhe,
-   sehr kurze klobige Chibi-Beine). Niemals Gesicht, Augen, Haut oder Haare
-   zeigen; Proportionen-Lock in allen Sheets (`64x64`-Zellen). Rüstungs-Tiers
-   (`data/armors.json`) nutzen **eigenständige Sprite-Sets (`spriteSetId`)**
-   unter `assets/prod/armors/<spriteSetId>/` mit echten physischen
-   Silhouetten-Änderungen (sauberer Fallback auf `captain_mk1`, solange neue
-   PNGs noch in Arbeit sind).
+2. Der Kapitän trägt einen geschlossenen Bergungsanzug in **malerisch entsättigten
+   Farben** (gedecktes Terrakotta/Rost-Ocker + erdiger Rucksack + **1 heller Fokus-Anker
+   oben** wie helle Creme-/Elfenbein-Helmkuppel + klares Eis-Mint-Visier, niemals
+   Warnwesten-Neon-Orange; niemals Gesicht, Augen, Haut oder Haare). Proportionen-Lock
+   in allen Sheets (`30–34 px` Figur in `48x48`/`64x64`-Zellen; 8-Frame-Laufzyklus mit
+   `0/-1/-2/0 px` Bob, festgenageltem Bodenschatten und 1-Frame-Rucksack-Follow-Through).
+   Rüstungs-Tiers (`data/armors.json`) nutzen **eigenständige Sprite-Sets (`spriteSetId`)**
+   unter `assets/prod/armors/<spriteSetId>/` mit echten physischen Silhouetten-Änderungen
+   (sauberer Fallback auf `captain_mk1`, solange neue PNGs noch in Arbeit sind).
 3. Durchgängige, streng orthogonale 3/4-Top-Down-Perspektive (~60 Grad) in allen
    Räumen und bei allen Props (Kisten, Vitrinen, Tische, Schiffe mit flacher
    horizontaler Vorder- und Oberkante); keine isometrische 45°-Rautenperspektive
@@ -78,27 +87,29 @@
    `assets/prod/` liegen. Keine dauerhaft angeklebten Code-Waffen im Idle oder
    Laufen; Kampf-VFX (`assets/prod/vfx/vfx_plasma_slash.png`,
    `vfx_gravity_cleave.png`, `vfx_energy_shield.png`) erscheinen ausschließlich
-   beim Angreifen bzw. Blocken als reine PNG-Overlays (keine `PIXI.Graphics`-
-   Striche oder Code-Bögen, sobald PNGs vorhanden sind).
+   beim Angreifen bzw. Blocken als reine **matte Flat-Pixel-PNG-Overlays** (`1–2`
+   explosive Smear-Frames in 2–3 Tönen, kein Neon-Airbrush).
    Simulation läuft mit 60 FPS; Pixel-Sprites mit 10–15 FPS, Angriffs-Smears
    kurz mit 18–22 FPS, gesteuert über `data/animations.json` und
    `data/weapons.json` (`[Q]`-Wechsel).
-6. **Strictly Lineless Sprite-Stil & Paletten (`data/palettes/*.json`):**
-   Figuren, Gegner und Props erhalten **keine** schwarzen, dunkelblauen oder
-   sonstigen dunklen Außen- oder Trennlinien (keine Comic-/Sticker-Outlines).
-   Formen entstehen rein über ruhige, schlichte Farbblöcke (2–3 Töne pro Material,
-   wenig Mikro-Details, kein Pixel-Rauschen, kein `#000000`; dunkle Pixel nur
-   gezielt als kleine Innenschatten). Böden bleiben entsättigt und leicht
-   abgedunkelt für natürlichen Helligkeits-/Temperaturkontrast.
+6. **Moonlighter Soft-Lineless Sprite-Stil & Paletten (`data/palettes/*.json`):**
+   Beleuchtete Oberkanten von Figuren, Gegnern und Props sind **100 % lineless**
+   (keine schwarzen oder dunklen Comic-/Sticker-Außenlinien um die gesamte Silhouette).
+   Dunkle Pixel sitzen nur gezielt als feine `1 px`-Innenschatten in Vertiefungen
+   (unter Helm, Armen, Rucksack, Schuhen) in warmem Dunkelbraun/Pflaume (`#281e22`,
+   niemals `#000000`). Formen entstehen über ruhige 2–3-Ton-Farbblöcke mit Hue-Shifting
+   und `>= 30 %` Helligkeitsabstand zum ruhigen Boden (`Luma ~52–58`).
 7. **Gegner-Design & KI (`artifacts/starlighter/docs/ENEMY_DESIGN_AI_GUIDELINE.md`):**
    Gegner folgen verbindlich der 4-Phasen-Kampflogik (`POSITION → TELEGRAPH`
-   mit `aimLock` + Flash/Zielring/Sound-Cue → `EXECUTE` → `VULNERABLE/RECOVER`),
-   den 6 Archetypen und dem modularen `data/enemies.json`-Schema inkl.
+   mit `aimLock` + Flash/Zielring/Ziellinie/Sound-Cue → `EXECUTE` → `VULNERABLE/RECOVER`),
+   den Archetypen und dem modularen `data/enemies.json`-Schema inkl.
    `sfx:hit_blocked`-Feedback bei Schild/Panzerung. Treffer erzeugen
-   waffenspezifischen Hit-Stop (`3–6` Frames), 100 % White-Flash und
-   Screenshake. Die Spieler-Hurtbox ist 15–20 % kleiner als das Sprite.
-   Boden-Gegner respektieren Bodengruben zwingend als feste Hindernisse
-   (`canFlyOverPits: false`).
+   waffenspezifischen Hit-Stop (`3–6` Frames), **2-stufigen Impact-Punch**
+   (Signalrot-Flash / Bosse Weiß-Rosa → Rot + flache weiße Pixel-Impact-Wolke +
+   expandierender weißer Pixel-Schockwellen-Ring) und Screenshake (skalierbar bis `0 %`).
+   Besiegte Gegner zerplatzen in `3–5` helle Pixel-Rauchwölkchen statt Alpha-Fade.
+   Die Spieler-Hurtbox ist 15–20 % kleiner als das Sprite. Boden-Gegner respektieren
+   Bodengruben zwingend als feste Hindernisse (`canFlyOverPits: false`).
 8. Keine überlappenden Dauer-Labels; maximal ein `[E]`-Prompt über dem nächsten
    Interaktionspunkt.
 9. Ungeprüfte Rohbilder gehören nach `assets/staging/`, freigegebene Pixel-Assets
