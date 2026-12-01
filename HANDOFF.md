@@ -56,7 +56,7 @@ für den Vercel-Live-Test gepusht.
 - **`armors/captain_mk1/`:**
   - `idle_{right,down,up}.png` (`16f @ 7 FPS`), **`step_{right,down,up}.png` (`8f`/`6f` @ `12 FPS` kleine Schritte)**, **`walk_{right,down,up}.png` (`6f @ 15 FPS` schneller Sprint)**, `dash_right.png` (`6f` Überkopf-Purzelbaum)
   - `attack_light_right.png` (`4f` Bio-Mint-Plasmasäbel), `attack_heavy_{right,down,up}.png` (`5f`/`4f`/`4f`, `80×64`, wuchtige Sci-Fi-Laser-Großklinge)
-  - `block_right.png` (`2f`), `stim_right.png` (`4f` mit `^ ^`-Augen)
+  - `block_right.png` (`2f`, `loop: false` — hebt Schild auf Frame 0 an und hält feste Schutzpose auf Frame 1 ohne Zappeln), `stim_right.png` (`4f` mit `^ ^`-Augen)
 - **`armors/captain_mk2_titan/` (`64×64`):** `idle_right.png` (`16f` Titan-Rüstung; fehlende States fallen in `SpriteAnimator.ts` sauber auf `captain_mk1` zurück).
 - **Sektor-1-Gegner, Truhe & Relikte:**
   - `v7_mob_corvette_{idle,move}_right.png` (`20 px`, `4f`/`6f`), `v7_crate_sector1.png` (`2f`), `relic_{corvette_cell,bio_spore_vial,brass_gyro}.png` (`28×28`, `4f`).
