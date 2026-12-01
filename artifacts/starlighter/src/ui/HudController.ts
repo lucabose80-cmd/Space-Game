@@ -18,7 +18,8 @@ export interface HudActions {
 export class HudController {
   private readonly rootEl: HTMLElement;
   private readonly roomBanner = document.getElementById('room-banner')!;
-  private readonly hpValue = document.getElementById('hp-value')!;
+  private readonly hpCurrent = document.getElementById('hp-current')!;
+  private readonly hpMax = document.getElementById('hp-max')!;
   private readonly hpMeter = document.getElementById('hp-meter')!;
   private readonly hpTrail = document.getElementById('hp-trail')!;
   private readonly enMeter = document.getElementById('en-meter')!;
@@ -28,6 +29,8 @@ export class HudController {
   private readonly orbShield = document.getElementById('orb-shield')!;
   private readonly orbWeapon = document.getElementById('orb-weapon')!;
   private readonly weaponIcon = document.getElementById('weapon-icon')!;
+  private readonly slotI = document.getElementById('slot-i')!;
+  private readonly slotII = document.getElementById('slot-ii')!;
   private readonly controlStrip = document.getElementById('control-strip')!;
   private readonly audioToggle = document.getElementById('audio-toggle') as HTMLButtonElement;
   private readonly fullscreenToggle = document.getElementById('fullscreen-toggle') as HTMLButtonElement;
@@ -115,7 +118,8 @@ export class HudController {
       this.displayedTrailPct = hpPct;
     }
 
-    this.hpValue.textContent = `${Math.ceil(c.hp)}/${c.maxHp}`;
+    this.hpCurrent.textContent = `${Math.ceil(c.hp)}`;
+    this.hpMax.textContent = `${c.maxHp}`;
     this.hpMeter.style.width = `calc(${hpPct}% - 0.2cqw)`;
     this.hpTrail.style.width = `calc(${this.displayedTrailPct}% - 0.2cqw)`;
 
@@ -128,10 +132,12 @@ export class HudController {
     const totalCargo = c.cargo.reduce((sum, item) => sum + item.count, 0);
     this.cargoCount.textContent = `${totalCargo}/${c.maxCargoSlots}`;
 
-    // Live weapon medallion update on [Q]
+    // Live weapon medallion + I|II [Q] pill update
     const isHeavy = c.weaponId === 'grav_greatsword';
     this.orbWeapon.classList.toggle('is-heavy', isHeavy);
     this.orbShield.classList.toggle('is-disabled', isHeavy);
+    this.slotI.classList.toggle('is-active', !isHeavy);
+    this.slotII.classList.toggle('is-active', isHeavy);
     this.weaponIcon.textContent = isHeavy ? '⚔' : '✦';
 
     // Top-center frameless room title fades out after 1.5s then disappears completely (display: none)

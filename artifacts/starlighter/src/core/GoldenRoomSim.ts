@@ -35,12 +35,12 @@ const CAPTAIN_EN_REGEN = 22;
 const PARRY_WINDOW_TICKS = 10; // ~166 ms perfect parry window
 const PARRY_EN_RECOVER = 35;
 
-// Hurtbox is intentionally 15-20% smaller than the 32x46 Chibi sprite body for fair combat feel
-export const CAPTAIN_FOOT_BOX = { w: 18, h: 12 };
-export const CAPTAIN_HURTBOX = { w: 22, h: 30 };
-export const CRATE_BOX = { w: 30, h: 22 };
-const ENEMY_FOOT_HALF_W = 12;
-const ENEMY_FOOT_H = 12;
+// Hurtbox is intentionally ~18% smaller than the 22x34 V7 Retro-Bot body for fair Moonlighter combat feel
+export const CAPTAIN_FOOT_BOX = { w: 14, h: 10 };
+export const CAPTAIN_HURTBOX = { w: 16, h: 22 };
+export const CRATE_BOX = { w: 26, h: 18 };
+const ENEMY_FOOT_HALF_W = 10;
+const ENEMY_FOOT_H = 9;
 
 function rectsOverlap(a: Rect, b: Rect): boolean {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -62,7 +62,7 @@ export function getCaptainFootRect(c: CaptainState): Rect {
 export function getCaptainHurtboxRect(c: CaptainState): Rect {
   return {
     x: c.x - CAPTAIN_HURTBOX.w * 0.5,
-    y: c.y - CAPTAIN_HURTBOX.h - 4,
+    y: c.y - CAPTAIN_HURTBOX.h - 3,
     w: CAPTAIN_HURTBOX.w,
     h: CAPTAIN_HURTBOX.h,
   };
@@ -72,7 +72,7 @@ export function getEnemyHurtboxRect(e: EnemyState): Rect {
   const def = enemiesData.enemies[e.typeId];
   return {
     x: e.x - def.hurtbox.width * 0.5,
-    y: e.y - def.hurtbox.height - 3,
+    y: e.y - def.hurtbox.height - 2,
     w: def.hurtbox.width,
     h: def.hurtbox.height,
   };
@@ -109,6 +109,9 @@ export class GoldenRoomSim {
       crates: [],
       loots: [],
       vfx: [],
+      impactRings: [],
+      smokePuffs: [],
+      damageNumbers: [],
       noticeText: 'Frachtdeck · Signal stabil',
       noticeTicks: 0,
       roomBannerTicks: 90,
@@ -145,14 +148,14 @@ export class GoldenRoomSim {
         { id: 'east', x: 578, y: 156, w: 36, h: 56, orientation: 'vertical' },
       ],
       reactorLights: [
-        { x: 80, y: 90, color: 0xf2ad4b, radius: 108, intensity: 0.18 },
-        { x: 560, y: 90, color: 0xf2ad4b, radius: 108, intensity: 0.18 },
-        { x: 80, y: 286, color: 0xf2ad4b, radius: 102, intensity: 0.16 },
-        { x: 560, y: 286, color: 0xf2ad4b, radius: 102, intensity: 0.16 },
-        { x: 320, y: 48, color: 0xf2ad4b, radius: 85, intensity: 0.1 },
-        { x: 320, y: 322, color: 0x75ccb8, radius: 75, intensity: 0.09 },
-        { x: 44, y: 184, color: 0x75ccb8, radius: 75, intensity: 0.09 },
-        { x: 596, y: 184, color: 0x75ccb8, radius: 75, intensity: 0.09 },
+        { x: 80, y: 90, color: 0xf2ad4b, radius: 108, intensity: 0.16 },
+        { x: 560, y: 90, color: 0xf2ad4b, radius: 108, intensity: 0.16 },
+        { x: 80, y: 286, color: 0xf2ad4b, radius: 102, intensity: 0.14 },
+        { x: 560, y: 286, color: 0xf2ad4b, radius: 102, intensity: 0.14 },
+        { x: 320, y: 48, color: 0xf2ad4b, radius: 85, intensity: 0.09 },
+        { x: 320, y: 322, color: 0x75ccb8, radius: 75, intensity: 0.08 },
+        { x: 44, y: 184, color: 0x75ccb8, radius: 75, intensity: 0.08 },
+        { x: 596, y: 184, color: 0x75ccb8, radius: 75, intensity: 0.08 },
       ],
     };
   }
@@ -216,13 +219,14 @@ export class GoldenRoomSim {
   private populateEntities(): void {
     // Only spawn enemies that have approved production pixel-art PNGs in assets/prod/
     this.state.enemies = [
-      this.spawnEnemy('corvette_crawler', 534, 152),
+      this.spawnEnemy('corvette_crawler', 462, 112),
+      this.spawnEnemy('corvette_crawler', 526, 252),
     ];
     this.state.crates = [
       {
         id: this.nextId++,
-        x: 276,
-        y: 124,
+        x: 278,
+        y: 120,
         hp: 2,
         maxHp: 2,
         hitFlashTicks: 0,
@@ -233,7 +237,7 @@ export class GoldenRoomSim {
       },
       {
         id: this.nextId++,
-        x: 364,
+        x: 362,
         y: 274,
         hp: 2,
         maxHp: 2,
@@ -247,6 +251,9 @@ export class GoldenRoomSim {
     this.state.projectiles = [];
     this.state.loots = [];
     this.state.vfx = [];
+    this.state.impactRings = [];
+    this.state.smokePuffs = [];
+    this.state.damageNumbers = [];
   }
 
   private spawnEnemy(typeId: 'corvette_crawler' | 'phase_stalker', x: number, y: number): EnemyState {
@@ -329,15 +336,16 @@ export class GoldenRoomSim {
   // Debug API (F9)
   respawnEnemies(): void {
     this.state.enemies = [
-      this.spawnEnemy('corvette_crawler', 534, 152),
+      this.spawnEnemy('corvette_crawler', 462, 112),
+      this.spawnEnemy('corvette_crawler', 526, 252),
     ];
     this.state.projectiles = [];
     if (this.state.crates.every((c) => c.broken)) {
       this.state.crates = [
         {
           id: this.nextId++,
-          x: 276,
-          y: 124,
+          x: 278,
+          y: 120,
           hp: 2,
           maxHp: 2,
           hitFlashTicks: 0,
@@ -348,7 +356,7 @@ export class GoldenRoomSim {
         },
         {
           id: this.nextId++,
-          x: 364,
+          x: 362,
           y: 274,
           hp: 2,
           maxHp: 2,
@@ -360,7 +368,7 @@ export class GoldenRoomSim {
         },
       ];
     }
-    this.setNotice('Korvetten-Huscher & Phasen-Stalker neu gespawnt', 120);
+    this.setNotice('Bio-Kern Krabbeldrohnen neu gespawnt', 120);
   }
 
   addDebugCredits(amount: number): void {
@@ -538,19 +546,19 @@ export class GoldenRoomSim {
         c.activeAttackHitbox = null;
       } else if (elapsed <= c.attackActiveEndTicks) {
         c.attackSubPhase = 'active';
-        // Trigger slash smear & forward lunge cleanly right at start of active swing!
+        // Trigger matte flat-pixel slash smear & forward lunge cleanly right at start of active swing!
         if (!c.attackSlashSpawned) {
           c.attackSlashSpawned = true;
           const dir = this.facingToVec(c.facing);
-          const offset = weapon.weaponClass === 'heavy_greatsword' ? 24 : 18;
+          const offset = weapon.weaponClass === 'heavy_greatsword' ? 20 : 14;
           const isFinisher = c.comboStep === weapon.comboSteps;
           const tint = parseHexTint(isFinisher ? weapon.animSet.finisherTint : weapon.animSet.slashTint);
-          const slashDur = weapon.weaponClass === 'heavy_greatsword' ? 6 / 20 : 5 / 22;
-          this.spawnVfx(`${weapon.animSet.slashPrefix}_${c.facing}`, c.x + dir.x * offset, c.y + dir.y * 12, slashDur, tint);
-          this.spawnVfx('foot_dust_overlay', c.x - dir.x * 6, c.y, 0.2);
+          const slashDur = weapon.weaponClass === 'heavy_greatsword' ? 5 / 18 : 4 / 22;
+          this.spawnVfx(`${weapon.animSet.slashPrefix}_${c.facing}`, c.x + dir.x * offset, c.y + dir.y * 10, slashDur, tint);
+          this.spawnVfx('foot_dust_overlay', c.x - dir.x * 5, c.y, 0.2);
           this.bus.sound(isFinisher ? weapon.sfx.finisher : weapon.sfx.swing);
           if (weapon.weaponClass === 'heavy_greatsword') {
-            this.triggerShake(2.4); // Heavy swing air-whoosh rumble
+            this.triggerShake(2.2);
           }
         }
 
@@ -677,13 +685,15 @@ export class GoldenRoomSim {
     const idx = Math.min(weapon.comboSteps - 1, Math.max(0, c.comboStep - 1));
     const dmg = weapon.comboDamage[idx] ?? 18;
     const kb = weapon.comboKnockback[idx] ?? 120;
+    const isFinisher = c.comboStep === weapon.comboSteps;
+    const isHeavy = weapon.weaponClass === 'heavy_greatsword';
     let landed = false;
 
     for (const enemy of this.state.enemies) {
       if (enemy.phase === 'dead' || enemy.invulnerable) continue;
       if (rectsOverlap(hitbox, getEnemyHurtboxRect(enemy))) {
         landed = true;
-        this.damageEnemy(enemy, dmg, c.x, c.y, kb);
+        this.damageEnemy(enemy, dmg, c.x, c.y, kb, isFinisher || isHeavy);
       }
     }
 
@@ -691,23 +701,29 @@ export class GoldenRoomSim {
       if (crate.broken || crate.breaking) continue;
       if (rectsOverlap(hitbox, getCrateRect(crate))) {
         landed = true;
-        this.damageCrate(crate, weapon.weaponClass === 'heavy_greatsword' ? 2 : 1);
+        this.damageCrate(crate, isHeavy ? 2 : 1);
       }
     }
 
     if (landed) {
       c.attackHitApplied = true;
-      const isFinisher = c.comboStep === weapon.comboSteps;
       this.triggerHitStop(weapon.hitStopFrames);
       this.triggerShake(isFinisher ? weapon.finisherShakeIntensity : weapon.shakeIntensity);
       this.bus.sound(weapon.sfx.hit);
     }
   }
 
-  private damageEnemy(enemy: EnemyState, dmg: number, fromX: number, fromY: number, knockback: number): void {
+  private damageEnemy(
+    enemy: EnemyState,
+    dmg: number,
+    fromX: number,
+    fromY: number,
+    knockback: number,
+    isCrit = false,
+  ): void {
     const def = enemiesData.enemies[enemy.typeId];
     enemy.hp = Math.max(0, enemy.hp - dmg);
-    enemy.hitFlashTicks = 6;
+    enemy.hitFlashTicks = 7;
     const dx = enemy.x - fromX;
     const dy = enemy.y - fromY;
     const dist = Math.hypot(dx, dy) || 1;
@@ -715,12 +731,18 @@ export class GoldenRoomSim {
     enemy.knockVx = (dx / dist) * kbScale;
     enemy.knockVy = (dy / dist) * kbScale;
 
+    // 2-Step Moonlighter Impact Punch: flat white impact puff + expanding crisp white shockwave ring + floating orange damage number!
+    this.spawnImpactRing(enemy.x, enemy.y - 10, isCrit ? 22 : 16, 0xfffaf0, true);
+    this.spawnDamageNumber(enemy.x, enemy.y - 18, dmg, isCrit);
+
     if (enemy.hp <= 0) {
       enemy.phase = 'dead';
       enemy.invulnerable = false;
-      enemy.deathAnimTicks = 26;
+      enemy.deathAnimTicks = 5; // crisp 5-tick pop snap, immediately bursts into 5 pixel smoke puffs!
       enemy.activeAttackHitbox = null;
-      this.triggerShake(5.5);
+      this.spawnSmokeBurst(enemy.x, enemy.y - 9, 5);
+      this.spawnImpactRing(enemy.x, enemy.y - 10, 26, 0xfffaf0, false);
+      this.triggerShake(5.0);
       this.bus.sound('sfx:enemy_death');
       this.bus.emit({ type: 'enemy_death', enemyId: enemy.id, x: enemy.x, y: enemy.y });
       const dropId = def.dropTable[0] ?? 'bio_spore_vial';
@@ -732,9 +754,11 @@ export class GoldenRoomSim {
   private damageCrate(crate: CrateState, dmg = 1): void {
     crate.hp -= dmg;
     crate.hitFlashTicks = 5;
+    this.spawnImpactRing(crate.x, crate.y - 10, 14, 0xfffaf0, true);
     if (crate.hp <= 0) {
       crate.breaking = true;
-      crate.breakTicks = 16;
+      crate.breakTicks = 12;
+      this.spawnSmokeBurst(crate.x, crate.y - 10, 4);
       this.bus.sound('sfx:crate_break');
       this.bus.emit({ type: 'crate_break', x: crate.x, y: crate.y });
       this.spawnRelicDrop(crate.dropItemId, crate.x, crate.y);
@@ -1045,6 +1069,7 @@ export class GoldenRoomSim {
             p.lifeTicks = 120;
             cap.en = Math.min(cap.maxEn, cap.en + PARRY_EN_RECOVER);
             cap.parryFlashTicks = 12;
+            this.spawnImpactRing(p.x, p.y, 24, 0xffe8a3, true);
             this.triggerHitStop(weapon.parryHitStopFrames); // 5 frames crisp parry hit-stop
             this.triggerShake(4.6);
             this.bus.sound('sfx:parry_perfect');
@@ -1053,6 +1078,7 @@ export class GoldenRoomSim {
           } else if (cap.shieldHeld && cap.en >= 10) {
             cap.en = Math.max(0, cap.en - 12);
             p.lifeTicks = 0;
+            this.spawnImpactRing(p.x, p.y, 12, 0x8ee8cc, false);
             this.triggerShake(2.0);
             this.bus.sound('sfx:block');
           } else if (cap.iFrameTicks === 0) {
@@ -1065,7 +1091,7 @@ export class GoldenRoomSim {
           if (enemy.phase === 'dead' || enemy.invulnerable) continue;
           if (rectsOverlap(pRect, getEnemyHurtboxRect(enemy))) {
             p.lifeTicks = 0;
-            this.damageEnemy(enemy, p.damage, p.x, p.y, 175);
+            this.damageEnemy(enemy, p.damage, p.x, p.y, 175, true);
             this.triggerHitStop(4);
             this.triggerShake(4.5);
             this.bus.sound('sfx:hit');
@@ -1087,6 +1113,7 @@ export class GoldenRoomSim {
     if (c.shieldHeld && c.parryWindowTicks > 0) {
       c.en = Math.min(c.maxEn, c.en + PARRY_EN_RECOVER);
       c.parryFlashTicks = 12;
+      this.spawnImpactRing(c.x, c.y - 14, 24, 0xffe8a3, true);
       if (attacker) {
         attacker.phase = 'stunned';
         attacker.invulnerable = false;
@@ -1101,13 +1128,14 @@ export class GoldenRoomSim {
       this.triggerHitStop(weapon.parryHitStopFrames);
       this.triggerShake(4.6);
       this.bus.sound('sfx:parry_perfect');
-      this.bus.emit({ type: 'parry_perfect', x: c.x, y: c.y - 16 });
+      this.bus.emit({ type: 'parry_perfect', x: c.x, y: c.y - 14 });
       this.setNotice('PERFEKT-PARADE! Gegner betäubt (+35 EN)', 110);
       return;
     }
 
     if (c.shieldHeld && c.en >= 12) {
       c.en = Math.max(0, c.en - 15);
+      this.spawnImpactRing(c.x, c.y - 14, 13, 0x8ee8cc, false);
       const dx = c.x - fromX;
       const dy = c.y - fromY;
       const d = Math.hypot(dx, dy) || 1;
@@ -1228,11 +1256,77 @@ export class GoldenRoomSim {
     });
   }
 
+  private spawnImpactRing(x: number, y: number, maxRadius: number, color: number, withPuff: boolean): void {
+    this.state.impactRings.push({
+      id: this.nextId++,
+      x,
+      y,
+      ageTicks: 0,
+      maxTicks: 11,
+      maxRadius,
+      color,
+      withPuff,
+    });
+  }
+
+  private spawnSmokeBurst(x: number, y: number, count: number): void {
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI * 2 + (this.nextRand() - 0.5) * 0.55;
+      const speed = 22 + this.nextRand() * 24;
+      this.state.smokePuffs.push({
+        id: this.nextId++,
+        x: x + Math.cos(angle) * 3,
+        y: y + Math.sin(angle) * 2,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed * 0.7 - 10,
+        ageTicks: 0,
+        maxTicks: 18 + Math.floor(this.nextRand() * 7),
+        maxRadius: 5 + Math.floor(this.nextRand() * 4),
+        color: i % 2 === 0 ? 0xfffaf0 : 0xe4dccb,
+      });
+    }
+  }
+
+  private spawnDamageNumber(x: number, y: number, value: number, isCrit: boolean): void {
+    const jitterX = Math.round((this.nextRand() - 0.5) * 10);
+    this.state.damageNumbers.push({
+      id: this.nextId++,
+      x: x + jitterX,
+      y,
+      vy: isCrit ? -44 : -34,
+      value,
+      isCrit,
+      ageTicks: 0,
+      maxTicks: 34,
+    });
+  }
+
   private updateVfx(): void {
     for (const v of this.state.vfx) {
       v.ageSeconds += FIXED_STEP_SECONDS;
     }
     this.state.vfx = this.state.vfx.filter((v) => v.ageSeconds < v.durationSeconds);
+
+    for (const r of this.state.impactRings) {
+      r.ageTicks += 1;
+    }
+    this.state.impactRings = this.state.impactRings.filter((r) => r.ageTicks < r.maxTicks);
+
+    for (const p of this.state.smokePuffs) {
+      p.ageTicks += 1;
+      p.x += p.vx * FIXED_STEP_SECONDS;
+      p.y += p.vy * FIXED_STEP_SECONDS;
+      p.vx *= 0.88;
+      p.vy *= 0.88;
+    }
+    this.state.smokePuffs = this.state.smokePuffs.filter((p) => p.ageTicks < p.maxTicks);
+
+    for (const d of this.state.damageNumbers) {
+      d.ageTicks += 1;
+      d.y += d.vy * FIXED_STEP_SECONDS;
+      d.vy *= 0.9;
+    }
+    this.state.damageNumbers = this.state.damageNumbers.filter((d) => d.ageTicks < d.maxTicks);
   }
 
   private moveCaptainWithCollision(dx: number, dy: number, ignorePits: boolean): void {

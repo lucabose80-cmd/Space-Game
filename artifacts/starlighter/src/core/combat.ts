@@ -87,11 +87,11 @@ export function computeWeaponHitbox(
   facing: Direction4,
   weapon: WeaponProfile,
 ): Rect {
-  const cy = footY - 16;
+  const cy = footY - 12;
   const reach = weapon.reachPx;
   // Wide 180-degree greatsword sweep covers much broader arc around Captain!
   const arcWidth = weapon.arcDeg >= 165 ? Math.round(reach * 1.45) : Math.round(reach * 1.05);
-  const backOffset = weapon.arcDeg >= 165 ? -10 : 4;
+  const backOffset = weapon.arcDeg >= 165 ? -8 : 3;
 
   switch (facing) {
     case 'right':

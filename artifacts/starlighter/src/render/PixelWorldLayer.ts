@@ -22,25 +22,133 @@ import type { SpriteAnimatorRegistry } from './SpriteAnimator.ts';
 
 export const SHARP_PRESCALE = 4; // 640x360 -> 2560x1440 exact nearest prescale -> linear display (Sharp Bilinear)
 
+// Calmed V7 room tint (brings cargo deck floor to Luma ~59 so ivory Retro-Bot pops cleanly >= 35%)
+const V7_ROOM_FLOOR_TINT = 0xa6b0be;
+
+// Crisp 4x5 hand-crafted 1x1 pixel font bitmaps for Moonlighter-style floating damage numbers
+const PIXEL_DIGITS: Record<string, string[]> = {
+  '0': ['111', '101', '101', '101', '111'],
+  '1': ['010', '110', '010', '010', '111'],
+  '2': ['111', '001', '111', '100', '111'],
+  '3': ['111', '001', '111', '001', '111'],
+  '4': ['101', '101', '111', '001', '001'],
+  '5': ['111', '100', '111', '001', '111'],
+  '6': ['111', '100', '111', '101', '111'],
+  '7': ['111', '001', '010', '010', '010'],
+  '8': ['111', '101', '111', '101', '111'],
+  '9': ['111', '101', '111', '001', '111'],
+};
+
 export interface PixelAuditReport {
   mixels: number;
   rotatedSprites: number;
   checkedSprites: number;
 }
 
-function createSubtleBehindGlowTexture(size = 48): Texture {
+function createSubtleBehindGlowTexture(size = 36): Texture {
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
   const half = size / 2;
   const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
-  grad.addColorStop(0, 'rgba(107, 227, 235, 1)');
-  grad.addColorStop(0.5, 'rgba(107, 227, 235, 0.35)');
-  grad.addColorStop(1, 'rgba(107, 227, 235, 0)');
+  grad.addColorStop(0, 'rgba(130, 232, 204, 1)');
+  grad.addColorStop(0.5, 'rgba(130, 232, 204, 0.32)');
+  grad.addColorStop(1, 'rgba(130, 232, 204, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
   return Texture.from({ resource: canvas, scaleMode: 'nearest' });
+}
+
+/** Draw a strictly integer 1x1 stepped pixel circle outline (zero smooth antialiasing). */
+function drawPixelRing(g: Graphics, cx: number, cy: number, radius: number, color: number, alpha: number): void {
+  const r = Math.round(radius);
+  if (r < 2) return;
+  let x = r;
+  let y = 0;
+  let err = 1 - x;
+  const plot = (px: number, py: number): void => {
+    g.rect(px, py, 1, 1).fill({ color, alpha });
+  };
+  while (x >= y) {
+    plot(cx + x, cy + y);
+    plot(cx + y, cy + x);
+    plot(cx - y, cy + x);
+    plot(cx - x, cy + y);
+    plot(cx - x, cy - y);
+    plot(cx - y, cy - x);
+    plot(cx + y, cy - x);
+    plot(cx + x, cy - y);
+    y += 1;
+    if (err < 0) {
+      err += 2 * y + 1;
+    } else {
+      x -= 1;
+      err += 2 * (y - x + 1);
+    }
+  }
+}
+
+/** Draw a crisp stepped flat-pixel filled disc (used for flat white impact cloud & smoke puffs). */
+function drawPixelDisc(
+  g: Graphics,
+  cx: number,
+  cy: number,
+  radius: number,
+  color: number,
+  shadeColor?: number,
+): void {
+  const r = Math.round(radius);
+  if (r < 1) return;
+  const r2 = r * r;
+  for (let dy = -r; dy <= r; dy++) {
+    const span = Math.floor(Math.sqrt(Math.max(0, r2 - dy * dy)));
+    if (span < 0) continue;
+    g.rect(cx - span, cy + dy, span * 2 + 1, 1).fill(color);
+    if (shadeColor !== undefined && dy >= Math.floor(r * 0.35)) {
+      g.rect(cx - Math.max(0, span - 1), cy + dy, Math.max(1, span * 2 - 1), 1).fill(shadeColor);
+    }
+  }
+}
+
+/** Draw crisp 1x1 bitmap digits with a 1px dark-plum drop outline inside 640x360 pixel space. */
+function drawPixelNumber(g: Graphics, cx: number, y: number, value: number, color: number): void {
+  const str = String(Math.max(0, Math.round(value)));
+  const totalW = str.length * 4 - 1;
+  const startX = Math.round(cx - totalW * 0.5);
+  const startY = Math.round(y);
+  const outline = 0x241b20;
+
+  // Outline pass (1px cardinal + bottom shadow)
+  for (let i = 0; i < str.length; i++) {
+    const glyph = PIXEL_DIGITS[str[i]!] ?? PIXEL_DIGITS['0']!;
+    const gx = startX + i * 4;
+    for (let row = 0; row < glyph.length; row++) {
+      const line = glyph[row]!;
+      for (let col = 0; col < line.length; col++) {
+        if (line[col] !== '1') continue;
+        const px = gx + col;
+        const py = startY + row;
+        g.rect(px - 1, py, 3, 1).fill(outline);
+        g.rect(px, py - 1, 1, 3).fill(outline);
+        g.rect(px + 1, py + 1, 1, 1).fill(outline);
+      }
+    }
+  }
+
+  // Foreground crisp digit pixels
+  for (let i = 0; i < str.length; i++) {
+    const glyph = PIXEL_DIGITS[str[i]!] ?? PIXEL_DIGITS['0']!;
+    const gx = startX + i * 4;
+    for (let row = 0; row < glyph.length; row++) {
+      const line = glyph[row]!;
+      for (let col = 0; col < line.length; col++) {
+        if (line[col] === '1') {
+          g.rect(gx + col, startY + row, 1, 1).fill(color);
+        }
+      }
+    }
+  }
 }
 
 export class PixelWorldLayer {
@@ -53,18 +161,22 @@ export class PixelWorldLayer {
   private readonly floorFxGraphics = new Graphics();
   private readonly ySortLayer = new Container();
   private readonly overlayLayer = new Container();
+  private readonly vfxPixelGraphics = new Graphics();
   private readonly debugGraphics = new Graphics();
 
   private readonly animator: SpriteAnimatorRegistry;
   private readonly bgSprite: Sprite;
-  private readonly shadowTex: Texture;
-  private readonly smallShadowTex: Texture;
+  private readonly captainShadowTex: Texture;
+  private readonly mobShadowTex: Texture;
+  private readonly crateShadowTex: Texture;
+  private readonly relicShadowTex: Texture;
   private readonly behindGlowTex: Texture;
   private readonly doorHorizTex: Texture;
   private readonly doorVertTex: Texture;
   private readonly projBioTex: Texture;
   private readonly projParriedTex: Texture;
   private readonly whiteFlashFilter: ColorMatrixFilter;
+  private readonly redFlashFilter: ColorMatrixFilter;
 
   private prodBgLoaded = false;
   private captainAnimKey = '';
@@ -102,6 +214,7 @@ export class PixelWorldLayer {
       this.floorFxGraphics,
       this.ySortLayer,
       this.overlayLayer,
+      this.vfxPixelGraphics,
       this.debugGraphics,
     );
 
@@ -109,13 +222,16 @@ export class PixelWorldLayer {
     const bgTex = Texture.from({ resource: bgCanvas, scaleMode: 'nearest' });
     this.bgSprite = new Sprite(bgTex);
     this.bgSprite.position.set(0, 0);
-    this.bgSprite.tint = 0xc2c9d4;
+    this.bgSprite.tint = V7_ROOM_FLOOR_TINT;
     this.bgLayer.addChild(this.bgSprite);
     void this.tryLoadProdBackground('/assets/prod/sector1_cargo_deck_bg.png');
 
-    this.shadowTex = Texture.from({ resource: generateOvalShadowCanvas(30, 11), scaleMode: 'nearest' });
-    this.smallShadowTex = Texture.from({ resource: generateOvalShadowCanvas(22, 8), scaleMode: 'nearest' });
-    this.behindGlowTex = createSubtleBehindGlowTexture(48);
+    // Proportional crisp 1x1 stepped pixel oval shadows (zero blurry halos)
+    this.captainShadowTex = Texture.from({ resource: generateOvalShadowCanvas(18, 7), scaleMode: 'nearest' });
+    this.mobShadowTex = Texture.from({ resource: generateOvalShadowCanvas(18, 6), scaleMode: 'nearest' });
+    this.crateShadowTex = Texture.from({ resource: generateOvalShadowCanvas(26, 9), scaleMode: 'nearest' });
+    this.relicShadowTex = Texture.from({ resource: generateOvalShadowCanvas(12, 5), scaleMode: 'nearest' });
+    this.behindGlowTex = createSubtleBehindGlowTexture(36);
     this.doorHorizTex = Texture.from({ resource: generateDoorFrameCanvas('horizontal'), scaleMode: 'nearest' });
     this.doorVertTex = Texture.from({ resource: generateDoorFrameCanvas('vertical'), scaleMode: 'nearest' });
     this.projBioTex = Texture.from({ resource: generateProjectileCanvas('bio'), scaleMode: 'nearest' });
@@ -126,6 +242,15 @@ export class PixelWorldLayer {
       0, 0, 0, 0, 1,
       0, 0, 0, 0, 1,
       0, 0, 0, 0, 1,
+      0, 0, 0, 1, 0,
+    ];
+
+    // Vivid Moonlighter signal-red impact flash (#ff2424) for 2-step Impact Punch!
+    this.redFlashFilter = new ColorMatrixFilter();
+    this.redFlashFilter.matrix = [
+      0, 0, 0, 0, 1,
+      0, 0, 0, 0, 0.14,
+      0, 0, 0, 0, 0.14,
       0, 0, 0, 1, 0,
     ];
   }
@@ -140,7 +265,7 @@ export class PixelWorldLayer {
     });
     if (img && img.naturalWidth === WORLD_WIDTH && img.naturalHeight === WORLD_HEIGHT) {
       this.bgSprite.texture = Texture.from({ resource: img, scaleMode: 'nearest' });
-      this.bgSprite.tint = 0xc2c9d4;
+      this.bgSprite.tint = V7_ROOM_FLOOR_TINT;
       this.prodBgLoaded = true;
     }
   }
@@ -148,12 +273,13 @@ export class PixelWorldLayer {
   render(renderer: Renderer, snapshot: GoldenRoomSnapshot, dtSeconds: number): PixelAuditReport {
     const animDt = snapshot.hitStopTicks > 0 ? 0 : dtSeconds;
 
-    // Real-time pixel-exact Captain Armor Palette-Swap!
+    // Dedicated physical Armor Sprite-Set switcher (MK-I..IV)
     this.animator.setCaptainArmor(snapshot.captain.armorId);
 
     this.floorFxGraphics.clear();
     this.ySortLayer.removeChildren();
     this.overlayLayer.removeChildren();
+    this.vfxPixelGraphics.clear();
     this.debugGraphics.clear();
 
     this.worldStage.position.set(
@@ -171,18 +297,18 @@ export class PixelWorldLayer {
       }
     }
 
-    // 2) Destructible Cargo Crates
+    // 2) Destructible Orthogonal Cargo Crates (22px in 32x32)
     for (const crate of snapshot.crates) {
       if (crate.broken) continue;
-      const shadow = new Sprite(this.shadowTex);
+      const shadow = new Sprite(this.crateShadowTex);
       shadow.anchor.set(0.5, 0.5);
-      shadow.alpha = 0.44;
-      shadow.position.set(Math.round(crate.x), Math.round(crate.y - 2));
+      shadow.alpha = 0.42;
+      shadow.position.set(Math.round(crate.x), Math.round(crate.y - 1));
       shadow.zIndex = Math.round(crate.y - 1);
       this.ySortLayer.addChild(shadow);
 
       const stateName = crate.breaking ? 'break' : crate.hp < crate.maxHp ? 'damaged' : 'intact';
-      const elapsed = crate.breaking ? (16 - crate.breakTicks) / 60 : 0;
+      const elapsed = crate.breaking ? (12 - crate.breakTicks) / 60 : 0;
       const sample = this.animator.sample('cargo_crate', stateName, elapsed);
       if (sample) {
         const s = new Sprite(sample.texture);
@@ -196,7 +322,7 @@ export class PixelWorldLayer {
 
     // 3) Relic Loots
     for (const loot of snapshot.loots) {
-      const shadow = new Sprite(this.smallShadowTex);
+      const shadow = new Sprite(this.relicShadowTex);
       shadow.anchor.set(0.5, 0.5);
       shadow.alpha = 0.36;
       shadow.position.set(Math.round(loot.x), Math.round(loot.y));
@@ -213,7 +339,7 @@ export class PixelWorldLayer {
       }
     }
 
-    // 4) Captain (Dedicated Armor Sprite Set + Clean Idle/Walk with ZERO glued code weapons!)
+    // 4) Captain (V7 Retro Ceramic Salvage Robot · 34px in 64x64, ZERO glued code weapons!)
     const cap = snapshot.captain;
     let capActionPrefix: string = cap.action;
     if (cap.action === 'attack') {
@@ -232,16 +358,16 @@ export class PixelWorldLayer {
     if (snapshot.debug.showLightLayer) {
       const behindGlow = new Sprite(this.behindGlowTex);
       behindGlow.anchor.set(0.5, 0.5);
-      behindGlow.alpha = 0.1;
-      behindGlow.position.set(Math.round(cap.x), Math.round(cap.y - 24));
+      behindGlow.alpha = 0.08;
+      behindGlow.position.set(Math.round(cap.x), Math.round(cap.y - 16));
       behindGlow.zIndex = Math.round(cap.y - 2);
       this.ySortLayer.addChild(behindGlow);
     }
 
-    const capShadow = new Sprite(this.shadowTex);
+    const capShadow = new Sprite(this.captainShadowTex);
     capShadow.anchor.set(0.5, 0.5);
-    capShadow.alpha = cap.action === 'dash' ? 0.28 : 0.46;
-    capShadow.position.set(Math.round(cap.x), Math.round(cap.y - 2));
+    capShadow.alpha = cap.action === 'dash' ? 0.28 : 0.44;
+    capShadow.position.set(Math.round(cap.x), Math.round(cap.y - 1));
     capShadow.zIndex = Math.round(cap.y - 1);
     this.ySortLayer.addChild(capShadow);
 
@@ -249,7 +375,6 @@ export class PixelWorldLayer {
     if (capSample) {
       const s = new Sprite(capSample.texture);
       s.anchor.set(capSample.clip.anchor[0], capSample.clip.anchor[1]);
-      // Subtle grounded recoil when winding up heavy greatsword
       const windupBackX =
         cap.weaponId === 'grav_greatsword' && cap.attackSubPhase === 'windup'
           ? (cap.facing === 'right' ? -2 : cap.facing === 'left' ? 2 : 0)
@@ -257,15 +382,17 @@ export class PixelWorldLayer {
       s.position.set(Math.round(cap.x + windupBackX), Math.round(cap.y));
       s.scale.set(capSample.clip.flipX ? -1 : 1, 1);
       s.zIndex = Math.round(cap.y);
-      if (cap.hitFlashTicks > 0 || cap.parryFlashTicks > 6) {
+      if (cap.hitFlashTicks > 0) {
+        s.filters = [this.redFlashFilter];
+      } else if (cap.parryFlashTicks > 6) {
         s.filters = [this.whiteFlashFilter];
       } else if (cap.action === 'dash') {
-        s.tint = 0xbef5ff;
+        s.tint = 0xdffcf5;
       }
       this.ySortLayer.addChild(s);
     }
 
-    // Energy Shield VFX Overlay appears ONLY while actively blocking [K/RMB]!
+    // Matte Flat-Pixel Energy Buckler Overlay appears ONLY while actively blocking [K/RMB]!
     if (cap.shieldHeld) {
       const shieldState = cap.facing === 'left' ? 'vfx_energy_shield_left' : 'vfx_energy_shield_right';
       const shieldFrame =
@@ -278,8 +405,8 @@ export class PixelWorldLayer {
       if (shieldSample) {
         const sh = new Sprite(shieldSample.texture);
         sh.anchor.set(0.5, 0.5);
-        const offsetX = cap.facing === 'left' ? -14 : cap.facing === 'right' ? 14 : 0;
-        const offsetY = cap.facing === 'up' ? -30 : cap.facing === 'down' ? -14 : -22;
+        const offsetX = cap.facing === 'left' ? -13 : cap.facing === 'right' ? 13 : 0;
+        const offsetY = cap.facing === 'up' ? -22 : cap.facing === 'down' ? -10 : -15;
         sh.position.set(Math.round(cap.x + offsetX), Math.round(cap.y + offsetY));
         sh.scale.set(shieldSample.clip.flipX ? -1 : 1, 1);
         sh.alpha = shieldSample.clip.isRealPng ? 1 : (cap.parryWindowTicks > 0 ? 0.85 : 0.62);
@@ -288,32 +415,27 @@ export class PixelWorldLayer {
       }
     }
 
-    // 5) Enemies (Archetype 1: Small 28px Corvette Crawler + Archetype 2: 34px Phase-Stalker with Cyan Floor Ring Telegraph!)
+    // 5) Enemies (Sector-1 Bio-Core Crab-Drone · 20px in 32x32 + 2-Step Signal-Red Impact Flash!)
     for (const enemy of snapshot.enemies) {
-      // Draw Phase-Stalker glowing cyan floor target ring during 0.60s telegraph!
       if (enemy.archetype === 'phase_stalker' && enemy.phase === 'phase_telegraph') {
         const progress = 1 - enemy.phaseTicks / Math.max(1, enemy.telegraphTotalTicks);
-        const outerR = Math.round(28 - progress * 12);
-        const innerR = Math.round(8 + progress * 8);
+        const outerR = Math.round(24 - progress * 10);
+        const innerR = Math.round(6 + progress * 7);
         const pulseAlpha = 0.55 + (snapshot.tick % 4 < 2 ? 0.3 : 0);
 
         this.floorFxGraphics
-          .ellipse(Math.round(enemy.targetX), Math.round(enemy.targetY - 4), outerR, Math.round(outerR * 0.58))
-          .stroke({ width: 2, color: 0x6be3eb, alpha: pulseAlpha });
+          .ellipse(Math.round(enemy.targetX), Math.round(enemy.targetY - 3), outerR, Math.round(outerR * 0.58))
+          .stroke({ width: 1, color: 0x6be3eb, alpha: pulseAlpha });
         this.floorFxGraphics
-          .ellipse(Math.round(enemy.targetX), Math.round(enemy.targetY - 4), innerR, Math.round(innerR * 0.58))
+          .ellipse(Math.round(enemy.targetX), Math.round(enemy.targetY - 3), innerR, Math.round(innerR * 0.58))
           .fill({ color: 0x2ca6b5, alpha: 0.25 + progress * 0.25 });
-        this.floorFxGraphics
-          .ellipse(Math.round(enemy.targetX), Math.round(enemy.targetY - 4), 4, 2)
-          .fill({ color: 0xd9fcff, alpha: 0.9 });
-        continue; // Enemy is hidden underground/in-phase until burst emergence!
+        continue;
       }
 
-      // Phase-Stalker vanishing shadow shimmer (invulnerable)
       if (enemy.archetype === 'phase_stalker' && enemy.phase === 'phase_vanish') {
         const fade = Math.max(0.15, enemy.phaseTicks / 24);
         this.floorFxGraphics
-          .ellipse(Math.round(enemy.x), Math.round(enemy.y - 4), Math.round(14 * fade), Math.round(6 * fade))
+          .ellipse(Math.round(enemy.x), Math.round(enemy.y - 3), Math.round(12 * fade), Math.round(5 * fade))
           .fill({ color: 0x2ca6b5, alpha: 0.4 * fade });
         continue;
       }
@@ -340,37 +462,28 @@ export class PixelWorldLayer {
       }
       this.enemyAnimState.set(enemy.id, tracker);
 
-      // Proportional ground shadow: small mob gets compact shadow!
-      const eShadow = new Sprite(enemy.archetype === 'crawler' ? this.smallShadowTex : this.shadowTex);
+      const eShadow = new Sprite(enemy.archetype === 'crawler' ? this.mobShadowTex : this.captainShadowTex);
       eShadow.anchor.set(0.5, 0.5);
-      eShadow.alpha = enemy.phase === 'dead' ? Math.max(0, (enemy.deathAnimTicks / 26) * 0.42) : 0.46;
-      eShadow.position.set(Math.round(enemy.x), Math.round(enemy.y - 2));
+      eShadow.alpha = enemy.phase === 'dead' ? 0.2 : 0.42;
+      eShadow.position.set(Math.round(enemy.x), Math.round(enemy.y - 1));
       eShadow.zIndex = Math.round(enemy.y - 1);
       this.ySortLayer.addChild(eShadow);
-
-      // Phase-Stalker wide cyan emergence ring burst on lunge
-      if (enemy.archetype === 'phase_stalker' && enemy.phase === 'lunge') {
-        const burstAlpha = Math.max(0, enemy.phaseTicks / 16);
-        this.floorFxGraphics
-          .ellipse(Math.round(enemy.x), Math.round(enemy.y - 6), 30, 17)
-          .stroke({ width: 2, color: 0x6be3eb, alpha: burstAlpha * 0.85 });
-      }
 
       const sample = this.animator.sample(enemy.typeId, stateKey, tracker.elapsed);
       if (sample) {
         const s = new Sprite(sample.texture);
         s.anchor.set(sample.clip.anchor[0], sample.clip.anchor[1]);
         const jitterX = enemy.phase === 'plant_telegraph' ? (snapshot.tick % 2 === 0 ? -1 : 1) : 0;
-        const plantY = enemy.phase === 'plant_telegraph' ? 2 : 0;
+        const plantY = enemy.phase === 'plant_telegraph' ? 1 : 0;
         s.position.set(Math.round(enemy.x + jitterX), Math.round(enemy.y + plantY));
         s.scale.set(sample.clip.flipX ? -1 : 1, 1);
         s.zIndex = Math.round(enemy.y);
 
+        // 2-Step Moonlighter Impact Flash: vivid signal-red (#ff2424) punch + brief white pop on kill!
         if (enemy.phase === 'dead') {
-          s.alpha = Math.max(0, enemy.deathAnimTicks / 26);
-          if (Math.floor(enemy.deathAnimTicks / 3) % 2 === 0) s.filters = [this.whiteFlashFilter];
+          s.filters = [enemy.deathAnimTicks > 2 ? this.whiteFlashFilter : this.redFlashFilter];
         } else if (enemy.hitFlashTicks > 0) {
-          s.filters = [this.whiteFlashFilter];
+          s.filters = [enemy.hitFlashTicks >= 6 ? this.whiteFlashFilter : this.redFlashFilter];
         } else if (enemy.telegraphFlash) {
           s.tint = 0xff6b5b;
         } else if (enemy.phase === 'stunned') {
@@ -380,12 +493,12 @@ export class PixelWorldLayer {
       }
 
       if (enemy.phase !== 'dead' && enemy.hp < enemy.maxHp) {
-        const barW = 24;
+        const barW = 20;
         const bx = Math.round(enemy.x - barW * 0.5);
-        const by = Math.round(enemy.y - (enemy.archetype === 'crawler' ? 32 : 40));
-        this.debugGraphics.rect(bx - 1, by - 1, barW + 2, 5).fill(0x141828);
+        const by = Math.round(enemy.y - (enemy.archetype === 'crawler' ? 24 : 34));
+        this.vfxPixelGraphics.rect(bx - 1, by - 1, barW + 2, 4).fill(0x241b20);
         const fillW = Math.max(1, Math.round((enemy.hp / enemy.maxHp) * barW));
-        this.debugGraphics.rect(bx, by, fillW, 3).fill(0xd96c52);
+        this.vfxPixelGraphics.rect(bx, by, fillW, 2).fill(0xf44f3a);
       }
     }
 
@@ -398,14 +511,14 @@ export class PixelWorldLayer {
       this.ySortLayer.addChild(s);
     }
 
-    // 7) Separate Overlay VFX (96x96 Plasma Slash, 128x128 Heavy 180° Slash, Dash Dust, Foot Dust)
+    // 7) Matte Flat-Pixel Slash & Dust Overlays (64x64 Plasma Slash, 96x96 Gravity Cleave, Foot/Dash Dust)
     for (const vfx of snapshot.vfx) {
       const sample = this.animator.sample(vfx.entity, vfx.state, vfx.ageSeconds);
       if (!sample) continue;
       const s = new Sprite(sample.texture);
       s.anchor.set(0.5, 0.5);
       const isGroundDust = vfx.state === 'foot_dust_overlay' || vfx.state === 'dash_dust_overlay';
-      s.position.set(Math.round(vfx.x), Math.round(isGroundDust ? vfx.y - 6 : vfx.y - 20));
+      s.position.set(Math.round(vfx.x), Math.round(isGroundDust ? vfx.y - 4 : vfx.y - 15));
       s.scale.set(sample.clip.flipX ? -1 : 1, 1);
       if (vfx.tint) s.tint = vfx.tint;
       if (isGroundDust) {
@@ -414,6 +527,33 @@ export class PixelWorldLayer {
       } else {
         this.overlayLayer.addChild(s);
       }
+    }
+
+    // 8) V7 Crisp 1x1 Pixel Impact Punch (White Puff + Expanding Shockwave Ring), Smoke-Puff Death & Damage Numbers!
+    for (const puff of snapshot.smokePuffs) {
+      const t = puff.ageTicks / Math.max(1, puff.maxTicks);
+      // Fast pop-in (0 -> 0.25), hold, clean shrink-out (0.25 -> 1.0)
+      const rad = t < 0.22 ? puff.maxRadius * (0.45 + (t / 0.22) * 0.55) : puff.maxRadius * (1 - (t - 0.22) / 0.78);
+      if (rad >= 1) {
+        drawPixelDisc(this.vfxPixelGraphics, Math.round(puff.x), Math.round(puff.y), rad, puff.color, 0xc7bea9);
+      }
+    }
+
+    for (const ring of snapshot.impactRings) {
+      const t = ring.ageTicks / Math.max(1, ring.maxTicks);
+      const r = 3 + t * (ring.maxRadius - 3);
+      const alpha = t < 0.65 ? 0.95 : Math.max(0.25, 1 - (t - 0.65) / 0.35);
+      drawPixelRing(this.vfxPixelGraphics, Math.round(ring.x), Math.round(ring.y), r, ring.color, alpha);
+      // Step-2 central flat-white pixel impact cloud on the first 4 ticks!
+      if (ring.withPuff && ring.ageTicks < 4) {
+        const puffR = Math.max(2, 6 - ring.ageTicks);
+        drawPixelDisc(this.vfxPixelGraphics, Math.round(ring.x), Math.round(ring.y), puffR, 0xfffdf8);
+      }
+    }
+
+    for (const dn of snapshot.damageNumbers) {
+      const col = dn.isCrit ? 0xffe08c : 0xff9c3b;
+      drawPixelNumber(this.vfxPixelGraphics, Math.round(dn.x), Math.round(dn.y), dn.value, col);
     }
 
     this.ySortLayer.sortChildren();

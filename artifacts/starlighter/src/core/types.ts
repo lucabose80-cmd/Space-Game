@@ -199,6 +199,40 @@ export interface OverlayVfxState {
   tint?: number;
 }
 
+export interface ImpactRingState {
+  id: number;
+  x: number;
+  y: number;
+  ageTicks: number;
+  maxTicks: number;
+  maxRadius: number;
+  color: number;
+  withPuff: boolean;
+}
+
+export interface SmokePuffState {
+  id: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  ageTicks: number;
+  maxTicks: number;
+  maxRadius: number;
+  color: number;
+}
+
+export interface DamageNumberState {
+  id: number;
+  x: number;
+  y: number;
+  vy: number;
+  value: number;
+  isCrit: boolean;
+  ageTicks: number;
+  maxTicks: number;
+}
+
 export interface DoorFrameDef {
   id: 'north' | 'south' | 'west' | 'east';
   x: number;
@@ -239,6 +273,9 @@ export interface GoldenRoomSnapshot {
   crates: CrateState[];
   loots: LootState[];
   vfx: OverlayVfxState[];
+  impactRings: ImpactRingState[];
+  smokePuffs: SmokePuffState[];
+  damageNumbers: DamageNumberState[];
   noticeText: string;
   noticeTicks: number;
   roomBannerTicks: number;

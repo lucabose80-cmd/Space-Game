@@ -21,7 +21,7 @@ Port Solaris verändert sich nach Meilensteinen sichtbar: Lichter gehen wieder a
 
 
 ### Figuren-Kanon
-- **Der Kapitän (Spieler):** Anonym, vollständig versiegelter orange-anthrazitfarbener Bergungsanzug, Messingdetails, kleiner Rucksack/Jetpack, blickdichtes blau-türkises Visier (niemals Gesicht, Augen, Haut oder Haar).
+- **Der Kapitän (Spieler — Retro-Keramik-Bergungsroboter):** Kompakter, herzerwärmender Bergungsroboter mit heller Elfenbein-Keramik-Kopfkuppel + kleiner Messing-Antenne, dunklem Display-Gesicht mit 2 ausdrucksstarken leuchtenden Bio-Mint-Pixel-Augen (volle Mimik im Kampf, Shop & Dialog), gedämpftem Terrakotta-/Rost-Ocker-Poncho, Messingschließe und erdigem Bergungs-Rucksack.
 - **Kael (Exo-Schmiede, Promenade):** Direkt, handwerklich; baut Waffen und Upgrades (bis Mk-VIII); trauert um seine Schülerin Juno, die den Korvettenreaktor von innen versiegelte.
 - **Dr. Lyra (Med-Bay, Promenade):** Warm, fürsorglich; behandelt das Echo-Fieber, verkauft/verbessert Stims; trägt Schuld aus einer früheren Monolith-Expedition.
 - **Nyx (Schwarzmarkt, Promenade, anfangs gesperrt):** Vorsichtig; ehemalige Schmugglerin für Helion zwischen Verrat und Wiedergutmachung.

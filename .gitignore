@@ -63,3 +63,6 @@ __pycache__/
 .env.*
 !.env.example
 
+# Uncurated AI staging renders (keep .gitkeep; curated style anchors live in assets/refs/)
+artifacts/starlighter/assets/staging/*
+!artifacts/starlighter/assets/staging/.gitkeep

@@ -1,84 +1,105 @@
-# STARLIGHTER — aktuelle Übergabe
+# STARLIGHTER — aktuelle Übergabe (Einstieg für neue Chats)
 
 ## Status
 
-**Stufe 0 (Fundament)** und **Stufe 1 (Golden Room — Sektor 1 Frachtdeck)** sind
-im neuen Clean-Reset-Projekt unter `artifacts/starlighter/` vollständig
-implementiert und kompiliert (`tsc --noEmit && vite build` grün, 0 Fehler).
-`V1/` sowie die bestehende Vercel-/Replit-Auslieferung blieben unberührt.
+**Stufe 0 (Fundament)** und **Stufe 1 (Golden Room V7 · Retro-Keramik-Roboter Variante C)** sind
+vollständig implementiert, visuell geprüft und grün gebaut
+(`pnpm --filter @workspace/starlighter run build` → `tsc --noEmit && vite build`, 0 Fehler).
+Auf ausdrücklichen Nutzerauftrag wurde Golden Room V7 auf `main` gepusht, damit er direkt live
+auf Vercel getestet werden kann. `V1/` blieb komplett unberührt (Referenz & Rollback).
 
-## Pfade
+---
 
-- Neues Projekt: `artifacts/starlighter/`
-- Master-Spezifikation: `artifacts/starlighter/docs/STARLIGHTER_MASTER_SPEC.md`
-- Technik- & System-Blaupause (Deep-Research-Integration): `artifacts/starlighter/docs/STARLIGHTER_SYSTEMS_BLUEPRINT.md`
-- Gegner-Design & KI-Guideline: `artifacts/starlighter/docs/ENEMY_DESIGN_AI_GUIDELINE.md`
-- Visuelle Referenz-Analyse (80 Referenzen): `artifacts/starlighter/docs/VISUAL_REFERENCE_ANALYSIS.md`
-- Paletten & Vorschau: `artifacts/starlighter/data/palettes/{captain.json,sector1_corvette.json,preview.html}`
-- Daten-Manifeste: `artifacts/starlighter/data/{animations.json,armors.json,enemies.json,items.json,weapons.json}`
-- Core (60 Hz, renderfrei): `artifacts/starlighter/src/core/{EventBus.ts,FixedStepLoop.ts,types.ts,combat.ts,GoldenRoomSim.ts}`
-- 3-Schichten-Renderer & Audio: `artifacts/starlighter/src/render/{PixiApp.ts,PixelWorldLayer.ts,LightLayer.ts,SpriteAnimator.ts,PlaceholderAtlas.ts,AudioEngine.ts}`
-- HTML-UI & Steuerung: `artifacts/starlighter/src/ui/{styles.css,HudController.ts,InputController.ts}`
-- Szene & Einstieg: `artifacts/starlighter/src/scenes/GoldenRoomScene.ts`, `artifacts/starlighter/src/main.ts`
-- Sprite-/Hintergrund-Pipeline: `artifacts/starlighter/scripts/pixelize_sheet.py`
-- Art-Referenzen (nur Stil-/Lesbarkeits-Referenz, nie ins Bundle): `references/moonlighter-art/{avif,gif,webp,mp4}/` sowie für große `.mp4`-Videos (> 25 MB) das GitHub-Pre-Release **`art-references`** (`gh release download art-references --repo lucabose80-cmd/Space-Game --dir /tmp/moonlighter-mp4`)
-- Archivübersicht: `V1/README.md`
+## Wichtige Pfade (Clean Reset)
 
-## Schutz der bisherigen Version & Vercel-Auslieferung
+- **Projekt:** `artifacts/starlighter/`
+- **Regeln & Aufgaben:** `AGENTS.md`, `TASKS.md`, `HANDOFF.md`
+- **Verbindliche Spezifikationen:**
+  - `artifacts/starlighter/docs/STARLIGHTER_MASTER_SPEC.md` (Master-Spec inkl. Variante-C-Heldenkanon)
+  - `artifacts/starlighter/docs/STARLIGHTER_SYSTEMS_BLUEPRINT.md` (Deep-Research-Architektur: 9-Layer, Weapon-Swap, 4 Kollisions-Fixes, BFS-Dungeon-Invarianten, Festkomma-5-Stufen-Preis-Engine, Fracht-Anomalien, Dual-Input)
+  - `artifacts/starlighter/docs/ENEMY_DESIGN_AI_GUIDELINE.md` (9 Archetypen, 4-Phasen-KI `POSITION → TELEGRAPH → EXECUTE → RECOVER`, `sfx:hit_blocked`)
+  - `artifacts/starlighter/docs/VISUAL_REFERENCE_ANALYSIS.md` (exakte `640×360`-Pixelmessungen & Bewegungsgesetze aus 80 Referenzen / 54 animierten Clips)
+- **Daten-Manifeste:** `artifacts/starlighter/data/{animations.json,armors.json,enemies.json,items.json,weapons.json}` & `data/palettes/{captain.json,sector1_corvette.json}`
+- **Core (60 Hz, renderfrei):** `artifacts/starlighter/src/core/{EventBus.ts,FixedStepLoop.ts,types.ts,combat.ts,GoldenRoomSim.ts}`
+- **Renderer & Audio:** `artifacts/starlighter/src/render/{PixiApp.ts,PixelWorldLayer.ts,LightLayer.ts,SpriteAnimator.ts,PlaceholderAtlas.ts,AudioEngine.ts}`
+- **4-Ecken-HUD & Input:** `artifacts/starlighter/index.html`, `src/ui/{styles.css,HudController.ts,InputController.ts}`
+- **Szene & Einstieg:** `artifacts/starlighter/src/scenes/GoldenRoomScene.ts`, `src/main.ts`
+- **V7-Asset-Pipeline & Style-Anker (nie ins Web-Bundle):**
+  - Kuratierte Stil-Referenzanker für zukünftige Generierungen (`--ref`):
+    `artifacts/starlighter/assets/refs/{hero_mk1_robot_master.png,hero_mk2_titan_master.png,mob_sector1_crab_master.png,crate_sector1_ortho_master.png}`
+  - Offline-Generator (`gemini-3-pro-image-preview`): `artifacts/starlighter/scripts/gen_asset.py`
+  - Wiederverwendbarer `1×1`-Extraktor: `artifacts/starlighter/scripts/extract_v7_prod.py`
+  - Rohbilder-Staging (gitignored außer `.gitkeep`): `artifacts/starlighter/assets/staging/`
+  - Freigegebene Produktions-Sprites (werden beim Build nach `dist/public/assets/prod/` kopiert): `artifacts/starlighter/assets/prod/`
+- **Art-Referenzen (nur Stil-/Qualitätsreferenz, nie kopieren oder bundlen):**
+  - Repo: `references/moonlighter-art/{avif,gif,webp,mp4}/`
+  - Alle 80 unkomprimierten Originale (inkl. 51 animierter GIF/WebP + 3 nativer `640×360` MP4s):
+    `gh release download art-references --repo lucabose80-cmd/Space-Game --dir /tmp/moonlighter-art-full`
+- **Archiv (V1):** `V1/` (unverändert; Änderungen nur auf ausdrücklichen Auftrag).
 
-Auf ausdrücklichen Nutzerauftrag wurde `vercel.json` am 2026-12-01 auf den neuen
-Clean-Reset-Build (`@workspace/starlighter` → `artifacts/starlighter/dist/public`)
-umgestellt, damit der Golden Room direkt über Vercel getestet werden kann.
-`V1/` selbst (Code, Saves, Firebase, alte Bilder und Dokumentation) bleibt als
-unverändertes Archiv und Rollback-Material erhalten.
+---
 
-## Aktueller Stand (Stufe 0 + Stufe 1 · Golden Room V6 · Stand vor Referenz-Neuanlauf)
+## Was in Golden Room V7 umgesetzt ist
 
-- **Commit auf `main`:** `aaadb19` (`pnpm --filter @workspace/starlighter run build` grün, 0 Fehler).
-- **Was gut funktioniert & als Basis bleibt:**
-  - **Raum-Hintergrund (`assets/prod/sector1_cargo_deck_bg.png`):** Gefällt dem Nutzer weiterhin ganz okay (abgedunkelter Schiefer-Bronze-Tint `0xc2c9d4`, 3/4-Top-Down-Wände, 2 kompakte Bodengruben, gezähmtes warmes Pylon-Licht `0.16–0.18`, kein heller Glow über dem Kapitän).
-  - **Engine & Architektur:** `640×360` → `4×` Nearest → **Sharp Bilinear** Rand-zu-Rand-Vollbild (`min(100vw, 100vh * 16 / 9)`), renderfreie 60-Hz-Simulation (`src/core/GoldenRoomSim.ts`, `src/core/combat.ts`), `[Q]`-Waffenwechsel (Plasma-Klinge 3f Hit-Stop + Schild `[K]` vs. Gravitations-Großklinge 6f Hit-Stop), `[F9]`-Debugmenü, eigenständige Rüstungs-Sprite-Set-Architektur (`assets/prod/armors/<spriteSetId>/`) mit Fallback auf `captain_mk1` sowie reine PNG-VFX-Pfade (`assets/prod/vfx/`).
-- **Erkenntnisse & protokollierte Versuche (V1–V6 — was visuell noch NICHT überzeugt):**
-  1. **Programmer-Art-Irrweg (zurückgebaut):** Dauerhaft im Code angeklebte Waffen-Linien beim Idle/Laufen (blauer Stock) und der lila Phasen-Stalker zerstörten den Pixel-Look komplett. Beide wurden komplett entfernt und das strikte Programmer-Art-Verbot verbindlich in `AGENTS.md` verankert.
-  2. **Kapitän-, Rüstungs- & Gegner-Sprites (noch nicht überzeugend):** Getestet wurden mehrere Stil-Generationen über `scripts/gen_asset.py` (`gemini-3-pro-image-preview`) + `scripts/pixelize_sheet.py` (`nearest` und `box`, `64×64`):
-     - Erste Entwürfe mit dunklen Outlines → zu stickerhaft/hart.
-     - Chibi-Proportionen-Lock (~45 % Helm, kurze Beine) & Lineless-Versuche (`captain_chibi_*`, `crawler_chibi_*` auf 60 % / `28 px`, `prop_crate_sector1.png` orthogonal 3/4) → technisch sauber, aber künstlerisch noch nicht stimmig genug.
-     - 5 neue Kampf-/VFX-/Rüstungs-Sheets (`captain_mk1/attack_light_right.png`, `captain_mk1/attack_heavy_right.png`, `captain_mk2_titan/idle_right.png`, `vfx_plasma_slash.png`, `vfx_energy_shield.png`) → technisch per 2D-Connected-Components + Flood-Fill sauber freigestellt, überzeugen im Spiel-Gesamtbild aber noch nicht.
-     - **Pipeline-Beobachtung:** Ohne echtes Stil-Referenzmaterial erzeugt `gemini-3-pro-image-preview` teils Bodenlinien, vertikale Trennstriche oder doch wieder dunkle Außenkanten (z. B. bei Titan MK-II) und trifft den gewünschten Look ohne direkte Bildreferenzen nicht zuverlässig.
-  3. **HUD-Iterationen (noch nachzuschärfen):** Von dunklen Rechteck-Kästen → dunklen Neon-Kreisen → warmen Creme-/Messing-Medaillons mit `Silkscreen`-Font (oben Mitte frei nach 1,5 s rahmenlosem Titel, ohne `BERGUNG MK-I`/`EN 100`-Text-Overkill). Muss beim nächsten Anlauf direkt am hochgeladenen Referenzmaterial ausgerichtet werden.
-  4. **Preview-Format:** Große 2,7-MB-GIFs luden beim Nutzer nicht zuverlässig; leichtgewichtige HTML-Embeds (`<agent-embed>`) oder kompakte Standbilder/Lite-GIFs funktionieren deutlich besser.
+### 1. Helden-Kanon (Variante C — Retro-Keramik-Bergungsroboter)
+- Kompakte **`34 px`** Figur in `64×64`-Zellen (`anchor: [0.5, 1.0]`, Fußlinie `y = 62`, striktes `1×1`-Pixelgrid).
+- **Heller Fokus-Anker oben:** Warme Elfenbein-Keramikkuppel (`#f2ebd9`) + kleine Messing-Antenne.
+- **Ausdrucksstarkes Display-Gesicht:** Dunkler Bildschirm mit 2 leuchtenden Bio-Mint-Pixelaugen (sanftes Blinzeln im Idle, entschlossene verengte Augen bei Angriff & Block).
+- **Körper:** Gedeckter Terrakotta-Poncho (`#c26a40`), erdiger Leder-Rucksack (`#75523b`), dunkle Bot-Stiefel & warme dunkelbraune Innenschatten (`#281e22`, kein `#000000`, beleuchtete Oberkanten 100 % soft-lineless).
 
-## Nächster Schritt
+### 2. Produzierte & visuell geprüfte V7-Sprites (`assets/prod/`)
+- **`armors/captain_mk1/` (`64×64`):** `idle_right.png` (6f inkl. 1-px-Atemzug & Augenblinzeln), `walk_right.png` (8f), `walk_down.png` (6f), `walk_up.png` (6f), `dash_right.png` (6f), `attack_light_right.png` (4f), `attack_heavy_right.png` (6f), `block_right.png` (2f).
+- **`armors/captain_mk2_titan/` (`64×64`):** `idle_right.png` (6f — echte physische Titan-MK-II-Silhouette mit genieteten Stahlblau-Schultern, Visier-Brauenkamm & Twin-Thruster-Pack; fehlende Bewegungsstates fallen sauber über `SpriteAnimator` auf `captain_mk1` zurück).
+- **Sektor-1-Gegner & Kiste (`32×32`):**
+  - `v7_mob_corvette_idle_right.png` (4f) & `v7_mob_corvette_move_right.png` (6f): `20 px` Bio-Kern Krabbeldrohne (`~59 %` der Heldenhöhe).
+  - `v7_crate_sector1.png` (2f): `22 px` gerade orthogonale 3/4-Top-Down-Frachtkiste (intakt + zertrümmert).
+- **Matte Flat-Pixel-Kampf-VFX (`assets/prod/vfx/`):**
+  - `vfx_plasma_slash{,_down,_up}.png` (`64×64`, 4f, 3-Ton-Mint/Elfenbein).
+  - `vfx_gravity_cleave{,_down,_up}.png` (`96×96`, 5f, 180°-Elfenbein/Gold/Ocker-Bogen).
+  - `vfx_energy_shield.png` (`48×48`, 4f inkl. goldenem Parade-Stern).
+  - Keine dauerhaft angeklebten Code-Waffen im Idle/Walk; kein Neon-Airbrush.
 
-- **Konzept- & Referenzfundament komplett:** Alle 80 unkomprimierten Original-Referenzen aus Release `art-references` (inkl. **54 voll animierter Clips**: 51 animierte GIFs/WebPs + 3 native `640×360` MP4s) sind Bild für Bild ausgewertet und in `VISUAL_REFERENCE_ANALYSIS.md` festgehalten: echte Größe `22×33 px` (statt `46 px`), `1×1`-Pixelgrid, Soft-Lineless + heller Helm-Fokus, 8-Frame-Lauf (`0/-1/-2/0 px` Bob + Rucksack-Follow-Through), 1–2f Flat-Pixel-Smears, 2-stufiger Rot/Weiß-Impact + Pixel-Schockwellenring + Rauchwolken-Tod, Gegner-Telegraphen und leichtes 4-Ecken-HUD (Rucksack `[I]` unten rechts).
-- **Warten auf Nutzer-Freigabe** für die korrigierte Zielgröße (`30–34 px` Kapitän / `16–22 px` Standard-Mobs) & das 4-Ecken-HUD — danach gezielter **Golden-Room-V7-Sichtprototyp** (erst 1:1-Standbild mit neuem Kapitän, neuem Mob & neuem HUD auf dem bestehenden Raum-Hintergrund, bevor volle Sheets generiert werden).
+### 3. Live-Engine, Kampf-Juice & 4-Ecken-HUD
+- **Raum & Kontrast:** `sector1_cargo_deck_bg.png` mit beruhigtem Tint `0xa6b0be` (Boden-Luma ~59), proportionale gestufte `1×1`-Bodenschatten, 2 Bio-Kern-Drohnen außerhalb der Gruben (`(462,112)` & `(526,252)`), 2 Frachtkisten, `~18 %` kleinere Spieler-Hurtbox (`16×22`).
+- **2-stufiger Impact-Punch (`GoldenRoomSim.ts` + `PixelWorldLayer.ts`):**
+  - Signalrot-Flash (`#ff2424`) + flache weiße Pixel-Impact-Wolke + expandierender `1 px`-Pixel-Schockwellenring + handgepixelte orange/goldene Schadenszahlen (`18/22/34/46/64`) + Hit-Stop (`3f` leicht / `6f` schwer / `5f` Parade).
+- **Rauchwolken-Tod:** Besiegte Gegner (`5` Wölkchen) & zerstörte Kisten (`4` Wölkchen) zerplatzen in expandierende/schrumpfende Creme-/Weiß-Pixel-Rauchwolken statt Alpha-Fade.
+- **4-Ecken-Moonlighter-HUD (`index.html`, `styles.css`, `HudController.ts`):**
+  - **Oben links:** Weicher Creme-Herz-Kreis (`#e0cdaa`/`#9f9075`, ohne dicken schwarzen Rahmen) + flacher Korallen-HP-Balken (`#f44f3a`) + hauchdünne Cyan-EN-Linie + schwebende HP-Zahlen (`120/120`) & Coin/Credits.
+  - **Oben rechts:** Bio-Mint `I | II [Q]`-Wechsel-Pill + Audio/Fullscreen + 3 weiche Creme-Orbs (`[R]` Stim, `[K]` Schild, `[J]` Waffe).
+  - **Unten links:** Transluzente Teal-Minimap mit kleinem Elfenbein-Retro-Bot-Marker + `[M] Map`.
+  - **Unten rechts:** Dedizierter **Fracht-Rucksack (`[I]`, `0/24`)**.
+  - **Mitte:** Komplett leer (Raumtitel nur 1,5 s rahmenlos beim Start, dann `display: none`).
 
-## Prüfungen der Vorbereitung
+---
 
-- V1-Produktionsbuild erfolgreich; alle 23 vorhandenen Tests erfolgreich.
-- Replit-Workflow neu gestartet; der bisherige Titelbildschirm ist erreichbar,
-  ohne Fehler in der erfassten Browser-Konsole.
-- 1.319 App-Dateien und 1.136 Importdateien gegen den vorherigen Spielstand
-  verglichen: Inhalte unverändert, abgesehen von bewusst angepasstem Paketnamen
-  und ausgelagerter Artefakt-Konfiguration.
-- Master-Spezifikation und Python-Datei unverändert aus den Uploads übernommen.
-- Python-Abhängigkeiten Pillow und NumPy sind hinterlegt. Sprite- und
-  Hintergrundmodus mit synthetischen Testbildern erfolgreich ausgeführt.
-- Der V1-Typcheck scheitert an 101 Meldungen zur `never`-Typinferenz in
-  `src/dungeon/bosses/leviathanArena.ts`. Diese Quelldatei ist gegenüber dem
-  vorherigen Stand unverändert; keine Reparatur am archivierten Gameplay
-  vorgenommen. Der V1-Vite-Build funktioniert unabhängig davon.
+## Verbindliches V7-Asset-Rezept (wichtig für zukünftige Chats!)
 
-## Hinweise vor dem späteren Start
+Damit Folge-Sprites (MK-II..IV-Rüstungen, neue Gegner, Bosse, Shop-NPCs) exakt zum V7-Look passen:
+1. **Immer stilverankern:** Mit `artifacts/starlighter/scripts/gen_asset.py --model gemini-3-pro-image-preview` und `--ref assets/refs/hero_mk1_robot_master.png` (bzw. passendem Anker aus `assets/refs/`) generieren.
+   - `GEMINI_API_KEY` liegt außerhalb des Repos unter `/home/antigravity/.config/starlighter/.env` (`set -a && source /home/antigravity/.config/starlighter/.env && set +a` — **niemals ausgeben, loggen oder committen**).
+2. **Hintergrundwahl:**
+   - Figuren/Gegner/Props auf reinem `#FFFFFF`-Hintergrund → `flood_remove_white_bg()` in `scripts/extract_v7_prod.py` (löscht nur Außen-Weiß + Zwischenräume in den unteren 32 % zwischen Beinen, damit helle Elfenbein-Helme unversehrt bleiben!).
+   - Helle/weiße VFX-Smears auf dunklem `#181a24`-Hintergrund → `remove_dark_bg()` (damit weiße Slash-Kerne nie weggefressen werden!).
+3. **Striktes `1×1`-Pixelgrid (kein `BOX`-Blur, keine `2×2`-Blöcke):**
+   - Frames per 2D-Connected-Components trennen (`find_components` + `sort_boxes_reading_order`), mit einem **einheitlichen Sheet-Skalierfaktor** auf Zielhöhe bringen (`34 px` Held, `18–21 px` Standard-Mob, `26–34 px` Taktik-Mob, `44–56 px` Elite, `115–165 px` Hauptboss) und mit `crisp_median_downsample()` + `quantize_strip_rgba(colors=16..20)` extrahieren.
+   - Bei breiten Waffen-Sheets (`attack_heavy`): am horizontalen **Keramik-Kopf-Zentrum** statt an der Klingenspitze zentrieren, sonst springt die Figur im Angriff!
+   - Immer 3×-Kontaktbogen visuell per `view_file` prüfen, bevor ein Sprite in `assets/prod/` freigegeben wird.
+4. **Build-Befehl:** `pnpm --filter @workspace/starlighter run build` (im Repo-Root; prüft `tsc --noEmit`, baut Vite und kopiert `assets/prod/` + `data/palettes/` nach `dist/public/`).
 
-Die gelieferten Quelldokumente wurden nicht stillschweigend korrigiert:
-Die Animationsbeispiele enthalten unter anderem Idle mit 8 FPS und Dash mit
-20 FPS, während die allgemeinen Regeln 10–15 FPS beziehungsweise 20–24 FPS
-für Angriffs-Smears nennen. Vor Implementierung diese Abweichungen ausdrücklich
-auflösen. Ebenso ist bei kleineren oder nicht ganzzahlig passenden Viewports
-die genaue Integer-Scaling-/Letterbox-Regel festzulegen.
+---
 
-Paletten-Snapping und mehr Frames garantieren keine guten Animationen:
-Richtung, Silhouette, gleichbleibender Maßstab, Fußpunkt und zeitlicher Ablauf
-müssen visuell geprüft werden. Das neue Skript wurde technisch getestet,
-nicht als künstlerisch abgenommene Asset-Produktion ausgewiesen.
+## Vercel-Live-Test-Checkliste (Golden Room V7)
+
+- **Bewegung & Skalierung:** `WASD`/Pfeile (8-Wege, 8f-Lauf, `walk_down`/`walk_up`), `SPACE` Thruster-Dash über Gruben (`0,20 s` i-Frames), `F11` oder HUD-Button Vollbild (16:9 Sharp Bilinear ohne Flimmern).
+- **Kampf & Impact-Juice:** `J`/`LMB` 3-Hit-Plasma-Klinge (matte Flat-Pixel-Sichel, Signalrot-Flash, weiße Impact-Wolke, `1 px`-Schockwellenring, orange Schadenszahlen), `Q` Waffenwechsel auf 180°-Großklinge (`I | II`-Pill + schwerer 6f-Hit-Stop + 5-Wölkchen-Rauch-Tod), `K`/`RMB` Energieschild + Perfekt-Parade (goldener Stern + Projektil-Reflexion / Gegner-Stun), `R` Stim-Injektor.
+- **Props & Loot:** Kisten zerschlagen (`4` Rauchwölkchen), Relikte im Bogen droppen & magnetisch in `[I]` Fracht (`0/24` unten rechts) einsammeln.
+- **Debug (`F9`):** `RÜSTUNG MK-I ↔ MK-II` (echte Titan-Silhouette im Idle!), `HITBOXEN`, `32PX-GRID`, `LICHT-LAYER`, `RESPAWN`, `Rot 0 · Mixels 0`.
+
+---
+
+## Offene Punkte / Nächste Schritte für den nächsten Chat
+
+1. **Nutzer-Feedback aus dem Vercel-Live-Test** einarbeiten (falls Feinschliff an Retro-Bot-Tempo, Hitboxen, VFX oder HUD gewünscht).
+2. **Optionale Rüstungs-Komplettierung (Stufe 1+):** Volle Walk-/Attack-Sheets für `captain_mk2_titan` sowie physische Designs für `captain_mk3_crystal` und `captain_mk4_elder` (bisher greifen fehlende States sauber auf `captain_mk1` zurück).
+3. **Start Stufe 2 (Prozeduraler Sektor 1):** `7×7`-Raumgrid, 3 Ebenen × 10–14 Räume mit BFS-Validator & 6 Topologie-Invarianten (`STARLIGHTER_SYSTEMS_BLUEPRINT.md`), weitere Sektor-1-Gegner (`ENEMY_DESIGN_AI_GUIDELINE.md`), 24-Slot-Frachtraum-UI (`[I]`) mit räumlichen Relikt-Anomalien, Miniboss & Sektor-1-Hauptboss.

@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <title>STARLIGHTER · Golden Room</title>
+    <title>STARLIGHTER · Golden Room V7</title>
   </head>
   <body>
     <main id="game-root" aria-label="STARLIGHTER">
@@ -28,7 +28,7 @@
         </div>
 
         <div class="hud-top">
-          <!-- Top-Left: Warm Cream/Brass Heart Medallion + Thick HP + Thin EN + Clean Numbers + Green Stim -->
+          <!-- TOP-LEFT: Soft Cream Heart Circle (NO thick black border) + Flat Coral HP + Razor-Thin Cyan EN + Floating Numbers & Coin -->
           <div class="ml-vitals" aria-label="Kapitänsstatus">
             <div class="vitals-main">
               <div class="heart-medallion" aria-hidden="true"><span>♥</span></div>
@@ -41,50 +41,47 @@
                   <span id="en-meter" class="en-fill"></span>
                 </div>
                 <div class="vitals-readout">
-                  <b id="hp-value">100/100</b>
+                  <span class="hp-text"><b id="hp-current">120</b><span class="hp-sep">/</span><span id="hp-max">120</span></span>
                   <span class="credit-readout"><i class="coin-pip"></i><b id="credit-value">0</b></span>
                 </div>
               </div>
             </div>
-
-            <div class="status-medallions">
-              <div class="mini-medallion stim-medallion" title="Stim-Injektor [R]">
-                <span class="mini-glyph">+</span>
-                <b id="stim-value" class="mini-count">2/2</b>
-              </div>
-            </div>
           </div>
 
-          <!-- Top-Right: Warm Cream/Brass Moonlighter Medallion Cluster with Crisp Keycaps -->
+          <!-- TOP-RIGHT: Utility toggles + Bio-Mint I|II [Q] Swap Pill + 3 Soft Borderless Cream Medallions ([J], [K]/[SPC], [R]) -->
           <div class="ml-action-cluster" aria-label="Ausrüstung und Optionen">
-            <div class="corner-utils">
-              <button id="audio-toggle" class="tiny-btn" type="button" aria-label="Ton umschalten" title="Ton">♪</button>
-              <button id="fullscreen-toggle" class="tiny-btn" type="button" aria-label="Vollbild umschalten" title="Vollbild · F11">⛶</button>
+            <div class="top-right-meta">
+              <div id="weapon-swap-pill" class="swap-pill" title="Waffen-Set wechseln [Q]">
+                <span id="slot-i" class="swap-slot is-active">I</span>
+                <span class="swap-div">|</span>
+                <span id="slot-ii" class="swap-slot">II</span>
+                <kbd class="swap-key">Q</kbd>
+              </div>
+              <div class="corner-utils">
+                <button id="audio-toggle" class="tiny-btn" type="button" aria-label="Ton umschalten" title="Ton">♪</button>
+                <button id="fullscreen-toggle" class="tiny-btn" type="button" aria-label="Vollbild umschalten" title="Vollbild · F11">⛶</button>
+              </div>
             </div>
+
             <div class="medallion-cluster">
-              <div class="action-orb orb-cargo" title="Frachtraum [I]">
-                <span class="orb-icon">▤</span>
-                <b id="cargo-count" class="orb-badge">0/24</b>
-                <kbd class="keycap">I</kbd>
+              <div id="orb-stim" class="soft-orb orb-stim" title="Stim-Injektor [R]">
+                <span class="orb-icon stim-icon">+</span>
+                <b id="stim-value" class="orb-float-val">2/2</b>
+                <kbd class="soft-keycap">R</kbd>
               </div>
-              <div class="action-orb orb-dash" title="Thruster-Dash [SPACE]">
-                <span class="orb-icon">»</span>
-                <kbd class="keycap">SPC</kbd>
+              <div id="orb-shield" class="soft-orb orb-shield" title="Energieschild & Parade [K/RMB] · Dash [SPC]">
+                <span class="orb-icon shield-icon">⬡</span>
+                <kbd class="soft-keycap">K</kbd>
               </div>
-              <div id="orb-shield" class="action-orb orb-shield" title="Energieschild & Parade [K/RMB]">
-                <span class="orb-icon">⬡</span>
-                <kbd class="keycap">K</kbd>
-              </div>
-              <div id="orb-weapon" class="action-orb orb-weapon" title="Waffe angreifen [J/LMB] · Wechseln [Q]">
+              <div id="orb-weapon" class="soft-orb orb-weapon" title="Waffe angreifen [J/LMB] · Wechseln [Q]">
                 <span id="weapon-icon" class="orb-icon weapon-icon">✦</span>
-                <kbd class="keycap keycap-swap">Q</kbd>
-                <kbd class="keycap">J</kbd>
+                <kbd class="soft-keycap">J</kbd>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Bottom Row: Compact Semi-Transparent Minimap (Bottom-Left) + Optional Control Hint -->
+        <!-- BOTTOM ROW: Bottom-Left Minimal Teal Minimap + Bottom-Center Empty (optional F9 hint) + Bottom-Right Cargo Backpack [I] -->
         <div class="hud-bottom">
           <div class="ml-minimap" aria-label="Minimap">
             <div class="minimap-grid">
@@ -92,7 +89,7 @@
               <span class="mm-cell mm-adj"></span>
               <span class="mm-cell mm-empty"></span>
               <span class="mm-cell mm-adj"></span>
-              <span class="mm-cell mm-current" title="Frachtdeck"><i class="mm-helm"></i></span>
+              <span class="mm-cell mm-current" title="Frachtdeck"><i class="mm-bot"></i></span>
               <span class="mm-cell mm-adj"></span>
               <span class="mm-cell mm-empty"></span>
               <span class="mm-cell mm-adj"></span>
@@ -107,7 +104,17 @@
             <span><kbd>J/LMB</kbd> HIEB</span>
             <span><kbd>K/RMB</kbd> SCHILD</span>
             <span><kbd>Q</kbd> WAFFE</span>
+            <span><kbd>R</kbd> STIM</span>
             <span><kbd>F9</kbd> DEBUG</span>
+          </div>
+
+          <!-- BOTTOM-RIGHT: Dedicated Cargo Backpack Medallion [I] (frees Top-Right completely!) -->
+          <div class="ml-cargo-corner" aria-label="Fracht-Rucksack">
+            <div class="soft-orb orb-cargo" title="Frachtraum [I]">
+              <span class="orb-icon cargo-icon">▤</span>
+              <kbd class="soft-keycap">I</kbd>
+            </div>
+            <b id="cargo-count" class="cargo-readout">0/24</b>
           </div>
         </div>
 

@@ -1,7 +1,7 @@
 # STARLIGHTER — Aufgabenliste (Clean Reset)
 
-> **Status:** **Stufe 0 (Fundament)**, **Stufe 1 Engine** (`aaadb19`) sowie komplette **Konzept- & 80-Referenzen-Analyse** (`STARLIGHTER_SYSTEMS_BLUEPRINT.md`, `ENEMY_DESIGN_AI_GUIDELINE.md`, `VISUAL_REFERENCE_ANALYSIS.md`) sind abgeschlossen und in `AGENTS.md`/`STARLIGHTER_MASTER_SPEC.md` verankert.
-> **Aktueller Schritt:** Golden-Room-V7-Sichtprototyp (`30–34 px` Kapitän + `16–22 px` Sektor-1-Mob + `1×1`-Pixelgrid + 4-Ecken-HUD) zur visuellen Abnahme vor voller Sheet-Produktion.
+> **Status:** **Stufe 0 (Fundament)** und **Stufe 1 (Golden Room V7 · Retro-Keramik-Roboter Variante C)** sind komplett implementiert, grün gebaut (`tsc --noEmit && vite build`, 0 Fehler) und für den Vercel-Live-Test auf `main` gepusht.
+> **Aktueller Schritt:** Nutzer-Live-Test auf Vercel & eventueller Feinschliff → danach Start **Stufe 2 (Prozeduraler Sektor 1)**.
 
 ---
 
@@ -23,11 +23,11 @@
 
 ## Stufe 1 — Golden Room (Sektor 1: Frachtdeck)
 
-- [x] **1.1 Raum-Geometrie, Kollisionen & 3/4-Top-Down-Bühne** (`640x360`, 2 kompakte Bodengruben, 4 Türrahmen, Y-Sortierung, Bodenschatten, Raum-Hintergrund `sector1_cargo_deck_bg.png` als akzeptierte Basis)
-- [x] **1.2 Kapitän-Steuerung & Kampf-Core** (`src/core/GoldenRoomSim.ts`, `src/core/combat.ts`: 8-Wege-Walk, Thruster-Dash 0,20 s i-Frames, `[Q]`-Waffenwechsel Plasma-Klinge + Energieschild vs. Gravitations-Großklinge, 15–20 % kleinere Hurtbox)
-- [x] **1.3 Standard-Gegner, Kisten & Magnet-Loot** (`corvette_crawler` mit Gruben-Umsteuerung, 2 zerstörbare Frachtkisten, Relikt-Drops im Bogen + magnetisches Einsammeln, keine direkten Credits)
-- [x] **1.4 Game Feel, Licht-Layer & Audio-Hooks** (3–6 Frames Hit-Stop, 2-stufiger Impact-Punch + Rauchwolken-Tod nach Referenz-Analyse, Screenshake bis 0 %, gezähmte additive Pylon-Lichter, WebAudio-SFX)
-- [ ] **1.5 Golden-Room V7 Art- & 4-Ecken-HUD-Abnahme** (1:1-Sichtprototyp mit `32 px` Kapitän, `20 px` Mob, `1×1`-Kiste & 4-Ecken-HUD abnehmen → danach volle 8-Frame-Sheets, Flat-Pixel-Smears & Rüstungs-Tiers produzieren)
+- [x] **1.1 Raum-Geometrie, Kollisionen & 3/4-Top-Down-Bühne** (`640x360`, 2 kompakte Bodengruben, 4 Türrahmen, Y-Sortierung, Bodenschatten, beruhigter Raum-Hintergrund `0xa6b0be`)
+- [x] **1.2 Kapitän-Steuerung & Kampf-Core** (`src/core/GoldenRoomSim.ts`, `src/core/combat.ts`: 8-Wege-Walk, Thruster-Dash 0,20 s i-Frames, `[Q]`-Waffenwechsel Plasma-Klinge + Energieschild vs. Gravitations-Großklinge, ~18 % kleinere Hurtbox)
+- [x] **1.3 Standard-Gegner, Kisten & Magnet-Loot** (2× `20 px` Bio-Kern Krabbeldrohnen mit Gruben-Umsteuerung, 2 orthogonale `22 px` Frachtkisten, Relikt-Drops im Bogen + magnetisches Einsammeln, keine direkten Credits)
+- [x] **1.4 Game Feel, Licht-Layer & Audio-Hooks** (3–6 Frames Hit-Stop, 2-stufiger Signalrot/Weiß-Impact-Punch + `1 px`-Schockwellenring + Pixel-Schadenszahlen + 5-Wölkchen-Rauch-Tod, Screenshake bis 0 %, gezähmte additive Pylon-Lichter, WebAudio-SFX)
+- [x] **1.5 Golden-Room V7 Art- & 4-Ecken-HUD-Umsetzung** (komplettes `1×1`-Retro-Bot-Set MK-I + MK-II Titan, Bio-Kern-Drohne, orthogonale Kiste, matte Flat-Pixel-VFX, wiederverwendbare Pipeline `scripts/extract_v7_prod.py` + `assets/refs/` & 4-Ecken-Moonlighter-HUD auf `main` gepusht)
 
 ---
 

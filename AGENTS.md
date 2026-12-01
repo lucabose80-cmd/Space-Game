@@ -66,15 +66,19 @@
 
 1. Moonlighter ist nur eine Referenz für Lesbarkeit und Qualität. Keine Figuren,
    Namen, Raumpläne, Logos oder Assets kopieren.
-2. Der Kapitän trägt einen geschlossenen Bergungsanzug in **malerisch entsättigten
-   Farben** (gedecktes Terrakotta/Rost-Ocker + erdiger Rucksack + **1 heller Fokus-Anker
-   oben** wie helle Creme-/Elfenbein-Helmkuppel + klares Eis-Mint-Visier, niemals
-   Warnwesten-Neon-Orange; niemals Gesicht, Augen, Haut oder Haare). Proportionen-Lock
-   in allen Sheets (`30–34 px` Figur in `48x48`/`64x64`-Zellen; 8-Frame-Laufzyklus mit
-   `0/-1/-2/0 px` Bob, festgenageltem Bodenschatten und 1-Frame-Rucksack-Follow-Through).
-   Rüstungs-Tiers (`data/armors.json`) nutzen **eigenständige Sprite-Sets (`spriteSetId`)**
-   unter `assets/prod/armors/<spriteSetId>/` mit echten physischen Silhouetten-Änderungen
-   (sauberer Fallback auf `captain_mk1`, solange neue PNGs noch in Arbeit sind).
+2. **Helden-Kanon (Retro-Keramik-Bergungsroboter · Variante C):** Der Kapitän
+   ist ein kompakter, gemütlicher Retro-Sci-Fi-Bergungsroboter (`22 × 33–34 px`
+   im `1×1`-Pixelgrid) mit **heller Creme-/Elfenbein-Keramik-Kopfkuppel** +
+   kleiner Messing-Antenne als hellem Fokus-Anker oben, dunklem Display-Gesicht
+   mit **2 ausdrucksstarken leuchtenden Bio-Mint-Pixel-Augen** (volle Mimik im
+   Kampf & Shop), gedämpftem Terrakotta-/Rost-Ocker-Poncho, erdigem Leder-/
+   Messing-Rucksack und kurzen dunklen Bot-Beinen (niemals Warnwesten-Neon-Orange).
+   Proportionen-Lock in allen Sheets (`48x48`/`64x64`-Zellen; 8-Frame-Laufzyklus
+   mit `0/-1/-2/0 px` Bob, festgenageltem Bodenschatten und 1-Frame-Rucksack-
+   Follow-Through). Rüstungs-Tiers (`data/armors.json`) nutzen **eigenständige
+   Sprite-Sets (`spriteSetId`)** unter `assets/prod/armors/<spriteSetId>/` mit
+   echten physischen Silhouetten-Änderungen (sauberer Fallback auf `captain_mk1`,
+   solange neue PNGs noch in Arbeit sind).
 3. Durchgängige, streng orthogonale 3/4-Top-Down-Perspektive (~60 Grad) in allen
    Räumen und bei allen Props (Kisten, Vitrinen, Tische, Schiffe mit flacher
    horizontaler Vorder- und Oberkante); keine isometrische 45°-Rautenperspektive
