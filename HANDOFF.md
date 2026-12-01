@@ -2,10 +2,11 @@
 
 ## Status
 
-**Stufe 0 (Fundament)** und **Stufe 1 (Golden Room V7.4 · Retro-Keramik-Roboter Variante C)** sind
-vollständig implementiert, nach dem vierten Vercel-Live-Playtest um alle **4 Space-Game-UI-, Sprint- & Rüstungs-Fixes**
-(plus den Rüstungswechsel-Fallback-Fix) erweitert, grün gebaut (`pnpm --filter @workspace/starlighter run build` → `tsc --noEmit && vite build`,
-0 Fehler), per Live-Chromium-Screenshots geprüft und auf ausdrücklichen Nutzerauftrag auf `main`
+**Stufe 0 (Fundament)** und **Stufe 1 (Golden Room V7.5 · Retro-Keramik-Roboter Variante C)** sind
+vollständig implementiert, um 2-stufiges Schritt→Sprint-Laufen (`112–136 px/s` Tappen → `166 px/s` Sprint)
+und die 5-Frame-Art-Gen-Plasma-Zersetzer-Lösch-Animation erweitert, grün gebaut
+(`pnpm --filter @workspace/starlighter run build` → `tsc --noEmit && vite build`, 0 Fehler),
+per 60-Hz-Sim-Test & Live-Chromium-Screenshot geprüft und auf ausdrücklichen Nutzerauftrag auf `main`
 für den Vercel-Live-Test gepusht.
 `V1/` blieb komplett unberührt (Referenz & Rollback).
 
@@ -42,32 +43,33 @@ für den Vercel-Live-Test gepusht.
 
 ---
 
-## Was in Golden Room V7.4 umgesetzt ist (alle Playtest-Runden V7.1–V7.4)
+## Was in Golden Room V7.5 umgesetzt ist (alle Playtest-Runden V7.1–V7.5)
 
 ### 1. Helden-Kanon (Variante C — Retro-Keramik-Bergungsroboter)
 - Kompakte **`34 px`** Figur in `64×64`-Zellen (Großklinge `80×64`), `anchor: [0.5, 1.0]`, Fußlinie `y = 62`, striktes `1×1`-Pixelgrid.
 - **Lebendige 4-Richtungen-Idles:** `idle_{right,left,down,up}` im synchronen `16f @ 7 FPS` Atemrhythmus ohne Rucksack-Quetschen.
-- **Dynamische 4-Wege-Sprint-Animationen (V7.4):** Alle drei Lauf-Sheets (`walk_{right,down,up}.png`, `6f @ 14 FPS`, `CAPTAIN_SPEED = 128`) neu gezeichnet mit klarer Vorwärtsneigung, weitem Schritt, echtem Abstoß-Bounce (`0..-3 px`) und wippendem Rucksack/Poncho statt Tippeln.
+- **2-stufiges Schritt→Sprint-Laufen (V7.5):**
+  - Kurzes Antippen / kleine Schritte (`<= 9` Ticks / `~0,15 s`): nutzt die kompakten aufrechten Schritt-Sheets (`step_{right,down,up}.png`, `12 FPS`, `112 → 136 px/s`) für präzises Positionieren.
+  - Gedrückt halten (`> 9` Ticks): nahtloser Übergang mit Kickoff-Staubwolke in die dynamische Vorwärts-Sprint-Animation (`run_*` → `walk_{right,down,up}.png`, `6f @ 15 FPS`) bei **`CAPTAIN_RUN_SPEED = 166 px/s`** (exakt passend zur Schrittweite, null Gleiten).
 
-### 2. Produzierte & visuell geprüfte V7.4-Sprites (`assets/prod/`)
+### 2. Produzierte & visuell geprüfte V7.5-Sprites (`assets/prod/`)
 - **`armors/captain_mk1/`:**
-  - `idle_{right,down,up}.png` (`16f @ 7 FPS`), **`walk_{right,down,up}.png` (`6f @ 14 FPS` dynamischer Sprint)**, `dash_right.png` (`6f` Überkopf-Purzelbaum)
+  - `idle_{right,down,up}.png` (`16f @ 7 FPS`), **`step_{right,down,up}.png` (`8f`/`6f` @ `12 FPS` kleine Schritte)**, **`walk_{right,down,up}.png` (`6f @ 15 FPS` schneller Sprint)**, `dash_right.png` (`6f` Überkopf-Purzelbaum)
   - `attack_light_right.png` (`4f` Bio-Mint-Plasmasäbel), `attack_heavy_{right,down,up}.png` (`5f`/`4f`/`4f`, `80×64`, wuchtige Sci-Fi-Laser-Großklinge)
   - `block_right.png` (`2f`), `stim_right.png` (`4f` mit `^ ^`-Augen)
-- **`armors/captain_mk2_titan/` (`64×64`):** `idle_right.png` (`16f` Titan-Rüstung; fehlende States fallen in `SpriteAnimator.ts` jetzt sauber auf die animierten `captain_mk1`-Sheets zurück — kein Einfrieren mehr beim Rüstungswechsel!).
+- **`armors/captain_mk2_titan/` (`64×64`):** `idle_right.png` (`16f` Titan-Rüstung; fehlende States fallen in `SpriteAnimator.ts` sauber auf `captain_mk1` zurück).
 - **Sektor-1-Gegner, Truhe & Relikte:**
   - `v7_mob_corvette_{idle,move}_right.png` (`20 px`, `4f`/`6f`), `v7_crate_sector1.png` (`2f`), `relic_{corvette_cell,bio_spore_vial,brass_gyro}.png` (`28×28`, `4f`).
 - **Matte Flat-Pixel-Kampf- & Bewegungs-VFX (`assets/prod/vfx/`):**
   - `vfx_plasma_slash{,_down,_up}.png`, `vfx_gravity_cleave{,_down,_up}.png`, `vfx_energy_shield{,_down,_up}.png`, `vfx_dash_dust.png` & `vfx_foot_dust.png`.
 - **100 % Retro-Sci-Fi Art-Gen Pixel-Art-UI (`assets/prod/ui/`, einheitlich im Stil von `ui_chest_panel.png`):**
-  - **Konsolen (V7.4):** `ui_console_left.png` (`260×356` Fracht-Datapad mit Messing-Nieten, 4 Gürtel- + 20 Fracht-Slots, rundem **Plasma-Zersetzer** statt Lupe & 2 Holo-Cyan-Baken-Docks), `ui_console_right.png` (`320×233` Ausrüstungs-Konsole mit 2 Waffen-Slots, **4 standardmäßig leeren Rüstungs-Sockeln**, Holo-Podest-Scanner & verschraubter 5-LCD-Telemetrie-Leiste) sowie `ui_chest_panel.png` (`336×252` offene Sci-Fi-Frachttruhe mit `7×3` Slots).
-  - **Taktisches Sci-Fi-Radar-Map-Kit (V7.4, `assets/prod/ui/map/*.png`):** Titan-/Messing-Minimap-Rahmen, leuchtend eis-cyaner Aktiv-Raum, Radar-blaue Nachbarräume, Doppelrail-Schleusenbrücken, korallroter Drohnen-Radar-Blip, Sci-Fi-Messingtruhe, Holo-Cyan-Schleusentreppe & Eis-Cyan/Messing-Chevrons.
-  - **Icons (`assets/prod/ui/icons/*.png`):** Obsoletes Astronauten-Helm-Icon (`armor_head.png`) und alte Pergament-Seiten entfernt.
+  - **Konsolen & Zersetzer-VFX (V7.5):** `ui_console_left.png` (`260×356` Fracht-Datapad mit rundem **Plasma-Zersetzer** + `vfx_disintegrator.png` `320×64` 5-Frame-Plasma-Wirbel-Explosion inkl. rotierendem Item-Einzug & `sfx:disintegrate`), `ui_console_right.png` (`320×233` Ausrüstungs-Konsole mit 4 standardmäßig leeren Rüstungs-Slots, Holo-Podest & 5 LCD-Stat-Bars) sowie `ui_chest_panel.png` (`336×252` offene Sci-Fi-Frachttruhe).
+  - **Taktisches Sci-Fi-Radar-Map-Kit (`assets/prod/ui/map/*.png`):** Titan-/Messing-Minimap-Rahmen, Eis-Cyan-Aktivraum, Radar-blaue Nachbarräume, Doppelrail-Brücken, korallroter Drohnen-Blip, Sci-Fi-Truhe, Holo-Cyan-Treppe & Chevrons.
 
-### 3. Live-Engine, KI & UI-Verhalten (V7.4)
-- **Standard-Outfit ohne Fake-Rüstungsitems:** Alle 4 Rüstungs-Slots starten bei `BERGUNG MK-I` komplett leer; erst beim Anlegen einer Upgrade-Rüstung (`MK-II` etc.) erscheint der Holo-Chip im Rüstungs-Slot und verändert das Aussehen des Bots.
-- **Sauberer Rüstungswechsel (`SpriteAnimator.ts`):** Partiell vorhandene Rüstungssets blockieren nicht mehr Bewegung, Rolle, Schild oder Angriff.
-- **Interaktives Truhenmenü (`[E]`) & BFS-Flow-Field-Drohnen (`40×22`):** Vollständig erhalten und visuell nun 100 % einheitlich im Space-Game-Design.
+### 3. Live-Engine, KI & UI-Verhalten (V7.5)
+- **Plasma-Zersetzer-Animation:** Beim Ablegen per Drag & Drop oder Klick auf das Zersetzer-Rad schrumpft und dreht sich das exakte Relikt-Icon in den Kern, während die 5-Frame-Art-Gen-Plasma-Vortex-Explosion (`vfx_disintegrator.png`) über dem Rad gezündet wird + `sfx:disintegrate` + Nameplate-Bestätigung.
+- **Standard-Outfit ohne Fake-Rüstungsitems:** Alle 4 Rüstungs-Slots starten bei `BERGUNG MK-I` leer; Upgrade-Rüstungen (`MK-II` etc.) zeigen den Holo-Chip und wechseln sauber ohne Einfrieren.
+- **Interaktives Truhenmenü (`[E]`) & BFS-Flow-Field-Drohnen (`40×22`):** Vollständig integriert.
 
 ---
 

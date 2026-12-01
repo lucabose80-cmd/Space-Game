@@ -84,6 +84,8 @@ export class HudController {
   private readonly invNameplate = document.getElementById('inv-nameplate')!;
   private readonly invKeyHints = document.getElementById('inv-key-hints')!;
   private readonly invDiscardBtn = document.getElementById('inv-discard-btn') as HTMLButtonElement;
+  private readonly discardGhostItem = document.getElementById('discard-ghost-item') as HTMLImageElement;
+  private readonly discardVfxCanvas = document.getElementById('discard-vfx-canvas') as HTMLCanvasElement;
   private readonly invSet1 = document.getElementById('inv-set-1') as HTMLButtonElement;
   private readonly invSet2 = document.getElementById('inv-set-2') as HTMLButtonElement;
   private readonly invArmorBody = document.getElementById('inv-armor-slot-body') as HTMLButtonElement;
@@ -123,10 +125,15 @@ export class HudController {
   private selectedSlot: ContainerSlotRef | null = null;
   private pickedSlot: ContainerSlotRef | null = null;
   private draggingSlot: ContainerSlotRef | null = null;
+  private lastSnapshot: GoldenRoomSnapshot | null = null;
   private lastModalRenderHash = '';
   private lastWeaponHeavy: boolean | null = null;
   private lastHeroPreviewArmor: ArmorId | null = null;
   private readonly heroPreviewImages = new Map<string, HTMLImageElement>();
+  private disintegratorSprite: HTMLImageElement | null = null;
+  private disintegratorRafId = 0;
+  private disintegratorNotice: string | null = null;
+  private disintegratorNoticeUntil = 0;
 
   constructor(rootEl: HTMLElement, actions: HudActions) {
     this.rootEl = rootEl;
@@ -134,6 +141,12 @@ export class HudController {
 
     this.preloadHeroPreview('salvage_mk1', '/assets/prod/armors/captain_mk1/idle_down.png');
     this.preloadHeroPreview('titan_mk2', '/assets/prod/armors/captain_mk2_titan/idle_right.png');
+    const vfxImg = new Image();
+    vfxImg.crossOrigin = 'anonymous';
+    vfxImg.onload = () => {
+      this.disintegratorSprite = vfxImg;
+    };
+    vfxImg.src = '/assets/prod/ui/vfx_disintegrator.png';
 
     this.audioToggle.addEventListener('click', () => {
       const muted = actions.onToggleAudio();
@@ -174,13 +187,17 @@ export class HudController {
     });
     this.invArmorBody.addEventListener('click', () => actions.onCycleArmor());
 
-    // Plasma Disintegrator: click discards 1x of selected slot, OR drop an item onto it to dismantle!
+    // Plasma Disintegrator: click discards 1x of selected slot, OR drop an item onto it to vaporize stack!
     this.invDiscardBtn.addEventListener('click', () => {
       const target = this.pickedSlot ?? this.selectedSlot;
       if (target) {
-        actions.onDiscardSlot(target, false);
-        this.pickedSlot = null;
-        this.lastModalRenderHash = '';
+        const entry = this.lastSnapshot ? this.lookupEntry(this.lastSnapshot, target) : null;
+        if (entry) {
+          this.playDisintegratorAnimation(entry.itemId, entry.name, 1);
+          actions.onDiscardSlot(target, false);
+          this.pickedSlot = null;
+          this.lastModalRenderHash = '';
+        }
       }
     });
     this.invDiscardBtn.addEventListener('dragover', (e) => {
@@ -194,6 +211,10 @@ export class HudController {
       e.preventDefault();
       this.invDiscardBtn.classList.remove('is-drag-over');
       if (this.draggingSlot) {
+        const entry = this.lastSnapshot ? this.lookupEntry(this.lastSnapshot, this.draggingSlot) : null;
+        if (entry) {
+          this.playDisintegratorAnimation(entry.itemId, entry.name, entry.count);
+        }
         actions.onDiscardSlot(this.draggingSlot, true);
         this.draggingSlot = null;
         this.pickedSlot = null;
@@ -214,6 +235,59 @@ export class HudController {
     this.debugDamage.addEventListener('click', () => actions.onDebugDamage());
     this.debugScene.addEventListener('click', () => actions.onResetScene());
     this.debugCredits.addEventListener('click', () => actions.onAddCredits());
+  }
+
+  private playDisintegratorAnimation(itemId: string, itemName: string, removedCount: number): void {
+    if (this.disintegratorRafId) {
+      cancelAnimationFrame(this.disintegratorRafId);
+      this.disintegratorRafId = 0;
+    }
+
+    this.disintegratorNotice = `${itemName} (${removedCount}×) im Plasma-Zersetzer aufgelöst`;
+    this.disintegratorNoticeUntil = performance.now() + 1700;
+    this.invNameplate.textContent = this.disintegratorNotice;
+
+    // 1) Spin & shrink the exact relic icon right into the glowing core
+    this.discardGhostItem.src = ITEM_ICON_URLS[itemId] ?? '/assets/prod/ui/icons/corvette_cell.png';
+    this.discardGhostItem.hidden = false;
+    this.discardGhostItem.style.animation = 'none';
+    void this.discardGhostItem.offsetWidth;
+    this.discardGhostItem.style.animation = '';
+
+    // 2) Play our 5-frame Art-Gen pixel-art plasma vortex burst over the circular wheel
+    this.invDiscardBtn.classList.add('is-firing');
+    this.discardVfxCanvas.hidden = false;
+    const ctx = this.discardVfxCanvas.getContext('2d');
+    const sheet = this.disintegratorSprite;
+    const totalFrames = 5;
+    const frameDurationMs = 64; // ~15.6 FPS crisp pixel burst (320 ms total)
+    const startTime = performance.now();
+
+    const tick = (now: number): void => {
+      const elapsed = now - startTime;
+      const frame = Math.floor(elapsed / frameDurationMs);
+      if (elapsed >= 210) {
+        this.discardGhostItem.hidden = true;
+      }
+      if (frame >= totalFrames) {
+        this.discardVfxCanvas.hidden = true;
+        this.discardGhostItem.hidden = true;
+        this.invDiscardBtn.classList.remove('is-firing');
+        this.disintegratorRafId = 0;
+        if (ctx) ctx.clearRect(0, 0, 64, 64);
+        return;
+      }
+      if (ctx) {
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, 64, 64);
+        if (sheet) {
+          ctx.drawImage(sheet, frame * 64, 0, 64, 64, 0, 0, 64, 64);
+        }
+      }
+      this.disintegratorRafId = requestAnimationFrame(tick);
+    };
+
+    this.disintegratorRafId = requestAnimationFrame(tick);
   }
 
   private preloadHeroPreview(key: string, url: string): void {
@@ -434,7 +508,7 @@ export class HudController {
       this.statHp.textContent = `${Math.ceil(c.hp)}`;
       this.statAtk.textContent = isHeavy ? '46' : '18';
       this.statEn.textContent = `${Math.round(c.maxEn)}`;
-      this.statSpd.textContent = '128';
+      this.statSpd.textContent = '166';
       this.statCargo.textContent = `${totalCount}/${c.maxCargoSlots}`;
     }
 
@@ -503,7 +577,9 @@ export class HudController {
     // 4) Bottom Sci-Fi Telemetry Nameplate
     const itemCatalog = itemsData.items as unknown as Record<string, ItemMeta>;
     const inspected = this.lookupEntry(snapshot, this.pickedSlot ?? this.selectedSlot);
-    if (!inspected) {
+    if (this.disintegratorNotice && performance.now() < this.disintegratorNoticeUntil && !this.pickedSlot) {
+      this.invNameplate.textContent = this.disintegratorNotice;
+    } else if (!inspected) {
       this.invNameplate.textContent = isChestMode
         ? 'Frachttruhe — Relikte per Drag & Drop verschieben oder [E] für Alles nehmen'
         : 'Fracht-Konsole — öffne Truhen mit [E] oder ziehe Relikte auf den Plasma-Zersetzer';
@@ -516,6 +592,7 @@ export class HudController {
   }
 
   update(snapshot: GoldenRoomSnapshot, fps: number, audit: PixelAuditReport): void {
+    this.lastSnapshot = snapshot;
     const c = snapshot.captain;
     const hpPct = Math.max(0, Math.min(100, (c.hp / c.maxHp) * 100));
 

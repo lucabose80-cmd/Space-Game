@@ -1,13 +1,13 @@
 # STARLIGHTER — Aufgabenliste (Clean Reset)
 
-> **Status:** **Stufe 0 (Fundament)** und **Stufe 1 (Golden Room V7.4 · Retro-Keramik-Roboter Variante C)** sind komplett implementiert, grün gebaut (`tsc --noEmit && vite build`, 0 Fehler), per Live-Chromium-Screenshots geprüft und auf `main` für den Vercel-Live-Test gepusht.
-> **Aktueller Schritt:** Finaler Stufe-1-Playtest auf Vercel → danach Start **Stufe 2 (Prozeduraler Sektor 1)**.
+> **Status:** **Stufe 0 (Fundament)** und **Stufe 1 (Golden Room V7.5 · Retro-Keramik-Roboter Variante C)** sind komplett implementiert, grün gebaut (`tsc --noEmit && vite build`, 0 Fehler), per 60-Hz-Sim-Test & Live-Chromium-Screenshot geprüft und auf `main` für den Vercel-Live-Test gepusht.
+> **Aktueller Schritt:** Finaler Stufe-1-Abnahme-Test auf Vercel → danach Start **Stufe 2 (Prozeduraler Sektor 1)**.
 
 ---
 
 ## Vor Start geklärt
 
-- [x] **V.1 Animations-FPS:** `data/animations.json` nutzt strikt 7–15 FPS für Idle/Walk/Telegraph/Shield und 18–22 FPS für Dash/Flat-Pixel-Smears (`1–2` Frames).
+- [x] **V.1 Animations-FPS:** `data/animations.json` nutzt strikt 7–15 FPS für Idle/Walk/Run/Telegraph/Shield und 18–22 FPS für Dash/Flat-Pixel-Smears (`1–2` Frames).
 - [x] **V.2 Viewport-/Letterbox-Regel:** `640×360` (`nearest`) → internes `4×`-Prescaling (`2560×1440`, `nearest`) → **Sharp Bilinear** (`linear`) rand-zu-rand auf `min(100vw, 100vh * 16 / 9)` auf `#game-root` (kein grauer Kasten bei 125 %/150 % OS-Zoom).
 
 ---
@@ -24,14 +24,15 @@
 ## Stufe 1 — Golden Room (Sektor 1: Frachtdeck)
 
 - [x] **1.1 Raum-Geometrie, Kollisionen & 3/4-Top-Down-Bühne** (`640x360`, 2 kompakte Bodengruben, 4 Türrahmen, Y-Sortierung, Bodenschatten, beruhigter Raum-Hintergrund `0xa6b0be`)
-- [x] **1.2 Kapitän-Steuerung & Kampf-Core** (`src/core/GoldenRoomSim.ts`, `src/core/combat.ts`: 8-Wege-Sprint, Purzelbaum-Rolle 0,20 s i-Frames, `[Q]`-Waffenwechsel Plasma-Klinge + Energieschild vs. Sci-Fi-Laser-Großklinge, ~18 % kleinere Hurtbox)
+- [x] **1.2 Kapitän-Steuerung & Kampf-Core** (`src/core/GoldenRoomSim.ts`, `src/core/combat.ts`: 2-stufiges Schritt→Sprint-Laufen, Purzelbaum-Rolle 0,20 s i-Frames, `[Q]`-Waffenwechsel Plasma-Klinge + Energieschild vs. Sci-Fi-Laser-Großklinge, ~18 % kleinere Hurtbox)
 - [x] **1.3 Standard-Gegner, Kisten & Magnet-Loot** (2× `20 px` reine Nahkampf-Bio-Kern Krabbeldrohnen mit 40×22 BFS-Flow-Field um Gruben, 2 öffenbare Frachttruhen mit Split-Screen-Menü, Relikt-Drops & keine direkten Credits)
 - [x] **1.4 Game Feel, Licht-Layer & Audio-Hooks** (3–6 Frames Hit-Stop, 2-stufiger Signalrot/Weiß-Impact-Punch + `1 px`-Schockwellenring + Pixel-Schadenszahlen + 5-Wölkchen-Rauch-Tod, Screenshake bis 0 %, gezähmte additive Pylon-Lichter, WebAudio-SFX)
 - [x] **1.5 Golden-Room V7 Art- & 4-Ecken-HUD-Umsetzung** (komplettes `1×1`-Retro-Bot-Set MK-I + MK-II Titan, Bio-Kern-Drohne, orthogonale Truhe, matte Flat-Pixel-VFX, wiederverwendbare Pipeline `scripts/extract_v7_prod.py` + `assets/refs/` & 4-Ecken-Moonlighter-HUD auf `main` gepusht)
 - [x] **1.6 Golden-Room V7.1 Playtest-Feinschliff (11 Fixes):** öffenbare `[E]`-Truhen, 4-Wege-Schilde ohne Clipping, `idle_down`/`idle_up`, echter Schildbruch-Cooldown, sichtbarer Plasmasäbel, phasen-gelockte Kombo (`attackId`) + versetzte VFX, Purzelbaum-Rolle, Gruben-Absturzphysik, Stim-Animation & `[I]`/`[M]`-Overlays. (Auf `main` gepusht.)
 - [x] **1.7 Golden-Room V7.2 Playtest-Feinschliff (7 Fixes):** reine Sci-Fi-Hartlicht-Laser-Großklinge, beruhigte Idles, Pergament-Logbuch, Floating-Map, verlängerte `~84 px`-Rolle, nicht-roter Schildbruch am Kapitän & schlanke Gegner-HP-Leisten. (Auf `main` gepusht.)
 - [x] **1.8 Golden-Room V7.3 Art-Gen UI-, KI- & Animations-Feinschliff (9 Fixes):** wuchtiger 5f-Überkopf-Slam + dedizierte `attack_heavy_{down,up}`-Sheets, interaktives Moonlighter-Truhenmenü (`[E]`, Drag & Drop + „Alles nehmen"), 100 % Art-Gen Pixel-Art-Sprites für Inventar, Truhe, 13 Icons, Minimap & Map, `40×22` BFS-Flow-Field, reine Nahkampf-Drohnen, zarte Rollstaubwölkchen & lebendige `16f @ 7 FPS` 4-Wege-Idles. (Auf `main` gepusht.)
-- [x] **1.9 Golden-Room V7.4 Space-Game-UI-, Sprint- & Rüstungs-Feinschliff (5 Fixes):** dynamische 4-Wege-Sprint-Sheets (`walk_{right,down,up}.png`, `6f @ 14 FPS`, `CAPTAIN_SPEED = 128`), 100 % Retro-Sci-Fi-Inventar-Konsolen (`ui_console_left.png` mit rundem Plasma-Zersetzer & `ui_console_right.png` mit Holo-Podest & 5 LCD-Stat-Bars im Stil von `ui_chest_panel.png`), 4 standardmäßig leere Rüstungs-Slots ohne Astronauten-Helm/Fake-Outfit, taktisches Eis-Cyan/Radar-Blau Sci-Fi-Map-&-Minimap-Kit sowie sauberer `SpriteAnimator`-Fallback beim Rüstungswechsel. (Auf `main` gepusht.)
+- [x] **1.9 Golden-Room V7.4 Space-Game-UI-, Sprint- & Rüstungs-Feinschliff (5 Fixes):** dynamische 4-Wege-Sprint-Sheets (`walk_{right,down,up}.png`), 100 % Retro-Sci-Fi-Inventar-Konsolen (`ui_console_left/right.png`), 4 standardmäßig leere Rüstungs-Slots, Sci-Fi-Radar-Map-&-Minimap-Kit & sauberer `SpriteAnimator`-Fallback beim Rüstungswechsel. (Auf `main` gepusht.)
+- [x] **1.10 Golden-Room V7.5 Schritt→Sprint-Pacing & Plasma-Zersetzer-VFX (2 Fixes):** 2-stufiges Laufen (`step_{right,down,up}.png` für kurze Schritte/Tappen `112→136 px/s` → nahtloser Übergang in schnellen `166 px/s`-Sprint mit `walk_*.png @ 15 FPS` + Kickoff-Staubwolke) sowie 5-Frame-Art-Gen-Plasma-Zersetzer-Explosion (`vfx_disintegrator.png`, rotierender Item-Einzug, `sfx:disintegrate` & Nameplate-Feedback). (Auf `main` gepusht.)
 
 ---
 

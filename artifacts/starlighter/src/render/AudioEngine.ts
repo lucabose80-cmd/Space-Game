@@ -132,6 +132,12 @@ export class AudioEngine {
       case 'sfx:ui_toggle':
         this.sweep('triangle', 460, 620, 0.05, 0.08, now);
         break;
+      case 'sfx:disintegrate':
+        this.sweep('sine', 280, 960, 0.11, 0.12, now);
+        this.noise(0.14, 0.15, now + 0.07);
+        this.sweep('sawtooth', 720, 110, 0.18, 0.14, now + 0.08);
+        this.sweep('triangle', 980, 1480, 0.09, 0.08, now + 0.17);
+        break;
       case 'sfx:player_hit':
         this.sweep('sawtooth', 160, 48, 0.15, 0.18, now);
         this.noise(0.1, 0.14, now);

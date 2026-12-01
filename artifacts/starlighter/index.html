@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <title>STARLIGHTER · Golden Room V7.4</title>
+    <title>STARLIGHTER · Golden Room V7.5</title>
   </head>
   <body>
     <main id="game-root" aria-label="STARLIGHTER">
@@ -138,7 +138,10 @@
               <div id="inv-grid" class="art-slot-grid pack-layer" aria-label="Frachtplätze"></div>
 
               <!-- Circular Sci-Fi Plasma Disintegrator drop target OR click to dismantle selected item -->
-              <button id="inv-discard-btn" class="art-recycler-drop" type="button" title="Plasma-Zersetzer: Item hierher ziehen oder klicken zum Entsorgen"></button>
+              <button id="inv-discard-btn" class="art-recycler-drop" type="button" title="Plasma-Zersetzer: Item hierher ziehen oder klicken zum Entsorgen">
+                <img id="discard-ghost-item" class="discard-ghost-item" alt="" hidden draggable="false" />
+                <canvas id="discard-vfx-canvas" class="discard-vfx-canvas" width="64" height="64" hidden></canvas>
+              </button>
 
               <!-- Art-Gen Beacons positioned cleanly over the 2 glowing cyan circular beacon docks -->
               <div class="art-beacon beacon-left" title="Notfall-Teleporter (Stufe 2)">
@@ -184,7 +187,7 @@
               <b id="stat-hp" class="bm-stat bm-hp">120</b>
               <b id="stat-atk" class="bm-stat bm-atk">18</b>
               <b id="stat-en" class="bm-stat bm-en">100</b>
-              <b id="stat-spd" class="bm-stat bm-spd">128</b>
+              <b id="stat-spd" class="bm-stat bm-spd">166</b>
               <b id="stat-cargo" class="bm-stat bm-cargo">0/24</b>
             </div>
 

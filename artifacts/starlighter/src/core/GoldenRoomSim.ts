@@ -34,7 +34,9 @@ const CHEST_SLOT_COUNT = 21; // 7x3 pixel-art salvage crate bay grid
 
 const BASE_CAPTAIN_HP = 120;
 const BASE_CAPTAIN_EN = 100;
-const CAPTAIN_SPEED = 128;
+const CAPTAIN_STEP_SPEED = 112;
+const CAPTAIN_RUN_SPEED = 166;
+const CAPTAIN_RUN_RAMP_TICKS = 9; // ~0.15 s short taps use upright step walk, holding snaps cleanly into full athletic sprint!
 const CAPTAIN_ROLL_TICKS = 18; // 0.30 s athletic somersault dodge-roll (~84 px reach, clears 80 px chasm cleanly!)
 const CAPTAIN_ROLL_PEAK_SPEED = 335;
 const CAPTAIN_ROLL_END_SPEED = 225;
@@ -243,6 +245,7 @@ export class GoldenRoomSim {
       knockVy: 0,
       prevMoveX: 0,
       prevMoveY: 0,
+      moveHoldTicks: 0,
       footDustCooldownTicks: 0,
       cargoSlots: Array.from({ length: 24 }, () => null),
       maxCargoSlots: 24,
@@ -474,7 +477,7 @@ export class GoldenRoomSim {
     } else {
       arr[ref.index] = null;
     }
-    this.bus.sound('sfx:ui_toggle');
+    this.bus.sound('sfx:disintegrate');
   }
 
   // Public Weapon & Armor API (Q key & F9 Debug)
@@ -978,7 +981,8 @@ export class GoldenRoomSim {
       }
       c.action = 'shield';
       c.attackSubPhase = 'none';
-      const shieldSpeed = CAPTAIN_SPEED * 0.42;
+      c.moveHoldTicks = 0;
+      const shieldSpeed = CAPTAIN_STEP_SPEED * 0.48;
       c.vx = mx * shieldSpeed + c.knockVx;
       c.vy = my * shieldSpeed + c.knockVy;
       this.moveCaptainWithCollision(c.vx * FIXED_STEP_SECONDS, c.vy * FIXED_STEP_SECONDS);
@@ -998,20 +1002,46 @@ export class GoldenRoomSim {
     // 4) Trigger new buffered Attack
     if (c.attackBufferTicks > 0) {
       updateFacingFromInput();
+      c.moveHoldTicks = 0;
       const nextStep = (c.comboStep >= weapon.comboSteps ? 1 : c.comboStep + 1) as 1 | 2 | 3;
       this.startCaptainAttack(c, nextStep);
       return;
     }
 
-    // 5) Snappy 8-way Movement (walking off a pit ledge triggers real pit fall!)
+    // 5) 2-Stage Responsive 8-Way Locomotion:
+    //    Short taps / micro-steps (<= 9 ticks) -> crisp upright step walk (112 -> 136 px/s)
+    //    Sustained movement (> 9 ticks) -> fast athletic forward-leaning sprint (166 px/s) matching stride length!
     const wasMoving = Math.hypot(c.prevMoveX, c.prevMoveY) > 0.001;
     const isMoving = mag > 0.001;
-    if (isMoving && c.footDustCooldownTicks === 0) {
-      const sharpTurn = wasMoving && (mx * c.prevMoveX + my * c.prevMoveY) < 0.25;
-      if (!wasMoving || sharpTurn) {
-        this.spawnVfx('foot_dust_overlay', c.x - mx * 5, c.y, 0.22);
-        c.footDustCooldownTicks = 10;
+    let moveSpeed = CAPTAIN_STEP_SPEED;
+    let isSprinting = false;
+
+    if (isMoving) {
+      const sharpReversal = wasMoving && (mx * c.prevMoveX + my * c.prevMoveY) < -0.35;
+      if (sharpReversal) {
+        c.moveHoldTicks = 2;
+      } else {
+        c.moveHoldTicks = Math.min(60, c.moveHoldTicks + 1);
       }
+
+      if (c.moveHoldTicks <= CAPTAIN_RUN_RAMP_TICKS) {
+        const ramp = c.moveHoldTicks / CAPTAIN_RUN_RAMP_TICKS;
+        moveSpeed = CAPTAIN_STEP_SPEED + (136 - CAPTAIN_STEP_SPEED) * ramp;
+      } else {
+        isSprinting = true;
+        moveSpeed = CAPTAIN_RUN_SPEED;
+      }
+
+      if (c.footDustCooldownTicks === 0) {
+        const sprintKickoff = c.moveHoldTicks === CAPTAIN_RUN_RAMP_TICKS + 1;
+        const sharpTurn = wasMoving && (mx * c.prevMoveX + my * c.prevMoveY) < 0.25;
+        if (sprintKickoff || sharpTurn || (isSprinting && c.moveHoldTicks % 18 === 0)) {
+          this.spawnVfx('foot_dust_overlay', c.x - mx * 6, c.y, 0.22);
+          c.footDustCooldownTicks = 10;
+        }
+      }
+    } else {
+      c.moveHoldTicks = 0;
     }
     c.prevMoveX = mx;
     c.prevMoveY = my;
@@ -1021,8 +1051,8 @@ export class GoldenRoomSim {
       c.knockVx = 0;
       c.knockVy = 0;
     }
-    c.vx = mx * CAPTAIN_SPEED + c.knockVx;
-    c.vy = my * CAPTAIN_SPEED + c.knockVy;
+    c.vx = mx * moveSpeed + c.knockVx;
+    c.vy = my * moveSpeed + c.knockVy;
     c.knockVx *= 0.72;
     c.knockVy *= 0.72;
 
@@ -1036,7 +1066,7 @@ export class GoldenRoomSim {
       return;
     }
 
-    c.action = isMoving ? 'walk' : 'idle';
+    c.action = isMoving ? (isSprinting ? 'run' : 'walk') : 'idle';
     c.attackSubPhase = 'none';
   }
 

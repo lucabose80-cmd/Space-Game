@@ -35,7 +35,7 @@ export interface InputSnapshot {
   interactPressed: boolean;
 }
 
-export type CaptainAction = 'idle' | 'walk' | 'dash' | 'attack' | 'shield' | 'stim' | 'fall';
+export type CaptainAction = 'idle' | 'walk' | 'run' | 'dash' | 'attack' | 'shield' | 'stim' | 'fall';
 
 export interface CargoEntry {
   itemId: string;
@@ -112,6 +112,7 @@ export interface CaptainState {
   knockVy: number;
   prevMoveX: number;
   prevMoveY: number;
+  moveHoldTicks: number;
   footDustCooldownTicks: number;
 
   // Cargo (24 fixed slots: 0..3 quick-belt, 4..23 backpack — preserves exact drag-and-drop placement!)

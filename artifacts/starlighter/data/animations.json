@@ -1,5 +1,5 @@
 {
-  "version": 10,
+  "version": 11,
   "entities": {
     "captain": {
       "cellWidth": 64,
@@ -16,10 +16,14 @@
         "idle_left": { "sheet": "assets/prod/armors/captain_mk1/idle_right.png", "armorFile": "idle_right.png", "frames": 16, "fps": 7, "loop": true, "flipX": true },
         "idle_down": { "sheet": "assets/prod/armors/captain_mk1/idle_down.png", "armorFile": "idle_down.png", "fallbackState": "idle_right", "frames": 16, "fps": 7, "loop": true },
         "idle_up": { "sheet": "assets/prod/armors/captain_mk1/idle_up.png", "armorFile": "idle_up.png", "fallbackState": "idle_right", "frames": 16, "fps": 7, "loop": true },
-        "walk_right": { "sheet": "assets/prod/armors/captain_mk1/walk_right.png", "armorFile": "walk_right.png", "fallbackState": "idle_right", "frames": 6, "fps": 14, "loop": true },
-        "walk_left": { "sheet": "assets/prod/armors/captain_mk1/walk_right.png", "armorFile": "walk_right.png", "fallbackState": "idle_left", "frames": 6, "fps": 14, "loop": true, "flipX": true },
-        "walk_down": { "sheet": "assets/prod/armors/captain_mk1/walk_down.png", "armorFile": "walk_down.png", "fallbackState": "idle_right", "frames": 6, "fps": 14, "loop": true },
-        "walk_up": { "sheet": "assets/prod/armors/captain_mk1/walk_up.png", "armorFile": "walk_up.png", "fallbackState": "idle_right", "frames": 6, "fps": 14, "loop": true },
+        "walk_right": { "sheet": "assets/prod/armors/captain_mk1/step_right.png", "armorFile": "step_right.png", "fallbackState": "idle_right", "frames": 8, "fps": 12, "loop": true },
+        "walk_left": { "sheet": "assets/prod/armors/captain_mk1/step_right.png", "armorFile": "step_right.png", "fallbackState": "idle_left", "frames": 8, "fps": 12, "loop": true, "flipX": true },
+        "walk_down": { "sheet": "assets/prod/armors/captain_mk1/step_down.png", "armorFile": "step_down.png", "fallbackState": "idle_right", "frames": 6, "fps": 12, "loop": true },
+        "walk_up": { "sheet": "assets/prod/armors/captain_mk1/step_up.png", "armorFile": "step_up.png", "fallbackState": "idle_right", "frames": 6, "fps": 12, "loop": true },
+        "run_right": { "sheet": "assets/prod/armors/captain_mk1/walk_right.png", "armorFile": "walk_right.png", "fallbackState": "walk_right", "frames": 6, "fps": 15, "loop": true },
+        "run_left": { "sheet": "assets/prod/armors/captain_mk1/walk_right.png", "armorFile": "walk_right.png", "fallbackState": "walk_left", "frames": 6, "fps": 15, "loop": true, "flipX": true },
+        "run_down": { "sheet": "assets/prod/armors/captain_mk1/walk_down.png", "armorFile": "walk_down.png", "fallbackState": "walk_down", "frames": 6, "fps": 15, "loop": true },
+        "run_up": { "sheet": "assets/prod/armors/captain_mk1/walk_up.png", "armorFile": "walk_up.png", "fallbackState": "walk_up", "frames": 6, "fps": 15, "loop": true },
         "dash_right": { "sheet": "assets/prod/armors/captain_mk1/dash_right.png", "armorFile": "dash_right.png", "fallbackState": "walk_right", "frames": 6, "fps": 22, "loop": false },
         "dash_left": { "sheet": "assets/prod/armors/captain_mk1/dash_right.png", "armorFile": "dash_right.png", "fallbackState": "walk_left", "frames": 6, "fps": 22, "loop": false, "flipX": true },
         "dash_down": { "sheet": "assets/prod/armors/captain_mk1/dash_right.png", "armorFile": "dash_right.png", "fallbackState": "walk_down", "frames": 6, "fps": 22, "loop": false },
