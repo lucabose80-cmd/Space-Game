@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <title>STARLIGHTER · Golden Room V7.1</title>
+    <title>STARLIGHTER · Golden Room V7.2</title>
   </head>
   <body>
     <main id="game-root" aria-label="STARLIGHTER">
@@ -28,7 +28,7 @@
         </div>
 
         <div class="hud-top">
-          <!-- TOP-LEFT: Soft Cream Heart Circle + Flat Coral HP + Razor-Thin Cyan EN (pulses red on Guard Break!) + Floating Numbers & Coin -->
+          <!-- TOP-LEFT: Soft Cream Heart Circle + Flat Coral HP + Razor-Thin Cyan EN + Floating Numbers & Coin -->
           <div class="ml-vitals" aria-label="Kapitänsstatus">
             <div class="vitals-main">
               <div class="heart-medallion" aria-hidden="true"><span>♥</span></div>
@@ -48,7 +48,7 @@
             </div>
           </div>
 
-          <!-- TOP-RIGHT: Utility toggles + Bio-Mint I|II [Q] Swap Pill + 3 Soft Borderless Cream Medallions ([R], [K], [J]) -->
+          <!-- TOP-RIGHT: Utility toggles + Bio-Mint I|II [Q] Swap Pill + 3 Soft Borderless Cream Medallions -->
           <div class="ml-action-cluster" aria-label="Ausrüstung und Optionen">
             <div class="top-right-meta">
               <div id="weapon-swap-pill" class="swap-pill" title="Waffen-Set wechseln [Q]">
@@ -81,7 +81,7 @@
           </div>
         </div>
 
-        <!-- BOTTOM ROW: Bottom-Left Clickable Minimal Teal Minimap [M] + Optional F9 Hint + Bottom-Right Clickable Cargo Backpack [I] -->
+        <!-- BOTTOM ROW: Bottom-Left Minimal Teal Minimap [M] + Optional F9 Hint + Bottom-Right Cargo Backpack [I] -->
         <div class="hud-bottom">
           <div id="hud-minimap-btn" class="ml-minimap" role="button" tabindex="0" aria-label="Sektorkarte öffnen [M]" title="Sektorkarte [M]">
             <div class="minimap-grid">
@@ -119,101 +119,145 @@
           </div>
         </div>
 
-        <!-- [I] CARGO BACKPACK MODAL (24 Slots + Relic Inspector) -->
-        <div id="inventory-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-label="Fracht-Rucksack">
-          <div class="modal-card inventory-card">
-            <div class="modal-header">
-              <div class="modal-title">
-                <span class="modal-badge">I</span>
-                <strong>FRACHT-RUCKSACK · SEKTOR 1</strong>
+        <!-- [I] MOONLIGHTER-INSPIRED WARM PARCHMENT TWO-PAGE LOGBOOK INVENTORY -->
+        <div id="inventory-modal" class="ml-overlay" hidden role="dialog" aria-modal="true" aria-label="Fracht-Rucksack">
+          <div class="parchment-spread">
+            <!-- LEFT PAGE: 4 Quick-Belt + 20 Cargo Backpack Slots + Recycler Ring & Jump-Beacon Medallions -->
+            <div class="parchment-page page-left">
+              <div class="page-chevron" aria-hidden="true"></div>
+
+              <div class="inv-top-row">
+                <div class="teal-tab-icon" title="Gürtel-Slots">◈</div>
+                <div id="inv-belt-grid" class="inv-belt-grid"></div>
               </div>
-              <div class="modal-meta">
-                <span id="inv-slots-label">0 / 24 SLOTS</span>
-                <span id="inv-value-label" class="meta-gold">0 CR SCHÄTZWERT</span>
-                <button id="inv-close" class="tiny-btn" type="button" aria-label="Frachtraum schließen">×</button>
+
+              <div class="teal-divider"></div>
+
+              <div class="inv-pack-row">
+                <div class="teal-tab-icon" title="Fracht-Rucksack (20 Slots)">▤</div>
+                <div id="inv-grid" class="inv-pack-grid" aria-label="Frachtplätze"></div>
               </div>
-            </div>
-            <div class="inv-body">
-              <div id="inv-grid" class="inv-grid" aria-label="24 Frachtplätze"></div>
-              <div class="inv-inspector">
-                <div id="inv-detail-empty" class="inv-detail-empty">
-                  Öffne Truhen mit <kbd>E</kbd> oder besiege Bio-Kern-Drohnen, um Relikte zu bergen. Klicke ein Relikt für Details.
-                </div>
-                <div id="inv-detail-card" class="inv-detail-card" hidden>
-                  <div class="inv-detail-head">
-                    <span id="inv-detail-icon" class="inv-big-icon"></span>
-                    <div>
-                      <h3 id="inv-detail-name"></h3>
-                      <span id="inv-detail-rarity" class="rarity-tag"></span>
-                    </div>
+
+              <div class="inv-left-tools">
+                <button id="inv-discard-btn" class="recycler-ring" type="button" title="1× ausgewähltes Relikt entsorgen / abwerfen">
+                  <span class="recycler-core">✕</span>
+                </button>
+                <div class="beacon-pair">
+                  <div class="beacon-medallion" title="Notfall-Teleporter (Stufe 2)">
+                    <span class="beacon-glyph">◎</span>
+                    <span class="beacon-pill">50<i class="mini-coin"></i></span>
                   </div>
-                  <p id="inv-detail-desc" class="inv-detail-desc"></p>
-                  <div class="inv-detail-stats">
-                    <span>ASTRO-BARTER BASIS: <b id="inv-detail-value">0 CR</b></span>
-                    <span>STAPEL: <b id="inv-detail-count">1×</b></span>
+                  <div class="beacon-medallion" title="2-Wege-Sprungbake (Stufe 2)">
+                    <span class="beacon-glyph">❖</span>
+                    <span class="beacon-pill">2000<i class="mini-coin"></i></span>
                   </div>
-                  <button id="inv-discard-btn" class="discard-btn" type="button">1× ABWERFEN</button>
                 </div>
               </div>
             </div>
-            <div class="modal-footer">
-              <span>Dungeons geben keine direkten Credits — Relikte werden später im Astro-Barter verkauft.</span>
-              <span><kbd>I</kbd> / <kbd>ESC</kbd> Schließen</span>
+
+            <!-- RIGHT PAGE: Weapon Sets I/II + Chassis Armor Slots + Live Pixel-Art Retro-Bot + Spiral Teal Stat Tab -->
+            <div class="parchment-page-wrap">
+              <div class="parchment-page page-right">
+                <div class="page-chevron" aria-hidden="true"></div>
+
+                <div class="loadout-weapons">
+                  <button id="inv-set-1" class="weapon-set-group is-active" type="button" title="Waffen-Set I: Plasmasäbel + Schild">
+                    <span class="eq-slot">✦</span>
+                    <span class="eq-link"></span>
+                    <span class="eq-slot">⬡</span>
+                    <i class="set-badge">I</i>
+                  </button>
+                  <button id="inv-set-2" class="weapon-set-group" type="button" title="Waffen-Set II: Gravitations-Laser-Großklinge">
+                    <span class="eq-slot">⚔</span>
+                    <span class="eq-link"></span>
+                    <span class="eq-slot is-empty">—</span>
+                    <i class="set-badge">II</i>
+                  </button>
+                </div>
+
+                <div class="teal-divider"></div>
+
+                <div class="loadout-main">
+                  <div class="armor-col">
+                    <button id="inv-armor-slot-head" class="eq-slot armor-slot" type="button" title="Keramik-Kuppel (Klick zum Wechseln)">◐</button>
+                    <button id="inv-armor-slot-body" class="eq-slot armor-slot" type="button" title="Rüstungs-Chassis">▣</button>
+                    <div class="eq-slot armor-slot" title="Schub-Stiefel">▟</div>
+                    <div class="eq-slot armor-slot" title="Stim-Injektor">✚</div>
+                  </div>
+                  <div class="hero-stage">
+                    <canvas id="inv-hero-canvas" width="64" height="64"></canvas>
+                    <span id="inv-armor-caption" class="hero-stage-label">BERGUNG MK-I</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Spiral-Bound Emerald-Teal Stat Bookmark Tab -->
+              <aside class="teal-stat-bookmark" aria-label="Kapitänswerte">
+                <div class="stat-pill"><span class="stat-circle">♥</span><b id="stat-hp">120</b></div>
+                <div class="stat-pill"><span class="stat-circle">⚔</span><b id="stat-atk">18</b></div>
+                <div class="stat-pill"><span class="stat-circle">⬡</span><b id="stat-en">100</b></div>
+                <div class="stat-pill"><span class="stat-circle">»</span><b id="stat-spd">114</b></div>
+                <div class="stat-pill"><span class="stat-circle">▤</span><b id="stat-cargo">0/24</b></div>
+              </aside>
+            </div>
+          </div>
+
+          <!-- Bottom Floating Cream Nameplate + Crisp Keycap Hints -->
+          <div class="inv-bottom-bar">
+            <div id="inv-nameplate" class="inv-nameplate">
+              Frachtraum leer — öffne Truhen mit [E] oder besiege Drohnen
+            </div>
+            <div class="inv-key-hints">
+              <span><kbd>KLICK</kbd> Auswählen</span>
+              <span><kbd>Q</kbd> Waffe</span>
+              <span><kbd>✕</kbd> Abwerfen</span>
+              <span><kbd>I</kbd> / <kbd>ESC</kbd> Zurück</span>
             </div>
           </div>
         </div>
 
-        <!-- [M] SECTOR TACTICAL MAP MODAL -->
-        <div id="map-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-label="Sektorkarte">
-          <div class="modal-card map-card">
-            <div class="modal-header">
-              <div class="modal-title">
-                <span class="modal-badge">M</span>
-                <strong>SEKTORKARTE · KORVETTE EBENE 1</strong>
-              </div>
-              <button id="map-close" class="tiny-btn" type="button" aria-label="Karte schließen">×</button>
-            </div>
-            <div class="map-body">
-              <div class="map-canvas-grid">
-                <div class="map-node map-empty"></div>
-                <div class="map-node map-sealed">
-                  <span class="node-tag">NORD-SCHOTT</span>
-                  <small>Versiegelt · Stufe 2</small>
-                </div>
-                <div class="map-node map-empty"></div>
+        <!-- [M] AUTHENTIC MOONLIGHTER FLOATING WIREFRAME DUNGEON MAP (NO MODAL BOX!) -->
+        <div id="map-modal" class="ml-map-overlay" hidden role="dialog" aria-modal="true" aria-label="Sektorkarte">
+          <span class="map-edge-arrow arrow-n" aria-hidden="true">▲</span>
+          <span class="map-edge-arrow arrow-s" aria-hidden="true">▼</span>
+          <span class="map-edge-arrow arrow-w" aria-hidden="true">◄</span>
+          <span class="map-edge-arrow arrow-e" aria-hidden="true">►</span>
 
-                <div class="map-node map-sealed">
-                  <span class="node-tag">WEST-LUKE</span>
-                  <small>Versiegelt · Stufe 2</small>
-                </div>
-                <div class="map-node map-current">
-                  <i class="map-bot-icon"></i>
-                  <span class="node-tag">FRACHTDECK 1-A</span>
-                  <small id="map-room-status">Aktiv · 2 Drohnen · 2 Truhen</small>
-                </div>
-                <div class="map-node map-sealed">
-                  <span class="node-tag">OST-SCHOTT</span>
-                  <small>Versiegelt · Stufe 2</small>
-                </div>
+          <div class="ml-wireframe-cluster">
+            <div class="wf-row">
+              <div class="wf-spacer"></div>
+              <div class="wf-room wf-adj wf-door-s" title="Nord-Sektor (Stufe 2)">
+                <span class="wf-icon wf-dim">?</span>
+              </div>
+              <div class="wf-spacer"></div>
+            </div>
 
-                <div class="map-node map-empty"></div>
-                <div class="map-node map-sealed">
-                  <span class="node-tag">SÜD-EINGANG</span>
-                  <small>Rückweg · Stufe 2</small>
-                </div>
-                <div class="map-node map-empty"></div>
+            <div class="wf-row">
+              <div class="wf-room wf-adj wf-door-e" title="West-Sektor (Stufe 2)">
+                <span class="wf-icon wf-dim">?</span>
               </div>
-              <div class="map-legend">
-                <span><i class="leg-dot leg-now"></i> Aktueller Raum</span>
-                <span><i class="leg-dot leg-chest"></i> <b id="map-chests-left">2</b> ungeöffnete Truhen</span>
-                <span><i class="leg-dot leg-mob"></i> <b id="map-mobs-left">2</b> aktive Drohnen</span>
-                <span><i class="leg-dot leg-lock"></i> Angrenzende Sektoren (Stufe 2)</span>
+              <div class="wf-room wf-current wf-door-all" title="Sektor 1 · Frachtdeck">
+                <i class="wf-bot-icon"></i>
+                <span id="wf-mob-pip" class="wf-icon wf-skull" title="Aktive Drohnen">☠</span>
+                <span id="wf-chest-pip" class="wf-icon wf-chest" title="Ungeöffnete Truhen">▤</span>
+              </div>
+              <div class="wf-room wf-adj wf-door-w" title="Ost-Sektor (Stufe 2)">
+                <span class="wf-icon wf-dim">?</span>
               </div>
             </div>
-            <div class="modal-footer">
-              <span>Prozedurales 7×7-Sektornetz folgt in Stufe 2.</span>
-              <span><kbd>M</kbd> / <kbd>ESC</kbd> Schließen</span>
+
+            <div class="wf-row">
+              <div class="wf-spacer"></div>
+              <div class="wf-room wf-adj wf-door-n wf-entry-stairs" title="Süd-Eingang">
+                <span class="wf-stairs-pip">▲</span>
+              </div>
+              <div class="wf-spacer"></div>
             </div>
+          </div>
+
+          <div class="map-bottom-hint">
+            <span id="map-live-summary">SEKTOR 1 · FRACHTDECK · 2 DROHNEN · 2 TRUHEN</span>
+            <span><kbd>M</kbd> / <kbd>ESC</kbd> Schließen</span>
           </div>
         </div>
 

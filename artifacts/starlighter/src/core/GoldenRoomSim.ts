@@ -28,9 +28,9 @@ import type {
 const BASE_CAPTAIN_HP = 120;
 const BASE_CAPTAIN_EN = 100;
 const CAPTAIN_SPEED = 114;
-const CAPTAIN_ROLL_TICKS = 18; // 0.30 s readable Moonlighter somersault dodge-roll
-const CAPTAIN_ROLL_PEAK_SPEED = 252;
-const CAPTAIN_ROLL_END_SPEED = 138;
+const CAPTAIN_ROLL_TICKS = 18; // 0.30 s athletic somersault dodge-roll (~84 px reach, clears 80 px chasm cleanly!)
+const CAPTAIN_ROLL_PEAK_SPEED = 335;
+const CAPTAIN_ROLL_END_SPEED = 225;
 const CAPTAIN_SHIELD_EN_START = 8;
 const CAPTAIN_SHIELD_EN_DRAIN = 20;
 const CAPTAIN_EN_REGEN = 22;
@@ -284,6 +284,8 @@ export class GoldenRoomSim {
       vy: 0,
       facing: 'left',
       hp: def.maxHp,
+      displayHp: def.maxHp,
+      hpTrailDelayTicks: 0,
       maxHp: def.maxHp,
       phase: 'stalk',
       phaseTicks: typeId === 'phase_stalker' ? 95 : 0,
@@ -502,19 +504,26 @@ export class GoldenRoomSim {
     c.shieldActiveTicks = 0;
     c.shieldBrokenTicks = SHIELD_BROKEN_LOCKOUT_TICKS;
     c.en = 0;
-    c.hitFlashTicks = 5;
-    const dir = this.facingToVec(c.facing);
+    const followOffset =
+      c.facing === 'right'
+        ? { x: 17, y: -15 }
+        : c.facing === 'left'
+          ? { x: -17, y: -15 }
+          : c.facing === 'down'
+            ? { x: 0, y: 1 }
+            : { x: 0, y: -35 };
     this.spawnVfx(
-      `vfx_energy_shield_${c.facing}`,
-      c.x + dir.x * 16,
-      c.y + (c.facing === 'up' ? -18 : c.facing === 'down' ? 2 : -10),
+      `vfx_shield_break_${c.facing}`,
+      c.x + followOffset.x,
+      c.y + followOffset.y,
       0.24,
-      0x99f5ff,
+      0xb8f5ff,
+      followOffset,
     );
-    this.spawnImpactRing(c.x, c.y - 14, 22, 0x6be3eb, true);
-    this.triggerShake(3.2);
+    this.spawnImpactRing(c.x, c.y - 14, 18, 0x6be3eb, false);
+    this.triggerShake(2.6);
     this.bus.sound('sfx:shield_break');
-    this.setNotice('SCHILD GEBROCHEN! (2,0 s Cooldown)', 120);
+    this.setNotice('SCHILD ERSCHÖPFT (2,0 s Aufladung)', 110);
   }
 
   private findContainingPit(x: number, y: number, margin = PIT_EDGE_GRACE_PX): Rect | null {
@@ -941,6 +950,7 @@ export class GoldenRoomSim {
   ): void {
     const def = enemiesData.enemies[enemy.typeId];
     enemy.hp = Math.max(0, enemy.hp - dmg);
+    enemy.hpTrailDelayTicks = 10;
     enemy.hitFlashTicks = 7;
     const dx = enemy.x - fromX;
     const dy = enemy.y - fromY;
@@ -1006,6 +1016,11 @@ export class GoldenRoomSim {
 
     for (const enemy of this.state.enemies) {
       if (enemy.hitFlashTicks > 0) enemy.hitFlashTicks -= 1;
+      if (enemy.hpTrailDelayTicks > 0) {
+        enemy.hpTrailDelayTicks -= 1;
+      } else if (enemy.displayHp > enemy.hp) {
+        enemy.displayHp = Math.max(enemy.hp, enemy.displayHp - 1.8);
+      }
 
       if (enemy.phase === 'dead') {
         enemy.deathAnimTicks -= 1;
@@ -1469,7 +1484,14 @@ export class GoldenRoomSim {
     this.setNotice(`Relikt geborgen: ${name}`, 130);
   }
 
-  private spawnVfx(state: string, x: number, y: number, durationSeconds: number, tint?: number): void {
+  private spawnVfx(
+    state: string,
+    x: number,
+    y: number,
+    durationSeconds: number,
+    tint?: number,
+    followCaptainOffset?: { x: number; y: number },
+  ): void {
     this.state.vfx.push({
       id: this.nextId++,
       entity: 'captain',
@@ -1479,6 +1501,7 @@ export class GoldenRoomSim {
       ageSeconds: 0,
       durationSeconds,
       tint,
+      followCaptainOffset,
     });
   }
 

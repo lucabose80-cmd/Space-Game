@@ -141,6 +141,8 @@ export interface EnemyState {
   vy: number;
   facing: Direction2;
   hp: number;
+  displayHp: number;
+  hpTrailDelayTicks: number;
   maxHp: number;
   phase: EnemyPhase;
   phaseTicks: number;
@@ -208,6 +210,7 @@ export interface OverlayVfxState {
   ageSeconds: number;
   durationSeconds: number;
   tint?: number;
+  followCaptainOffset?: { x: number; y: number };
 }
 
 export interface ImpactRingState {

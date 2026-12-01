@@ -85,7 +85,8 @@ export class InputController {
       target &&
       (target.closest('button') ||
         target.closest('#debug-panel') ||
-        target.closest('.modal-backdrop') ||
+        target.closest('.ml-overlay') ||
+        target.closest('.ml-map-overlay') ||
         target.closest('.ml-cargo-corner') ||
         target.closest('.ml-minimap'))
     ) {

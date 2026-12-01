@@ -390,16 +390,14 @@ export class PixelWorldLayer {
       const elapsed = cap.attackDuration - cap.attackTicks;
       let frameIdx = 0;
       if (isHeavy) {
-        // 6-frame Sci-Fi Gravity Greatblade strictly locked to Windup (0-1) -> Active (2-3) -> Recovery (4-5)
+        // 4-frame Pure Sci-Fi Hard-Light Plasma Greatblade strictly locked to Windup (0) -> Active (1) -> Follow-Through (2) -> Upright Ready (3)
         if (cap.attackSubPhase === 'windup') {
-          const wt = elapsed / Math.max(1, cap.attackWindupTicks);
-          frameIdx = wt < 0.48 ? 0 : 1;
+          frameIdx = 0;
         } else if (cap.attackSubPhase === 'active') {
-          const at = (elapsed - cap.attackWindupTicks) / Math.max(1, cap.attackActiveEndTicks - cap.attackWindupTicks);
-          frameIdx = at < 0.5 ? 2 : 3;
+          frameIdx = 1;
         } else {
           const rt = (elapsed - cap.attackActiveEndTicks) / Math.max(1, cap.attackDuration - cap.attackActiveEndTicks);
-          frameIdx = rt < 0.5 ? 4 : 5;
+          frameIdx = rt < 0.62 ? 2 : 3;
         }
       } else {
         // 4-frame Glowing Plasma Saber strictly locked to Windup (0) -> Active (1-2) -> Recovery (3)
@@ -591,13 +589,27 @@ export class PixelWorldLayer {
         this.ySortLayer.addChild(s);
       }
 
+      // Authentic sleek Moonlighter mini HP bar: warm tan empty track + yellow damage trail + coral fill + mint end-pips (ZERO ugly black box!)
       if (enemy.phase !== 'dead' && enemy.hp < enemy.maxHp) {
-        const barW = 20;
+        const barW = 18;
         const bx = Math.round(enemy.x - barW * 0.5);
         const by = Math.round(enemy.y - (enemy.archetype === 'crawler' ? 24 : 34));
-        this.vfxPixelGraphics.rect(bx - 1, by - 1, barW + 2, 4).fill(0x241b20);
+        const trailW = Math.max(0, Math.round((enemy.displayHp / enemy.maxHp) * barW));
         const fillW = Math.max(1, Math.round((enemy.hp / enemy.maxHp) * barW));
+
+        // Subtle soft ground shadow line below bar
+        this.vfxPixelGraphics.rect(bx, by + 2, barW, 1).fill({ color: 0x16141c, alpha: 0.55 });
+        // Warm Moonlighter parchment-tan empty track
+        this.vfxPixelGraphics.rect(bx, by, barW, 2).fill({ color: 0xb7a685, alpha: 0.72 });
+        // Smooth yellow damage trail
+        if (trailW > fillW) {
+          this.vfxPixelGraphics.rect(bx, by, trailW, 2).fill(0xf4c752);
+        }
+        // Flat vibrant coral HP fill
         this.vfxPixelGraphics.rect(bx, by, fillW, 2).fill(0xf44f3a);
+        // Tiny 1px bio-mint end-pips (matching Moonlighter's boss bar accent!)
+        this.vfxPixelGraphics.rect(bx - 1, by, 1, 2).fill(0x52c9a6);
+        this.vfxPixelGraphics.rect(bx + barW, by, 1, 2).fill(0x52c9a6);
       }
     }
 
@@ -610,22 +622,29 @@ export class PixelWorldLayer {
       this.ySortLayer.addChild(s);
     }
 
-    // 7) Matte Flat-Pixel Slash, Shield-Break & Dust Overlays
+    // 7) Matte Flat-Pixel Slash, Follow-Captain Shield-Break Shards & Dust Overlays
     for (const vfx of snapshot.vfx) {
       const sample = this.animator.sample(vfx.entity, vfx.state, vfx.ageSeconds);
       if (!sample) continue;
       const s = new Sprite(sample.texture);
       s.anchor.set(0.5, 0.5);
       const isGroundDust = vfx.state === 'foot_dust_overlay' || vfx.state === 'dash_dust_overlay';
-      const isShieldShatter = vfx.state.startsWith('vfx_energy_shield');
-      s.position.set(
-        Math.round(vfx.x),
-        Math.round(isGroundDust ? vfx.y - 4 : isShieldShatter ? vfx.y : vfx.y - 15),
-      );
+      const isShieldBreak = vfx.state.startsWith('vfx_shield_break');
+      const drawX = vfx.followCaptainOffset ? cap.x + vfx.followCaptainOffset.x : vfx.x;
+      const drawY = vfx.followCaptainOffset
+        ? cap.y + vfx.followCaptainOffset.y
+        : isGroundDust
+          ? vfx.y - 4
+          : vfx.y - 15;
+      s.position.set(Math.round(drawX), Math.round(drawY));
       s.scale.set(sample.clip.flipX ? -1 : 1, 1);
       if (vfx.tint) s.tint = vfx.tint;
+      if (isShieldBreak) {
+        const lifeT = vfx.ageSeconds / Math.max(0.01, vfx.durationSeconds);
+        s.alpha = Math.max(0, 1 - lifeT);
+      }
       if (isGroundDust) {
-        s.zIndex = Math.round(vfx.y - 1);
+        s.zIndex = Math.round(drawY - 1);
         this.ySortLayer.addChild(s);
       } else {
         this.overlayLayer.addChild(s);

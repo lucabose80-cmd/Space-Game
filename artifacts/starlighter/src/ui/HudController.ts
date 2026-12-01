@@ -1,5 +1,5 @@
 import itemsData from '../../data/items.json';
-import type { GoldenRoomSnapshot } from '../core/types.ts';
+import type { ArmorId, GoldenRoomSnapshot } from '../core/types.ts';
 import type { PixelAuditReport } from '../render/PixelWorldLayer.ts';
 import type { ViewportMetrics } from '../render/PixiApp.ts';
 
@@ -37,15 +37,8 @@ const ITEM_GLYPHS: Record<string, string> = {
   brass_gyro: '◎',
 };
 
-const RARITY_LABELS: Record<string, string> = {
-  common: 'GEWÖHNLICH',
-  uncommon: 'UNGEWÖHNLICH',
-  rare: 'SELTEN',
-};
-
 export class HudController {
   private readonly rootEl: HTMLElement;
-  private readonly actions: HudActions;
   private readonly roomBanner = document.getElementById('room-banner')!;
   private readonly hpCurrent = document.getElementById('hp-current')!;
   private readonly hpMax = document.getElementById('hp-max')!;
@@ -67,28 +60,29 @@ export class HudController {
   private readonly hudCargoBtn = document.getElementById('hud-cargo-btn')!;
   private readonly hudMinimapBtn = document.getElementById('hud-minimap-btn')!;
 
-  // [I] Inventory Modal elements
+  // [I] Moonlighter Parchment Logbook Inventory elements
   private readonly invModal = document.getElementById('inventory-modal')!;
-  private readonly invClose = document.getElementById('inv-close') as HTMLButtonElement;
+  private readonly invBeltGrid = document.getElementById('inv-belt-grid')!;
   private readonly invGrid = document.getElementById('inv-grid')!;
-  private readonly invSlotsLabel = document.getElementById('inv-slots-label')!;
-  private readonly invValueLabel = document.getElementById('inv-value-label')!;
-  private readonly invDetailEmpty = document.getElementById('inv-detail-empty')!;
-  private readonly invDetailCard = document.getElementById('inv-detail-card')!;
-  private readonly invDetailIcon = document.getElementById('inv-detail-icon')!;
-  private readonly invDetailName = document.getElementById('inv-detail-name')!;
-  private readonly invDetailRarity = document.getElementById('inv-detail-rarity')!;
-  private readonly invDetailDesc = document.getElementById('inv-detail-desc')!;
-  private readonly invDetailValue = document.getElementById('inv-detail-value')!;
-  private readonly invDetailCount = document.getElementById('inv-detail-count')!;
+  private readonly invNameplate = document.getElementById('inv-nameplate')!;
   private readonly invDiscardBtn = document.getElementById('inv-discard-btn') as HTMLButtonElement;
+  private readonly invSet1 = document.getElementById('inv-set-1') as HTMLButtonElement;
+  private readonly invSet2 = document.getElementById('inv-set-2') as HTMLButtonElement;
+  private readonly invArmorHead = document.getElementById('inv-armor-slot-head') as HTMLButtonElement;
+  private readonly invArmorBody = document.getElementById('inv-armor-slot-body') as HTMLButtonElement;
+  private readonly invHeroCanvas = document.getElementById('inv-hero-canvas') as HTMLCanvasElement;
+  private readonly invArmorCaption = document.getElementById('inv-armor-caption')!;
+  private readonly statHp = document.getElementById('stat-hp')!;
+  private readonly statAtk = document.getElementById('stat-atk')!;
+  private readonly statEn = document.getElementById('stat-en')!;
+  private readonly statSpd = document.getElementById('stat-spd')!;
+  private readonly statCargo = document.getElementById('stat-cargo')!;
 
-  // [M] Map Modal elements
+  // [M] Floating Wireframe Dungeon Map elements
   private readonly mapModal = document.getElementById('map-modal')!;
-  private readonly mapClose = document.getElementById('map-close') as HTMLButtonElement;
-  private readonly mapRoomStatus = document.getElementById('map-room-status')!;
-  private readonly mapChestsLeft = document.getElementById('map-chests-left')!;
-  private readonly mapMobsLeft = document.getElementById('map-mobs-left')!;
+  private readonly wfMobPip = document.getElementById('wf-mob-pip')!;
+  private readonly wfChestPip = document.getElementById('wf-chest-pip')!;
+  private readonly mapLiveSummary = document.getElementById('map-live-summary')!;
 
   // F9 Debug Panel elements
   private readonly debugPanel = document.getElementById('debug-panel')!;
@@ -110,10 +104,14 @@ export class HudController {
   private displayedTrailPct = 100;
   private selectedCargoItemId: string | null = null;
   private lastCargoRenderHash = '';
+  private lastHeroPreviewArmor: ArmorId | null = null;
+  private readonly heroPreviewImages = new Map<string, HTMLImageElement>();
 
   constructor(rootEl: HTMLElement, actions: HudActions) {
     this.rootEl = rootEl;
-    this.actions = actions;
+
+    this.preloadHeroPreview('salvage_mk1', '/assets/prod/armors/captain_mk1/idle_down.png');
+    this.preloadHeroPreview('titan_mk2', '/assets/prod/armors/captain_mk2_titan/idle_right.png');
 
     this.audioToggle.addEventListener('click', () => {
       const muted = actions.onToggleAudio();
@@ -125,17 +123,22 @@ export class HudController {
       void this.toggleFullscreen();
     });
 
-    // Clickable HUD corner widgets for Inventory [I] & Map [M]
     this.hudCargoBtn.addEventListener('click', () => actions.onToggleInventory());
     this.hudMinimapBtn.addEventListener('click', () => actions.onToggleMap());
-    this.invClose.addEventListener('click', () => actions.onCloseModal());
-    this.mapClose.addEventListener('click', () => actions.onCloseModal());
+
     this.invModal.addEventListener('click', (e) => {
       if (e.target === this.invModal) actions.onCloseModal();
     });
-    this.mapModal.addEventListener('click', (e) => {
-      if (e.target === this.mapModal) actions.onCloseModal();
+    this.mapModal.addEventListener('click', () => actions.onCloseModal());
+
+    this.invSet1.addEventListener('click', () => {
+      if (!this.invSet1.classList.contains('is-active')) actions.onSwapWeapon();
     });
+    this.invSet2.addEventListener('click', () => {
+      if (!this.invSet2.classList.contains('is-active')) actions.onSwapWeapon();
+    });
+    this.invArmorHead.addEventListener('click', () => actions.onCycleArmor());
+    this.invArmorBody.addEventListener('click', () => actions.onCycleArmor());
     this.invDiscardBtn.addEventListener('click', () => {
       if (this.selectedCargoItemId) {
         actions.onDiscardItem(this.selectedCargoItemId);
@@ -156,6 +159,39 @@ export class HudController {
     this.debugDamage.addEventListener('click', () => actions.onDebugDamage());
     this.debugScene.addEventListener('click', () => actions.onResetScene());
     this.debugCredits.addEventListener('click', () => actions.onAddCredits());
+  }
+
+  private preloadHeroPreview(key: string, url: string): void {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      this.heroPreviewImages.set(key, img);
+      this.lastHeroPreviewArmor = null;
+    };
+    img.src = url;
+  }
+
+  private drawHeroPreview(armorId: ArmorId): void {
+    if (this.lastHeroPreviewArmor === armorId) return;
+    const img =
+      this.heroPreviewImages.get(armorId) ??
+      this.heroPreviewImages.get('salvage_mk1');
+    if (!img) return;
+    this.lastHeroPreviewArmor = armorId;
+
+    const ctx = this.invHeroCanvas.getContext('2d');
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, 64, 64);
+
+    // Subtle soft oval shadow under our Retro-Bot inside the parchment character box
+    ctx.fillStyle = 'rgba(136, 118, 90, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(32, 56, 11, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Draw Frame 0 of the real 64x64 Retro-Bot sprite centered cleanly
+    ctx.drawImage(img, 0, 0, 64, 64, 0, -5, 64, 64);
   }
 
   async toggleFullscreen(): Promise<void> {
@@ -186,70 +222,91 @@ export class HudController {
     this.debugScale.textContent = `${metrics.displayScale.toFixed(2)}× SB`;
   }
 
+  private buildSlotElement(
+    entry: { itemId: string; name: string; count: number } | undefined,
+    itemCatalog: Record<string, ItemMeta>,
+    snapshot: GoldenRoomSnapshot,
+    unused = false,
+  ): HTMLElement {
+    const slot = document.createElement('div');
+    slot.className = 'inv-slot';
+    if (unused) {
+      slot.classList.add('is-belt-unused');
+      return slot;
+    }
+    if (entry) {
+      const meta = itemCatalog[entry.itemId];
+      slot.classList.add('has-item');
+      if (entry.itemId === this.selectedCargoItemId) {
+        slot.classList.add('is-selected');
+      }
+      const glyph = document.createElement('span');
+      glyph.className = `slot-glyph ${meta?.rarity ?? 'common'}`;
+      glyph.textContent = ITEM_GLYPHS[entry.itemId] ?? '◆';
+      const cnt = document.createElement('b');
+      cnt.className = 'slot-count';
+      cnt.textContent = `${entry.count}`;
+      slot.append(glyph, cnt);
+      slot.title = `${entry.name} (${entry.count}×)`;
+      slot.addEventListener('click', () => {
+        this.selectedCargoItemId = entry.itemId;
+        this.lastCargoRenderHash = '';
+        this.renderInventoryModal(snapshot);
+      });
+    }
+    return slot;
+  }
+
   private renderInventoryModal(snapshot: GoldenRoomSnapshot): void {
     const c = snapshot.captain;
-    const hash = `${c.cargo.map((e) => `${e.itemId}:${e.count}`).join(',')}|${this.selectedCargoItemId ?? ''}`;
+    const isHeavy = c.weaponId === 'grav_greatsword';
+    this.drawHeroPreview(c.armorId);
+    this.invArmorCaption.textContent = c.armorName.toUpperCase();
+    this.invSet1.classList.toggle('is-active', !isHeavy);
+    this.invSet2.classList.toggle('is-active', isHeavy);
+
+    const totalCount = c.cargo.reduce((sum, entry) => sum + entry.count, 0);
+    this.statHp.textContent = `${Math.ceil(c.hp)}`;
+    this.statAtk.textContent = isHeavy ? '46' : '18';
+    this.statEn.textContent = `${Math.round(c.maxEn)}`;
+    this.statSpd.textContent = '114';
+    this.statCargo.textContent = `${totalCount}/${c.maxCargoSlots}`;
+
+    const hash = `${c.cargo.map((e) => `${e.itemId}:${e.count}`).join(',')}|${this.selectedCargoItemId ?? ''}|${c.weaponId}|${c.armorId}`;
     if (hash === this.lastCargoRenderHash) return;
     this.lastCargoRenderHash = hash;
 
     const itemCatalog = itemsData.items as unknown as Record<string, ItemMeta>;
-    const totalCount = c.cargo.reduce((sum, entry) => sum + entry.count, 0);
-    const totalVal = c.cargo.reduce((sum, entry) => {
-      const meta = itemCatalog[entry.itemId];
-      return sum + (meta?.baseValue ?? 100) * entry.count;
-    }, 0);
-
-    this.invSlotsLabel.textContent = `${c.cargo.length} / ${c.maxCargoSlots} SLOTS (${totalCount} STÜCK)`;
-    this.invValueLabel.textContent = `${totalVal.toLocaleString('de-DE')} CR SCHÄTZWERT`;
-
     if (this.selectedCargoItemId && !c.cargo.some((e) => e.itemId === this.selectedCargoItemId)) {
       this.selectedCargoItemId = c.cargo[0]?.itemId ?? null;
     } else if (!this.selectedCargoItemId && c.cargo.length > 0) {
       this.selectedCargoItemId = c.cargo[0]!.itemId;
     }
 
+    // Top Belt Row: 4 active slots + 1 reserved slot (4 + 20 = 24 cargo slots)
+    this.invBeltGrid.innerHTML = '';
+    for (let i = 0; i < 5; i++) {
+      this.invBeltGrid.appendChild(
+        this.buildSlotElement(i < 4 ? c.cargo[i] : undefined, itemCatalog, snapshot, i === 4),
+      );
+    }
+
+    // Main Cargo Grid: 4 rows x 5 cols = 20 backpack slots
     this.invGrid.innerHTML = '';
-    for (let i = 0; i < c.maxCargoSlots; i++) {
-      const entry = c.cargo[i];
-      const slot = document.createElement('div');
-      slot.className = 'inv-slot';
-      if (entry) {
-        const meta = itemCatalog[entry.itemId];
-        slot.classList.add('has-item');
-        if (entry.itemId === this.selectedCargoItemId) {
-          slot.classList.add('is-selected');
-        }
-        const glyph = document.createElement('span');
-        glyph.className = `slot-glyph ${meta?.rarity ?? 'common'}`;
-        glyph.textContent = ITEM_GLYPHS[entry.itemId] ?? '◆';
-        const cnt = document.createElement('b');
-        cnt.className = 'slot-count';
-        cnt.textContent = `${entry.count}`;
-        slot.append(glyph, cnt);
-        slot.title = `${entry.name} (${entry.count}×)`;
-        slot.addEventListener('click', () => {
-          this.selectedCargoItemId = entry.itemId;
-          this.lastCargoRenderHash = '';
-          this.renderInventoryModal(snapshot);
-        });
-      }
-      this.invGrid.appendChild(slot);
+    for (let i = 0; i < 20; i++) {
+      this.invGrid.appendChild(
+        this.buildSlotElement(c.cargo[4 + i], itemCatalog, snapshot, false),
+      );
     }
 
     const activeEntry = c.cargo.find((e) => e.itemId === this.selectedCargoItemId);
+    this.invDiscardBtn.disabled = !activeEntry;
     if (!activeEntry) {
-      this.invDetailEmpty.hidden = false;
-      this.invDetailCard.hidden = true;
+      this.invNameplate.textContent = 'Frachtraum leer — öffne Truhen mit [E] oder besiege Drohnen';
     } else {
       const meta = itemCatalog[activeEntry.itemId];
-      this.invDetailEmpty.hidden = true;
-      this.invDetailCard.hidden = false;
-      this.invDetailIcon.textContent = ITEM_GLYPHS[activeEntry.itemId] ?? '◆';
-      this.invDetailName.textContent = meta?.name ?? activeEntry.name;
-      this.invDetailRarity.textContent = RARITY_LABELS[meta?.rarity ?? 'common'] ?? 'RELIKT';
-      this.invDetailDesc.textContent = meta?.description ?? 'Geborgenes Raumfahrt-Relikt aus Sektor 1.';
-      this.invDetailValue.textContent = `${meta?.baseValue ?? 140} CR`;
-      this.invDetailCount.textContent = `${activeEntry.count}×`;
+      const val = meta?.baseValue ?? 140;
+      this.invNameplate.textContent = `${meta?.name ?? activeEntry.name} (${activeEntry.count}×) · Basiswert ${val} CR — ${meta?.description ?? ''}`;
     }
   }
 
@@ -291,7 +348,6 @@ export class HudController {
     this.roomBanner.classList.toggle('is-fading', ticks > 0 && ticks <= 24);
     this.roomBanner.classList.toggle('is-hidden', ticks <= 0);
 
-    // Sync [I] Inventory & [M] Sector Map modals
     const invOpen = snapshot.activeModal === 'inventory';
     const mapOpen = snapshot.activeModal === 'map';
     this.invModal.hidden = !invOpen;
@@ -301,9 +357,9 @@ export class HudController {
     } else if (mapOpen) {
       const unopened = snapshot.crates.filter((ch) => !ch.opened).length;
       const aliveMobs = snapshot.enemies.filter((e) => e.phase !== 'dead').length;
-      this.mapChestsLeft.textContent = String(unopened);
-      this.mapMobsLeft.textContent = String(aliveMobs);
-      this.mapRoomStatus.textContent = `Aktiv · ${aliveMobs} Drohnen · ${unopened} Truhen`;
+      this.wfMobPip.classList.toggle('is-cleared', aliveMobs === 0);
+      this.wfChestPip.classList.toggle('is-cleared', unopened === 0);
+      this.mapLiveSummary.textContent = `SEKTOR 1 · FRACHTDECK · ${aliveMobs} DROHNEN · ${unopened} TRUHEN`;
     }
 
     const d = snapshot.debug;
