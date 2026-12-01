@@ -2,8 +2,10 @@
 
 ## Startfreigabe
 
-- Lies vor jeder größeren Aufgabe die vollständige
-  [Master-Spezifikation](artifacts/starlighter/docs/STARLIGHTER_MASTER_SPEC.md).
+- Lies vor jeder Aufgabe `HANDOFF.md`, `TASKS.md` und die **relevanten Abschnitte**
+  der [Master-Spezifikation](artifacts/starlighter/docs/STARLIGHTER_MASTER_SPEC.md)
+  (statt sie bei jeder Kleinigkeit komplett neu einzulesen). Alle Vorgaben der
+  Master-Spezifikation bleiben uneingeschränkt verbindlich.
 - Die bestehende App und ihre bisherigen Änderungen liegen in `V1/`.
 - Bis der Nutzer ein neues Startskript beziehungsweise eine ausdrückliche
   Startanweisung sendet, **keine Gameplay-Implementierung, Szenen, Bildgenerierung
@@ -77,3 +79,21 @@
   Schlüsselwerte ausgeben, kopieren oder ins Browser-Bundle bringen.
 - Ergebnisse, Prüfungen, offene Grenzen und Änderungen an der V1-Auslieferung
   in `HANDOFF.md` dokumentieren. Ein Push ist keine Deploy-Bestätigung.
+
+## Kontext- & Token-Disziplin (ohne Qualitätsverlust)
+
+- **Gezielt lesen:** Nur benötigte Abschnitte von `STARLIGHTER_MASTER_SPEC.md`
+  und betroffene Quelldateien lesen. `V1/` nur auf ausdrückliche Anfrage lesen.
+- **Sinnvolles Offloading (`flash`-Subagents):** Große Test-/Typecheck-/Build-Logs
+  sowie umfangreiche Codebase- oder `V1/`-Recherchen dürfen ausdrücklich an einen
+  Subagenten mit Modell `flash` ausgelagert werden, damit lange Ausgaben den
+  Hauptkontext nicht aufblähen. Kurze Einzelbefehle (z. B. `git status`, kurzer
+  Build) direkt im Hauptagenten ausführen.
+- **Qualitätsgrenze:** Architektur, Spielcode, Renderer, Refactorings und finale
+  Prüfung bleiben beim Hauptmodell (kein Downgrade auf schwächere Modelle für
+  Produktionscode).
+- **Saubere Übergaben:** Nach jedem abgeschlossenen Paket `TASKS.md` (und bei
+  Meilensteinen `HANDOFF.md`) knapp aktualisieren, damit jederzeit verlustfrei
+  ein neuer Chat gestartet werden kann. Antworten knapp halten (geänderte Dateien,
+  Prüfergebnis, offene Punkte).
+
