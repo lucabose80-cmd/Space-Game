@@ -1,0 +1,49 @@
+{
+  "version": 2,
+  "armors": [
+    {
+      "id": "salvage_mk1",
+      "spriteSetId": "captain_mk1",
+      "assetDir": "assets/prod/armors/captain_mk1",
+      "name": "BERGUNG MK-I",
+      "shortName": "MK-I",
+      "description": "Orange-anthrazitfarbener Bergungsanzug, einfacher Messinggürtel, kompakter Rucksack, runder glatter Helm.",
+      "bonusHp": 0,
+      "bonusEn": 0,
+      "dashCooldownTicks": 24
+    },
+    {
+      "id": "titan_mk2",
+      "spriteSetId": "captain_mk2_titan",
+      "assetDir": "assets/prod/armors/captain_mk2_titan",
+      "name": "TITAN MK-II",
+      "shortName": "MK-II",
+      "description": "Breite genietete Stahlblau-Schulterplatten, Brustpanzer, verstärkter Helm-Kamm, schweres eckiges Schub-Pack (+40 HP).",
+      "bonusHp": 40,
+      "bonusEn": 0,
+      "dashCooldownTicks": 24
+    },
+    {
+      "id": "crystal_mk3",
+      "spriteSetId": "captain_mk3_crystal",
+      "assetDir": "assets/prod/armors/captain_mk3_crystal",
+      "name": "KRISTALL MK-III",
+      "shortName": "MK-III",
+      "description": "Dunkelviolettes Kristall-Geflecht mit leuchtenden Cyan-Schulterfinnen und kurzem Sci-Fi-Scout-Umhang (+20 HP, +35 EN, schneller Dash).",
+      "bonusHp": 20,
+      "bonusEn": 35,
+      "dashCooldownTicks": 17
+    },
+    {
+      "id": "elder_mk4",
+      "spriteSetId": "captain_mk4_elder",
+      "assetDir": "assets/prod/armors/captain_mk4_elder",
+      "name": "ÄLTESTEN MK-IV",
+      "shortName": "MK-IV",
+      "description": "Weiß-Keramik und Antik-Gold Exo-Anzug, hoher Kragen, kleiner schwebender Energie-Ring am Rückenpack (+60 HP, +50 EN, schneller Dash).",
+      "bonusHp": 60,
+      "bonusEn": 50,
+      "dashCooldownTicks": 16
+    }
+  ]
+}

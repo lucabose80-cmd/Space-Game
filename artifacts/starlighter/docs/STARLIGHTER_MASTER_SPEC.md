@@ -50,32 +50,31 @@ Port Solaris verändert sich nach Meilensteinen sichtbar: Lichter gehen wieder a
   - **Sharp-Bilinear-Vollbild:** Die `640x360`-Pixel-Welt wird intern ganzzahlig auf `4x` (`2560x1440`, `nearest`) vorskaliert und anschließend mit `linear`-Filterung rand-zu-rand auf die maximal mögliche 16:9-Fläche (`min(100vw, 100vh * 16 / 9)`) ausgegeben — gestochen scharfe Pixel, null Flimmern und echtes Vollbild auch bei 125 %/150 % OS-Skalierung.
 - **Basis-Tile:** `32x32` px (`20` Tiles breit, `11` Tiles hoch plus `4 px` oberer/unterer Wandabschluss = exakt `640x360`).
 - **Raumproportionen:** Begehbare Bodenfläche ca. `14x7` Kacheln (`448x224` px), eingerahmt von massiven 3/4-Top-Down-Wänden (ca. `2` Tiles dick oben mit klarer Frontfläche und weicher Wand-Boden-Schattenkante).
-- **Standard-Maße (streng einheitliche Texel-Dichte, Chibi-Proportionen):**
-  - Kapitän & Humanoide NPCs: ca. **`44–48 px` hoch × `32 px` breit** (~13–15 % der Raumhöhe) in **`64x64`-Zelle** (großer runder blau-türkiser Helm ~40–45 % der Gesamthöhe, kompakter orange-anthrazitfarbener Anzug, markanter Rucksack, dicke Stiefel; Waffen-Overlays/Slashes **`96x96`**).
-  - Item- & Relikt-Icons: `28x28` px (oder `32x32` px für große UI-Ansichten).
-  - Standard-Gegner: **`40–56 px`** im selben kompakten Chibi-Maßstab (`64x64`-Zelle).
-  - Minibosse: `80x80` bis `112x112` px.
-  - Sektor-Hauptbosse: `144x144` bis `192x192` px.
-  - Shop-Vitrinen: `40x40` px (breit, klar lesbare Top-Down-Fläche mit freiem vertikalem Raum darüber).
-  - Sektor-1-Farbidentität: Warme, leicht abgedunkelte Schiefer-/Bronze-Metallplatten statt sterilem Einheitsgrau, dunkle perspektivische Schacht-Abgründe (ohne riesige Warnstreifen-Kästen), gedämpfte Bio-Ranken in den Ecken und 2–4 dezente bernsteinfarbene Energie-Pylone als Lichtanker.
+- **Verbindliche Größen-Hierarchie (streng einheitliche Texel-Dichte, Chibi-Proportionen):**
+  - **Kapitän (Referenz `100 %`):** ca. **`44–48 px` hoch × `32 px` breit** (~13 % der Raumhöhe) in **`64x64`-Zelle** (großer runder Helm ~40–45 % der Gesamthöhe, sehr kurze klobige Chibi-Beine, sichtbares Waffen-Layer + Slashes **`96x96`**).
+  - **Standard-Gegner (`55–75 %` der Spielergröße):** ca. **`26–34 px`** Höhe/Breite (in `64x64`-Zelle, Fußpunkt unten ausgerichtet) — sofort als normaler Mob lesbar, niemals so groß wie ein Miniboss.
+  - **Elite-Gegner / Minibosse (`125–160 %` der Spielergröße):** ca. **`60–76 px`**.
+  - **Sektor-Hauptbosse (`280–400 %` der Spielergröße):** **`130–192 px`**, dominieren den halben Raum.
+  - Item- & Relikt-Icons: `28x28` px (`32x32` px in großen UI-Ansichten); Shop-Vitrinen: `40x40` px.
+  - Sektor-1-Farbidentität: Warme, leicht abgedunkelte Schiefer-/Bronze-Metallplatten, dunkle perspektivische Schacht-Abgründe, gedämpfte Bio-Ranken und 4 dezente bernsteinfarbene Energie-Pylone.
 
 
 ### Visuelle DNA & Lesbarkeit
-- **Stil:** Weiche, moderne 16-/32-Bit Hi-Bit-Pixel-Art mit klaren, ruhigen Farbclustern und kompakten Chibi-Proportionen (wie Moonlighter).
-- **Perspektive:** Durchgängige 3/4-Top-Down-Draufsicht (~60 Grad) in allen Räumen (inkl. Astro-Barter, Quartier, Promenade, Raumhafen und Sektoren). Keine isometrische Rautenperspektive.
-- **Kanten (Weiches Sel-Out / fast lineless):** Weiche, materialfarbene Kanten und tonale Abstufungen (zartes Sel-Out / fast lineless wie in Moonlighter) statt dicker dunkler Cartoon-Outlines, damit Figuren organisch im Raum stehen und nicht wie Aufkleber wirken. Kein reines `#000000`, kein Airbrush, keine Rauschpixel.
+- **Stil (Strictly Lineless):** Moderne, minimalistische 16-/32-Bit Hi-Bit-Pixel-Art wie in Moonlighter: Formen von Figuren, Gegnern und Props entstehen **rein über ruhige, schlichte Farbblöcke** (nur 2–3 Töne pro Material, weiches minimalistisches Shading) — **keine** schwarzen, dunkelblauen oder sonstigen dunklen Außenlinien (keine Comic-/Sticker-Outlines) und keine dunklen Trennlinien zwischen Rüstungsteilen. Dunkle Pixel nur gezielt als kleine Innenschatten (z. B. unter Schuhen).
+- **Weniger Mikro-Details:** Keine winzigen Nähte, Knieschoner, Gurtschnallen oder Pixel-Rauschen auf kleinen Sprites (`40–48 px`), damit Figuren sauber und ruhig statt verpixelt wirken.
+- **Strikte orthogonale 3/4-Top-Down-Perspektive:** Durchgängige ~60-Grad-Draufsicht in allen Räumen und bei **allen Props** (Kisten, Vitrinen, Tische, Schiffe) mit flacher horizontaler Vorder- und Oberkante. Keine 45-Grad-isometrischen Rauten-Kisten und keine isometrische Raum-Perspektive.
 - **Bodenschatten:** Jede Figur, jeder Gegner, jedes schwebende Objekt und jede Kiste hat einen weichen, halbtransparenten ovalen Schatten exakt auf der Boden-Hitbox (`anchor: [0.5, 1.0]`).
 - **Dynamik getrennt von Statik:** Türen, Gitter, Käfige, Beute, NPCs und HUD dürfen niemals in statische Raum-Hintergründe eingebrannt werden.
-- **Moderne 1080p/4K-Schicht:** Über der scharfen `640x360`-Pixel-Welt liegen dezente native WebGL-Licht-Sprites (sanftes Pylon-/Tür-Flackern ohne weißes Überstrahlen, kein heller Lichtkreis über dem Kapitän — maximal `alpha <= 0.12` hinter der Figur), weiche Vignette (15–20 %), langsam schwebende Staub-/Sporen-Partikel und ein kompaktes Retro-Sci-Fi-Pixel-HUD (`container-type: size`, `cqw`-skaliert).
+- **Moderne 1080p/4K-Schicht:** Über der scharfen `640x360`-Pixel-Welt liegen dezente native WebGL-Licht-Sprites (moderate Laternen-Lichter ohne Ausbrennen, kein heller additiver Glow über dem Kapitän — maximal `alpha <= 0.12` hinter der Figur), weiche Vignette (15–20 %), langsam schwebende Staub-/Sporen-Partikel und ein kompaktes Retro-Sci-Fi-Pixel-HUD (`container-type: size`, `cqw`-skaliert).
 
 
 ### Paletten-Generierungsregeln (für KI-Agenten)
 Wenn eine neue Palette unter `data/palettes/<name>.json` erstellt wird (für Sektoren, Gegner, NPCs oder Props), gelten verbindlich diese Regeln:
-1. **Gemeinsamer Outline- & Schatten-Anker:** Jede Palette enthält zwingend `#141828` (tiefstes Marineblau-Anthrazit) als dunkelste Konturfarbe. Reines `#000000` ist verboten.
-2. **Größenlimit:** 12 bis 20 Farben pro Figur/Gegner, 20 bis 32 Farben pro Sektor-Tileset.
-3. **Farbrampen mit Hue-Shifting:** Jedes Material besteht aus 3 bis 4 Stufen. Schatten verschieben den Farbton leicht Richtung Blau/Violett, Highlights leicht Richtung Warmgelb oder Hellcyan (kein bloßes Mischen mit Schwarz/Weiß).
+1. **Kein `#000000` & kein Outline-Zwang:** Reines `#000000` ist verboten. `#141828` dient ausschließlich als tiefster Schatten-/Innenakzent (z. B. Raumrand, Schacht-Tiefe, Schuh-Innenschatten) — niemals als erzwungene dunkle Außenkontur um Figuren oder Props.
+2. **Größenlimit:** 12 bis 20 abgestufte Farben pro Figur/Gegner, 20 bis 32 Farben pro Sektor-Tileset.
+3. **Farbrampen mit Hue-Shifting:** Jedes Material besteht aus 2 bis 3 ruhigen Stufen (plus maximal 1 kleinem Highlight). Schatten verschieben den Farbton leicht Richtung Blau/Violett, Highlights leicht Richtung Warmgelb oder Hellcyan (kein bloßes Mischen mit Schwarz/Weiß).
 4. **Kontrast-Budget (Figur vs. Umgebung):**
-   - **Böden & Wände:** Sättigung maximal 20-40 %, Helligkeit 15-55 % (Ausnahme: klar begrenzte kleine Licht-Akzente wie Reaktor-Kerne oder Sporen).
+   - **Böden & Wände:** Sättigung maximal 20-40 %, Helligkeit 15-50 % (leicht abgedunkelt für ruhigen Bodenkontrast; Ausnahme: kleine Licht-Akzente wie Pylone oder Sporen).
    - **Figuren, Gegner, Loot & VFX:** Sättigung 55-90 %, Highlights bis 85-95 % Helligkeit für sofortige Lesbarkeit im Kampf.
 5. **Schnellprüfung:** Beim Erstellen einer neuen Palette erzeugt der Agent eine kompakte HTML- oder PNG-Farbvorschau (Swatch-Streifen direkt neben `captain.json`), damit Kontrast und Zusammengehörigkeit vor der Sprite-Generierung prüfbar sind.
 
@@ -144,7 +143,16 @@ Der `SpriteAnimator` lädt alle Zyklen ausschließlich aus diesem Manifest, soda
   - `I`: Split-Screen Frachtraum (`24` Slots: 4x5 + 4 Sicherheits-Slots) & Händler-Codex.
   - `O`: Laden öffnen/schließen (im Astro-Barter).
   - `F11`: Vollbildmodus umschalten.
-- **Game Feel:** `3` Frames (`~50 ms`) Hit-Stop, `100 %` White-Flash auf Treffer, exponentiell abklingender Screenshake, magnetischer Loot-Bogen, Spieler-Hurtbox 15-20 % kleiner als Sprite.
+- **Waffenspezifisches Kampfsystem (`data/weapons.json` & `data/animations.json`):** Jede Waffenklasse definiert eigene Werte für `comboSteps`, `windupMs`, `activeMs`, `recoveryMs`, `hitStopFrames`, `shakeIntensity`, `lungePx`, `reachPx`, `arcDeg`, `enCost`, `animSet` und `sfx`. **Striktes Verbot von Programmer Art:** Im Idle/Laufen trägt der Kapitän keine im Code gezeichneten Waffen-Striche; Kampf-Posen (`attack_light_right` 4–5 Frames @ 20 FPS, `attack_heavy_right` 6 Frames @ 16 FPS, `block_right` 2 Frames @ 10 FPS — links per `flipX`) und separate VFX-Overlays (`assets/prod/vfx/vfx_plasma_slash.png` `96×96` 4 Frames @ 22 FPS, `assets/prod/vfx/vfx_gravity_cleave.png` `96×96` 5 Frames @ 18 FPS, `assets/prod/vfx/vfx_energy_shield.png` `64×64` 4 Frames @ 14 FPS) erscheinen ausschließlich beim Angreifen bzw. Blocken als reine PNG-Sprites (keine `PIXI.Graphics`-Striche oder Code-Bögen, sobald PNGs vorhanden sind):
+  - **Plasma-Klinge + Energieschild:** Schnelle 3-Hit-Kombo (kurzer Wind-up, enger schneller Slash-Arc, `3` Frames Hit-Stop, leichter Vorwärtsschritt) + Energieschild auf `RMB`/`K` (Perfekt-Parade: `5` Frames Hit-Stop, Projektil-Reflexion, Betäubung, `+EN`).
+  - **Gravitations-Großklinge:** Langsames Ausholen über die Schulter, weiter `180°`-Smear-Schwung, starker Vorwärtsschritt, langer Follow-Through, `6` Frames Hit-Stop und kräftiger Screenshake.
+- **Echtes Rüstungs-Sprite-System (`data/armors.json`, `64×64`-Zellen):** Eigenständige Sprite-Sets pro Rüstung (`spriteSetId` unter `assets/prod/armors/<spriteSetId>/`) statt bloßem Color-Swap — jede Stufe verändert die Silhouette physisch (bei weiterhin blickdichtem Visier und kompakten Chibi-Proportionen):
+  - `salvage_mk1` (`captain_mk1`): Orange-anthrazitfarbener Bergungsanzug, Messinggürtel, kompakter Rucksack, runder glatter Helm.
+  - `titan_mk2` (`captain_mk2_titan`): Breite genietete Stahlblau-Schulterplatten, Brustpanzer, verstärkter Helm-Kamm, schweres eckiges Schub-Pack (`+40 HP`).
+  - `crystal_mk3` (`captain_mk3_crystal`): Dunkelviolettes Kristall-Geflecht mit leuchtenden Cyan-Schulterfinnen und kurzem Sci-Fi-Scout-Umhang (`+20 HP`, `+35 EN`, schneller Dash).
+  - `elder_mk4` (`captain_mk4_elder`): Weiß-Keramik und Antik-Gold Exo-Anzug, hoher Kragen, schwebender Energie-Ring am Rückenpack (`+60 HP`, `+50 EN`, schneller Dash).
+  - **Sauberer Produktions-Fallback:** Fehlt ein Rüstungs-PNG noch im jeweiligen Ordner, fällt der Renderer automatisch auf `captain_mk1` zurück (ohne Code-Platzhalter); sobald PNGs abgelegt werden, lädt das Spiel sie automatisch. Testbar über `[F9]` Rüstungs-Umschalter.
+- **Game Feel:** Waffenspezifischer Hit-Stop (`3–6` Frames), `100 %` White-Flash auf Treffer, exponentiell abklingender Screenshake, Fußstaub beim Anlaufen/Dash/Angriff, magnetischer Loot-Bogen, Spieler-Hurtbox 15–20 % kleiner als Sprite.
 
 
 ### Shop-Simulation & Ökonomie
@@ -163,12 +171,13 @@ Der `SpriteAnimator` lädt alle Zyklen ausschließlich aus diesem Manifest, soda
 ## 6. HUD, UX & Audio-Events
 
 
-### HUD-Layout (Kompaktes Retro-Sci-Fi-Pixel-HUD, `container-type: size` + `cqw`-Skalierung)
-- **Stil & Platzbudget:** Harte 90-Grad-/abgestufte Pixel-Rahmen (`#141828`-Kontur, dezente Messing-/Schiefer-Akzente, keine Glas-Karten/`backdrop-filter`, keine runden Web-Karten). Mindestens **85–90 %** des Raums bleiben frei sichtbar; alle Größen skalieren in `cqw` relativ zum 16:9-Container (`640x360` bis 4K).
-- **Oben links:** Kompakte `HP`- und `EN`-Balken mit kleinem Icon & Zahlenwert + `STIM`-Anzeige direkt darunter (ohne großen Kasten).
-- **Oben Mitte:** Sehr schmaler, einzeiliger Orts-/Sektor-Titel.
-- **Oben rechts:** Kompaktes Waffen-Icon, Fracht-Zähler (`0/24`) sowie kleine Sound- & Vollbild-Icons.
-- **Unten:** Maximal eine sehr schmale, einzeilige Steuerungs-Hilfe (im F9-Debug-Menü ausblendbar); Boss-HP-Leiste im Bosskampf. Keine Status-Box unten rechts.
+### HUD-Layout (Moonlighter-inspiriertes Retro-Sci-Fi-Pixel-HUD, `container-type: size` + `cqw`)
+- **Stil & Lesbarkeit:** Warme, helle Beige/Creme-Messing-Medaillons (`#faf2df`–`#cbbba0`) mit dunklen Innen-Icons und harten `#141828`-Konturen (keine dunklen Neon-Kreise, keine Glas-Karten/`backdrop-filter`). Sauber skalierende Retro-Pixel-Font (`Silkscreen`) mit 2px-Schlagschatten ohne Text-Overkill oder Überlappung. Mindestens **85–90 %** des Raums bleiben frei sichtbar.
+- **Oben Mitte:** Im Kampf komplett frei; Raumname blendet nur beim Betreten für `1,5 s` als reiner Text **ohne Rahmen** ein und verschwindet dann (`display: none`).
+- **Oben links (Vitalität & Status):** Warmes Creme-/Messing-Herz-Medaillon direkt verbunden mit dicker roter `HP`-Leiste (inkl. gelbem Verzögerungs-Trail) und dünner cyanfarbener `EN`-Leiste darunter; darunter nur sauber `100/100` + kleines Credit-Icon mit Zahl (kein `BERGUNG MK-I`-Kasten, kein `EN 100`-Textlabel); links darunter das runde grüne `STIM`-Medaillon (`2/2`).
+- **Oben rechts (Kompakter Action-Cluster):** Warme helle Creme-/Messing-Medaillons mit klarem Abstand — Fracht-Rucksack (`0/24`, `[I]`), Dash (`[SPC]`), Schild (`[K]`), große Hauptwaffe (`[J]`, `[Q]`-Wechsel-Pip), plus winzige Sound-/Vollbild-Icons ganz in der Ecke.
+- **Unten links (Minimap):** Kompakte, halbtransparente Pixel-Minimap ohne dicken Rahmen mit kleinem Kapitäns-Helm-Icon im aktuellen Raum und `[M] Map`-Hinweis.
+- **Unten Mitte/Rechts:** Frei im Kampf (Steuerungs-Hilfe standardmäßig ausgeblendet, nur optional über `F9` einblendbar; Boss-HP-Leiste nur im Bosskampf).
 - **Kontext-Prompts:** Maximal ein dynamischer `[E]`-Prompt gleichzeitig. Statische Raum-Labels entfallen, wo diegetische Architektur (Schilder, Symbole) reicht.
 
 
@@ -208,27 +217,48 @@ scripts/
 ### Pipeline-Ablauf
 1. Master-Referenzbild + feste Sektor-/Charakter-Palette (`data/palettes/*.json`) definieren.
 2. Rohbild in Google AI Studio erzeugen und in `assets/staging/` speichern.
-3. Mit `python scripts/pixelize_sheet.py` verarbeiten (Außenrand-Flood-Fill, Downscale auf Ziel-Pixelzelle, Palette-Snapping, Fußpunkt-Ausrichtung, GIF-Vorschau).
-   - Beispiel: `python scripts/pixelize_sheet.py assets/staging/captain_walk_right.png assets/prod/captain_walk_right.png --cols 6 --cell-w 48 --cell-h 48 --palette data/palettes/captain.json --align-foot --fps 12`
-4. Vorschau-GIF prüfen (bei Bedarf kurzes Cleanup in Aseprite/LibreSprite), erst dann nach `assets/prod/` übernehmen und in `data/animations.json` eintragen.
+3. Mit `python scripts/pixelize_sheet.py` verarbeiten (Außenrand-Flood-Fill, `--resample box` für glatte Lineless-Kanten, binärer Alphakanal, Palette-Snapping, `--align-foot --anchor-mode sheet` für konstante Bodenlinie ohne Hüpfen, GIF-Vorschau).
+   - Beispiel (Lineless Sprite): `python scripts/pixelize_sheet.py assets/staging/captain_walk_right.png assets/prod/captain_chibi_walk_right.png --mode sprite --resample box --cols 6 --cell-w 64 --cell-h 64 --palette data/palettes/captain.json --align-foot --anchor-mode sheet --fps 12`
+4. Vorschau-GIF prüfen (Proportionen-Lock, konstante Kopfhöhe ohne Hüpfen, klare Extremposen, keine dunklen Outlines), erst dann nach `assets/prod/` übernehmen und in `data/animations.json` eintragen.
 
 
 ### Prompt: Raum-Hintergrund (3/4 Top-Down, `640x360`-Ziel)
 ```text
 Create a 16:9 hand-pixeled cozy retro sci-fi RPG top-down room background for STARLIGHTER, inspired by the 3/4 oblique top-down readability of Moonlighter (60-degree overhead camera, showing top surfaces of floors and front faces of walls, strict orthogonal room bounds).
 [Describe sector/room layout, door openings and materials.]
-Use desaturated, lower-contrast floor tiles so characters and combat effects stand out clearly. Use clean dark colored outlines (#141828 navy/charcoal/purple, no pure black) and crisp pixel clusters.
+Use desaturated, lower-contrast floor tiles so characters and combat effects stand out clearly. Use soft tonal shading and crisp pixel clusters (no pure black #000000).
 Do NOT include characters, enemies, movable doors, cages, loot, HUD, text, labels, UI, watermarks, airbrush gradients or isometric diamond perspective. Output only the clean room background.
 ```
 
 
-### Prompt: Animations-Strip (Charakter / Gegner)
+### Prompt A: Kapitän Kampf-Laufzyklus (6 Frames, Lineless, vorwärts gelehnt, KEIN Hüpfen)
 ```text
-Create a horizontal sprite sheet strip of [N] frames in a clean [N]x1 grid showing [exact animation, e.g., 6-frame right-facing walk cycle with clearly alternating front/back legs and subtle vertical bounce] in soft modern 16-bit Hi-Bit pixel art matching the visual integration of Moonlighter.
-CRITICAL STYLE RULE: Use soft colored shading and subtle tonal edges (near-lineless / delicate colored Sel-Out, like Moonlighter). Do NOT draw thick black or dark-navy cartoon outlines around the character.
-Keep clean, simple, smooth color clusters with zero noisy pixel speckling.
-Match reference 1 for exact compact chibi proportions (large round teal-blue visor, short legs, orange-and-charcoal salvage suit, brass belt, small backpack, anonymous fully sealed astronaut with no face/skin/hair).
-Isolate each frame centered on a pure flat white (#FFFFFF) background with generous padding. No text, grid lines, floor shadows or airbrush blur.
+Create a horizontal sprite sheet strip of 6 frames in a clean 6x1 grid showing a right-facing combat jog / determined dungeon run cycle of a cozy chibi sci-fi astronaut in strictly LINELESS 16-bit Hi-Bit pixel art matching Moonlighter.
+CRITICAL STYLE RULE: ZERO black outlines, ZERO dark outlines, ZERO ink borders. Clean simple flat color blocks (2-3 shades per material, smooth minimalist shading like Will in Moonlighter).
+CRITICAL POSTURE & DYNAMICS (NO happy bouncing!): The astronaut leans slightly forward in a tense, focused dungeon combat stance. Keep the head height almost completely level across all 6 frames (maximum 1px subtle shift, NO cheerful hopping). Compact chibi proportions: oversized round orange helmet (~45% height) with smooth opaque teal-blue visor, short sturdy legs taking fast, low-to-the-ground strides, compact orange jumpsuit, gold belt, dark grey boots/gloves, brown-charcoal backpack, arms bent tightly in ready posture (one hand near hilt/side, NOT swinging playfully high).
+6-FRAME BREAKDOWN: Smooth fast alternating low strides (Frames 1-3 left boot driving forward, Frames 4-6 right boot driving forward) on a strict constant floor line.
+Isolate each frame centered on pure flat white (#FFFFFF) with generous margin. No text, grid lines, floor shadows or blur.
+```
+
+
+### Prompt B: Sektor-1-Käfer Krabbeln (4 Frames, Lineless, flach und bedrohlich, kühler Kontrast)
+```text
+Create a horizontal sprite sheet strip of 4 frames in a clean 4x1 grid showing a right-facing low, menacing skittering walk cycle of a sci-fi alien scarab beetle in strictly LINELESS 16-bit Hi-Bit pixel art matching Moonlighter enemies.
+COLOR CONTRAST: Cool dark slate-purple and steel-blue armored shell (to contrast cleanly against warm bronze floors) with glowing bright teal bioluminescent nodes and metallic grey mandibles.
+CRITICAL STYLE RULE: ZERO black outlines, ZERO dark outlines. Clean smooth color clusters (2-3 shades per material, no noisy pixel speckling).
+CRITICAL MOTION RULE (NO jumping or bouncing!): Keep the beetle's armored shell strictly flat, heavy, and at the EXACT same vertical height across all 4 frames. Only the 6 legs scurry rapidly along a flat floor line in alternating tripod gait (3 legs planted, 3 legs shifting forward) while the mandibles snap subtly.
+Isolate each frame centered on pure flat white (#FFFFFF) with generous margin. No text, grid lines, floor shadows or blur.
+```
+
+
+### Prompt C: Sektor-1-Frachtkiste (2 Frames, Lineless, streng orthogonal 3/4 Top-Down)
+```text
+Create a horizontal sprite sheet strip of 2 frames in a clean 2x1 grid showing a destructible sci-fi salvage crate in strictly LINELESS 16-bit Hi-Bit pixel art matching Moonlighter.
+CAMERA: Straight orthogonal 3/4 top-down view with a completely flat horizontal front edge and flat horizontal top edge. Strictly NOT isometric, NOT angled at 45 degrees.
+STYLE: ZERO black or dark outlines. Simple, chunky readable color blocks (2-3 shades per material).
+- Frame 1: Intact weathered slate-and-bronze metal chest with brass trim and small glowing teal center latch.
+- Frame 2: Same crate smashed open into broken panels on the exact same footprint.
+Isolated centered on pure flat white (#FFFFFF) with generous margin. No text, grid lines, floor shadows or blur.
 ```
 
 

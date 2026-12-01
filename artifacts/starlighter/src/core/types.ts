@@ -7,6 +7,9 @@ export const WALL_TRIM_Y = 4;
 
 export type Direction4 = 'down' | 'up' | 'right' | 'left';
 export type Direction2 = 'right' | 'left';
+export type WeaponId = 'plasma_blade' | 'grav_greatsword';
+export type ArmorId = 'salvage_mk1' | 'titan_mk2' | 'crystal_mk3' | 'elder_mk4';
+export type AttackSubPhase = 'none' | 'windup' | 'active' | 'recovery';
 
 export interface Vec2 {
   x: number;
@@ -28,6 +31,7 @@ export interface InputSnapshot {
   shieldHeld: boolean;
   shieldJustPressed: boolean;
   stimPressed: boolean;
+  swapWeaponPressed: boolean;
 }
 
 export type CaptainAction = 'idle' | 'walk' | 'dash' | 'attack' | 'shield';
@@ -52,7 +56,14 @@ export interface CaptainState {
   stims: number;
   maxStims: number;
   credits: number;
+
+  // Equipped Weapon & Armor
+  weaponId: WeaponId;
   weaponName: string;
+  weaponShortLabel: string;
+  armorId: ArmorId;
+  armorName: string;
+  armorShortName: string;
 
   // Dash
   dashTicks: number;
@@ -61,13 +72,17 @@ export interface CaptainState {
   dashDirY: number;
   iFrameTicks: number;
 
-  // 3-Hit Combo
+  // Weapon-Specific Combo State
   attackTicks: number;
   attackDuration: number;
+  attackWindupTicks: number;
+  attackActiveEndTicks: number;
+  attackSubPhase: AttackSubPhase;
   comboStep: 0 | 1 | 2 | 3;
   comboResetTicks: number;
   attackBufferTicks: number;
   attackHitApplied: boolean;
+  attackSlashSpawned: boolean;
   activeAttackHitbox: Rect | null;
 
   // Shield & Perfect Parry
@@ -76,21 +91,35 @@ export interface CaptainState {
   parryWindowTicks: number;
   parryFlashTicks: number;
 
-  // Feedback
+  // Feedback & Movement weight
   hitFlashTicks: number;
   knockVx: number;
   knockVy: number;
+  prevMoveX: number;
+  prevMoveY: number;
+  footDustCooldownTicks: number;
 
   // Cargo (24 slots max)
   cargo: CargoEntry[];
   maxCargoSlots: number;
 }
 
-export type EnemyPhase = 'idle' | 'move' | 'telegraph' | 'attack' | 'cooldown' | 'stunned' | 'dead';
+export type EnemyArchetype = 'crawler' | 'phase_stalker';
+
+export type EnemyPhase =
+  | 'stalk'
+  | 'plant_telegraph'
+  | 'phase_vanish'
+  | 'phase_telegraph'
+  | 'lunge'
+  | 'recover'
+  | 'stunned'
+  | 'dead';
 
 export interface EnemyState {
   id: string;
-  typeId: string;
+  typeId: 'corvette_crawler' | 'phase_stalker';
+  archetype: EnemyArchetype;
   x: number;
   y: number;
   vx: number;
@@ -100,7 +129,13 @@ export interface EnemyState {
   maxHp: number;
   phase: EnemyPhase;
   phaseTicks: number;
-  attackMode: 'melee' | 'ranged';
+  telegraphTotalTicks: number;
+  attackMode: 'melee' | 'ranged' | 'phase_sweep';
+  lungeDirX: number;
+  lungeDirY: number;
+  targetX: number;
+  targetY: number;
+  invulnerable: boolean;
   attackHitApplied: boolean;
   activeAttackHitbox: Rect | null;
   hitFlashTicks: number;
@@ -206,5 +241,6 @@ export interface GoldenRoomSnapshot {
   vfx: OverlayVfxState[];
   noticeText: string;
   noticeTicks: number;
+  roomBannerTicks: number;
   debug: DebugState;
 }

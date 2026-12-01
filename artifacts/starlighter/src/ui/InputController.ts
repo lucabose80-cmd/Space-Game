@@ -11,6 +11,7 @@ export class InputController {
   private attackQueued = false;
   private dashQueued = false;
   private stimQueued = false;
+  private swapWeaponQueued = false;
   private shieldMouseHeld = false;
   private shieldWasHeld = false;
   private readonly callbacks: InputCallbacks;
@@ -49,6 +50,7 @@ export class InputController {
       if (e.code === 'KeyJ') this.attackQueued = true;
       if (e.code === 'Space') this.dashQueued = true;
       if (e.code === 'KeyR' || e.code === 'KeyH') this.stimQueued = true;
+      if (e.code === 'KeyQ') this.swapWeaponQueued = true;
     }
     this.keys.add(e.code);
   };
@@ -107,11 +109,13 @@ export class InputController {
       shieldHeld,
       shieldJustPressed,
       stimPressed: this.stimQueued,
+      swapWeaponPressed: this.swapWeaponQueued,
     };
 
     this.attackQueued = false;
     this.dashQueued = false;
     this.stimQueued = false;
+    this.swapWeaponQueued = false;
     return snapshot;
   }
 

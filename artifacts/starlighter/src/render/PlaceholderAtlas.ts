@@ -250,6 +250,128 @@ function generatePlasmaSlashSheet(dir: 'right' | 'down' | 'up'): HTMLCanvasEleme
   return canvas;
 }
 
+function generateHeavySlashSheet(dir: 'right' | 'down' | 'up'): HTMLCanvasElement {
+  const frames = 6;
+  const size = 128;
+  const [canvas, ctx] = makeCanvas(frames * size, size);
+
+  for (let f = 0; f < frames; f++) {
+    const ox = f * size;
+    const cx = ox + 64;
+    const cy = 64;
+    const alpha = f === 5 ? 0.35 : f === 4 ? 0.68 : 1.0;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // Massive sweeping 180-degree heavy gravity greatsword smear arc!
+    const startAngle = dir === 'right' ? -1.58 : dir === 'down' ? 0.0 : -3.14;
+    const sweep = 3.16;
+    const progress = (f + 1) / frames;
+    const segStart = startAngle + (f >= 3 ? (f - 2) * 0.72 : 0);
+    const segEnd = startAngle + sweep * Math.min(1, progress * 1.32);
+    const outerR = f === 1 || f === 2 ? 54 : 49;
+    const thickness = f === 1 || f === 2 ? 20 : f === 0 ? 14 : 9;
+
+    for (let y = -58; y <= 58; y++) {
+      for (let x = -58; x <= 58; x++) {
+        const r = Math.hypot(x, y);
+        if (r < outerR - thickness || r > outerR) continue;
+        let a = Math.atan2(y, x);
+        while (a < startAngle - Math.PI) a += Math.PI * 2;
+        while (a > startAngle + Math.PI) a -= Math.PI * 2;
+        if (a < segStart || a > segEnd) continue;
+
+        const isOuter = r > outerR - 3;
+        const isCore = r > outerR - thickness * 0.62 && r < outerR - 4;
+        ctx.fillStyle = isOuter ? SEC.amber2 : isCore ? '#ffffff' : SEC.amber3;
+        ctx.fillRect(cx + x, cy + y, 1, 1);
+      }
+    }
+    ctx.restore();
+  }
+  return canvas;
+}
+
+export function generateWeaponLayerCanvas(
+  kind:
+    | 'plasma_ready'
+    | 'plasma_swing'
+    | 'heavy_shouldered'
+    | 'heavy_windup'
+    | 'heavy_swing'
+    | 'heavy_recovery'
+    | 'shield_held',
+): HTMLCanvasElement {
+  const [canvas, ctx] = makeCanvas(64, 64);
+
+  if (kind === 'plasma_ready') {
+    // Sleek lineless cyan plasma blade held ready at side (pointing forward-down)
+    px(ctx, 26, 36, 4, 5, CAP.brassMid);
+    px(ctx, 27, 35, 3, 2, CAP.brassHigh);
+    for (let i = 0; i < 14; i++) {
+      px(ctx, 30 + i, 37 + Math.floor(i * 0.25), 3, 3, CAP.visorMid);
+      px(ctx, 30 + i, 38 + Math.floor(i * 0.25), 2, 1, CAP.visorSpec);
+    }
+  } else if (kind === 'plasma_swing') {
+    // Extended forward plasma slash lunge
+    px(ctx, 30, 32, 5, 4, CAP.brassHigh);
+    for (let i = 0; i < 20; i++) {
+      px(ctx, 35 + i, 31 - Math.floor(i * 0.15), 3, 4, CAP.visorBright);
+      px(ctx, 36 + i, 32 - Math.floor(i * 0.15), 2, 2, '#ffffff');
+    }
+  } else if (kind === 'heavy_shouldered') {
+    // Massive Gravity Greatsword visibly resting across Captain's shoulder!
+    // Broad hilt near chest
+    px(ctx, 26, 32, 7, 4, CAP.brassMid);
+    px(ctx, 28, 31, 4, 2, CAP.brassHigh);
+    // Heavy broad diagonal slate-and-amber blade extending back-up over shoulder
+    for (let i = 0; i < 24; i++) {
+      const bx = 24 - Math.floor(i * 0.72);
+      const by = 30 - Math.floor(i * 0.92);
+      px(ctx, bx, by, 7, 5, SEC.slate4);
+      px(ctx, bx + 1, by + 1, 5, 3, '#8894a8');
+      px(ctx, bx + 2, by + 2, 2, 2, SEC.amber3);
+    }
+  } else if (kind === 'heavy_windup') {
+    // Hoisted HIGH behind shoulder for unmistakable heavy telegraph!
+    px(ctx, 20, 22, 6, 4, CAP.brassHigh);
+    for (let i = 0; i < 28; i++) {
+      const bx = 18 - Math.floor(i * 0.35);
+      const by = 20 - Math.floor(i * 0.75);
+      px(ctx, bx, by, 8, 5, SEC.slate4);
+      px(ctx, bx + 1, by + 1, 6, 3, SEC.amber3);
+      px(ctx, bx + 2, by + 1, 3, 2, '#ffe08c');
+    }
+  } else if (kind === 'heavy_swing') {
+    // Massive horizontal cleave extending far forward
+    px(ctx, 28, 34, 6, 5, CAP.brassHigh);
+    for (let i = 0; i < 28; i++) {
+      px(ctx, 34 + i, 32, 3, 9, SEC.slate5);
+      px(ctx, 34 + i, 34, 3, 5, SEC.amber3);
+      px(ctx, 35 + i, 35, 2, 2, '#ffffff');
+    }
+  } else if (kind === 'heavy_recovery') {
+    // Heavy blade planted low forward in follow-through
+    px(ctx, 30, 40, 6, 4, CAP.brassMid);
+    for (let i = 0; i < 22; i++) {
+      const bx = 34 + Math.floor(i * 0.85);
+      const by = 42 + Math.floor(i * 0.55);
+      px(ctx, bx, by, 6, 5, SEC.slate4);
+      px(ctx, bx + 1, by + 1, 4, 3, SEC.amber2);
+    }
+  } else if (kind === 'shield_held') {
+    // Visible glowing blue-cyan energy shield raised directly in front of Captain
+    px(ctx, 38, 18, 8, 28, CAP.visorDark);
+    px(ctx, 40, 20, 6, 24, CAP.visorMid);
+    px(ctx, 42, 22, 4, 20, CAP.visorBright);
+    px(ctx, 43, 25, 2, 14, CAP.visorSpec);
+    // Brass projector boss
+    px(ctx, 39, 29, 4, 6, CAP.brassHigh);
+  }
+
+  return canvas;
+}
+
 function generateDashDustSheet(): HTMLCanvasElement {
   const frames = 5;
   const size = 48;
@@ -264,10 +386,29 @@ function generateDashDustSheet(): HTMLCanvasElement {
       { x: 24, y: 32 - f * 2 },
     ];
     for (const puff of puffs) {
-      outlinedRect(ctx, ox + puff.x - r, puff.y - r, r * 2, r * 2, f < 2 ? CAP.visorBright : SEC.bronze5, CAP.outline);
+      px(ctx, ox + puff.x - r, puff.y - r, r * 2, r * 2, f < 2 ? CAP.visorBright : SEC.bronze5);
       if (r > 3) {
-        px(ctx, ox + puff.x - r + 1, puff.y - r + 1, r, r, f < 2 ? CAP.visorSpec : CAP.visorMid);
+        px(ctx, ox + puff.x - r + 1, puff.y - r + 1, r, r, f < 2 ? CAP.visorSpec : SEC.amber4);
       }
+    }
+  }
+  return canvas;
+}
+
+function generateFootDustSheet(): HTMLCanvasElement {
+  const frames = 4;
+  const size = 24;
+  const [canvas, ctx] = makeCanvas(frames * size, size);
+  for (let f = 0; f < frames; f++) {
+    const ox = f * size;
+    const spread = 2 + f * 2;
+    const w = Math.max(2, 6 - f);
+    const h = Math.max(2, 4 - Math.floor(f * 0.6));
+    const col = f < 2 ? '#d8cfc0' : '#9c8f80';
+    px(ctx, ox + 12 - spread - w, 17 - f, w, h, col);
+    px(ctx, ox + 12 + spread, 18 - Math.floor(f * 0.5), Math.max(2, w - 1), h, col);
+    if (f < 2) {
+      px(ctx, ox + 10, 15 - f, 4, 2, '#efe9dc');
     }
   }
   return canvas;
@@ -513,7 +654,11 @@ export function generatePlaceholderSheet(key: string): HTMLCanvasElement {
     case 'vfx_plasma_slash_right': return generatePlasmaSlashSheet('right');
     case 'vfx_plasma_slash_down': return generatePlasmaSlashSheet('down');
     case 'vfx_plasma_slash_up': return generatePlasmaSlashSheet('up');
+    case 'vfx_heavy_slash_right': return generateHeavySlashSheet('right');
+    case 'vfx_heavy_slash_down': return generateHeavySlashSheet('down');
+    case 'vfx_heavy_slash_up': return generateHeavySlashSheet('up');
     case 'vfx_dash_dust': return generateDashDustSheet();
+    case 'vfx_foot_dust': return generateFootDustSheet();
     case 'vfx_energy_shield': return generateShieldOverlaySheet();
     case 'crawler_idle_right': return generateCrawlerSheet('idle', 4);
     case 'crawler_move_right': return generateCrawlerSheet('move', 5);

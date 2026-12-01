@@ -7,22 +7,27 @@ export interface HudActions {
   onToggleTexelGrid: () => void;
   onToggleHitboxes: () => void;
   onToggleLights: () => void;
+  onCycleArmor: () => void;
+  onSwapWeapon: () => void;
   onToggleControls: () => void;
   onRespawnEnemies: () => void;
   onResetScene: () => void;
-  onCycleSeal: () => void;
-  onCycleChapter: () => void;
   onAddCredits: () => void;
 }
 
 export class HudController {
   private readonly rootEl: HTMLElement;
+  private readonly roomBanner = document.getElementById('room-banner')!;
   private readonly hpValue = document.getElementById('hp-value')!;
   private readonly hpMeter = document.getElementById('hp-meter')!;
-  private readonly enValue = document.getElementById('en-value')!;
+  private readonly hpTrail = document.getElementById('hp-trail')!;
   private readonly enMeter = document.getElementById('en-meter')!;
+  private readonly creditValue = document.getElementById('credit-value')!;
   private readonly stimValue = document.getElementById('stim-value')!;
   private readonly cargoCount = document.getElementById('cargo-count')!;
+  private readonly orbShield = document.getElementById('orb-shield')!;
+  private readonly orbWeapon = document.getElementById('orb-weapon')!;
+  private readonly weaponIcon = document.getElementById('weapon-icon')!;
   private readonly controlStrip = document.getElementById('control-strip')!;
   private readonly audioToggle = document.getElementById('audio-toggle') as HTMLButtonElement;
   private readonly fullscreenToggle = document.getElementById('fullscreen-toggle') as HTMLButtonElement;
@@ -35,13 +40,15 @@ export class HudController {
   private readonly debugGrid = document.getElementById('debug-grid') as HTMLButtonElement;
   private readonly debugHitboxes = document.getElementById('debug-hitboxes') as HTMLButtonElement;
   private readonly debugLights = document.getElementById('debug-lights') as HTMLButtonElement;
+  private readonly debugArmor = document.getElementById('debug-armor') as HTMLButtonElement;
+  private readonly debugWeapon = document.getElementById('debug-weapon') as HTMLButtonElement;
   private readonly debugControls = document.getElementById('debug-controls') as HTMLButtonElement;
   private readonly debugRespawn = document.getElementById('debug-respawn') as HTMLButtonElement;
   private readonly debugScene = document.getElementById('debug-scene') as HTMLButtonElement;
-  private readonly debugSeal = document.getElementById('debug-seal') as HTMLButtonElement;
-  private readonly debugChapter = document.getElementById('debug-chapter') as HTMLButtonElement;
   private readonly debugCredits = document.getElementById('debug-credits') as HTMLButtonElement;
   private readonly debugNote = document.getElementById('debug-note')!;
+
+  private displayedTrailPct = 100;
 
   constructor(rootEl: HTMLElement, actions: HudActions) {
     this.rootEl = rootEl;
@@ -62,11 +69,11 @@ export class HudController {
     this.debugGrid.addEventListener('click', () => actions.onToggleTexelGrid());
     this.debugHitboxes.addEventListener('click', () => actions.onToggleHitboxes());
     this.debugLights.addEventListener('click', () => actions.onToggleLights());
+    this.debugArmor.addEventListener('click', () => actions.onCycleArmor());
+    this.debugWeapon.addEventListener('click', () => actions.onSwapWeapon());
     this.debugControls.addEventListener('click', () => actions.onToggleControls());
     this.debugRespawn.addEventListener('click', () => actions.onRespawnEnemies());
     this.debugScene.addEventListener('click', () => actions.onResetScene());
-    this.debugSeal.addEventListener('click', () => actions.onCycleSeal());
-    this.debugChapter.addEventListener('click', () => actions.onCycleChapter());
     this.debugCredits.addEventListener('click', () => actions.onAddCredits());
   }
 
@@ -84,7 +91,7 @@ export class HudController {
           await this.rootEl.requestFullscreen();
         }
       } catch {
-        // Fullscreen may be blocked in restricted iframes; silently ignore
+        // Fullscreen may be blocked in restricted iframes
       }
     }
   }
@@ -100,16 +107,37 @@ export class HudController {
 
   update(snapshot: GoldenRoomSnapshot, fps: number, audit: PixelAuditReport): void {
     const c = snapshot.captain;
+    const hpPct = Math.max(0, Math.min(100, (c.hp / c.maxHp) * 100));
+
+    if (hpPct < this.displayedTrailPct) {
+      this.displayedTrailPct = Math.max(hpPct, this.displayedTrailPct - 0.55);
+    } else {
+      this.displayedTrailPct = hpPct;
+    }
+
     this.hpValue.textContent = `${Math.ceil(c.hp)}/${c.maxHp}`;
-    this.hpMeter.style.width = `${Math.max(0, Math.min(100, (c.hp / c.maxHp) * 100))}%`;
+    this.hpMeter.style.width = `calc(${hpPct}% - 0.2cqw)`;
+    this.hpTrail.style.width = `calc(${this.displayedTrailPct}% - 0.2cqw)`;
 
-    this.enValue.textContent = `${Math.round(c.en)}/${c.maxEn}`;
-    this.enMeter.style.width = `${Math.max(0, Math.min(100, (c.en / c.maxEn) * 100))}%`;
+    const enPct = Math.max(0, Math.min(100, (c.en / c.maxEn) * 100));
+    this.enMeter.style.width = `${enPct}%`;
 
-    this.stimValue.innerHTML = `STIM <b>${c.stims}/${c.maxStims}</b>`;
+    this.creditValue.textContent = c.credits.toLocaleString('de-DE');
+    this.stimValue.textContent = `${c.stims}/${c.maxStims}`;
 
     const totalCargo = c.cargo.reduce((sum, item) => sum + item.count, 0);
     this.cargoCount.textContent = `${totalCargo}/${c.maxCargoSlots}`;
+
+    // Live weapon medallion update on [Q]
+    const isHeavy = c.weaponId === 'grav_greatsword';
+    this.orbWeapon.classList.toggle('is-heavy', isHeavy);
+    this.orbShield.classList.toggle('is-disabled', isHeavy);
+    this.weaponIcon.textContent = isHeavy ? '⚔' : '✦';
+
+    // Top-center frameless room title fades out after 1.5s then disappears completely (display: none)
+    const ticks = snapshot.roomBannerTicks;
+    this.roomBanner.classList.toggle('is-fading', ticks > 0 && ticks <= 24);
+    this.roomBanner.classList.toggle('is-hidden', ticks <= 0);
 
     const d = snapshot.debug;
     this.controlStrip.hidden = !d.showControlHint;
@@ -120,9 +148,9 @@ export class HudController {
       this.debugHitboxes.setAttribute('aria-pressed', String(d.showHitboxes));
       this.debugLights.setAttribute('aria-pressed', String(d.showLightLayer));
       this.debugControls.setAttribute('aria-pressed', String(d.showControlHint));
-      this.debugSeal.textContent = `SIEGEL ${d.sealLevel}/4`;
-      this.debugChapter.textContent = `KAPITEL ${d.chapter}`;
-      this.debugNote.textContent = `640×360 · Nearest · Rot ${audit.rotatedSprites} · Mixels ${audit.mixels}`;
+      this.debugArmor.textContent = `RÜSTUNG ${c.armorShortName}`;
+      this.debugWeapon.textContent = `WAFFE · ${c.weaponShortLabel}`;
+      this.debugNote.textContent = `640×360 · Sharp Bilinear · Rot ${audit.rotatedSprites} · Mixels ${audit.mixels}`;
     }
   }
 }

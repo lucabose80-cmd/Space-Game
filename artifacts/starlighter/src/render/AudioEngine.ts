@@ -48,6 +48,32 @@ export class AudioEngine {
         this.sweep('sawtooth', 380, 90, 0.14, 0.16, now);
         this.sweep('triangle', 760, 240, 0.1, 0.09, now + 0.02);
         break;
+      case 'sfx:heavy_windup':
+        this.sweep('triangle', 120, 210, 0.16, 0.1, now);
+        break;
+      case 'sfx:heavy_swing':
+        this.noise(0.16, 0.16, now);
+        this.sweep('sawtooth', 220, 58, 0.22, 0.18, now);
+        break;
+      case 'sfx:heavy_hit':
+        this.sweep('square', 130, 38, 0.14, 0.22, now);
+        this.noise(0.11, 0.18, now);
+        break;
+      case 'sfx:weapon_swap':
+        this.sweep('triangle', 420, 680, 0.06, 0.1, now);
+        this.sweep('sine', 680, 920, 0.06, 0.08, now + 0.04);
+        break;
+      case 'sfx:phase_vanish':
+        this.sweep('sine', 520, 180, 0.14, 0.1, now);
+        break;
+      case 'sfx:phase_ring':
+        this.sweep('sine', 340, 740, 0.22, 0.11, now);
+        this.sweep('triangle', 510, 1020, 0.18, 0.08, now + 0.06);
+        break;
+      case 'sfx:phase_burst':
+        this.noise(0.12, 0.14, now);
+        this.sweep('sawtooth', 620, 140, 0.16, 0.14, now);
+        break;
       case 'sfx:hit':
         this.sweep('square', 180, 55, 0.08, 0.16, now);
         this.noise(0.055, 0.12, now);

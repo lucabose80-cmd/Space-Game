@@ -38,48 +38,70 @@
    16:9-Fläche (`min(100vw, 100vh * 16 / 9)`) anzeigen — gestochen scharfe
    Pixel, null Flimmern, echtes Vollbild auch bei 125 %/150 % OS-Skalierung.
    Kacheln (`32x32`, `20x11` Raster, begehbarer Raum ca. `14x7` Kacheln mit
-   dicken 3/4-Wänden), Chibi-Figuren (`44–48 px` in `64x64`-Zelle, Slashes
-   `96x96`), Gegner (`40–56 px`), Props und Bodenschatten. Keine Sprite-Rotation,
-   keine schräge Skalierung innerhalb der `640x360`-Welt und keine gemischten Pixelgrößen.
+   dicken 3/4-Wänden). **Verbindliche Größen-Hierarchie:** Kapitän = `100 %`
+   (`44–48 px` in `64x64`-Zelle, Slashes `96x96`), Standard-Gegner = `55–75 %`
+   (`26–34 px`), Elite/Minibosse = `125–160 %` (`60–76 px`), Sektor-Hauptbosse =
+   `280–400 %` (`130–192 px`). Keine Sprite-Rotation, keine schräge Skalierung
+   innerhalb der `640x360`-Welt und keine gemischten Pixelgrößen.
 2. **Licht und Atmosphäre:** PixiJS in nativer Display-Auflösung, dezente warme
    additive Licht-Sprites (Pylone/Türen ohne Überstrahlen), kein heller
    Lichtkreis über dem Kapitän (maximal subtiler Glow `alpha <= 0.12` hinter
    der Figur), weiche Vignette (15–20 %) und Ambient-Partikel.
-3. **UI:** kompaktes Retro-Sci-Fi-Pixel-HUD mit harten `#141828`-Pixelrahmen
-   (ohne Glas-/Web-Karten), `container-type: size` + `cqw`-Skalierung synchron
-   mit dem 16:9-Viewport (mind. 85–90 % der Spielfläche frei).
+3. **UI:** kompaktes Moonlighter-inspiriertes Retro-Sci-Fi-Pixel-HUD mit
+   `container-type: size` + `cqw`-Skalierung synchron mit dem 16:9-Viewport
+   (mind. 85–90 % der Spielfläche frei, oben Mitte im Kampf frei — Raumname
+   nur 1,5 s als reiner Text ohne Rahmen). Warme helle Beige/Creme-Messing-
+   Medaillons mit dunklen Icons und sauber skalierender Retro-Pixel-Font
+   (`Silkscreen`) mit 2px-Schlagschatten ohne Text-Overkill.
 
 ## Verbindliche Spiel- und Qualitätsregeln
 
 1. Moonlighter ist nur eine Referenz für Lesbarkeit und Qualität. Keine Figuren,
    Namen, Raumpläne, Logos oder Assets kopieren.
-2. Der Kapitän trägt einen geschlossenen orange-anthrazitfarbenen Bergungsanzug
-   mit Messingdetails, kleinem Rucksack/Jetpack und blickdichtem blau-türkisem
-   Visier. Niemals Gesicht, Augen, Haut oder Haare zeigen.
-3. Durchgängige 3/4-Top-Down-Perspektive (~60 Grad) in allen Räumen; keine
-   isometrische Rautenperspektive und keine 90-Grad-Seitenprofil-Schiffe auf
-   Top-Down-Pads.
+2. Der Kapitän trägt einen geschlossenen Bergungsanzug mit Messingdetails,
+   kleinem Rucksack/Jetpack und blickdichtem Visier (~40–45 % der Körperhöhe,
+   sehr kurze klobige Chibi-Beine). Niemals Gesicht, Augen, Haut oder Haare
+   zeigen; Proportionen-Lock in allen Sheets (`64x64`-Zellen). Rüstungs-Tiers
+   (`data/armors.json`) nutzen **eigenständige Sprite-Sets (`spriteSetId`)**
+   unter `assets/prod/armors/<spriteSetId>/` mit echten physischen
+   Silhouetten-Änderungen (sauberer Fallback auf `captain_mk1`, solange neue
+   PNGs noch in Arbeit sind).
+3. Durchgängige, streng orthogonale 3/4-Top-Down-Perspektive (~60 Grad) in allen
+   Räumen und bei allen Props (Kisten, Vitrinen, Tische, Schiffe mit flacher
+   horizontaler Vorder- und Oberkante); keine isometrische 45°-Rautenperspektive
+   und keine 90-Grad-Seitenprofil-Schiffe auf Top-Down-Pads.
 4. Dungeons geben niemals direkte Credits. Wert entsteht durch Reliktverkäufe,
    Aufträge/Kopfgelder und Marktereignisse.
-5. Simulation läuft mit 60 FPS; Pixel-Sprites mit 10–15 FPS, Angriffs-Smears
-   kurz mit 20–24 FPS, gesteuert über `data/animations.json`. Waffen-Slashes,
-   Schilde und Effekte bleiben eigene Overlay-Sprites. Keine prozeduralen
-   Code-Platzhalter-Figuren im aktiven Spiel: fehlende States nutzen sauber das
-   vorhandene Produktions-Sprite plus klares visuelles Feedback.
-6. Paletten unter `data/palettes/*.json` folgen der Master-Spezifikation:
-   weiche, materialfarbene Kanten (zartes Sel-Out / fast lineless wie in
-   Moonlighter, keine dicken Cartoon-Outlines), kein `#000000`, entsättigte
-   und leicht abgedunkelte Böden für natürlichen Helligkeits-/Temperaturkontrast.
-7. Gegner-Angriffe erhalten Telegraphing (2–4 Frames, Flash und Sound-Cue).
-   Treffer erzeugen 3 Frames/~50 ms Hit-Stop, 100 % White-Flash und Screenshake.
-   Die Spieler-Hurtbox ist 15–20 % kleiner als das Sprite.
+5. **Striktes Verbot von Programmer Art:** Der Coding-Agent darf niemals
+   Charaktere, Gegner oder Waffen als Vektor-/Canvas-Formen im Code erfinden.
+   Neue Entitäten werden erst eingebaut, wenn echte PNG-Sprites in
+   `assets/prod/` liegen. Keine dauerhaft angeklebten Code-Waffen im Idle oder
+   Laufen; Kampf-VFX (`assets/prod/vfx/vfx_plasma_slash.png`,
+   `vfx_gravity_cleave.png`, `vfx_energy_shield.png`) erscheinen ausschließlich
+   beim Angreifen bzw. Blocken als reine PNG-Overlays (keine `PIXI.Graphics`-
+   Striche oder Code-Bögen, sobald PNGs vorhanden sind).
+   Simulation läuft mit 60 FPS; Pixel-Sprites mit 10–15 FPS, Angriffs-Smears
+   kurz mit 18–22 FPS, gesteuert über `data/animations.json` und
+   `data/weapons.json` (`[Q]`-Wechsel).
+6. **Strictly Lineless Sprite-Stil & Paletten (`data/palettes/*.json`):**
+   Figuren, Gegner und Props erhalten **keine** schwarzen, dunkelblauen oder
+   sonstigen dunklen Außen- oder Trennlinien (keine Comic-/Sticker-Outlines).
+   Formen entstehen rein über ruhige, schlichte Farbblöcke (2–3 Töne pro Material,
+   wenig Mikro-Details, kein Pixel-Rauschen, kein `#000000`; dunkle Pixel nur
+   gezielt als kleine Innenschatten). Böden bleiben entsättigt und leicht
+   abgedunkelt für natürlichen Helligkeits-/Temperaturkontrast.
+7. Gegner-Angriffe erhalten klares Telegraphing (Flash, Boden-Zielringe und
+   Sound-Cue). Treffer erzeugen waffenspezifischen Hit-Stop (`3–6` Frames),
+   100 % White-Flash und Screenshake. Die Spieler-Hurtbox ist 15–20 % kleiner
+   als das Sprite. Boden-Gegner respektieren Bodengruben zwingend als feste
+   Hindernisse und umlaufen sie.
 8. Keine überlappenden Dauer-Labels; maximal ein `[E]`-Prompt über dem nächsten
    Interaktionspunkt.
 9. Ungeprüfte Rohbilder gehören nach `assets/staging/`, freigegebene Pixel-Assets
    nach `assets/prod/`. API-Schlüssel nie in Code, Prompts, Markdown oder Logs.
 10. Das F9-Debugmenü bietet Szenensprung, Texel-Grid, Hitbox-/Hurtbox-Toggle,
-    Licht-Layer-Toggle, Gegner-Respawn, `+10.000 CR`, Siegel-/Kapitel-Schalter
-    und FPS-Counter.
+    Licht-Layer-Toggle, Rüstungs-Umschalter (`MK-I..IV`), Gegner-Respawn,
+    `+10.000 CR`, Siegel-/Kapitel-Schalter und FPS-Counter.
 
 ## Zusammenarbeit und Sicherheit
 

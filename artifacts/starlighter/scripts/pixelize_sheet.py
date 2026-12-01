@@ -219,6 +219,23 @@ def process_background(
         )
 
 
+def shift_frame_by_offset(rgba: np.ndarray, dx: int, dy: int) -> np.ndarray:
+    """Verschiebt einen Frame um einen festen (dx, dy)-Offset ohne die Sheet-Baseline zu verzerren."""
+    h, w, _ = rgba.shape
+    out = np.zeros_like(rgba)
+    src_x0 = max(0, -dx)
+    src_y0 = max(0, -dy)
+    dst_x0 = max(0, dx)
+    dst_y0 = max(0, dy)
+    copy_w = min(w - src_x0, w - dst_x0)
+    copy_h = min(h - src_y0, h - dst_y0)
+    if copy_w > 0 and copy_h > 0:
+        out[dst_y0 : dst_y0 + copy_h, dst_x0 : dst_x0 + copy_w] = rgba[
+            src_y0 : src_y0 + copy_h, src_x0 : src_x0 + copy_w
+        ]
+    return out
+
+
 def process_sheet(
     input_path: Path,
     output_path: Path,
@@ -232,6 +249,9 @@ def process_sheet(
     bottom_margin: int,
     gif_fps: int,
     gif_scale: int,
+    resample_mode: str = "nearest",
+    anchor_mode: str = "sheet",
+    no_bob: bool = False,
 ) -> None:
     img = Image.open(input_path).convert("RGBA")
     src_w, src_h = img.size
@@ -240,9 +260,13 @@ def process_sheet(
 
     palette = load_palette(palette_path)
     bg_rgb = (255, 255, 255)
+    resampler = Image.Resampling.BOX if resample_mode == "box" else Image.Resampling.NEAREST
 
-    frames: List[Image.Image] = []
-    out_sheet = Image.new("RGBA", (cols * cell_w, rows * cell_h), (0, 0, 0, 0))
+    # Pass 1: Clean, downscale, binarize alpha, and snap palette for all cells
+    raw_cells: List[Tuple[int, int, np.ndarray]] = []
+    sheet_max_y = -1
+    sheet_min_x = cell_w
+    sheet_max_x = -1
 
     for r in range(rows):
         for c in range(cols):
@@ -259,7 +283,7 @@ def process_sheet(
             cell_arr = remove_light_fringe(cell_arr, bg_rgb=bg_rgb, fringe_tol=min(tolerance + 20, 90))
 
             clean_cell = Image.fromarray(cell_arr, mode="RGBA")
-            small_cell = clean_cell.resize((cell_w, cell_h), resample=Image.Resampling.NEAREST)
+            small_cell = clean_cell.resize((cell_w, cell_h), resample=resampler)
             small_arr = np.array(small_cell)
 
             small_arr[:, :, 3] = np.where(small_arr[:, :, 3] >= 128, 255, 0).astype(np.uint8)
@@ -268,16 +292,40 @@ def process_sheet(
             if palette is not None:
                 small_arr = snap_to_palette(small_arr, palette)
 
-            if align_foot:
-                small_arr = align_footpoint(small_arr, bottom_margin=bottom_margin)
+            ys, xs = np.where(small_arr[:, :, 3] > 0)
+            if len(ys) > 0:
+                sheet_max_y = max(sheet_max_y, int(ys.max()))
+                sheet_min_x = min(sheet_min_x, int(xs.min()))
+                sheet_max_x = max(sheet_max_x, int(xs.max()))
 
-            frame_img = Image.fromarray(small_arr, mode="RGBA")
-            frames.append(frame_img)
-            out_sheet.paste(frame_img, (c * cell_w, r * cell_h))
+            raw_cells.append((r, c, small_arr))
+
+    # Pass 2: Apply footpoint alignment (default: unified sheet baseline to prevent unwanted hopping!)
+    effective_anchor = "sheet" if no_bob else anchor_mode
+    target_bottom = (cell_h - bottom_margin) - 1
+    sheet_dy = (target_bottom - sheet_max_y) if sheet_max_y >= 0 else 0
+    sheet_dx = ((cell_w - 1) // 2 - (sheet_min_x + sheet_max_x) // 2) if sheet_max_x >= sheet_min_x else 0
+
+    frames: List[Image.Image] = []
+    out_sheet = Image.new("RGBA", (cols * cell_w, rows * cell_h), (0, 0, 0, 0))
+
+    for r, c, small_arr in raw_cells:
+        if align_foot:
+            if effective_anchor == "frame":
+                small_arr = align_footpoint(small_arr, bottom_margin=bottom_margin)
+            else:
+                small_arr = shift_frame_by_offset(small_arr, sheet_dx, sheet_dy)
+
+        frame_img = Image.fromarray(small_arr, mode="RGBA")
+        frames.append(frame_img)
+        out_sheet.paste(frame_img, (c * cell_w, r * cell_h))
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     out_sheet.save(output_path)
-    print(f"[OK] Sprite-Sheet gespeichert: {output_path} ({out_sheet.size[0]}x{out_sheet.size[1]})")
+    print(
+        f"[OK] Sprite-Sheet gespeichert: {output_path} "
+        f"({out_sheet.size[0]}x{out_sheet.size[1]}, resample={resample_mode}, anchor={effective_anchor})"
+    )
 
     if frames and gif_fps > 0:
         gif_path = output_path.with_suffix(".preview.gif")
@@ -320,6 +368,17 @@ def main() -> None:
     parser.add_argument("--cell-h", type=int, default=48, help="[sprite] Ziel-Pixelhöhe pro Zelle (Default: 48)")
     parser.add_argument("--tolerance", type=int, default=38, help="[sprite] Weiß-Toleranz für Flood-Fill (Default: 38)")
     parser.add_argument("--align-foot", action="store_true", help="[sprite] Richtet Unterkante am Fußpunkt aus")
+    parser.add_argument(
+        "--anchor-mode",
+        choices=["sheet", "frame"],
+        default="sheet",
+        help="[sprite] Fußpunkt-Modus bei --align-foot: 'sheet' (Default: gemeinsame Sheet-Baseline ohne Hüpfen) oder 'frame' (jeder Frame einzeln)",
+    )
+    parser.add_argument(
+        "--no-bob",
+        action="store_true",
+        help="[sprite] Erzwingt strikte gemeinsame Sheet-Baseline ohne Einzel-Frame-Versatz",
+    )
     parser.add_argument("--bottom-margin", type=int, default=2, help="[sprite] Abstand zum unteren Zellrand (Default: 2)")
     parser.add_argument("--fps", type=int, default=12, help="[sprite] FPS für Vorschau-GIF (0 = deaktiviert)")
     parser.add_argument("--gif-scale", type=int, default=6, help="[sprite] Skalierungsfaktor für Vorschau-GIF")
@@ -337,7 +396,7 @@ def main() -> None:
         "--resample",
         choices=["nearest", "box"],
         default="nearest",
-        help="[background] Downscale-Filter: 'nearest' (scharf, Default) oder 'box' (Flächenmittel vor Palette-Snap)",
+        help="[sprite & background] Downscale-Filter: 'nearest' (Default) oder 'box' (Flächenmittelung vor Alpha-Binarisierung & Palette-Snap, ideal für Lineless-Sprites)",
     )
     parser.add_argument(
         "--preview-scale",
@@ -375,6 +434,9 @@ def main() -> None:
             bottom_margin=args.bottom_margin,
             gif_fps=args.fps,
             gif_scale=args.gif_scale,
+            resample_mode=args.resample,
+            anchor_mode=args.anchor_mode,
+            no_bob=args.no_bob,
         )
 
 

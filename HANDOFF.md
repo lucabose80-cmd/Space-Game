@@ -12,8 +12,8 @@ implementiert und kompiliert (`tsc --noEmit && vite build` grün, 0 Fehler).
 - Neues Projekt: `artifacts/starlighter/`
 - Master-Spezifikation: `artifacts/starlighter/docs/STARLIGHTER_MASTER_SPEC.md`
 - Paletten & Vorschau: `artifacts/starlighter/data/palettes/{captain.json,sector1_corvette.json,preview.html}`
-- Daten-Manifeste: `artifacts/starlighter/data/{animations.json,enemies.json,items.json,weapons.json}`
-- Core (60 Hz, renderfrei): `artifacts/starlighter/src/core/{EventBus.ts,FixedStepLoop.ts,types.ts,GoldenRoomSim.ts}`
+- Daten-Manifeste: `artifacts/starlighter/data/{animations.json,armors.json,enemies.json,items.json,weapons.json}`
+- Core (60 Hz, renderfrei): `artifacts/starlighter/src/core/{EventBus.ts,FixedStepLoop.ts,types.ts,combat.ts,GoldenRoomSim.ts}`
 - 3-Schichten-Renderer & Audio: `artifacts/starlighter/src/render/{PixiApp.ts,PixelWorldLayer.ts,LightLayer.ts,SpriteAnimator.ts,PlaceholderAtlas.ts,AudioEngine.ts}`
 - HTML-UI & Steuerung: `artifacts/starlighter/src/ui/{styles.css,HudController.ts,InputController.ts}`
 - Szene & Einstieg: `artifacts/starlighter/src/scenes/GoldenRoomScene.ts`, `artifacts/starlighter/src/main.ts`
@@ -28,16 +28,17 @@ umgestellt, damit der Golden Room direkt über Vercel getestet werden kann.
 `V1/` selbst (Code, Saves, Firebase, alte Bilder und Dokumentation) bleibt als
 unverändertes Archiv und Rollback-Material erhalten.
 
-## Aktueller Stand (Stufe 0 + Stufe 1)
+## Aktueller Stand (Stufe 0 + Stufe 1 · Golden Room V6 · Clean Pixel-Art & Sprite-Set-Architektur)
 
-- 3-Schichten-Renderer aktiv: `640x360` `RenderTexture` (`nearest`, Integer-Scaling `3x/4x/6x`, 16:9-Letterboxing, Runtime-Pixel-Audit `Rotation 0` / `Mixels 0`), native Display-Licht-Schicht (additive Licht-Sprites + Sporen-Partikel) und scharfes HTML/CSS-HUD inkl. `F11`/Button-Vollbild und `F9`-Debug-Panel.
-- Spielbarer Golden Room (Sektor 1 Frachtdeck): 2 Bodengruben, 4 dynamische Türrahmen, anonymer Kapitän (4 Richtungen, Thruster-Dash mit 0,20 s i-Frames, 3-Hit-Plasma-Klinge mit 140 ms Buffer & 64×64 Smear-Overlay, Energieschild & Perfekt-Parade), Korvetten-Pirscher (Telegraph + Flash + Audio-Cue + Projektil/Nahkampf), 2 zerstörbare Frachtkisten mit Relikt-Bogen & Magnet-Pickup, 3-Frame Hit-Stop, 100 % White-Flash, exponentieller Screenshake und WebAudio-SFX.
-- `pnpm --filter @workspace/starlighter build` (`tsc -p tsconfig.json --noEmit && vite build`) erfolgreich geprüft.
+- **Striktes Programmer-Art-Verbot (`AGENTS.md`, `PixelWorldLayer.ts`, `GoldenRoomSim.ts`):** Der lila Phasen-Stalker und der dauerhaft angeklebte Code-Waffenstock im Idle/Laufen sind komplett entfernt. Im Golden Room spawnt aktuell ausschließlich der echte Pixel-Art-Käfer (`corvette_crawler`, kompakt auf `28 px` ≈ 60 % des Kapitäns).
+- **Echtes Rüstungs-Sprite-System (`data/armors.json`, `SpriteAnimator.ts`):** Umstellung von reinem Color-Swap auf eigenständige `64×64`-Sprite-Sets pro Rüstung (`assets/prod/armors/{captain_mk1,captain_mk2_titan,captain_mk3_crystal,captain_mk4_elder}/`) mit automatischem Fallback auf `captain_mk1`, solange neue PNGs noch in Arbeit sind (`[F9]` Rüstungs-Umschalter aktiv). `captain_mk2_titan/idle_right.png` (echtes Titan-Redesign) ist bereits live eingebunden.
+- **Datengetriebene Kampf-Animationen & PNG-VFX (`data/animations.json`, `data/weapons.json`):** `[Q]`-Wechsel zwischen Plasma-Klinge (`captain_mk1/attack_light_right.png`, 3f Hit-Stop, Energieschild `[K]`/`RMB`) und Gravitations-Großklinge (`captain_mk1/attack_heavy_right.png`, 6f Hit-Stop). Echte PNG-Overlays live unter `assets/prod/vfx/{vfx_plasma_slash.png,vfx_energy_shield.png}` (`96×96` / `64×64`).
+- **Warmes Moonlighter-HUD (`index.html`, `styles.css`, `HudController.ts`):** Oben Mitte komplett frei (Raumname nur 1,5 s als reiner Text ohne Rahmen), warme helle Creme-/Beige-Messing-Medaillons mit dunklen Icons, `Silkscreen`-Pixel-Font mit 2px-Schlagschatten, kein `BERGUNG MK-I`- oder `EN 100`-Text-Overkill.
+- **Build-Status:** `pnpm --filter @workspace/starlighter run build` (`tsc --noEmit && vite build`) grün mit 0 Fehlern; auf ausdrücklichen Nutzerauftrag auf `main` gepusht.
 
 ## Nächster Schritt
 
-- Vollbild-Sichtprüfung des Golden Rooms und schrittweiser Austausch der Platzhalter-Sheets durch echte Google-AI-Studio-Sheets in `assets/prod/` über `data/animations.json`.
-- Erst nach Abnahme von Stufe 1 weiter mit Stufe 2 (Prozeduraler Sektor 1).
+- Live-Test im Browser (Waffenwechsel `[Q]`, neue Kampf-Animationen & PNG-VFX, `[F9]` Rüstung `MK-II Titan`, warmes Moonlighter-HUD), danach weitere Rüstungs-Sheets (`MK-II` Walk/Attack, `MK-III`, `MK-IV`) und `vfx_gravity_cleave.png` ergänzen.
 
 ## Prüfungen der Vorbereitung
 

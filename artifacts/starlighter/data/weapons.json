@@ -1,17 +1,73 @@
 {
-  "version": 2,
+  "version": 4,
   "weapons": {
     "plasma_blade": {
       "id": "plasma_blade",
       "name": "PLASMA-KLINGE",
+      "shortLabel": "KLINGE",
+      "weaponClass": "light_shield",
+      "comboSteps": 3,
       "comboDamage": [18, 22, 34],
-      "comboKnockback": [120, 145, 250],
-      "comboDurationTicks": [13, 13, 18],
-      "comboActiveStart": 3,
-      "comboActiveEnd": 8,
+      "comboKnockback": [110, 130, 220],
+      "windupMs": [65, 65, 95],
+      "activeMs": [85, 85, 100],
+      "recoveryMs": [100, 100, 150],
+      "hitStopFrames": 3,
+      "shakeIntensity": 3.0,
+      "finisherShakeIntensity": 4.8,
+      "lungePx": [5, 5, 8],
+      "reachPx": 42,
+      "arcDeg": 115,
+      "enCost": 0,
+      "canShield": true,
+      "parryHitStopFrames": 5,
       "bufferMs": 140,
-      "reach": 44,
-      "arcWidth": 46
+      "animSet": {
+        "posePrefix": "attack_light",
+        "slashPrefix": "vfx_plasma_slash",
+        "slashTint": "0xffffff",
+        "finisherTint": "0xf7b45c"
+      },
+      "sfx": {
+        "windup": "sfx:slash",
+        "swing": "sfx:slash",
+        "finisher": "sfx:slash_heavy",
+        "hit": "sfx:hit"
+      }
+    },
+    "grav_greatsword": {
+      "id": "grav_greatsword",
+      "name": "GRAVITATIONS-GROSSKLINGE",
+      "shortLabel": "GROSS",
+      "weaponClass": "heavy_greatsword",
+      "comboSteps": 2,
+      "comboDamage": [46, 64],
+      "comboKnockback": [240, 320],
+      "windupMs": [220, 260],
+      "activeMs": [115, 130],
+      "recoveryMs": [260, 320],
+      "hitStopFrames": 6,
+      "shakeIntensity": 6.4,
+      "finisherShakeIntensity": 8.0,
+      "lungePx": [10, 14],
+      "reachPx": 60,
+      "arcDeg": 180,
+      "enCost": 0,
+      "canShield": false,
+      "parryHitStopFrames": 5,
+      "bufferMs": 180,
+      "animSet": {
+        "posePrefix": "attack_heavy",
+        "slashPrefix": "vfx_gravity_cleave",
+        "slashTint": "0xffffff",
+        "finisherTint": "0xffe08c"
+      },
+      "sfx": {
+        "windup": "sfx:heavy_windup",
+        "swing": "sfx:heavy_swing",
+        "finisher": "sfx:heavy_swing",
+        "hit": "sfx:heavy_hit"
+      }
     }
   }
 }
