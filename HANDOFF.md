@@ -20,13 +20,13 @@ implementiert und kompiliert (`tsc --noEmit && vite build` grün, 0 Fehler).
 - Sprite-/Hintergrund-Pipeline: `artifacts/starlighter/scripts/pixelize_sheet.py`
 - Archivübersicht: `V1/README.md`
 
-## Schutz der bisherigen Version
+## Schutz der bisherigen Version & Vercel-Auslieferung
 
-Bis die neue Version ausdrücklich freigegeben und als Ersatz konfiguriert ist,
-zeigen Replit-Vorschau und Vercel weiterhin auf V1. Vercel-Produktionsdeployments
-werden durch Push auf `main` ausgelöst; ohne ausdrücklichen Push-Auftrag nichts
-veröffentlichen. Saves, Firebase, Spielregeln, alte Bilder und Bewertungen
-bleiben im V1-Archiv unverändert.
+Auf ausdrücklichen Nutzerauftrag wurde `vercel.json` am 2026-12-01 auf den neuen
+Clean-Reset-Build (`@workspace/starlighter` → `artifacts/starlighter/dist/public`)
+umgestellt, damit der Golden Room direkt über Vercel getestet werden kann.
+`V1/` selbst (Code, Saves, Firebase, alte Bilder und Dokumentation) bleibt als
+unverändertes Archiv und Rollback-Material erhalten.
 
 ## Aktueller Stand (Stufe 0 + Stufe 1)
 

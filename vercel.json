@@ -2,9 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm --filter @workspace/starlighter-v1 run build",
-  "outputDirectory": "V1/starlighter/dist/public",
-  "rewrites": [{ "source": "/((?!art/|assets/|favicon.svg).*)", "destination": "/index.html" }],
+  "buildCommand": "pnpm --filter @workspace/starlighter run build",
+  "outputDirectory": "artifacts/starlighter/dist/public",
+  "rewrites": [{ "source": "/((?!assets/|data/|favicon.svg).*)", "destination": "/index.html" }],
   "git": {
     "deploymentEnabled": { "main": true, "*": false }
   }
