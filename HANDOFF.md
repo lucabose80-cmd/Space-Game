@@ -2,24 +2,23 @@
 
 ## Status
 
-Der Nutzer hat den bisherigen Spielstand als `V1` archivieren lassen und die
-neue technische/visuelle Spezifikation vollständig übermittelt. Das leere
-Grundgerüst und die neuen Quelldokumente liegen bereit.
-**Die eigentliche Spielentwicklung beginnt erst nach einem neuen
-Startskript beziehungsweise einer ausdrücklichen Startanweisung des Nutzers.**
+**Stufe 0 (Fundament)** und **Stufe 1 (Golden Room — Sektor 1 Frachtdeck)** sind
+im neuen Clean-Reset-Projekt unter `artifacts/starlighter/` vollständig
+implementiert und kompiliert (`tsc --noEmit && vite build` grün, 0 Fehler).
+`V1/` sowie die bestehende Vercel-/Replit-Auslieferung blieben unberührt.
 
 ## Pfade
 
 - Neues Projekt: `artifacts/starlighter/`
 - Master-Spezifikation: `artifacts/starlighter/docs/STARLIGHTER_MASTER_SPEC.md`
-- Kapitäns-Palette: `artifacts/starlighter/data/palettes/captain.json`
+- Paletten & Vorschau: `artifacts/starlighter/data/palettes/{captain.json,sector1_corvette.json,preview.html}`
+- Daten-Manifeste: `artifacts/starlighter/data/{animations.json,enemies.json,items.json,weapons.json}`
+- Core (60 Hz, renderfrei): `artifacts/starlighter/src/core/{EventBus.ts,FixedStepLoop.ts,types.ts,GoldenRoomSim.ts}`
+- 3-Schichten-Renderer & Audio: `artifacts/starlighter/src/render/{PixiApp.ts,PixelWorldLayer.ts,LightLayer.ts,SpriteAnimator.ts,PlaceholderAtlas.ts,AudioEngine.ts}`
+- HTML-UI & Steuerung: `artifacts/starlighter/src/ui/{styles.css,HudController.ts,InputController.ts}`
+- Szene & Einstieg: `artifacts/starlighter/src/scenes/GoldenRoomScene.ts`, `artifacts/starlighter/src/main.ts`
 - Sprite-/Hintergrund-Pipeline: `artifacts/starlighter/scripts/pixelize_sheet.py`
 - Archivübersicht: `V1/README.md`
-- Bisherige App und Dokumentation: `V1/starlighter/`
-- Importierter ursprünglicher Stand: `V1/migration-backup/`
-- Alte Projektübergaben: `V1/project-guides/`
-- Frühere generierte Studien: `V1/generated-artifacts/` (groß, lokal bewahrt,
-  von Git und Deployment ausgeschlossen)
 
 ## Schutz der bisherigen Version
 
@@ -29,22 +28,16 @@ werden durch Push auf `main` ausgelöst; ohne ausdrücklichen Push-Auftrag nicht
 veröffentlichen. Saves, Firebase, Spielregeln, alte Bilder und Bewertungen
 bleiben im V1-Archiv unverändert.
 
-## Ziel für die neue Version
+## Aktueller Stand (Stufe 0 + Stufe 1)
 
-- TypeScript + PixiJS 8 + Vite + HTML/CSS-Overlay.
-- PC-first, 16:9, Fullscreen; Pixelwelt `640x360` mit ganzzahliger Skalierung.
-- Render-unabhängiger 60-Hz-Core; PixiJS-Renderer in drei getrennten Ebenen.
-- Alle Szenen durchgehend in 3/4-Top-Down-Perspektive.
-- Kapitän vollständig versiegelt, ohne Gesicht, Haut, Augen oder Haare.
-- Moonlighter ist Qualitätsreferenz, kein Kopierziel.
-- Die komplette verbindliche Definition steht in der Master-Spezifikation.
+- 3-Schichten-Renderer aktiv: `640x360` `RenderTexture` (`nearest`, Integer-Scaling `3x/4x/6x`, 16:9-Letterboxing, Runtime-Pixel-Audit `Rotation 0` / `Mixels 0`), native Display-Licht-Schicht (additive Licht-Sprites + Sporen-Partikel) und scharfes HTML/CSS-HUD inkl. `F11`/Button-Vollbild und `F9`-Debug-Panel.
+- Spielbarer Golden Room (Sektor 1 Frachtdeck): 2 Bodengruben, 4 dynamische Türrahmen, anonymer Kapitän (4 Richtungen, Thruster-Dash mit 0,20 s i-Frames, 3-Hit-Plasma-Klinge mit 140 ms Buffer & 64×64 Smear-Overlay, Energieschild & Perfekt-Parade), Korvetten-Pirscher (Telegraph + Flash + Audio-Cue + Projektil/Nahkampf), 2 zerstörbare Frachtkisten mit Relikt-Bogen & Magnet-Pickup, 3-Frame Hit-Stop, 100 % White-Flash, exponentieller Screenshake und WebAudio-SFX.
+- `pnpm --filter @workspace/starlighter build` (`tsc -p tsconfig.json --noEmit && vite build`) erfolgreich geprüft.
 
-## Noch nicht begonnen
+## Nächster Schritt
 
-- Kein Gameplay, keine Spielszene und keine Animation implementiert.
-- Keine neuen Bilder generiert.
-- Kein PixiJS-Spielcode installiert oder in Produktion übernommen.
-- Kein GitHub-Push und kein Vercel-Deploy ausgelöst.
+- Vollbild-Sichtprüfung des Golden Rooms und schrittweiser Austausch der Platzhalter-Sheets durch echte Google-AI-Studio-Sheets in `assets/prod/` über `data/animations.json`.
+- Erst nach Abnahme von Stufe 1 weiter mit Stufe 2 (Prozeduraler Sektor 1).
 
 ## Prüfungen der Vorbereitung
 

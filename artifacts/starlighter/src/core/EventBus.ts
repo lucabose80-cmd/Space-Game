@@ -1,6 +1,12 @@
 export type EngineEvent =
   | { type: 'sound'; name: string }
-  | { type: 'notice'; text: string; ticks: number };
+  | { type: 'notice'; text: string; ticks: number }
+  | { type: 'shake'; intensity: number }
+  | { type: 'hitstop'; frames: number }
+  | { type: 'parry_perfect'; x: number; y: number }
+  | { type: 'relic_pickup'; itemId: string; name: string; count: number }
+  | { type: 'enemy_death'; enemyId: string; x: number; y: number }
+  | { type: 'crate_break'; x: number; y: number };
 
 type Listener = (event: EngineEvent) => void;
 

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "weapons": {
+    "plasma_blade": {
+      "id": "plasma_blade",
+      "name": "PLASMA-KLINGE",
+      "comboDamage": [18, 22, 34],
+      "comboKnockback": [110, 130, 235],
+      "comboDurationTicks": [13, 13, 18],
+      "comboActiveStart": 3,
+      "comboActiveEnd": 8,
+      "bufferMs": 140,
+      "reach": 34,
+      "arcWidth": 36
+    }
+  }
+}

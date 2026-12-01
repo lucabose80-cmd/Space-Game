@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "items": {
+    "corvette_cell": {
+      "id": "corvette_cell",
+      "name": "Korvetten-Energiezelle",
+      "sector": 1,
+      "baseValue": 140,
+      "rarity": "common",
+      "iconState": "corvette_cell",
+      "description": "Versiegelte Reaktorzelle aus den Frachtdecks von Sektor 1."
+    },
+    "bio_spore_vial": {
+      "id": "bio_spore_vial",
+      "name": "Bio-Sporen-Ampulle",
+      "sector": 1,
+      "baseValue": 210,
+      "rarity": "uncommon",
+      "iconState": "bio_spore_vial",
+      "description": "Leuchtende Korvetten-Flora in druckfestem Glas."
+    },
+    "brass_gyro": {
+      "id": "brass_gyro",
+      "name": "Messing-Navigationsgyro",
+      "sector": 1,
+      "baseValue": 320,
+      "rarity": "rare",
+      "iconState": "brass_gyro",
+      "description": "Präzisionskreisel einer älteren Bergungsflotte."
+    }
+  }
+}

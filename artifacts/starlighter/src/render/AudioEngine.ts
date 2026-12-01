@@ -1,0 +1,149 @@
+import type { EventBus } from '../core/EventBus.ts';
+
+export class AudioEngine {
+  private ctx: AudioContext | null = null;
+  private muted = false;
+  private unsubscribe: (() => void) | null = null;
+
+  constructor(bus: EventBus) {
+    this.unsubscribe = bus.subscribe((event) => {
+      if (event.type === 'sound') {
+        this.play(event.name);
+      }
+    });
+  }
+
+  get isMuted(): boolean {
+    return this.muted;
+  }
+
+  toggleMute(): boolean {
+    this.muted = !this.muted;
+    return this.muted;
+  }
+
+  unlock(): void {
+    if (!this.ctx && typeof window !== 'undefined') {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (AudioCtx) {
+        this.ctx = new AudioCtx();
+      }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+  }
+
+  play(name: string): void {
+    if (this.muted) return;
+    if (!this.ctx) this.unlock();
+    if (!this.ctx || this.ctx.state !== 'running') return;
+
+    const now = this.ctx.currentTime;
+    switch (name) {
+      case 'sfx:slash':
+        this.sweep('sawtooth', 520, 140, 0.08, 0.12, now);
+        break;
+      case 'sfx:slash_heavy':
+        this.sweep('sawtooth', 380, 90, 0.14, 0.16, now);
+        this.sweep('triangle', 760, 240, 0.1, 0.09, now + 0.02);
+        break;
+      case 'sfx:hit':
+        this.sweep('square', 180, 55, 0.08, 0.16, now);
+        this.noise(0.055, 0.12, now);
+        break;
+      case 'sfx:parry_perfect':
+        this.sweep('triangle', 680, 1360, 0.14, 0.18, now);
+        this.sweep('sine', 1020, 1780, 0.18, 0.14, now + 0.03);
+        break;
+      case 'sfx:block':
+        this.sweep('triangle', 320, 180, 0.09, 0.14, now);
+        break;
+      case 'sfx:shield_up':
+        this.sweep('sine', 260, 480, 0.07, 0.08, now);
+        break;
+      case 'sfx:dash':
+        this.noise(0.09, 0.1, now);
+        this.sweep('triangle', 220, 420, 0.09, 0.08, now);
+        break;
+      case 'sfx:telegraph':
+        this.sweep('square', 440, 660, 0.08, 0.11, now);
+        this.sweep('square', 660, 880, 0.07, 0.09, now + 0.08);
+        break;
+      case 'sfx:projectile':
+        this.sweep('sawtooth', 340, 160, 0.1, 0.1, now);
+        break;
+      case 'sfx:relic_pickup':
+        this.sweep('sine', 520, 780, 0.07, 0.12, now);
+        this.sweep('sine', 780, 1040, 0.11, 0.12, now + 0.06);
+        break;
+      case 'sfx:crate_break':
+        this.noise(0.11, 0.14, now);
+        this.sweep('square', 150, 62, 0.11, 0.12, now);
+        break;
+      case 'sfx:enemy_death':
+        this.sweep('sawtooth', 260, 52, 0.24, 0.16, now);
+        this.noise(0.18, 0.12, now + 0.03);
+        break;
+      case 'sfx:stim':
+        this.sweep('sine', 380, 760, 0.16, 0.12, now);
+        break;
+      case 'sfx:player_hit':
+        this.sweep('sawtooth', 160, 48, 0.15, 0.18, now);
+        this.noise(0.1, 0.14, now);
+        break;
+      default:
+        break;
+    }
+  }
+
+  private sweep(
+    type: OscillatorType,
+    startFreq: number,
+    endFreq: number,
+    duration: number,
+    volume: number,
+    startTime: number,
+  ): void {
+    if (!this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(startFreq, startTime);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), startTime + duration);
+    gain.gain.setValueAtTime(volume, startTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.01);
+  }
+
+  private noise(duration: number, volume: number, startTime: number): void {
+    if (!this.ctx) return;
+    const sampleRate = this.ctx.sampleRate;
+    const length = Math.max(1, Math.floor(sampleRate * duration));
+    const buffer = this.ctx.createBuffer(1, length, sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    }
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(volume, startTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    source.connect(gain);
+    gain.connect(this.ctx.destination);
+    source.start(startTime);
+  }
+
+  destroy(): void {
+    this.unsubscribe?.();
+    this.unsubscribe = null;
+    if (this.ctx) {
+      void this.ctx.close();
+      this.ctx = null;
+    }
+  }
+}

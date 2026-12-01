@@ -1,0 +1,107 @@
+import { EventBus } from '../core/EventBus.ts';
+import { FixedStepClock } from '../core/FixedStepLoop.ts';
+import { GoldenRoomSim } from '../core/GoldenRoomSim.ts';
+import { AudioEngine } from '../render/AudioEngine.ts';
+import { PixiApp } from '../render/PixiApp.ts';
+import { SpriteAnimatorRegistry } from '../render/SpriteAnimator.ts';
+import { HudController } from '../ui/HudController.ts';
+import { InputController } from '../ui/InputController.ts';
+
+export class GoldenRoomScene {
+  private readonly bus = new EventBus();
+  private readonly clock = new FixedStepClock();
+  private readonly sim = new GoldenRoomSim(this.bus);
+  private readonly animator = new SpriteAnimatorRegistry();
+  private readonly pixi = new PixiApp();
+  private readonly audio = new AudioEngine(this.bus);
+  private hud!: HudController;
+  private input!: InputController;
+
+  private rafId = 0;
+  private lastRenderMs = 0;
+  private elapsedSeconds = 0;
+  private smoothFps = 60;
+
+  async start(rootEl: HTMLElement, pixiMountEl: HTMLElement): Promise<void> {
+    await this.animator.init();
+    await this.pixi.init(pixiMountEl, this.animator, this.sim.state);
+
+    this.hud = new HudController(rootEl, {
+      onToggleAudio: () => this.audio.toggleMute(),
+      onToggleTexelGrid: () => {
+        this.sim.state.debug.showTexelGrid = !this.sim.state.debug.showTexelGrid;
+      },
+      onToggleHitboxes: () => {
+        this.sim.state.debug.showHitboxes = !this.sim.state.debug.showHitboxes;
+      },
+      onToggleLights: () => {
+        this.sim.state.debug.showLightLayer = !this.sim.state.debug.showLightLayer;
+      },
+      onRespawnEnemies: () => this.sim.respawnEnemies(),
+      onResetScene: () => this.sim.resetRoom(),
+      onCycleSeal: () => this.sim.cycleSeal(),
+      onCycleChapter: () => this.sim.cycleChapter(),
+      onAddCredits: () => this.sim.addDebugCredits(10000),
+    });
+
+    this.hud.syncViewport(this.pixi.viewport);
+
+    this.input = new InputController(rootEl, {
+      onToggleDebug: () => {
+        this.sim.state.debug.open = !this.sim.state.debug.open;
+      },
+      onToggleFullscreen: () => {
+        void this.hud.toggleFullscreen();
+      },
+      onUserGesture: () => {
+        this.audio.unlock();
+      },
+    });
+
+    window.addEventListener('resize', this.onResize);
+    document.addEventListener('fullscreenchange', this.onResize);
+
+    const nowSec = performance.now() / 1000;
+    this.clock.reset(nowSec);
+    this.lastRenderMs = performance.now();
+    this.rafId = requestAnimationFrame(this.frame);
+  }
+
+  private readonly onResize = (): void => {
+    const metrics = this.pixi.recomputeLayout();
+    this.hud.syncViewport(metrics);
+  };
+
+  private readonly frame = (nowMs: number): void => {
+    const dtSeconds = Math.min(0.1, Math.max(0, (nowMs - this.lastRenderMs) / 1000));
+    this.lastRenderMs = nowMs;
+    this.elapsedSeconds += dtSeconds;
+
+    if (dtSeconds > 0.0001) {
+      const instantFps = 1 / dtSeconds;
+      this.smoothFps = this.smoothFps * 0.9 + instantFps * 0.1;
+    }
+
+    // Fixed 60 Hz deterministic core simulation
+    const plan = this.clock.advance(nowMs / 1000);
+    for (let i = 0; i < plan.steps; i++) {
+      const snapshotInput = this.input.poll();
+      this.sim.step(snapshotInput);
+    }
+
+    // 3-Layer render: Layer 1 (640x360 PixelWorld) + Layer 2 (Native LightLayer) + Layer 3 (HTML HUD)
+    const audit = this.pixi.renderFrame(this.sim.state, dtSeconds, this.elapsedSeconds);
+    this.hud.update(this.sim.state, this.smoothFps, audit);
+
+    this.rafId = requestAnimationFrame(this.frame);
+  };
+
+  destroy(): void {
+    cancelAnimationFrame(this.rafId);
+    window.removeEventListener('resize', this.onResize);
+    document.removeEventListener('fullscreenchange', this.onResize);
+    this.input.destroy();
+    this.audio.destroy();
+    this.pixi.destroy();
+  }
+}
