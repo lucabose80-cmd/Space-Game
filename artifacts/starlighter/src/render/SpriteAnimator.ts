@@ -167,14 +167,8 @@ export class SpriteAnimatorRegistry {
             clipMap.set(stateKey, this.compileClip(armorSource, stateDef, captainDef, true));
           }
         }
-        // Within an armor set, allow missing combat states to fall back to that same armor's walk/idle first
-        for (const [stateKey, stateDef] of Object.entries(captainDef.states)) {
-          if (!stateDef.armorFile || clipMap.has(stateKey)) continue;
-          if (stateDef.fallbackState && clipMap.has(stateDef.fallbackState)) {
-            const fb = clipMap.get(stateDef.fallbackState)!;
-            clipMap.set(stateKey, { ...fb, flipX: Boolean(stateDef.flipX ?? fb.flipX) });
-          }
-        }
+        // Missing animations in partial armor sets (e.g. captain_mk2_titan) intentionally fall back
+        // to captain_mk1's full animated sheets in getClip() instead of freezing on idle_right!
         this.armorClips.set(armor.spriteSetId, clipMap);
       }
     }

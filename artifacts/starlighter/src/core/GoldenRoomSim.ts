@@ -34,7 +34,7 @@ const CHEST_SLOT_COUNT = 21; // 7x3 pixel-art salvage crate bay grid
 
 const BASE_CAPTAIN_HP = 120;
 const BASE_CAPTAIN_EN = 100;
-const CAPTAIN_SPEED = 114;
+const CAPTAIN_SPEED = 128;
 const CAPTAIN_ROLL_TICKS = 18; // 0.30 s athletic somersault dodge-roll (~84 px reach, clears 80 px chasm cleanly!)
 const CAPTAIN_ROLL_PEAK_SPEED = 335;
 const CAPTAIN_ROLL_END_SPEED = 225;

@@ -516,15 +516,16 @@ body {
 .mm-label {
   font-size: 0.66cqw;
   font-weight: 700;
-  color: var(--cream);
-  text-shadow: 0.1cqw 0.1cqw 0 rgba(20, 16, 24, 0.85);
+  color: #bceeff;
+  text-shadow: 0.1cqw 0.1cqw 0 rgba(10, 14, 22, 0.9);
 }
 
 .mm-label kbd {
   padding: 0.08cqw 0.24cqw;
   border-radius: 0.15cqw;
-  background: rgba(224, 205, 170, 0.88);
-  color: var(--ink);
+  background: rgba(24, 34, 46, 0.92);
+  border: 0.08cqw solid rgba(107, 227, 235, 0.65);
+  color: #dff9ff;
   font: 700 0.6cqw/1 inherit;
   margin-right: 0.2cqw;
 }
@@ -555,11 +556,11 @@ body {
   align-items: center;
   gap: 0.7cqw;
   padding: 0.26cqw 0.72cqw;
-  background: rgba(24, 26, 38, 0.82);
-  border: 0.1cqw solid rgba(224, 205, 170, 0.32);
+  background: rgba(20, 26, 38, 0.86);
+  border: 0.1cqw solid rgba(196, 147, 69, 0.45);
   font-size: 0.62cqw;
   font-weight: 700;
-  color: var(--text-dim);
+  color: #c8dbe6;
   white-space: nowrap;
 }
 
@@ -569,27 +570,27 @@ body {
 
 .control-line kbd {
   padding: 0.08cqw 0.24cqw;
-  background: #2c2934;
+  background: #242d3b;
   border: 0.08cqw solid var(--brass);
   color: var(--text-main);
   font: 700 0.6cqw/1 inherit;
 }
 
 /* ============================================================================
-   [I] & [E] ART-GEN PIXEL-SPRITE PARCHMENT LOGBOOK & OPEN SALVAGE CRATE MENU
+   [I] & [E] ART-GEN RETRO-SCI-FI CARGO DATAPAD & EQUIPMENT / SALVAGE CRATE UI
    ============================================================================ */
 .ml-overlay {
   position: absolute;
   inset: 0;
   z-index: 20;
   pointer-events: auto;
-  background: rgba(10, 12, 18, 0.66);
+  background: rgba(8, 12, 20, 0.7);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 1.0cqw;
-  padding-top: 1.6cqw;
+  padding-top: 1.4cqw;
 }
 
 .ml-overlay[hidden] {
@@ -600,13 +601,13 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2.2cqw;
+  gap: 2.0cqw;
 }
 
 .art-panel {
   position: relative;
   flex-shrink: 0;
-  filter: drop-shadow(0 0.7cqw 1.6cqw rgba(0, 0, 0, 0.62));
+  filter: drop-shadow(0 0.7cqw 1.6cqw rgba(0, 0, 0, 0.66));
 }
 
 .art-panel[hidden],
@@ -624,15 +625,15 @@ body {
   user-select: none;
 }
 
-/* Exact aspect ratios matching our Art-Gen pixel-art panels (260x342, 320x262, 336x252) */
+/* Exact aspect ratios matching our Art-Gen Retro-Sci-Fi panels (260x356, 320x233, 336x252) */
 .art-page-left {
-  width: 31.2cqw;
-  aspect-ratio: 260 / 342;
+  width: 30.8cqw;
+  aspect-ratio: 260 / 356;
 }
 
 .art-page-right {
-  width: 44.0cqw;
-  aspect-ratio: 320 / 262;
+  width: 46.5cqw;
+  aspect-ratio: 320 / 233;
 }
 
 .art-chest-wrap {
@@ -647,30 +648,30 @@ body {
   aspect-ratio: 336 / 252;
 }
 
-/* Pixel-exact interactive slot grid layers aligned over the drawn parchment & chest boxes */
+/* Pixel-exact interactive slot grid layers aligned over the drawn Sci-Fi Datapad & Chest boxes */
 .art-slot-grid {
   position: absolute;
   display: grid;
 }
 
 .belt-layer {
-  left: 18.0%;
-  top: 11.4%;
-  width: 69.8%;
-  height: 9.4%;
+  left: 24.2%;
+  top: 14.6%;
+  width: 65.4%;
+  height: 9.0%;
   grid-template-columns: repeat(5, 1fr);
-  column-gap: 3.6%;
+  column-gap: 3.4%;
 }
 
 .pack-layer {
-  left: 18.0%;
-  top: 25.1%;
-  width: 69.8%;
-  height: 42.2%;
+  left: 24.2%;
+  top: 29.4%;
+  width: 65.4%;
+  height: 40.4%;
   grid-template-columns: repeat(5, 1fr);
   grid-template-rows: repeat(4, 1fr);
-  column-gap: 3.6%;
-  row-gap: 4.1%;
+  column-gap: 3.4%;
+  row-gap: 4.3%;
 }
 
 .chest-layer {
@@ -711,19 +712,19 @@ body {
 }
 
 .inv-slot:hover:not(.is-belt-unused) {
-  background: rgba(52, 197, 158, 0.14);
+  background: rgba(98, 228, 248, 0.14);
 }
 
 .inv-slot.is-drag-over {
-  background: rgba(52, 197, 158, 0.34);
-  box-shadow: inset 0 0 0 0.16cqw #34c59e;
+  background: rgba(98, 228, 248, 0.3);
+  box-shadow: inset 0 0 0 0.16cqw #6ceeff;
 }
 
 .inv-slot.is-picked {
-  background: rgba(244, 199, 82, 0.26);
+  background: rgba(240, 203, 117, 0.24);
 }
 
-/* Art-Gen Hand-Drawn Emerald-Teal L-Corner Selection Reticle PNG! */
+/* Art-Gen Luminous Ice-Cyan L-Corner Tactical Selection Reticle PNG! */
 .inv-slot.is-selected::after {
   content: '';
   position: absolute;
@@ -742,33 +743,29 @@ body {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   pointer-events: none;
-  filter: drop-shadow(0 0.12cqw 0 rgba(24, 18, 22, 0.38));
+  filter: drop-shadow(0 0.12cqw 0 rgba(8, 12, 18, 0.55));
 }
 
 .slot-count {
   position: absolute;
-  right: 4%;
-  bottom: 0%;
+  right: 5%;
+  bottom: 2%;
   font-size: 0.68cqw;
   font-weight: 700;
-  color: #2c241e;
-  text-shadow: 0.08cqw 0.08cqw 0 rgba(245, 238, 220, 0.9);
+  color: #eef8ff;
+  text-shadow: 0.1cqw 0.1cqw 0 #091018;
   pointer-events: none;
   z-index: 3;
 }
 
-.chest-layer .slot-count {
-  color: #f6eedb;
-  text-shadow: 0.1cqw 0.1cqw 0 #14120e;
-}
-
-/* Left Page Bottom: Ornate Recycler Ring Drop Target & Art-Gen Beacon Pads */
+/* Left Console Bottom: Circular Plasma Disintegrator Drop Target & Glowing Cyan Beacon Docks */
 .art-recycler-drop {
   position: absolute;
-  left: 18.0%;
-  top: 76.0%;
-  width: 12.6%;
-  height: 9.4%;
+  left: 18.2%;
+  top: 77.2%;
+  width: 15.2%;
+  height: 11.2%;
+  border-radius: 50%;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -780,24 +777,24 @@ body {
 .art-recycler-drop:hover,
 .art-recycler-drop.is-drag-over {
   background: rgba(244, 79, 58, 0.24);
-  box-shadow: inset 0 0 0 0.16cqw #f44f3a;
+  box-shadow: inset 0 0 0 0.16cqw #f44f3a, 0 0 0.8cqw rgba(244, 79, 58, 0.45);
 }
 
 .art-beacon {
   position: absolute;
-  top: 75.8%;
-  width: 16.4%;
-  height: 12.4%;
+  top: 77.0%;
+  width: 16.0%;
+  height: 11.4%;
   display: grid;
   place-items: center;
 }
 
-.beacon-left { left: 50.8%; }
+.beacon-left { left: 48.8%; }
 .beacon-right { left: 71.0%; }
 
 .beacon-sprite {
-  width: 76%;
-  height: 76%;
+  width: 68%;
+  height: 68%;
   object-fit: contain;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
@@ -809,14 +806,15 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.18cqw;
-  padding: 0.12cqw 0.42cqw;
+  padding: 0.12cqw 0.44cqw;
   border-radius: 0.6cqw;
-  background: var(--teal-ui);
-  color: #f4f2e6;
+  background: #1a2c38;
+  border: 0.09cqw solid #56d6e8;
+  color: #ddf8ff;
   font-size: 0.58cqw;
   font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 0.12cqw 0 rgba(16, 20, 22, 0.42);
+  box-shadow: 0 0.12cqw 0 rgba(8, 12, 18, 0.65);
 }
 
 .mini-coin {
@@ -827,7 +825,7 @@ body {
   display: inline-block;
 }
 
-/* Right Page ([I] Equipment & Spiral Teal Stat Bookmark Overlay) */
+/* Right Console ([I] Sci-Fi Equipment Bay + Holo Pedestal + Bolted LCD Telemetry Panel) */
 .art-eq-btn {
   position: relative;
   background: transparent;
@@ -840,29 +838,29 @@ body {
 
 .eq-w1 {
   position: absolute;
-  left: 28.4%;
-  top: 13.0%;
-  width: 10.2%;
-  height: 12.6%;
+  left: 15.6%;
+  top: 10.2%;
+  width: 11.8%;
+  height: 15.8%;
 }
 
 .eq-w2 {
   position: absolute;
-  left: 49.5%;
-  top: 13.0%;
-  width: 10.2%;
-  height: 12.6%;
+  left: 40.6%;
+  top: 10.2%;
+  width: 11.8%;
+  height: 15.8%;
 }
 
 .art-eq-btn:not(.is-active).eq-w1,
 .art-eq-btn:not(.is-active).eq-w2 {
-  opacity: 0.58;
+  opacity: 0.56;
 }
 
 .art-eq-btn.is-active::after {
   content: '';
   position: absolute;
-  inset: -8%;
+  inset: -6%;
   background: url('/assets/prod/ui/map/slot_select.png') center / 100% 100% no-repeat;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
@@ -870,8 +868,8 @@ body {
 }
 
 .eq-icon-img {
-  width: 80%;
-  height: 80%;
+  width: 78%;
+  height: 78%;
   object-fit: contain;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
@@ -880,31 +878,36 @@ body {
 
 .set-badge {
   position: absolute;
-  bottom: -24%;
-  right: -12%;
-  width: 1.2cqw;
-  height: 1.2cqw;
+  z-index: 5;
+  bottom: -14%;
+  right: -10%;
+  width: 1.32cqw;
+  height: 1.32cqw;
   border-radius: 50%;
-  background: #c8b691;
-  color: #f6eedb;
+  background: #2b3442;
+  border: 0.09cqw solid var(--brass);
+  color: #dcebf4;
   font-style: normal;
-  font-size: 0.64cqw;
+  font-size: 0.62cqw;
   font-weight: 700;
   display: grid;
   place-items: center;
-  box-shadow: 0 0.1cqw 0 rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0.1cqw 0 rgba(0, 0, 0, 0.55);
 }
 
 .art-eq-btn.is-active .set-badge {
-  background: var(--teal-ui);
+  background: #4ce0f0;
+  border-color: #aef8ff;
+  color: #0b1922;
 }
 
+/* 4 Empty Dark Steel Armor Sockets on Left of Holo Bay */
 .art-armor-col {
   position: absolute;
-  left: 10.8%;
-  top: 32.5%;
-  width: 10.2%;
-  height: 57.2%;
+  left: 7.8%;
+  top: 31.8%;
+  width: 8.4%;
+  height: 58.4%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -912,64 +915,93 @@ body {
 
 .armor-btn {
   width: 100%;
-  height: 22.0%;
+  height: 20.6%;
+  border-radius: 0.15cqw;
 }
 
-.armor-btn:hover {
-  background: rgba(52, 197, 158, 0.18);
+.armor-btn.is-empty-socket {
+  cursor: default;
 }
 
-/* Live Pixel-Art Retro-Bot Pedestal aligned cleanly over drawn floor shadow! */
+button.armor-btn {
+  cursor: pointer;
+}
+
+button.armor-btn:hover {
+  background: rgba(98, 228, 248, 0.16);
+}
+
+.armor-btn.has-upgrade {
+  background: rgba(76, 224, 240, 0.16);
+  box-shadow: inset 0 0 0 0.1cqw #5ce4f4;
+}
+
+.armor-chip {
+  font-size: 0.56cqw;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #8cf4ff;
+  text-shadow: 0.08cqw 0.08cqw 0 #07131a;
+  pointer-events: none;
+}
+
+.armor-chip[hidden] {
+  display: none;
+}
+
+/* Live Pixel-Art Retro-Bot Standing on the Glowing Cyan Holographic Pedestal Ring! */
 .art-hero-stage {
   position: absolute;
-  left: 27.2%;
-  top: 32.5%;
-  width: 34.0%;
-  height: 57.0%;
+  left: 20.2%;
+  top: 31.8%;
+  width: 40.8%;
+  height: 59.4%;
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 5% 0 4%;
+  padding: 4.5% 0 2.5%;
   pointer-events: none;
 }
 
 #inv-hero-canvas {
-  width: 96%;
+  width: 78%;
   aspect-ratio: 1 / 1;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-  margin-bottom: -4%;
+  margin-bottom: -1.5%;
+  filter: drop-shadow(0 0.25cqw 0.45cqw rgba(82, 232, 250, 0.26));
 }
 
 .hero-stage-label {
-  font-size: 0.6cqw;
+  font-size: 0.62cqw;
   font-weight: 700;
-  color: #6b5842;
-  letter-spacing: 0.05em;
+  color: #8cf2ff;
+  letter-spacing: 0.08em;
+  text-shadow: 0.1cqw 0.1cqw 0 #08131c;
 }
 
-/* Live Stat Readouts Aligned Directly Inside the 5 Hand-Drawn Teal Stat Bars */
+/* Live LCD Stat Numbers Aligned Directly Inside the 5 Bolted Steel Telemetry Slots */
 .bm-stat {
   position: absolute;
-  left: 83.2%;
-  width: 15.2%;
-  height: 11.4%;
+  left: 84.0%;
+  width: 12.2%;
+  height: 7.8%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.86cqw;
+  font-size: 0.8cqw;
   font-weight: 700;
-  color: #f6f0de;
-  text-shadow: 0.1cqw 0.1cqw 0 rgba(14, 48, 38, 0.8);
+  color: #d8f8ff;
+  text-shadow: 0.09cqw 0.09cqw 0 #07131a;
   pointer-events: none;
 }
 
-.bm-hp    { top: 16.4%; }
-.bm-atk   { top: 30.6%; }
-.bm-en    { top: 44.8%; }
-.bm-spd   { top: 59.0%; }
-.bm-cargo { top: 73.2%; font-size: 0.72cqw; }
+.bm-hp    { top: 20.4%; }
+.bm-atk   { top: 33.2%; }
+.bm-en    { top: 45.8%; }
+.bm-spd   { top: 58.6%; }
+.bm-cargo { top: 71.4%; font-size: 0.68cqw; }
 
 /* Chest Action Bar below the Open Salvage Crate */
 .chest-action-bar {
@@ -987,43 +1019,44 @@ body {
   padding: 0.45cqw 1.05cqw;
   font: 700 0.74cqw/1 'Silkscreen', ui-monospace, monospace;
   cursor: pointer;
-  border: 0.14cqw solid #1c1816;
-  box-shadow: 0 0.2cqw 0 rgba(0, 0, 0, 0.5);
+  border: 0.14cqw solid var(--brass);
+  box-shadow: 0 0.2cqw 0 rgba(0, 0, 0, 0.55), inset 0 0 0 0.08cqw rgba(107, 227, 235, 0.2);
 }
 
 .chest-take-all-btn {
-  background: var(--teal-ui);
-  color: #f6f1e0;
+  background: #1d6f82;
+  color: #eafaff;
 }
 
 .chest-take-all-btn:hover {
-  background: var(--teal-ui-hi);
+  background: #278da3;
 }
 
 .chest-take-all-btn:disabled {
-  opacity: 0.48;
+  opacity: 0.45;
   cursor: default;
 }
 
 .chest-close-btn {
-  background: var(--parchment);
-  color: #2f2620;
+  background: #26303d;
+  color: #dce9f2;
 }
 
 .chest-close-btn:hover {
-  background: #f8eed8;
+  background: #334052;
 }
 
 .chest-take-all-btn kbd,
 .chest-close-btn kbd {
   padding: 0.12cqw 0.34cqw;
   border-radius: 0.18cqw;
-  background: rgba(20, 22, 28, 0.85);
-  color: #f4efe0;
+  background: rgba(12, 18, 26, 0.88);
+  border: 0.07cqw solid rgba(107, 227, 235, 0.45);
+  color: #d8f8ff;
   font: 700 0.64cqw/1 inherit;
 }
 
-/* Bottom Floating Cream Nameplate & Keycap Legend */
+/* Bottom Floating Gunmetal/Brass Sci-Fi Nameplate & Keycap Legend */
 .inv-bottom-bar {
   display: flex;
   flex-direction: column;
@@ -1032,16 +1065,16 @@ body {
 }
 
 .inv-nameplate {
-  min-width: 24cqw;
+  min-width: 26cqw;
   max-width: 72cqw;
-  padding: 0.4cqw 1.35cqw;
-  background: var(--parchment);
-  border: 0.14cqw solid var(--ink);
-  color: #2f2620;
-  font-size: 0.76cqw;
+  padding: 0.44cqw 1.4cqw;
+  background: #1b2330;
+  border: 0.14cqw solid var(--brass);
+  box-shadow: 0 0.24cqw 0 rgba(0, 0, 0, 0.58), inset 0 0 0 0.08cqw rgba(107, 227, 235, 0.28);
+  color: #e6f4fa;
+  font-size: 0.74cqw;
   font-weight: 700;
   text-align: center;
-  box-shadow: 0 0.22cqw 0 rgba(0, 0, 0, 0.45);
 }
 
 .inv-key-hints {
@@ -1049,7 +1082,7 @@ body {
   align-items: center;
   gap: 1.1cqw;
   font-size: 0.68cqw;
-  color: var(--cream-hi);
+  color: #cfe6f2;
   text-shadow: 0.12cqw 0.12cqw 0 #000;
 }
 
@@ -1057,22 +1090,22 @@ body {
 .map-bottom-hint kbd {
   padding: 0.14cqw 0.38cqw;
   border-radius: 0.2cqw;
-  background: #3a3d4c;
-  border: 0.1cqw solid #181a24;
-  color: #f4efe0;
+  background: #243140;
+  border: 0.1cqw solid rgba(107, 227, 235, 0.55);
+  color: #e2f9ff;
   font: 700 0.64cqw/1 inherit;
   margin-right: 0.2cqw;
 }
 
 /* ============================================================================
-   [M] AUTHENTIC ART-GEN PIXEL-SPRITE FLOATING WIREFRAME DUNGEON MAP
+   [M] ART-GEN SCI-FI TACTICAL STARSHIP RADAR MAP (ZERO MODAL BOX!)
    ============================================================================ */
 .ml-map-overlay {
   position: absolute;
   inset: 0;
   z-index: 20;
   pointer-events: auto;
-  background: rgba(8, 12, 16, 0.58);
+  background: rgba(6, 11, 20, 0.64);
   display: grid;
   place-items: center;
 }
@@ -1089,7 +1122,7 @@ body {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   pointer-events: none;
-  filter: drop-shadow(0 0.16cqw 0 rgba(0, 0, 0, 0.65));
+  filter: drop-shadow(0 0.16cqw 0.3cqw rgba(82, 232, 250, 0.35));
 }
 
 .arrow-n { top: 2.2cqw; left: 50%; transform: translateX(-50%); }
@@ -1129,11 +1162,11 @@ body {
 }
 
 .smap-adj .smap-frame {
-  opacity: 0.84;
+  opacity: 0.88;
 }
 
 .smap-current {
-  filter: drop-shadow(0 0 0.9cqw rgba(244, 235, 212, 0.24));
+  filter: drop-shadow(0 0 0.9cqw rgba(108, 236, 255, 0.38));
 }
 
 .smap-conn-e {
@@ -1142,7 +1175,7 @@ body {
   top: 50%;
   transform: translateY(-50%);
   width: 2.2cqw;
-  height: 1.45cqw;
+  height: 1.25cqw;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   pointer-events: none;
@@ -1153,7 +1186,7 @@ body {
   bottom: -1.95cqw;
   left: 50%;
   transform: translateX(-50%);
-  width: 1.5cqw;
+  width: 1.25cqw;
   height: 2.1cqw;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
@@ -1175,7 +1208,7 @@ body {
   object-fit: contain;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-  filter: drop-shadow(0 0.12cqw 0 rgba(12, 16, 20, 0.8));
+  filter: drop-shadow(0 0.12cqw 0 rgba(8, 14, 22, 0.85));
 }
 
 .smap-marker.is-cleared {
@@ -1187,7 +1220,8 @@ body {
   z-index: 2;
   font-size: 1.25cqw;
   font-weight: 700;
-  color: rgba(117, 204, 184, 0.62);
+  color: rgba(116, 224, 248, 0.72);
+  text-shadow: 0 0 0.35cqw rgba(60, 190, 235, 0.35);
 }
 
 .map-bottom-hint {
@@ -1199,7 +1233,7 @@ body {
   align-items: center;
   gap: 1.4cqw;
   font-size: 0.74cqw;
-  color: var(--cream-hi);
+  color: #d6f4ff;
   text-shadow: 0.12cqw 0.12cqw 0 #000;
   white-space: nowrap;
 }

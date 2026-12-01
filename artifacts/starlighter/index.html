@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <title>STARLIGHTER · Golden Room V7.3</title>
+    <title>STARLIGHTER · Golden Room V7.4</title>
   </head>
   <body>
     <main id="game-root" aria-label="STARLIGHTER">
@@ -48,7 +48,7 @@
             </div>
           </div>
 
-          <!-- TOP-RIGHT: Utility toggles + Bio-Mint I|II [Q] Swap Pill + 3 Art-Gen Pixel-Sprite Medallions -->
+          <!-- TOP-RIGHT: Utility toggles + Holo-Cyan I|II [Q] Swap Pill + 3 Art-Gen Pixel-Sprite Medallions -->
           <div class="ml-action-cluster" aria-label="Ausrüstung und Optionen">
             <div class="top-right-meta">
               <div id="weapon-swap-pill" class="swap-pill" title="Waffen-Set wechseln [Q]">
@@ -81,7 +81,7 @@
           </div>
         </div>
 
-        <!-- BOTTOM ROW: Art-Gen Pixel-Art Minimap [M] + Optional F9 Hint + Art-Gen Backpack [I] -->
+        <!-- BOTTOM ROW: Art-Gen Sci-Fi Tactical Radar Minimap [M] + Optional F9 Hint + Art-Gen Backpack [I] -->
         <div class="hud-bottom">
           <div id="hud-minimap-btn" class="ml-minimap" role="button" tabindex="0" aria-label="Sektorkarte öffnen [M]" title="Sektorkarte [M]">
             <div class="minimap-art-box">
@@ -103,7 +103,7 @@
                 <span class="mm-sp-empty"></span>
               </div>
             </div>
-            <span class="mm-label"><kbd>M</kbd> Map</span>
+            <span class="mm-label"><kbd>M</kbd> Radar</span>
           </div>
 
           <div id="control-strip" class="control-line" hidden>
@@ -115,7 +115,7 @@
             <span><kbd>E</kbd> TRUHE</span>
             <span><kbd>R</kbd> STIM</span>
             <span><kbd>I</kbd> FRACHT</span>
-            <span><kbd>M</kbd> MAP</span>
+            <span><kbd>M</kbd> RADAR</span>
           </div>
 
           <div id="hud-cargo-btn" class="ml-cargo-corner" role="button" tabindex="0" aria-label="Frachtraum öffnen [I]" title="Frachtraum [I]">
@@ -127,20 +127,20 @@
           </div>
         </div>
 
-        <!-- [I] & [E] ART-GEN PIXEL-SPRITE PARCHMENT LOGBOOK & OPEN SALVAGE CRATE SPLIT-SCREEN MENU -->
-        <div id="inventory-modal" class="ml-overlay" hidden role="dialog" aria-modal="true" aria-label="Fracht-Logbuch">
+        <!-- [I] & [E] ART-GEN RETRO-SCI-FI CARGO DATAPAD & EQUIPMENT / SALVAGE CRATE CONSOLE -->
+        <div id="inventory-modal" class="ml-overlay" hidden role="dialog" aria-modal="true" aria-label="Fracht-Konsole">
           <div class="sprite-spread">
-            <!-- LEFT PAGE: Art-Gen Hand-Drawn Pixel-Art Parchment Logbook (4 Belt + 20 Cargo + Recycler Ring + Beacons) -->
+            <!-- LEFT CONSOLE: Art-Gen Retro-Sci-Fi Cargo Datapad (4 Belt + 20 Cargo + Plasma Disintegrator + Beacon Docks) -->
             <div class="art-panel art-page-left">
-              <img class="art-bg" src="/assets/prod/ui/ui_parchment_left.png" alt="" draggable="false" />
+              <img class="art-bg" src="/assets/prod/ui/ui_console_left.png" alt="" draggable="false" />
 
               <div id="inv-belt-grid" class="art-slot-grid belt-layer"></div>
               <div id="inv-grid" class="art-slot-grid pack-layer" aria-label="Frachtplätze"></div>
 
-              <!-- Drop item onto the hand-drawn ornate circular recycler ring OR click to dismantle selected item -->
-              <button id="inv-discard-btn" class="art-recycler-drop" type="button" title="Item hierher ziehen oder klicken zum Entsorgen"></button>
+              <!-- Circular Sci-Fi Plasma Disintegrator drop target OR click to dismantle selected item -->
+              <button id="inv-discard-btn" class="art-recycler-drop" type="button" title="Plasma-Zersetzer: Item hierher ziehen oder klicken zum Entsorgen"></button>
 
-              <!-- Art-Gen Beacons positioned cleanly over the 2 hand-drawn circular parchment pads -->
+              <!-- Art-Gen Beacons positioned cleanly over the 2 glowing cyan circular beacon docks -->
               <div class="art-beacon beacon-left" title="Notfall-Teleporter (Stufe 2)">
                 <img class="beacon-sprite" src="/assets/prod/ui/icons/beacon_return.png" alt="" draggable="false" />
                 <span class="beacon-pill">50<i class="mini-coin"></i></span>
@@ -151,9 +151,9 @@
               </div>
             </div>
 
-            <!-- RIGHT PAGE (MODE [I]): Art-Gen Hand-Drawn Equipment Page + Spiral-Bound Emerald-Teal Stat Bookmark -->
+            <!-- RIGHT CONSOLE (MODE [I]): Art-Gen Sci-Fi Equipment Console + Holo-Scanner Bay + Bolted Telemetry Panel -->
             <div id="inv-right-equipment" class="art-panel art-page-right">
-              <img class="art-bg" src="/assets/prod/ui/ui_parchment_right.png" alt="" draggable="false" />
+              <img class="art-bg" src="/assets/prod/ui/ui_console_right.png" alt="" draggable="false" />
 
               <button id="inv-set-1" class="art-eq-btn eq-w1 is-active" type="button" title="Waffen-Set I: Plasmasäbel + Schild">
                 <img class="eq-icon-img" src="/assets/prod/ui/icons/plasma_saber.png" alt="Plasmasäbel" draggable="false" />
@@ -164,32 +164,27 @@
                 <i class="set-badge">II</i>
               </button>
 
+              <!-- 4 Armor Sockets: Cleanly EMPTY by default (Standard MK-I Chassis is base robot look, no fake items!) -->
               <div class="art-armor-col">
-                <button id="inv-armor-slot-head" class="art-eq-btn armor-btn" type="button" title="Keramik-Kuppel (Klick zum Wechseln MK-I ↔ MK-II)">
-                  <img class="eq-icon-img" src="/assets/prod/ui/icons/armor_head.png" alt="Helm" draggable="false" />
+                <div id="inv-armor-slot-head" class="art-eq-btn armor-btn is-empty-socket" title="Kopfkuppel-Slot (Leer · Standard-Chassis aktiv)"></div>
+                <button id="inv-armor-slot-body" class="art-eq-btn armor-btn is-empty-socket" type="button" title="Rüstungs-Slot (Leer · Standard-Outfit aktiv · Klick: MK-II Vorschau)">
+                  <span id="inv-armor-chip" class="armor-chip" hidden>MK-II</span>
                 </button>
-                <button id="inv-armor-slot-body" class="art-eq-btn armor-btn" type="button" title="Bergungs-Poncho (Klick zum Wechseln MK-I ↔ MK-II)">
-                  <img class="eq-icon-img" src="/assets/prod/ui/icons/armor_body.png" alt="Rüstung" draggable="false" />
-                </button>
-                <div class="art-eq-btn armor-btn" title="Schub-Stiefel">
-                  <img class="eq-icon-img" src="/assets/prod/ui/icons/armor_boots.png" alt="Stiefel" draggable="false" />
-                </div>
-                <div class="art-eq-btn armor-btn" title="Bio-Stim-Injektor">
-                  <img class="eq-icon-img" src="/assets/prod/ui/icons/bio_stim.png" alt="Stim" draggable="false" />
-                </div>
+                <div id="inv-armor-slot-boots" class="art-eq-btn armor-btn is-empty-socket" title="Antriebs-Slot (Leer · Standard-Beine aktiv)"></div>
+                <div id="inv-armor-slot-mod" class="art-eq-btn armor-btn is-empty-socket" title="Zusatzmodul-Slot (Leer)"></div>
               </div>
 
-              <!-- Live Pixel-Art Retro-Bot Standing Directly on the Hand-Drawn Pedestal Shadow! -->
+              <!-- Live Pixel-Art Retro-Bot Standing Directly on the Glowing Cyan Holographic Pedestal Ring! -->
               <div class="art-hero-stage">
-                <canvas id="inv-hero-canvas" width="64" height="64"></canvas>
                 <span id="inv-armor-caption" class="hero-stage-label">BERGUNG MK-I</span>
+                <canvas id="inv-hero-canvas" width="64" height="64"></canvas>
               </div>
 
-              <!-- Live Numbers Aligned Directly Inside the 5 Hand-Drawn Teal Stat Bookmark Bars! -->
+              <!-- Live LCD Numbers Aligned Directly Inside the 5 Bolted Steel Telemetry Bars! -->
               <b id="stat-hp" class="bm-stat bm-hp">120</b>
               <b id="stat-atk" class="bm-stat bm-atk">18</b>
               <b id="stat-en" class="bm-stat bm-en">100</b>
-              <b id="stat-spd" class="bm-stat bm-spd">114</b>
+              <b id="stat-spd" class="bm-stat bm-spd">128</b>
               <b id="stat-cargo" class="bm-stat bm-cargo">0/24</b>
             </div>
 
@@ -210,7 +205,7 @@
             </div>
           </div>
 
-          <!-- Bottom Floating Cream Nameplate + Crisp Keycap Hints -->
+          <!-- Bottom Floating Gunmetal/Brass Sci-Fi Nameplate + Crisp Keycap Hints -->
           <div class="inv-bottom-bar">
             <div id="inv-nameplate" class="inv-nameplate">
               Frachtraum leer — öffne Truhen mit [E] oder besiege Drohnen

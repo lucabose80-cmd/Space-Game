@@ -86,8 +86,8 @@ export class HudController {
   private readonly invDiscardBtn = document.getElementById('inv-discard-btn') as HTMLButtonElement;
   private readonly invSet1 = document.getElementById('inv-set-1') as HTMLButtonElement;
   private readonly invSet2 = document.getElementById('inv-set-2') as HTMLButtonElement;
-  private readonly invArmorHead = document.getElementById('inv-armor-slot-head') as HTMLButtonElement;
   private readonly invArmorBody = document.getElementById('inv-armor-slot-body') as HTMLButtonElement;
+  private readonly invArmorChip = document.getElementById('inv-armor-chip')!;
   private readonly invHeroCanvas = document.getElementById('inv-hero-canvas') as HTMLCanvasElement;
   private readonly invArmorCaption = document.getElementById('inv-armor-caption')!;
   private readonly statHp = document.getElementById('stat-hp')!;
@@ -96,7 +96,7 @@ export class HudController {
   private readonly statSpd = document.getElementById('stat-spd')!;
   private readonly statCargo = document.getElementById('stat-cargo')!;
 
-  // [M] Art-Gen Floating Wireframe Dungeon Map elements
+  // [M] Art-Gen Sci-Fi Tactical Radar Map elements
   private readonly mapModal = document.getElementById('map-modal')!;
   private readonly wfMobPip = document.getElementById('wf-mob-pip')!;
   private readonly wfChestPip = document.getElementById('wf-chest-pip')!;
@@ -172,10 +172,9 @@ export class HudController {
     this.invSet2.addEventListener('click', () => {
       if (!this.invSet2.classList.contains('is-active')) actions.onSwapWeapon();
     });
-    this.invArmorHead.addEventListener('click', () => actions.onCycleArmor());
     this.invArmorBody.addEventListener('click', () => actions.onCycleArmor());
 
-    // Salvage Recycler Ring: click discards 1x of selected slot, OR drop an item onto it to dismantle!
+    // Plasma Disintegrator: click discards 1x of selected slot, OR drop an item onto it to dismantle!
     this.invDiscardBtn.addEventListener('click', () => {
       const target = this.pickedSlot ?? this.selectedSlot;
       if (target) {
@@ -422,12 +421,20 @@ export class HudController {
     if (!isChestMode) {
       this.drawHeroPreview(c.armorId);
       this.invArmorCaption.textContent = c.armorName.toUpperCase();
+      const hasUpgradedArmor = c.armorId !== 'salvage_mk1';
+      this.invArmorChip.hidden = !hasUpgradedArmor;
+      this.invArmorChip.textContent = c.armorShortName;
+      this.invArmorBody.classList.toggle('has-upgrade', hasUpgradedArmor);
+      this.invArmorBody.classList.toggle('is-empty-socket', !hasUpgradedArmor);
+      this.invArmorBody.title = hasUpgradedArmor
+        ? `${c.armorName} angelegt (Klick zum Wechseln)`
+        : 'Rüstungs-Slot (Leer · Standard-Outfit aktiv · Klick: MK-II Vorschau)';
       this.invSet1.classList.toggle('is-active', !isHeavy);
       this.invSet2.classList.toggle('is-active', isHeavy);
       this.statHp.textContent = `${Math.ceil(c.hp)}`;
       this.statAtk.textContent = isHeavy ? '46' : '18';
       this.statEn.textContent = `${Math.round(c.maxEn)}`;
-      this.statSpd.textContent = '114';
+      this.statSpd.textContent = '128';
       this.statCargo.textContent = `${totalCount}/${c.maxCargoSlots}`;
     }
 
@@ -441,7 +448,7 @@ export class HudController {
     if (hash === this.lastModalRenderHash) return;
     this.lastModalRenderHash = hash;
 
-    // 1) Left Page Belt Row (slots 0..3 active, slot 4 reserved)
+    // 1) Left Console Belt Row (slots 0..3 active, slot 4 reserved)
     this.invBeltGrid.innerHTML = '';
     for (let i = 0; i < 5; i++) {
       this.invBeltGrid.appendChild(
@@ -454,7 +461,7 @@ export class HudController {
       );
     }
 
-    // 2) Left Page Main Backpack Grid (slots 4..23 = 20 slots)
+    // 2) Left Console Main Cargo Grid (slots 4..23 = 20 slots)
     this.invGrid.innerHTML = '';
     for (let i = 0; i < 20; i++) {
       const slotIdx = 4 + i;
@@ -488,18 +495,18 @@ export class HudController {
     } else {
       this.invKeyHints.innerHTML =
         '<span><kbd>ZIEHEN</kbd> Sortieren</span>' +
-        '<span><kbd>RING</kbd> Entsorgen</span>' +
+        '<span><kbd>ZERSETZER</kbd> Entsorgen</span>' +
         '<span><kbd>Q</kbd> Waffe</span>' +
         '<span><kbd>I</kbd> / <kbd>ESC</kbd> Zurück</span>';
     }
 
-    // 4) Bottom Cream Nameplate
+    // 4) Bottom Sci-Fi Telemetry Nameplate
     const itemCatalog = itemsData.items as unknown as Record<string, ItemMeta>;
     const inspected = this.lookupEntry(snapshot, this.pickedSlot ?? this.selectedSlot);
     if (!inspected) {
       this.invNameplate.textContent = isChestMode
         ? 'Frachttruhe — Relikte per Drag & Drop verschieben oder [E] für Alles nehmen'
-        : 'Frachtraum — öffne Truhen mit [E] oder ziehe Relikte auf den Recycler-Ring';
+        : 'Fracht-Konsole — öffne Truhen mit [E] oder ziehe Relikte auf den Plasma-Zersetzer';
     } else {
       const meta = itemCatalog[inspected.itemId];
       const val = meta?.baseValue ?? 140;
