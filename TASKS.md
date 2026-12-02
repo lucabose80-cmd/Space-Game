@@ -53,7 +53,7 @@
   - [x] D Kollision für gebackene Set-Piece-Objekte (`data/setpiece_blockers.json`)
   - [x] E Trümmer-Integration nach Moonlighter-Prinzip (Boden-Dekor, Pfützen, Krümel, Wand-/Grubennähe)
   - [x] F Türen als Wand-Variante mit Frame-Sheet (seitlich öffnend)
-  - [ ] G Ausgangs-Sequenz: Tür/Luke schließt hinter Kapitän, dann Raumwechsel
+  - [x] G Ausgangs-Sequenz: Tür/Luke schließt hinter Kapitän, dann Raumwechsel
   - [x] H Boss-Schacht als begehbare Liftplattform
   - [x] I Wandvarianten Kryo/Boss (Rohre ohne Überlappung, keine offenen Enden)
   - [ ] J Geheimschlucht erkennbar (Kanten-Detail + Licht aus der Tiefe + Staub)

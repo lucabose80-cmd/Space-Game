@@ -357,6 +357,22 @@ export interface GrappleSequenceState {
   returnRoomId: string;
 }
 
+/** 2.1.4-G: scripted room exit (door closes behind the captain / captain sinks into the hatch) and the matching arrival walk-in. */
+export interface ExitSequenceState {
+  kind: 'door' | 'hatch' | 'arrive';
+  dir: DoorDir | null;
+  targetRoomId: string;
+  phase: 'walk' | 'sink' | 'close';
+  ticks: number;
+  totalTicks: number;
+  startX: number;
+  startY: number;
+  goalX: number;
+  goalY: number;
+  /** arrival into a locked combat room: the entry door seals AFTER the captain walked in */
+  lockAfter: boolean;
+}
+
 export interface FloorMapState {
   sector: number;
   floor: number;
@@ -373,6 +389,7 @@ export interface FloorMapState {
   enemiesClearedNotified: boolean;
   cryoSequence: CryoSequenceState | null;
   grappleSequence: GrappleSequenceState | null;
+  exitSequence: ExitSequenceState | null;
   roomTitle: string;
   echoLog: { title: string; body: string } | null;
 }

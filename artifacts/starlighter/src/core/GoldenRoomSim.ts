@@ -129,6 +129,16 @@ export const CRYO_HEAL_STEP_TICKS = 36;
 export const HATCH_OPEN_TICKS = 128;
 // 2.1.3: bulkhead leaf slide — close 12 ticks, open = 4 unlock + 18 slide
 export const DOOR_CLOSE_TICKS = 12;
+/** 2.1.4-G: points INSIDE the doorway cavity where the captain disappears / appears (door -> where the leaves sit). */
+export const DOOR_DOORWAY_POINTS: Record<DoorDir, { x: number; y: number }> = {
+  north: { x: 320, y: 62 },
+  south: { x: 320, y: 326 },
+  west: { x: 44, y: 196 },
+  east: { x: 596, y: 196 },
+};
+const HATCH_PLATFORM_POINT = { x: 320, y: 190 };
+const HATCH_SINK_TICKS = 28;
+const HATCH_CLOSE_SPEED = 2; // openTicks per tick while closing (128 -> 0 in 64 ticks)
 export const DOOR_OPEN_TICKS = 22;
 
 export class GoldenRoomSim {
@@ -392,6 +402,8 @@ export class GoldenRoomSim {
     }
 
     const isSubDeck = node.kind === 'secret_subdeck';
+    const doorArrival =
+      !isInitial && !customPos && (travelDir === 'north' || travelDir === 'south' || travelDir === 'west' || travelDir === 'east');
     const template = getRoomTemplate(node.templateId);
     this.state.room = this.createRoomGeometry(template.pits, isSubDeck);
     if (!isSubDeck) {
@@ -400,6 +412,7 @@ export class GoldenRoomSim {
     }
     floor.cryoSequence = null;
     floor.grappleSequence = null;
+    floor.exitSequence = null;
     floor.enemiesClearedNotified = false;
     floor.doorAnimTicks = 0;
     floor.doorAnimMode = 'none';
@@ -414,6 +427,11 @@ export class GoldenRoomSim {
       const pt = DOOR_ENTRY_POINTS[entryDoor];
       c.x = pt.x;
       c.y = pt.y;
+      if (!isInitial) {
+        // 2.1.4-G: arrive inside the doorway and walk in (set up below once the room state exists)
+        c.x = DOOR_DOORWAY_POINTS[entryDoor].x;
+        c.y = DOOR_DOORWAY_POINTS[entryDoor].y;
+      }
       c.facing = travelDir === 'north' ? 'up' : travelDir === 'south' ? 'down' : travelDir === 'west' ? 'left' : 'right';
     } else if (isSubDeck) {
       c.x = 320;
@@ -569,7 +587,7 @@ export class GoldenRoomSim {
       }
       floor.doorsLocked = this.state.enemies.length > 0;
       node.hasLiveEnemies = this.state.enemies.length > 0;
-      if (!isInitial && floor.doorsLocked) {
+      if (!isInitial && floor.doorsLocked && !doorArrival) {
         floor.doorAnimMode = 'closing';
         floor.doorAnimTicks = DOOR_CLOSE_TICKS;
         this.triggerShake(1.8);
@@ -595,6 +613,17 @@ export class GoldenRoomSim {
     this.state.interactPrompt = null;
     this.state.roomBannerTicks = 90;
     this.roomEntryGraceTicks = 24; // 0.4 s spawn-in poise before enemies engage
+    if (doorArrival) {
+      const entryDoor = OPPOSITE_DIR[travelDir as DoorDir];
+      const from = DOOR_DOORWAY_POINTS[entryDoor];
+      const to = DOOR_ENTRY_POINTS[entryDoor];
+      const ticks = entryDoor === 'west' || entryDoor === 'east' ? 22 : 16;
+      floor.exitSequence = {
+        kind: 'arrive', dir: entryDoor, targetRoomId: node.id, phase: 'walk', ticks, totalTicks: ticks,
+        startX: from.x, startY: from.y, goalX: to.x, goalY: to.y, lockAfter: floor.doorsLocked,
+      };
+      this.roomEntryGraceTicks = 24 + ticks;
+    }
     this.navTargetCell = -1;
 
     if (!isInitial) {
@@ -602,6 +631,109 @@ export class GoldenRoomSim {
       floor.transitionDir = travelDir;
       this.bus.sound(travelDir === 'down' || travelDir === 'up' ? 'sfx:secret_drop' : 'sfx:door_enter');
     }
+  }
+
+
+  private lockCaptainForSequence(facing: Direction4): void {
+    const cap = this.state.captain;
+    cap.vx = 0; cap.vy = 0; cap.knockVx = 0; cap.knockVy = 0;
+    cap.shieldHeld = false; cap.attackTicks = 0; cap.dashTicks = 0;
+    cap.attackSubPhase = 'none'; cap.activeAttackHitbox = null;
+    cap.facing = facing; cap.moveHoldTicks = 0;
+  }
+
+  /** 2.1.4-G: walk into the doorway, the bulkhead closes behind the captain, THEN the room changes. */
+  private beginDoorExit(dir: DoorDir, targetRoomId: string): void {
+    const cap = this.state.captain;
+    const goal = DOOR_DOORWAY_POINTS[dir];
+    const dist = Math.hypot(goal.x - cap.x, goal.y - cap.y);
+    const ticks = Math.max(8, Math.min(26, Math.ceil(dist / 2.6)));
+    this.lockCaptainForSequence(dir === 'north' ? 'up' : dir === 'south' ? 'down' : dir === 'west' ? 'left' : 'right');
+    this.state.floor.exitSequence = {
+      kind: 'door', dir, targetRoomId, phase: 'walk', ticks, totalTicks: ticks,
+      startX: cap.x, startY: cap.y, goalX: goal.x, goalY: goal.y, lockAfter: false,
+    };
+  }
+
+  /** 2.1.4-G: [E] on the open hatch: walk onto the lift platform, sink, hatch leaves close, then descend. */
+  private beginHatchExit(prop: RoomPropState): void {
+    const cap = this.state.captain;
+    const dist = Math.hypot(HATCH_PLATFORM_POINT.x - cap.x, HATCH_PLATFORM_POINT.y - cap.y);
+    const ticks = Math.max(6, Math.min(30, Math.ceil(dist / 2.2)));
+    this.lockCaptainForSequence('down');
+    this.state.floor.exitSequence = {
+      kind: 'hatch', dir: null, targetRoomId: prop.id, phase: 'walk', ticks, totalTicks: ticks,
+      startX: cap.x, startY: cap.y, goalX: HATCH_PLATFORM_POINT.x, goalY: HATCH_PLATFORM_POINT.y, lockAfter: false,
+    };
+    this.bus.sound('sfx:door_enter');
+  }
+
+  private updateExitSequence(): void {
+    const seq = this.state.floor.exitSequence;
+    if (!seq) return;
+    const cap = this.state.captain;
+    const floor = this.state.floor;
+    seq.ticks -= 1;
+
+    if (seq.phase === 'walk') {
+      const t = 1 - seq.ticks / Math.max(1, seq.totalTicks);
+      cap.x = seq.startX + (seq.goalX - seq.startX) * t;
+      cap.y = seq.startY + (seq.goalY - seq.startY) * t;
+      const moving = Math.hypot(seq.goalX - seq.startX, seq.goalY - seq.startY) / seq.totalTicks > 2.2;
+      cap.action = seq.ticks > 0 ? (moving ? 'run' : 'walk') : 'idle';
+      if (seq.ticks > 0) return;
+      cap.x = seq.goalX; cap.y = seq.goalY; cap.action = 'idle';
+      if (seq.kind === 'arrive') {
+        floor.exitSequence = null;
+        if (seq.lockAfter) {
+          floor.doorAnimMode = 'closing';
+          floor.doorAnimTicks = DOOR_CLOSE_TICKS;
+          this.triggerShake(1.8);
+          this.bus.sound('sfx:door_lock');
+        }
+        return;
+      }
+      if (seq.kind === 'door') {
+        seq.phase = 'close'; seq.totalTicks = DOOR_CLOSE_TICKS + 5; seq.ticks = seq.totalTicks;
+        floor.doorAnimMode = 'closing';
+        floor.doorAnimTicks = DOOR_CLOSE_TICKS;
+        this.bus.sound('sfx:door_lock');
+      } else {
+        seq.phase = 'sink'; seq.totalTicks = HATCH_SINK_TICKS; seq.ticks = seq.totalTicks;
+        this.bus.sound('sfx:secret_drop');
+      }
+      return;
+    }
+
+    if (seq.phase === 'sink') {
+      cap.action = 'idle';
+      if (seq.ticks > 0) return;
+      seq.phase = 'close';
+      seq.totalTicks = Math.ceil(HATCH_OPEN_TICKS / HATCH_CLOSE_SPEED) + 8;
+      seq.ticks = seq.totalTicks;
+      this.bus.sound('sfx:door_enter');
+      return;
+    }
+
+    // phase 'close'
+    cap.action = 'idle';
+    if (seq.kind === 'hatch') {
+      for (const p of this.state.props) {
+        if (p.kind === 'floor_hatch') {
+          const t = Math.max(0, (p.openTicks ?? HATCH_OPEN_TICKS) - HATCH_CLOSE_SPEED);
+          if (t === 0 && (p.openTicks ?? 0) > 0) { this.triggerShake(1.4); this.bus.sound('sfx:door_unlock'); }
+          p.openTicks = t;
+        }
+      }
+      if (seq.ticks > 0) return;
+      floor.exitSequence = null;
+      this.descendToNextFloor();
+      return;
+    }
+    if (seq.ticks > 0) return;
+    const target = seq.targetRoomId, dir = seq.dir!;
+    floor.exitSequence = null;
+    this.enterRoom(target, dir);
   }
 
   descendToNextFloor(): void {
@@ -1020,6 +1152,13 @@ export class GoldenRoomSim {
     }
 
     this.updateHatchSequence();
+
+    // 2.1.4-G: door / hatch exit and arrival walk-in (input locked, enemies paused)
+    if (this.state.floor.exitSequence) {
+      this.updateExitSequence();
+      this.updateVfx();
+      return;
+    }
 
     // Active scripted Cryo-Med Pod enter -> heal -> exit animation sequence!
     if (this.state.floor.cryoSequence) {
@@ -1519,19 +1658,19 @@ export class GoldenRoomSim {
     const node = this.getCurrentNode();
     const b = this.state.room.walkBounds;
     if (node.doors.north && my < -0.15 && c.x >= 286 && c.x <= 354 && c.y <= b.y + CAPTAIN_FOOT_BOX.h + 4) {
-      this.enterRoom(node.doors.north, 'north');
+      this.beginDoorExit('north', node.doors.north!);
       return true;
     }
     if (node.doors.south && my > 0.15 && c.x >= 286 && c.x <= 354 && c.y >= b.y + b.h - 4) {
-      this.enterRoom(node.doors.south, 'south');
+      this.beginDoorExit('south', node.doors.south!);
       return true;
     }
     if (node.doors.west && mx < -0.15 && c.y >= 166 && c.y <= 228 && c.x <= b.x + CAPTAIN_FOOT_BOX.w * 0.5 + 4) {
-      this.enterRoom(node.doors.west, 'west');
+      this.beginDoorExit('west', node.doors.west!);
       return true;
     }
     if (node.doors.east && mx > 0.15 && c.y >= 166 && c.y <= 228 && c.x >= b.x + b.w - CAPTAIN_FOOT_BOX.w * 0.5 - 4) {
-      this.enterRoom(node.doors.east, 'east');
+      this.beginDoorExit('east', node.doors.east!);
       return true;
     }
     return false;
@@ -2081,6 +2220,7 @@ export class GoldenRoomSim {
     for (const p of this.state.props) {
       if (p.kind !== 'floor_hatch' || !p.unlocked) continue;
       const t = p.openTicks ?? HATCH_OPEN_TICKS;
+      if (this.state.floor.exitSequence?.kind === 'hatch') continue; // closing is driven by the exit sequence
       if (t >= HATCH_OPEN_TICKS) continue;
       p.openTicks = t + 1;
       if (t === 0) this.bus.sound('sfx:door_unlock');
@@ -2299,7 +2439,7 @@ export class GoldenRoomSim {
           this.state.activeModal = 'echo_log';
           this.bus.sound('sfx:chest_open');
         } else if (nearestProp.kind === 'floor_hatch' && nearestProp.unlocked) {
-          this.descendToNextFloor();
+          this.beginHatchExit(nearestProp);
         } else if (nearestProp.kind === 'return_grapple') {
           const node = this.getCurrentNode();
           if (node.parentRoomId) {

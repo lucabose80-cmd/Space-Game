@@ -488,6 +488,7 @@ export function generateSectorFloor(sector: number, floor: number, seed: number)
       enemiesClearedNotified: false,
       cryoSequence: null,
       grappleSequence: null,
+      exitSequence: null,
       roomTitle: startNode.label,
       echoLog: null,
     };

@@ -818,6 +818,7 @@ export class PixelWorldLayer {
 
     const currNode = snapshot.floor.rooms[snapshot.floor.currentRoomId];
     const envTint = envTintFor(currNode?.floorTheme);
+    const exitSeq = snapshot.floor.exitSequence; // 2.1.4-G
 
     // 1) Fallback door frames only when prod room background isn't loaded
     if (!this.prodBgLoaded) {
@@ -864,7 +865,11 @@ export class PixelWorldLayer {
         if (!currNode.doors[dir]) continue;
         const cfg = cavityDoors[dir];
         const isBossDoor = currNode.isBossRoomDoor[dir];
-        if (showBlastDoor) {
+        // 2.1.4-G: the used door closes behind the captain; on arrival the entry door stays open until the captain is inside
+        let showThis = showBlastDoor;
+        if (exitSeq?.kind === 'door' && exitSeq.phase === 'close') showThis = dir === exitSeq.dir;
+        else if (exitSeq?.kind === 'arrive' && dir === exitSeq.dir) showThis = false;
+        if (showThis) {
           // 2.1.3: wall-material bulkhead leaf that rises into the lintel (sub-rect texture, no mask)
           const leafBase = this.propTextures.get(`door_wall_${cfg.code}`);
           let openP = 0;
@@ -1141,6 +1146,9 @@ export class PixelWorldLayer {
     const isFalling = cap.action === 'fall' && cap.fallTicks > 0;
     const isInsideCryoPod = cryoSeq?.phase === 'heal';
     const isRidingCable = grappleSeq !== null;
+    const inDoorClose = exitSeq?.kind === 'door' && exitSeq.phase === 'close';
+    const hatchSink = exitSeq?.kind === 'hatch' && exitSeq.phase === 'sink' ? Math.round((1 - exitSeq.ticks / Math.max(1, exitSeq.totalTicks)) * 36) : 0;
+    const hatchGone = exitSeq?.kind === 'hatch' && exitSeq.phase === 'close';
     // 2.1.3: Captain floats gently inside the Cryo-Med chamber (render-only, whole pixels; shadow stays on the floor)
     let hoverY = 0;
     if (cryoSeq?.phase === 'heal') {
@@ -1152,7 +1160,7 @@ export class PixelWorldLayer {
       hoverY = -Math.round(Math.min(eased(rise), fall) * (4.5 + breathe));
     }
 
-    if (!isFalling && !isInsideCryoPod && !isRidingCable && snapshot.debug.showLightLayer) {
+    if (!isFalling && !isInsideCryoPod && !isRidingCable && !inDoorClose && !hatchGone && snapshot.debug.showLightLayer) {
       const behindGlow = new Sprite(this.behindGlowTex);
       behindGlow.anchor.set(0.5, 0.5);
       behindGlow.alpha = 0.08;
@@ -1161,7 +1169,7 @@ export class PixelWorldLayer {
       this.ySortLayer.addChild(behindGlow);
     }
 
-    if (!isFalling && !isRidingCable) {
+    if (!isFalling && !isRidingCable && !inDoorClose && !hatchGone && hatchSink < 10) {
       const capShadow = new Sprite(this.captainShadowTex);
       capShadow.anchor.set(0.5, 0.5);
       capShadow.alpha = isInsideCryoPod ? (hoverY < -2 ? 0.2 : 0.26) : cap.action === 'dash' ? 0.26 : 0.44;
@@ -1246,8 +1254,15 @@ export class PixelWorldLayer {
       capSample = this.animator.sample('captain', capStateKey, this.captainAnimElapsed);
     }
 
-    if (capSample) {
-      const s = new Sprite(capSample.texture);
+    if (capSample && !hatchGone) {
+      let capTex = capSample.texture;
+      if (hatchSink > 0) {
+        // sinking behind the front lip of the hatch: crop the bottom rows, the rest slides down with the platform
+        const f = capTex.frame;
+        const cut = Math.min(f.height - 2, hatchSink);
+        capTex = new Texture({ source: capTex.source, frame: new Rectangle(f.x, f.y, f.width, f.height - cut) });
+      }
+      const s = new Sprite(capTex);
       s.anchor.set(capSample.clip.anchor[0], capSample.clip.anchor[1]);
       if (isFalling) {
         const progress = 1 - cap.fallTicks / Math.max(1, cap.fallTotalTicks);
@@ -1266,7 +1281,7 @@ export class PixelWorldLayer {
             : 0;
         s.position.set(Math.round(cap.x + windupBackX), Math.round(cap.y) + hoverY);
         s.scale.set(capSample.clip.flipX ? -1 : 1, 1);
-        s.zIndex = isRidingCable ? 260 : Math.round(cap.y);
+        s.zIndex = isRidingCable ? 260 : inDoorClose && (exitSeq?.dir === 'west' || exitSeq?.dir === 'east') ? 6 : Math.round(cap.y);
         if (cap.hitFlashTicks > 0) {
           s.filters = [this.redFlashFilter];
         } else if (cap.parryFlashTicks > 6) {
