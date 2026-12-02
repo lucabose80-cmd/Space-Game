@@ -2,12 +2,8 @@
 
 ## Status
 
-**Stufe 0 (Fundament)**, **Stufe 1 (Golden Room V7.5 · Retro-Keramik-Roboter Variante C)** sowie **Stufe 2 — Paket 2.1 & 2.1.1** sind auf `main`.
-**Stufe 2 — Paket 2.1.2 (2. Playtest-Architektur-Feinschliff: 10 Punkte)** ist lokal vollständig
-umgesetzt, grün gebaut (`pnpm --filter @workspace/starlighter run build` → `tsc --noEmit && vite build`,
-0 Fehler), über `150/150` generierte Ebenen + 4-Tür-BFS auf allen 6 neuen Schlucht-Templates,
-5 Headless-60-Hz-Simulationstests & Live-Chromium-Screenshots (`Rot 0 · Mixels 0`, 0 Page-Errors)
-verifiziert und wartet auf Push-Freigabe durch den Nutzer.
+**Stufe 0 (Fundament)**, **Stufe 1 (Golden Room V7.5 · Retro-Keramik-Roboter Variante C)** sowie **Stufe 2 — Paket 2.1, 2.1.1 & 2.1.2 (`e2ed49d`)** sind auf `main`.
+**Paket 2.1.2 (2. Playtest-Architektur-Feinschliff: 10 Punkte)** ist grün gebaut (`pnpm --filter @workspace/starlighter run build` → `tsc --noEmit && vite build`, 0 Fehler), über `150/150` generierte Ebenen + 4-Tür-BFS auf allen 6 neuen Schlucht-Templates, 5 Headless-60-Hz-Simulationstests & Live-Chromium-Screenshots (`Rot 0 · Mixels 0`, 0 Page-Errors) verifiziert.
 `V1/` blieb komplett unberührt (Referenz & Rollback).
 
 ---
@@ -89,35 +85,36 @@ Damit Folge-Sprites (MK-II..IV-Rüstungen, neue Gegner, Bosse, Shop-NPCs) exakt 
 
 ---
 
-## Neu in Stufe 2 — Paket 2.1 & 2.1.1 (Prozeduraler Sektor 1 + 9 Playtest-Fixes)
+## Neu in Stufe 2 — Paket 2.1 bis 2.1.2 (Prozeduraler Sektor 1 · Stand `e2ed49d`)
 
 - **Seeded `7×7`-Generator (`src/core/SectorGenerator.ts`, `data/room_templates.json`):**
-  - Mulberry32-deterministischer Generator für `3 Ebenen × 10–14 Räume` über `6` Raum-Templates (`open_bay`, `dual_chasm`, `center_pit`, `four_corners`, `staggered_trenches`, `twin_bridge`), 6 Blueprint-Invarianten & `40×22`-BFS-Validator (`300/300` Ebenen fehlerfrei).
-- **Paket 2.1.1 Playtest-Feinschliff (9 Fixes):**
-  - **Echte 3/4-Abgrundtiefe:** `pit_9slice.png` (`48×112`) mit `64 px` vertikaler Schacht-Innenwand direkt aus `sector1_cargo_deck_bg.png` statt schwarzem Loch.
-  - **Integrierte Metall-Schleusentore:** `door_blast_{h,v}_{closed,half}.png` bündig in den Türrahmen mit Zu-/Auf-Animation & klemmendem Hydraulik-Zittern statt Laserbalken.
-  - **Kampf-/Truhen-Logik:** Truhen bleiben im Kampf gesperrt; Schleusen öffnen erst, wenn alle Gegner besiegt UND alle Raum-Truhen geöffnet wurden.
-  - **Einmalige Kryo-Med-Kapsel:** `cryo_pod_{ready,active,used}.png` (`40×62`) mit 3-Phasen-Animation (Einstieg → Scan-Heilung mit sichtbarem Bot innen → Dampf-Ausstieg, danach dauerhaft verbraucht).
-  - **Kompakter Unterdeck-Geheimraum & Decken-Seilwinde:** `sector1_subdeck_bg.png` (`244×156` begehbar) + von `y = 0` herabhängendes geflochtenes Bergungsseil (`return_grapple.png`) mit Aufstiegs-Animation; Geheimabgrund-Glanz auf subtilen `12×12`-Mikro-Glint (`alpha <= 0.42`, `1,33 s`) reduziert.
-  - **Sektor-1-Style-Match & Widescreen-Log:** Strikt orthogonales Roststahl-Terminal (`wreck_terminal.png`), passende Roststahl-Ebenenluken (`floor_hatch_{closed,open}.png`), großes Widescreen-Echo-Log (`72cqw`, `1,26cqw`-Text) sowie reine Retro-Sci-Fi-Gadget-Icons (`beacon_return.png`, `beacon_portal.png`) im `[I]`-Inventar.
-
-## Neu in Stufe 2 — Paket 2.1.2 (2. Playtest-Architektur-Feinschliff · 10 Punkte)
-
-- **Architektonisch hinter den Türbögen sitzende Schotts & Boss-Durchgänge:** `door_arch_{n,s,w,e}_{closed,half}.png` und `door_boss_{n,s,w,e}.png` werden exakt in die dunkle Durchgangs-Kavität von `sector1_open_deck_bg.png` eingepasst (hinter den Original-Türbögen, 0 aufgesetzte Rahmen/Plaketten).
+  - Mulberry32-deterministischer Generator für `3 Ebenen × 10–14 Räume`, 6 Blueprint-Invarianten & `40×22`-BFS-Validator (`150/150` Ebenen + 4-Tür-BFS auf allen Templates fehlerfrei).
+  - **Kampf-/Truhen-Regel:** Truhen bleiben im Kampf verriegelt; Schleusen öffnen sich erst, wenn **alle Gegner besiegt UND alle Raum-Truhen geöffnet** sind.
+- **Architektonisch hinter den Türbögen sitzende Schotts & Boss-Durchgänge:**
+  - `door_arch_{n,s,w,e}_{closed,half}.png` & `door_boss_{n,s,w,e}.png` (mit rotem Korridor-Schein & Warn-Chevrons) sitzen exakt in der dunklen Durchgangs-Kavität von `sector1_open_deck_bg.png` — null aufgesetzte Rahmen/Plaketten.
 - **Vollständig in den Raum integrierte Spezialdecks (`640×360`):**
-  - **Monumentale Kryo-Med-Kammer (`sector1_heal_bg.png`):** Fest verschweißte achteckige Plattform mit Kühlleitungen; der echte Kapitän steht in voller `1:1`-Größe (`34 px`, null Schrumpfen!) hinter der halbtransparenten Bio-Mint-Glaskuppel (`heal_chamber_canopy.png`) + Scan-Strahl, danach dauerhaft erloschen (`heal_chamber_spent.png`).
-  - **Belebtes Wrack-Lager (`sector1_camp_bg.png`):** Bodenverschraubtes Schwarzbox-Terminal, Stromkabel, Generator, warme Arbeitslampe, Planen & Schrott direkt im Deck verankert.
-  - **Epische Boss-Transferluke (`sector1_boss_bg.png` + `boss_hatch_open.png`, `186×165`):** Massive zentrale Bodenluke, die nach Raum-Clear in ein beleuchtetes Unterdeck-Treppenhaus aufgleitet.
-- **Dynamische verbundene Schluchten & tiefe Unterdeck-Stahlträger (`data/room_templates.json`, `drawRoomChasmsOnCanvas`):**
-  - 6 neue Moonlighter-Layouts (`island_abyss`, `grand_canyon`, `l_chasm_wing`, `twin_catwalks`, `staggered_gorges`, `scrapyard_bay`), nahtlos per Union-Maske verschmolzen und mit `abyss_depth_tile.png` (neblige Unterdeck-Träger statt schwarzem Loch) + 3/4-Rippen-Schachtwänden gefüllt.
-- **Umgebungs-Schrott, Sektor-1-Rosttruhe, Goldilocks-Geheimfunkeln & größere UI-Schrift:**
-  - `v7_crate_sector1.png` im verwitterten Korvetten-Rost-Look; 4 Umgebungs-Debris-Props (`debris_{pipes,thruster,scrap,barrel}.png`, Deckung + zerschlagbarer Schrott mit Rauchwolken & Nav-Grid-Update); `2,0 s` gestaffelte 3-Funken-Kaskade (`pit_sparkle.png`, Peak `alpha 0.80`) + Nahbereichs-Glint für Geheimabgründe; vergrößerte Schrift/Keycaps/Preise/LCD-Stats in `src/ui/styles.css`.
+  - **Monumentale Kryo-Med-Kammer (`sector1_heal_bg.png`):** Fest verschweißte Plattform mit Kühlleitungen; der echte Kapitän steht beim Heilen in voller **`1:1`-Größe (`34 px`, null Schrumpfen!)** hinter der halbtransparenten Bio-Mint-Glaskuppel (`heal_chamber_canopy.png`) + Scan-Strahl, danach dauerhaft erloschen (`heal_chamber_spent.png`).
+  - **Belebtes Wrack-Lager (`sector1_camp_bg.png`):** Bodenverschraubtes Schwarzbox-Terminal (öffnet großes `72cqw` Widescreen-Echo-Log), Stromkabel, Generator, warme Arbeitslampe, Planen & Schrott direkt im Deck.
+  - **Epische Boss-Transferluke (`sector1_boss_bg.png` + `boss_hatch_open.png`, `186×165`):** Massive zentrale Bodenluke, die nach Raum-Clear pixelgenau in ein beleuchtetes Unterdeck-Treppenhaus aufgleitet.
+  - **Kompakter Geheimraum (`sector1_subdeck_bg.png`, `244×156` begehbar):** Mit von der Decke (`y = 0`) herabhängendem Bergungsseil (`return_grapple.png`) inkl. Winden-Aufstieg.
+- **Dynamische verbundene Schluchten & tiefe Unterdeck-Stahlträger (`drawRoomChasmsOnCanvas`):**
+  - 6 Moonlighter-Layouts (`island_abyss`, `grand_canyon`, `l_chasm_wing`, `twin_catwalks`, `staggered_gorges`, `scrapyard_bay`), nahtlos per Union-Maske verschmolzen und mit `abyss_depth_tile.png` (neblige Unterdeck-Träger statt schwarzem Loch) + 3/4-Rippen-Schachtwänden gefüllt.
+- **Sektor-1-Schrotttruhe, Umgebungs-Debris, Geheimabgrund & UI-Lesbarkeit:**
+  - Verwitterte Korvetten-Rosttruhe (`v7_crate_sector1.png`); 4 Debris-Props (`debris_{pipes,thruster,scrap,barrel}.png` als feste Deckung bzw. mit Schwert zerschlagbar inkl. Rauchwolken & `navTargetCell = -1`); Goldilocks-Geheimabgrund (`2,0 s` gestaffelte 3-Funken-Kaskade `pit_sparkle.png`, Peak `alpha 0.80` + Nahbereichs-Glint + leiser Chime); größere Schrift/Tasten/Preise/LCD-Werte (`src/ui/styles.css`) + Retro-Sci-Fi-Gadget-Icons (`beacon_return.png`, `beacon_portal.png`).
+
+### Verbindliche Architektur-Muster (Wie & Warum — für künftige Chats & Sektoren 2–4)
+
+1. **Keine „aufgesetzten“ Set-Piece-Sprites:** Große Raum-Anker (Heilkammer, Wrack-Lager, Boss-Luke) werden als ganze `640×360`-Decks generiert und strikt innerhalb der exakten Außenwand-Grenzen (`x=64..576, y=76..304`) des Basis-Decks gesplicet — dadurch stimmen Perspektive, Bodenbeleuchtung, Wand-Plugs und Tür-Koordinaten auf 1 px exakt. Zustandwechsel (`heal_chamber_canopy/spent`, `boss_hatch_open`) liegen als pixelgenaue Overlays (`anchor: 0, 0`) darüber.
+2. **Kavität-geclippte Türen:** Tür-Schotts & Boss-Warndurchgänge per Flood-Fill strikt in die dunkle Durchgangs-Öffnung (`r<=38, g<=40, b<=54, b-r>=6`) des Basis-Decks maskieren, damit die Original-Türbögen immer davor stehen.
+3. **1:1-Vollgrößen-Interaktionen:** Der Kapitän wird in Stationen niemals verkleinert oder durch Mini-Sprites ersetzt — er bleibt in voller `34 px`-Größe sichtbar hinter einer halbtransparenten Overlay-Scheibe (`zIndex = cap.y + 8`).
+4. **Verbundene Schluchten mit echter Tiefe:** Pit-Rechtecke per Union-Maske zusammenführen, mit einer gekachelten Unterdeck-Textur (`abyss_depth_tile.png`) füllen und jede neue Template-Geometrie zwingend über 4-Tür-BFS in `SectorGenerator.ts` prüfen.
+5. **Sektorthema für Truhen & Debris:** Jeder Sektor nutzt eigene thematische Truhen + feste/zerschlagbare Umgebungs-Trümmer; beim Zerschlagen immer `navTargetCell = -1` setzen, damit Gegner-Pathfinding den freien Weg sofort erkennt.
 
 ---
 
 ## Offene Punkte / Nächste Schritte
 
-1. **Nutzer-Push-Freigabe & Vercel-Playtest für Paket 2.1.2.**
+1. **Vercel-Playtest-Abnahme für Paket 2.1.2 (`e2ed49d`).**
 2. **Paket 2.2 (Sektor-1-Gegnerroster, Fracht-Anomalien & Rückkehr-Gadgets):** Neue Sektor-1-Gegnerarchetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), räumliche Relikt-Anomalien im `[I]`-Frachtraum, Notfall-Teleporter & 2-Wege-Sprung-Bake.
 3. **Paket 2.3 (Mina-Rettung, Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss).**
 4. **Optionale Rüstungs-Komplettierung:** Volle Walk-/Attack-Sheets für `captain_mk2_titan` sowie physische Designs für `captain_mk3_crystal` und `captain_mk4_elder`.

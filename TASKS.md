@@ -1,7 +1,7 @@
 # STARLIGHTER — Aufgabenliste (Clean Reset)
 
-> **Status:** **Stufe 0**, **Stufe 1 (Golden Room V7.5)** und **Stufe 2 — Paket 2.1 & 2.1.1** sind auf `main`. **Paket 2.1.2 (2. Playtest-Architektur-Feinschliff: 10 Punkte)** ist lokal vollständig umgesetzt, grün gebaut (`tsc --noEmit && vite build`, 0 Fehler), per BFS/60-Hz-Sim & Live-Chromium-Screenshots geprüft und wartet auf Push-Freigabe.
-> **Aktueller Schritt:** Push-Freigabe & Vercel-Playtest für **Paket 2.1.2** → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
+> **Status:** **Stufe 0**, **Stufe 1 (Golden Room V7.5)** und **Stufe 2 — Paket 2.1, 2.1.1 & 2.1.2 (`e2ed49d`)** sind auf `main` gepusht und grün gebaut (`tsc --noEmit && vite build`, 0 Fehler).
+> **Aktueller Schritt:** Vercel-Playtest für **Paket 2.1.2** → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
 
 ---
 
