@@ -51,7 +51,7 @@
   - [x] B Bio-Ampullen-Icon neu (8×15 oben links + Streupixel) & Mengen-Zahlen pixelgenau
   - [x] C Truhe als verrostete Metalltruhe (Designsprache der UI) + gealtertes Truhen-UI
   - [x] D Kollision für gebackene Set-Piece-Objekte (`data/setpiece_blockers.json`)
-  - [ ] E Trümmer-Integration nach Moonlighter-Prinzip (Boden-Dekor, Pfützen, Krümel, Wand-/Grubennähe)
+  - [x] E Trümmer-Integration nach Moonlighter-Prinzip (Boden-Dekor, Pfützen, Krümel, Wand-/Grubennähe)
   - [ ] F Türen als Wand-Variante mit Frame-Sheet (seitlich öffnend)
   - [ ] G Ausgangs-Sequenz: Tür/Luke schließt hinter Kapitän, dann Raumwechsel
   - [ ] H Boss-Schacht als begehbare Liftplattform

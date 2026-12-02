@@ -127,3 +127,20 @@ Damit der nächste Versuch im Golden Room sofort überzeugt (ohne wieder in `2×
    - Rucksack (`[I]`) nach **unten rechts** verlegen; weiche rahmenlose Creme-Medaillons (`#e0cdaa`), flacher Korallen-HP-Balken (`#f44f3a`), winzige scharfe Zahlen ohne Kästen.
 4. **Sichtprüfung vor Push:**
    - Nach jedem einzelnen neuen Asset (zuerst **nur Kapitän + neuer Mob + neues 4-Ecken-HUD** auf unserem bestehenden Hintergrund) erzeugen wir ein kompaktes **1:1-Standbild / leichtes Inline-Preview**, bis du sagst „Genau das ist es!“ — erst dann generieren wir volle Lauf-/Kampf-Sheets und Rüstungs-Tiers.
+
+---
+
+## Prop-Komposition im Dungeonraum (Paket 2.1.4-E, Re-Analyse der Dungeon-Clips)
+
+Quelle: Dungeon-Frames `203669f2…`, `9347507c…`, `b24046fa…`, `c269e940…`, `f3407f03…`, `2dd957fa…`, `f0cb6181…` (Repo-Kopien, 480×270 bzw. skaliert).
+
+| Beobachtung | Regel für Sektor 1 |
+|---|---|
+| Der Boden ist **nie leer**: 30–60 winzige Decals (1–5 px Steinchen/Krümel, hell und dunkel) streuen über den ganzen Raum, dichter zu den Wänden hin | Boden-Decals-Streuung: ~40 Krümel pro Raum, Dichte ×3 im 40-px-Band an Wänden/Gruben |
+| **Flecken unter und neben Props** (Schleim, Moos, dunkle Pfützen, 16–40 px), mit leichtem Glanz bzw. Leuchtpunkten | Sektor-1-Entsprechung: Kühlmittel (cyan, leicht leuchtend), Öl (dunkel), Rostlache, Brandfleck; je Raum 3–5 |
+| **Steinhaufen** (3–6 Brocken, 8–24 px) stehen an Wänden, in Ecken und **an Grubenkanten**; teils mit leuchtendem Moos | Schrott-/Trümmerhaufen an Wand/Ecke/Grube; bevorzugt ≤ 24 px Abstand |
+| Große Props (Säulen, Töpfe, Truhen) sitzen **am Rand**, nie frei in der Raummitte; jedes hat 1–3 kleine Begleiter | Große Trümmer ≤ 24 px an Wand/Grube; je 2–4 Krümel + 1 Fleck als Begleiter |
+| Die **Raummitte bleibt Kampffläche**: nur Krümel/Flecken, keine festen Hindernisse (außer Gruben-Layout) | Keine festen Props in der Mitte (außer `island_abyss`) |
+| Bodenfliesen variieren (heller/dunkler, Risse) statt einer einzigen Textur | Variation über Flecken + vereinzelte Kratzer/Risse als Decals |
+
+Umsetzung: `assets/prod/props/decals_*.png` (Art-Gen, Palette), Stempeln ins BG-Canvas in `ensureRoomBackgroundComposed()` (deterministisch aus Raum-Hash, begehbar, `envTint` automatisch).

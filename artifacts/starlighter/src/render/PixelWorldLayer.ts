@@ -1,3 +1,4 @@
+import decalsData from '../../data/decals.json';
 import { ColorMatrixFilter, Container, Graphics, Rectangle, RenderTexture, Sprite, Texture, type Renderer } from 'pixi.js';
 import {
   getCaptainFootRect,
@@ -217,6 +218,7 @@ export class PixelWorldLayer {
   private subDeckImg: HTMLImageElement | null = null;
   private healDeckImg: HTMLImageElement | null = null;
   private campDeckImg: HTMLImageElement | null = null;
+  private readonly decalImgs: Partial<Record<'stains' | 'crumbs' | 'heaps', HTMLImageElement>> = {};
   private bossDeckImg: HTMLImageElement | null = null;
   private abyssDepthData: ImageData | null = null;
   private pitRibData: ImageData | null = null;
@@ -379,6 +381,14 @@ export class PixelWorldLayer {
       this.loadImage('/assets/prod/props/wall_plug_w.png'),
       this.loadImage('/assets/prod/props/wall_plug_e.png'),
     ]);
+    const [dSt, dCr, dHp] = await Promise.all([
+      this.loadImage('/assets/prod/props/decals_stains.png'),
+      this.loadImage('/assets/prod/props/decals_crumbs.png'),
+      this.loadImage('/assets/prod/props/decals_heaps.png'),
+    ]);
+    if (dSt) this.decalImgs.stains = dSt;
+    if (dCr) this.decalImgs.crumbs = dCr;
+    if (dHp) this.decalImgs.heaps = dHp;
     this.openDeckImg = openImg ?? fallbackImg;
     this.subDeckImg = subImg;
     this.healDeckImg = healImg;
@@ -583,6 +593,93 @@ export class PixelWorldLayer {
     ctx.putImageData(frame, bx0, by0);
   }
 
+
+  /**
+   * 2.1.4-E (Moonlighter-Prinzip): Der Boden ist nie leer. Deterministisch aus Raum-Hash: viele Krümel (dichter an Wänden/Gruben),
+   * Flecken unter Trümmern/an Rändern, Schutthaufen an Wand/Ecke/Grubenkante. Alles begehbar (reine Optik), Raummitte bleibt frei.
+   */
+  private stampFloorDecals(snapshot: GoldenRoomSnapshot, node: { id: string; kind: string; secretPitIndex: number | null }): void {
+    const ctx = this.roomCtx;
+    const { stains, crumbs, heaps } = this.decalImgs;
+    if (!stains || !crumbs || !heaps) return;
+    let h = 2166136261;
+    for (const ch of `${snapshot.floor.seed}:${snapshot.floor.floor}:${node.id}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    const rnd = (): number => {
+      h = (h + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const X0 = 70, X1 = 570, Y0 = 82, Y1 = 302;
+    const heavy = node.kind !== 'camp' && node.kind !== 'heal' && node.kind !== 'boss';
+    const keepOut: Array<{ x: number; y: number; w: number; h: number }> = [
+      ...snapshot.room.pits.map((p, i) => (i === node.secretPitIndex ? { x: p.x - 26, y: p.y - 26, w: p.w + 52, h: p.h + 52 } : { x: p.x - 3, y: p.y - 3, w: p.w + 6, h: p.h + 6 })),
+      ...snapshot.room.blockers.map((b) => ({ x: b.x - 2, y: b.y - 2, w: b.w + 4, h: b.h + 4 })),
+      { x: 276, y: 70, w: 88, h: 50 }, { x: 276, y: 270, w: 88, h: 40 }, { x: 60, y: 138, w: 50, h: 96 }, { x: 530, y: 138, w: 50, h: 96 },
+    ];
+    const free = (x: number, y: number, w: number, hh: number): boolean =>
+      x >= X0 && y >= Y0 && x + w <= X1 && y + hh <= Y1 && !keepOut.some((k) => x < k.x + k.w && x + w > k.x && y < k.y + k.h && y + hh > k.y);
+    const place = (img: HTMLImageElement, r: { x: number; y: number; w: number; h: number }, x: number, y: number, alpha: number): void => {
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(img, r.x, r.y, r.w, r.h, Math.round(x), Math.round(y), r.w, r.h);
+      ctx.globalAlpha = 1;
+    };
+    // wall / pit proximity sampling: edge anchors (walls, pit rims, debris)
+    const nearEdgePoint = (): { x: number; y: number } => {
+      const side = rnd();
+      if (snapshot.room.pits.length > 0 && side < 0.3) {
+        const p = snapshot.room.pits[Math.floor(rnd() * snapshot.room.pits.length)]!;
+        const t = rnd();
+        return rnd() < 0.5
+          ? { x: p.x + t * p.w, y: rnd() < 0.5 ? p.y - 8 : p.y + p.h + 8 }
+          : { x: rnd() < 0.5 ? p.x - 8 : p.x + p.w + 8, y: p.y + t * p.h };
+      }
+      const d = 4 + rnd() * 30;
+      if (side < 0.55) return { x: X0 + rnd() * (X1 - X0), y: Y0 + d };
+      if (side < 0.8) return { x: X0 + rnd() * (X1 - X0), y: Y1 - d };
+      return { x: rnd() < 0.5 ? X0 + d : X1 - d, y: Y0 + rnd() * (Y1 - Y0) };
+    };
+    const scale = heavy ? 1 : 0.4;
+
+    // 1) fluid stains under / beside debris + a few at edges (flat, slightly translucent so tile seams show through)
+    const st = decalsData.stains.rects;
+    const stainSpots: Array<{ x: number; y: number }> = snapshot.debris.filter((_, i) => i % 2 === 0).map((d) => ({ x: d.x, y: d.y - 4 }));
+    for (let i = 0; i < Math.round((heavy ? 3 : 1) + rnd() * 2); i++) stainSpots.push(nearEdgePoint());
+    for (const sp of stainSpots) {
+      const r = st[Math.floor(rnd() * st.length)]!;
+      const x = sp.x - r.w / 2 + (rnd() - 0.5) * 8, y = sp.y - r.h / 2 + (rnd() - 0.5) * 6;
+      if (free(x, y, r.w, r.h)) place(stains, r, x, y, 0.78);
+    }
+    // 2) rubble heaps hugging walls, corners and pit rims
+    const hp = decalsData.heaps.rects;
+    const heapCount = heavy ? 2 + Math.floor(rnd() * 3) : 1;
+    for (let i = 0, tries = 0; i < heapCount && tries < 40; tries++) {
+      const r = hp[Math.floor(rnd() * hp.length)]!;
+      const e = nearEdgePoint();
+      const x = e.x - r.w / 2, y = e.y - r.h / 2;
+      if (free(x, y, r.w, r.h)) {
+        place(heaps, r, x, y, 1);
+        // companions: 2-4 crumbs around each heap
+        const cr = decalsData.crumbs.rects;
+        for (let k = 0; k < 2 + Math.floor(rnd() * 3); k++) {
+          const c = cr[Math.floor(rnd() * cr.length)]!;
+          const cx = e.x + (rnd() - 0.5) * (r.w + 20), cy = e.y + (rnd() - 0.5) * (r.h + 14);
+          if (free(cx, cy, c.w, c.h)) place(crumbs, c, cx, cy, 1);
+        }
+        i++;
+      }
+    }
+    // 3) loose crumbs everywhere, denser near walls / pit rims, centre only sparse
+    const cr = decalsData.crumbs.rects;
+    const total = Math.round(46 * scale);
+    for (let i = 0, tries = 0; i < total && tries < total * 4; tries++) {
+      const c = cr[Math.floor(rnd() * cr.length)]!;
+      const p = rnd() < 0.6 ? nearEdgePoint() : { x: X0 + rnd() * (X1 - X0), y: Y0 + rnd() * (Y1 - Y0) };
+      const x = p.x + (rnd() - 0.5) * 14, y = p.y + (rnd() - 0.5) * 10;
+      if (free(x, y, c.w, c.h)) { place(crumbs, c, x, y, 1); i++; }
+    }
+  }
+
   /** Stepped (no gradient/blur) warm-plum AO bands along the inner wall edges; door openings stay bright. */
   private stampWallOcclusion(doorLinks: Record<"north" | "south" | "west" | "east", string | null>): void {
     const doors = { north: !!doorLinks.north, south: !!doorLinks.south, west: !!doorLinks.west, east: !!doorLinks.east };
@@ -653,7 +750,7 @@ export class PixelWorldLayer {
   private ensureRoomBackgroundComposed(snapshot: GoldenRoomSnapshot): void {
     const node = snapshot.floor.rooms[snapshot.floor.currentRoomId];
     if (!node) return;
-    const loadedFlags = `${this.prodBgLoaded ? 1 : 0}${this.subDeckImg ? 1 : 0}${this.healDeckImg ? 1 : 0}${this.campDeckImg ? 1 : 0}${this.bossDeckImg ? 1 : 0}${this.abyssDepthData ? 1 : 0}`;
+    const loadedFlags = `${this.prodBgLoaded ? 1 : 0}${this.subDeckImg ? 1 : 0}${this.healDeckImg ? 1 : 0}${this.campDeckImg ? 1 : 0}${this.bossDeckImg ? 1 : 0}${this.abyssDepthData ? 1 : 0}${this.decalImgs.stains ? 1 : 0}`;
     const key = `${snapshot.floor.seed}:${snapshot.floor.floor}:${node.id}:${loadedFlags}`;
     if (key === this.lastComposedRoomKey) return;
     this.lastComposedRoomKey = key;
@@ -684,6 +781,8 @@ export class PixelWorldLayer {
       if (!node.doors.east && this.wallPlugImgs.east) {
         this.roomCtx.drawImage(this.wallPlugImgs.east, 574, 136);
       }
+      // 2.1.4-E: floor decals (stains, crumbs, rubble heaps) under the wall AO so they sink into the room
+      this.stampFloorDecals(snapshot, node);
       // 2.1.3: stepped wall ambient-occlusion so the floor sits INSIDE the walls (no 'floor sticker' edge)
       this.stampWallOcclusion(node.doors);
       // Stamp connected dynamic Moonlighter chasms with real deep lower-deck girder depth!
