@@ -6,8 +6,8 @@
       "name": "Korvetten-Frachttruhe",
       "sheet": "assets/prod/v7_crate_sector1.png",
       "cellWidth": 32,
-      "cellHeight": 32,
-      "frames": { "closed": 0, "open": 1 },
+      "cellHeight": 44,
+      "frames": { "closed": 0, "open": 9 },
       "dropPool": ["corvette_cell", "brass_gyro"]
     }
   },

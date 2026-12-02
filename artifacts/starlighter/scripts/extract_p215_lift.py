@@ -1,6 +1,6 @@
 """2.1.5-E: Boss-Lift. Teilt das gebackene `boss_hatch_shaft.png` (Plattform stand fest unten im Schacht) in
   - `boss_hatch_shaft.png`   nur noch leerer Schacht (Trägerstruktur wird über die Plattformfläche fortgesetzt),
-  - `boss_lift_platform.png` die Plattform allein (Alpha per Flood vom Rand), 1:1 Pixel, keine Skalierung.
+  - (2.1.5: `boss_lift_platform.png` – seit 2.1.6-C ersetzt durch `boss_lift_depth.png`, siehe extract_p216_lift.py).
 Idempotent: Original wird einmalig nach assets/staging/p215/shaft_with_platform.png gesichert."""
 from pathlib import Path
 import numpy as np
@@ -22,7 +22,6 @@ lab, _ = ndi.label(dark)
 edge = set(lab[0, :]) | set(lab[:, 0]) | set(lab[:, -1]) | set(lab[-1, :])
 bg = np.isin(lab, [l for l in edge if l != 0])
 plat[bg, 3] = 0
-Image.fromarray(plat, "RGBA").save(ROOT / "assets/prod/props/boss_lift_platform.png")
 shaft = a.copy()
 for y in range(PY0, a.shape[0]):
     shaft[y, PX0 - 1:PX1 + 2] = a[(y - PY0) % PY0, PX0 - 1:PX1 + 2]

@@ -140,10 +140,10 @@ export const DOOR_DOORWAY_POINTS: Record<DoorDir, { x: number; y: number }> = {
   east: { x: 596, y: 196 },
 };
 const HATCH_PLATFORM_POINT = { x: 320, y: 190 };
-/** 2.1.5-E: lift platform rises from below the rim (72 ticks) / rides down with the captain (72 ticks, render travel 90 px) */
+/** 2.1.6-C: lift platform rises from the depth of the shaft (72 ticks) / rides down into it with the captain (100 ticks).
+ *  Render: pre-rendered depth frames (props/boss_lift_depth.png, armors/<set>/lift_ride.png), no 2D travel. */
 export const LIFT_UP_TICKS = 72;
-export const LIFT_TRAVEL_PX = 90;
-const HATCH_SINK_TICKS = LIFT_UP_TICKS;
+const HATCH_SINK_TICKS = 100;
 const HATCH_CLOSE_SPEED = 2; // openTicks per tick while closing (128 -> 0 in 64 ticks)
 export const DOOR_OPEN_TICKS = 22;
 

@@ -1,9 +1,11 @@
 import doorWallData from '../../data/door_wall.json';
-const DOOR_WALL_FRAMES = doorWallData.n.frames; // 2.1.5-D: 12 frames per direction
+import damageFxData from '../../data/room_damage_fx.json';
+const DOOR_WALL_FRAMES = doorWallData.n.frames;
+const LIFT_DEPTH_FRAMES = 16;
+const HATCH_RECT = { x: 250, y: 128, w: 142, h: 112 }; // 2.1.5-D: 12 frames per direction
 import { ColorMatrixFilter, Container, Graphics, Rectangle, RenderTexture, Sprite, Texture, type Renderer } from 'pixi.js';
 import {
   CHEST_OPEN_TICKS,
-  LIFT_TRAVEL_PX,
   LIFT_UP_TICKS,
   DOOR_CLOSE_TICKS,
   getCaptainFootRect,
@@ -228,6 +230,7 @@ export class PixelWorldLayer {
   private pitRibData: ImageData | null = null;
   /** 2.1.5-G: hand-drawn broken-floor detail sprites (shards, cables, cracks) for the secret chasm */
   private readonly pitBitImgs: Record<string, HTMLImageElement> = {};
+  private readonly fxFrameCache = new Map<string, Texture>();
   private readonly wallPlugImgs: Partial<Record<'north' | 'south' | 'west' | 'east', HTMLImageElement>> = {};
   private readonly propTextures = new Map<string, Texture>();
   private lastComposedRoomKey = '';
@@ -338,7 +341,7 @@ export class PixelWorldLayer {
       ['heal_chamber_spent', '/assets/prod/props/heal_chamber_spent.png'],
       ['heal_chamber_canopy', '/assets/prod/props/heal_chamber_canopy.png'],
       ['boss_hatch_shaft', '/assets/prod/props/boss_hatch_shaft.png'],
-      ['boss_lift_platform', '/assets/prod/props/boss_lift_platform.png'],
+      ['boss_lift_depth', '/assets/prod/props/boss_lift_depth.png'],
       ['pit_broken_glow', '/assets/prod/props/pit_broken_glow.png'],
       ['boss_hatch_leaf_l', '/assets/prod/props/boss_hatch_leaf_l.png'],
       ['boss_hatch_leaf_r', '/assets/prod/props/boss_hatch_leaf_r.png'],
@@ -362,6 +365,13 @@ export class PixelWorldLayer {
       ['pit_sparkle', '/assets/prod/props/pit_sparkle.png'],
       ...(['s', 'm', 'l'] as const).flatMap((sz) => [1, 2, 3].map((v) => [`rubble_${sz}${v}`, `/assets/prod/props/rubble_${sz}${v}.png`] as [string, string])),
       ['debris_barrel', '/assets/prod/props/debris_barrel.png'],
+      // 2.1.6-B: Schadensanzeigen (Dampf, Funken, hängende Kabel, Lampe-aus-Ausschnitte)
+      ['fx_steam', '/assets/prod/props/fx_steam.png'],
+      ['fx_sparks', '/assets/prod/props/fx_sparks.png'],
+      ...[1, 2, 3, 4].map((i) => [`pit_broken_cable${i}`, `/assets/prod/props/pit_broken_cable${i}.png`] as [string, string]),
+      ...Object.values(damageFxData.rooms).flat()
+        .filter((it) => it.type === 'flicker')
+        .map((it) => [it.sprite as string, `/assets/prod/props/${it.sprite}.png`] as [string, string]),
     ];
 
     const propsPromise = Promise.all(
@@ -705,16 +715,88 @@ export class PixelWorldLayer {
     return t;
   }
 
-  /** 2.1.5-E: lift platform drop below the flush position in world px (0 = flush with the floor, LIFT_TRAVEL_PX = hidden below the shaft rim). */
-  private liftDrop(snapshot: GoldenRoomSnapshot, hatchLiftTicks: number): number {
+  /** 2.1.6-B: n-tes Frame eines horizontalen Sheets (Frame-Breite = Sheetbreite / frames), gecacht. */
+  private sheetFrameTex(key: string, frames: number, idx: number): Texture | null {
+    const sheet = this.propTextures.get(key);
+    if (!sheet) return null;
+    const ck = `${key}:${idx}`;
+    const hit = this.fxFrameCache.get(ck);
+    if (hit) return hit;
+    const f = sheet.frame;
+    const fw = Math.round(f.width / frames);
+    const t = new Texture({ source: sheet.source, frame: new Rectangle(f.x + idx * fw, f.y, fw, f.height) });
+    this.fxFrameCache.set(ck, t);
+    return t;
+  }
+
+  /** 2.1.6-B: Schadensanzeigen des Spezialraums (data/room_damage_fx.json) – deterministisch aus dem Sim-Tick. */
+  private drawDamageFx(roomKind: string, tick: number, envTint: number): void {
+    const items = (damageFxData.rooms as Record<string, Array<Record<string, unknown>>>)[roomKind];
+    if (!items) return;
+    for (const it of items) {
+      const x = it.x as number, y = it.y as number;
+      if (it.type === 'cable') {
+        const tex = this.propTextures.get(it.sprite as string);
+        if (!tex) continue;
+        const sp = new Sprite(tex);
+        sp.position.set(x, y);
+        sp.tint = envTint;
+        sp.zIndex = 4;
+        this.ySortLayer.addChild(sp);
+        continue;
+      }
+      if (it.type === 'flicker') {
+        const period = it.period as number;
+        const local = tick % period;
+        const off = (it.pattern as number[][]).some(([a, b]) => local >= a && local < b);
+        const tex = off ? this.propTextures.get(it.sprite as string) : null;
+        if (!tex) continue;
+        const r = it.rect as number[];
+        const sp = new Sprite(tex);
+        sp.position.set(r[0], r[1]);
+        sp.tint = envTint;
+        sp.zIndex = 2;
+        this.ySortLayer.addChild(sp);
+        continue;
+      }
+      const isSteam = it.type === 'steam';
+      const frames = isSteam ? 8 : 6;
+      const period = it.period as number, len = it.len as number;
+      const local = (tick + (it.phase as number)) % period;
+      if (local >= len) continue;
+      const tex = this.sheetFrameTex(isSteam ? 'fx_steam' : 'fx_sparks', frames, Math.min(frames - 1, Math.floor((local / len) * frames)));
+      if (!tex) continue;
+      const sp = new Sprite(tex);
+      sp.position.set(x, y);
+      if (isSteam) {
+        sp.tint = envTint;
+        sp.alpha = 0.75;
+        sp.zIndex = y + 20;
+      } else {
+        sp.zIndex = 9000; // Funken leuchten selbst: ungetönt, über allem
+      }
+      this.ySortLayer.addChild(sp);
+    }
+  }
+
+  /** 2.1.6-C: lift depth 0..1 (0 = flush, fills the hatch opening; 1 = deep in the shaft). */
+  private liftDepth(snapshot: GoldenRoomSnapshot, hatchLiftTicks: number): number {
     const ease = (t: number) => 0.5 - 0.5 * Math.cos(Math.max(0, Math.min(1, t)) * Math.PI);
     const seq = snapshot.floor.exitSequence;
     if (seq?.kind === 'hatch') {
       if (seq.phase === 'walk') return 0;
-      if (seq.phase === 'sink') return Math.round(ease(1 - seq.ticks / Math.max(1, seq.totalTicks)) * LIFT_TRAVEL_PX);
-      return LIFT_TRAVEL_PX;
+      if (seq.phase === 'sink') return ease(1 - seq.ticks / Math.max(1, seq.totalTicks));
+      return 1;
     }
-    return Math.round((1 - ease(hatchLiftTicks / LIFT_UP_TICKS)) * LIFT_TRAVEL_PX);
+    return 1 - ease(hatchLiftTicks / LIFT_UP_TICKS);
+  }
+
+  /** 2.1.6-C: depth frame index, scale and screen offset (matches scripts/extract_p216_lift.py: S_DEEP 0.42, DROP_DEEP 8). */
+  private liftFrame(z: number): { k: number; s: number; z: number; shade: number } {
+    const k = Math.round(Math.max(0, Math.min(1, z)) * (LIFT_DEPTH_FRAMES - 1));
+    const zq = k / (LIFT_DEPTH_FRAMES - 1);
+    const g = Math.round(255 * (1 - 0.8 * zq));
+    return { k, s: 1 - (1 - 0.42) * zq, z: zq, shade: (g << 16) | (g << 8) | g };
   }
 
   private readonly hatchLeafCache = new Map<string, Texture>();
@@ -944,6 +1026,9 @@ export class PixelWorldLayer {
       }
     }
 
+    // 1c2) 2.1.6-B: Schadensanzeigen (Dampf am abgerissenen Rohr, Funken an hängenden Kabeln, flackernde Wandlampe)
+    if (currNode) this.drawDamageFx(currNode.kind, snapshot.tick, envTint);
+
     // 1d) Integrated Special Room Set-Piece Overlays (Cryo-Med Bay Canopy/Spent, Open Boss Elevator Hatch, Camp CRT Blink, Ceiling Grapple Cable)
     const cryoSeq = snapshot.floor.cryoSequence;
     const grappleSeq = snapshot.floor.grappleSequence;
@@ -1040,22 +1125,16 @@ export class PixelWorldLayer {
             sh.tint = envTint;
             sh.zIndex = 12;
             this.ySortLayer.addChild(sh);
-            // 2.1.5-E: lift platform (own sprite). Flush = standing point of the captain; lowered = shifted down and
-            // hidden by the near shaft rim (y = HY + HH) via a cropped sub-rect texture (no scaling).
-            const platTex = this.propTextures.get('boss_lift_platform');
-            if (platTex && t >= 128) {
-              const drop = this.liftDrop(snapshot, prop.liftTicks ?? LIFT_UP_TICKS);
-              const PX = 264, PY = 156, RIM = HY + HH;
-              const vis = Math.min(platTex.frame.height, RIM - (PY + drop));
-              if (vis > 0) {
-                const f = platTex.frame;
-                const sub = new Texture({ source: platTex.source, frame: new Rectangle(f.x, f.y, f.width, vis) });
-                const pl = new Sprite(sub);
-                pl.position.set(PX, PY + drop);
-                pl.tint = multiplyTint(envTint, drop > 0 ? 0xc8ccd8 : 0xffffff);
-                pl.zIndex = 13;
-                this.ySortLayer.addChild(pl);
-              }
+            // 2.1.6-C: lift platform = pre-rendered depth frame (fills the opening exactly when flush; deep = small + dark,
+            // vanishing point = shaft centre). Visible from the first unlock tick: the leaves slide open over the deep platform.
+            const lf = this.liftFrame(this.liftDepth(snapshot, prop.liftTicks ?? LIFT_UP_TICKS));
+            const depthTex = this.sheetFrameTex('boss_lift_depth', LIFT_DEPTH_FRAMES, lf.k);
+            if (depthTex) {
+              const pl = new Sprite(depthTex);
+              pl.position.set(HX, HY);
+              pl.tint = multiplyTint(envTint, lf.shade);
+              pl.zIndex = 12.5;
+              this.ySortLayer.addChild(pl);
             }
             const slideT = Math.max(0, Math.min(1, (t - 36) / 84));
             const eased = 0.5 - 0.5 * Math.cos(slideT * Math.PI);
@@ -1175,7 +1254,7 @@ export class PixelWorldLayer {
     const isRidingCable = grappleSeq !== null;
     const inDoorClose = exitSeq?.kind === 'door' && exitSeq.phase === 'close';
     const hatchProp = snapshot.props.find((pp) => pp.kind === 'floor_hatch');
-    const hatchDrop = exitSeq?.kind === 'hatch' && exitSeq.phase === 'sink' ? this.liftDrop(snapshot, hatchProp?.liftTicks ?? LIFT_UP_TICKS) : 0;
+    const hatchRide = exitSeq?.kind === 'hatch' && exitSeq.phase === 'sink' ? this.liftFrame(this.liftDepth(snapshot, hatchProp?.liftTicks ?? LIFT_UP_TICKS)) : null;
     const hatchGone = exitSeq?.kind === 'hatch' && exitSeq.phase === 'close';
     // 2.1.3: Captain floats gently inside the Cryo-Med chamber (render-only, whole pixels; shadow stays on the floor)
     let hoverY = 0;
@@ -1197,7 +1276,7 @@ export class PixelWorldLayer {
       this.ySortLayer.addChild(behindGlow);
     }
 
-    if (!isFalling && !isRidingCable && !inDoorClose && !hatchGone && hatchDrop < 6) {
+    if (!isFalling && !isRidingCable && !inDoorClose && !hatchGone && !(hatchRide && hatchRide.k > 0)) {
       const capShadow = new Sprite(this.captainShadowTex);
       capShadow.anchor.set(0.5, 0.5);
       capShadow.alpha = isInsideCryoPod ? (hoverY < -2 ? 0.2 : 0.26) : cap.action === 'dash' ? 0.26 : 0.44;
@@ -1284,13 +1363,19 @@ export class PixelWorldLayer {
 
     if (capSample && !hatchGone) {
       let capTex = capSample.texture;
-      if (hatchDrop > 0) {
-        // riding down on the lift: the near shaft rim (y = 240) hides everything below it (crop, no scaling)
-        const f = capTex.frame;
-        const bottomY = cap.y + hatchDrop + (1 - capSample.clip.anchor[1]) * f.height;
-        const cut = Math.max(0, Math.ceil(bottomY - 240));
-        if (cut >= f.height - 1) capTex = Texture.EMPTY;
-        else capTex = new Texture({ source: capTex.source, frame: new Rectangle(f.x, f.y, f.width, f.height - cut) });
+      if (hatchRide && hatchRide.k > 0) {
+        // 2.1.6-C: riding down = robot depth frame in the same scale as the platform (pre-rendered, no runtime scaling)
+        const ride = this.animator.sampleFrame('captain', 'lift_ride', hatchRide.k);
+        if (ride) {
+          const cx = HATCH_RECT.x + HATCH_RECT.w / 2, cy = HATCH_RECT.y + HATCH_RECT.h / 2;
+          const rs = new Sprite(ride.texture);
+          rs.anchor.set(ride.clip.anchor[0], ride.clip.anchor[1]);
+          rs.position.set(Math.round(cx + (cap.x - cx) * hatchRide.s), Math.round(cy + 8 * hatchRide.z + (cap.y - cy) * hatchRide.s));
+          rs.tint = multiplyTint(envTint, hatchRide.shade);
+          rs.zIndex = 12.7;
+          this.ySortLayer.addChild(rs);
+        }
+        capTex = Texture.EMPTY;
       }
       const s = new Sprite(capTex);
       // cropped textures keep the same absolute anchor (pixels), not the same fraction
@@ -1310,7 +1395,7 @@ export class PixelWorldLayer {
           cap.weaponId === 'grav_greatsword' && cap.attackSubPhase === 'windup'
             ? (cap.facing === 'right' ? -2 : cap.facing === 'left' ? 2 : 0)
             : 0;
-        s.position.set(Math.round(cap.x + windupBackX), Math.round(cap.y) + hoverY + hatchDrop);
+        s.position.set(Math.round(cap.x + windupBackX), Math.round(cap.y) + hoverY);
         s.scale.set(capSample.clip.flipX ? -1 : 1, 1);
         s.zIndex = isRidingCable ? 260 : inDoorClose && (exitSeq?.dir === 'west' || exitSeq?.dir === 'east') ? 6 : Math.round(cap.y);
         if (cap.hitFlashTicks > 0) {

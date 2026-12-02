@@ -1,7 +1,7 @@
 # STARLIGHTER — Aufgabenliste (Clean Reset)
 
 > **Status:** **Stufe 0**, **Stufe 1 (Golden Room V7.5)** und **Stufe 2 — Paket 2.1, 2.1.1 & 2.1.2 (`e2ed49d`)** sind auf `main` gepusht und grün gebaut (`tsc --noEmit && vite build`, 0 Fehler).
-> **Aktueller Schritt:** **Playtest Paket 2.1.5** (Integrations-Fixes A–G umgesetzt, Plan: `artifacts/starlighter/docs/PAKET_2_1_5_INTEGRATION_FIXES.md`) → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
+> **Aktueller Schritt:** **Playtest Paket 2.1.6** (Truhe, Rohre + Schaden, Lift, Türen; Plan: `artifacts/starlighter/docs/PAKET_2_1_6_PLAYTEST_FIXES.md`) → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
 
 ---
 
@@ -65,6 +65,11 @@
   - [x] E Boss-Lift: Plattform fährt hoch, dann mit Roboter runter (Maske statt Crop)
   - [x] B Trümmer aus Deck-Material in Reihen/Clustern (Tonne bleibt, scrap/pipes/thruster raus)
   - [x] G Geheimschlucht mit eigenen Bruchkanten-Sprites + gemaltem Schein
+- [x] **2.1.6 Playtest-Fixes nach 2.1.5:** Plan/Befund in [`artifacts/starlighter/docs/PAKET_2_1_6_PLAYTEST_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_6_PLAYTEST_FIXES.md).
+  - [x] A Truhe neu nach Moonlighter-Bauweise (Art-Gen, offen = Deckel hinten + dunkler Innenraum)
+  - [x] B Rohrenden in echten Bodenrosten, Kryo-Rohr an Plattform angeschlossen, Schadensanzeigen (Dampf, Funken, Kabel, Lampenflackern)
+  - [x] C Boss-Lift als Tiefen-Frames (füllt Öffnung bündig, Roboter fährt im Maßstab mit)
+  - [x] D Türen per Art-Gen auf dem echten Deck-Ausschnitt, Seiten ohne Scherung
 - [ ] **2.2 Sektor-1-Gegnerroster, räumliche Fracht-Anomalien & Rückkehr-Gadgets:** Neue Sektor-1-Archetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), 24-Slot-Frachtraum-Anomalien (Zerbrechlich, Richtungsgebunden, Korrosiv, Magnetisch, Verflucht), Notfall-Teleporter & 2-Wege-Sprung-Bake.
 - [ ] **2.3 Crew-Rettung (Mina), Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss:** Story-Raum, mehrphasige Boss-KI mit Telegraphs, Boss-Bar & echter Sektor-1-Run-Abschluss.
 
