@@ -73,7 +73,7 @@ def build(room, n):
     full = gen.copy(); full[..., 3] = 255
     mapped = C.despeckle(C.map_to_palette(full, pal))
     out = DECK.copy()
-    IN = 6                                              # Innenrand: Wand-AO/Kante bleibt Basisdeck
+    IN = 0                                              # Naht liegt auf der Wandkante (dunkle Linie) – kein Innenrand, sonst harte Kante im Boden
     out[Y0 + IN:Y1 - IN, X0 + IN:X1 - IN] = mapped[Y0 + IN:Y1 - IN, X0 + IN:X1 - IN]
     cx0, cy0, cx1, cy1 = CORE[room]
     # Maschine pixelgleich obenauf (nur ihre Objektpixel, Boden darunter bleibt Basisdeck)
