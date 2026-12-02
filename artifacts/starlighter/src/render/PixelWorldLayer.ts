@@ -1,7 +1,9 @@
-const DOOR_WALL_FRAMES = 7; // data/door_wall.json
+import doorWallData from '../../data/door_wall.json';
+const DOOR_WALL_FRAMES = doorWallData.n.frames; // 2.1.5-D: 12 frames per direction
 import { ColorMatrixFilter, Container, Graphics, Rectangle, RenderTexture, Sprite, Texture, type Renderer } from 'pixi.js';
 import {
   CHEST_OPEN_TICKS,
+  DOOR_CLOSE_TICKS,
   getCaptainFootRect,
   getCaptainHurtboxRect,
   getCrateRect,
@@ -630,7 +632,7 @@ export class PixelWorldLayer {
     const hit = this.doorLeafCache.get(key);
     if (hit) return hit;
     const f = sheet.frame;
-    const fw = Math.round(f.width / DOOR_WALL_FRAMES);
+    const fw = Math.round(f.width / DOOR_WALL_FRAMES);  // frame width = cavity width per direction
     const t = new Texture({ source: sheet.source, frame: new Rectangle(f.x + idx * fw, f.y, fw, f.height) });
     this.doorLeafCache.set(key, t);
     return t;
@@ -779,7 +781,7 @@ export class PixelWorldLayer {
           if (doorMode === 'opening' && doorTicks > 0) {
             openP = Math.max(0, (22 - doorTicks - 4) / 18);
           } else if (doorMode === 'closing' && doorTicks > 0) {
-            openP = doorTicks / 12;
+            openP = doorTicks / DOOR_CLOSE_TICKS;
           }
           // frames are pre-eased in the sheet -> linear mapping; open-most frame hides the leaves completely
           const frameIdx = Math.max(0, Math.min(DOOR_WALL_FRAMES - 1, Math.round(Math.min(1, openP) * (DOOR_WALL_FRAMES - 1))));
@@ -787,7 +789,8 @@ export class PixelWorldLayer {
           if (blastTex) {
             const sp = new Sprite(blastTex);
             sp.anchor.set(0, 0);
-            sp.position.set(cfg.x, cfg.y);
+            const dm = doorWallData[cfg.code]; // 2.1.5-D: sprite = exact wall-opening segment
+            sp.position.set(dm.x, dm.y);
             sp.tint = envTint;
             sp.zIndex = cfg.z;
             this.ySortLayer.addChild(sp);

@@ -130,7 +130,7 @@ export const HATCH_OPEN_TICKS = 128;
 /** 2.1.5-C: 10 Öffnungs-Frames à 3 Ticks (20 FPS) */
 export const CHEST_OPEN_TICKS = 30;
 // 2.1.3: bulkhead leaf slide — close 12 ticks, open = 4 unlock + 18 slide
-export const DOOR_CLOSE_TICKS = 12;
+export const DOOR_CLOSE_TICKS = 24; // 2.1.5-D: 12 Frames à 2 Ticks
 /** 2.1.4-G: points INSIDE the doorway cavity where the captain disappears / appears (door -> where the leaves sit). */
 export const DOOR_DOORWAY_POINTS: Record<DoorDir, { x: number; y: number }> = {
   north: { x: 320, y: 62 },

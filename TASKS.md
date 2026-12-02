@@ -61,7 +61,7 @@
   - [x] A Boden-Decals + Laufzeit-Rand der Geheimschlucht entfernen
   - [x] F Rohr-Enden in Kryo/Boss/Camp: Bodengitter, Flansch oder defekt; Kryo-Rohr anschließen
   - [x] C Kiste: 2.1.3-Silhouette + Rost-Titan-Farbe + 10 Öffnungs-Frames mit Innenraum
-  - [ ] D Türen als Wandsegment-Sprites je Richtung, 12 Frames, Naht-Test = 0
+  - [x] D Türen als Wandsegment-Sprites je Richtung, 12 Frames, Naht-Test = 0
   - [ ] E Boss-Lift: Plattform fährt hoch, dann mit Roboter runter (Maske statt Crop)
   - [ ] B Trümmer aus Deck-Material in Reihen/Clustern (Tonne bleibt, scrap/pipes/thruster raus)
   - [ ] G Geheimschlucht mit eigenen Bruchkanten-Sprites + gemaltem Schein
