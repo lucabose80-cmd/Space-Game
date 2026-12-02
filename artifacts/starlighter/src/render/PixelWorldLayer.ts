@@ -1,6 +1,7 @@
 const DOOR_WALL_FRAMES = 7; // data/door_wall.json
 import { ColorMatrixFilter, Container, Graphics, Rectangle, RenderTexture, Sprite, Texture, type Renderer } from 'pixi.js';
 import {
+  CHEST_OPEN_TICKS,
   getCaptainFootRect,
   getCaptainHurtboxRect,
   getCrateRect,
@@ -1007,10 +1008,10 @@ export class PixelWorldLayer {
       shadow.zIndex = Math.round(crate.y - 1);
       this.ySortLayer.addChild(shadow);
 
-      // 2.1.3: Moonlighter chest juice — squash (anticipation) -> overshoot -> rest, 18 FPS, driven by openingTicks (16 -> 0)
+      // 2.1.5-C: 10-frame lid-flip (anticipation -> lid rises -> inner face -> overshoot -> rest), 3 ticks/frame, driven by openingTicks (30 -> 0)
       const sample =
         crate.opened && crate.openingTicks > 0
-          ? this.animator.sampleFrame('cargo_crate', 'opening', crate.openingTicks > 11 ? 0 : crate.openingTicks > 5 ? 1 : 2)
+          ? this.animator.sampleFrame('cargo_crate', 'opening', Math.max(0, Math.min(9, Math.floor((CHEST_OPEN_TICKS - crate.openingTicks) / 3))))
           : this.animator.sample('cargo_crate', crate.opened ? 'open' : 'closed', 0);
       if (sample) {
         const s = new Sprite(sample.texture);
@@ -1021,7 +1022,7 @@ export class PixelWorldLayer {
         if (hasLiveEnemies && !crate.opened) {
           s.tint = multiplyTint(envTint, 0xb4bcc8);
         }
-        if (crate.openingTicks > 12) s.filters = [this.whiteFlashFilter];
+        if (crate.openingTicks > CHEST_OPEN_TICKS - 2) s.filters = [this.whiteFlashFilter];
         this.ySortLayer.addChild(s);
       }
     }

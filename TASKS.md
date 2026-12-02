@@ -60,7 +60,7 @@
 - [ ] **2.1.5 Integrations-Fixes nach Playtest 2.1.4 (VOR 2.2):** Plan mit Befund, Ursachen, Dateien und Abnahme in [`artifacts/starlighter/docs/PAKET_2_1_5_INTEGRATION_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_5_INTEGRATION_FIXES.md), Session-Schnitt 1–6. Grundregel: lieber weglassen als Sticker.
   - [x] A Boden-Decals + Laufzeit-Rand der Geheimschlucht entfernen
   - [x] F Rohr-Enden in Kryo/Boss/Camp: Bodengitter, Flansch oder defekt; Kryo-Rohr anschließen
-  - [ ] C Kiste: 2.1.3-Silhouette + Rost-Titan-Farbe + 10 Öffnungs-Frames mit Innenraum
+  - [x] C Kiste: 2.1.3-Silhouette + Rost-Titan-Farbe + 10 Öffnungs-Frames mit Innenraum
   - [ ] D Türen als Wandsegment-Sprites je Richtung, 12 Frames, Naht-Test = 0
   - [ ] E Boss-Lift: Plattform fährt hoch, dann mit Roboter runter (Maske statt Crop)
   - [ ] B Trümmer aus Deck-Material in Reihen/Clustern (Tonne bleibt, scrap/pipes/thruster raus)

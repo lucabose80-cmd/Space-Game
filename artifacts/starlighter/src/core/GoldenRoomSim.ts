@@ -127,6 +127,8 @@ export const CRYO_HEAL_TICKS = 180;
 export const CRYO_HEAL_STEP_TICKS = 36;
 // 2.1.3: boss hatch opening sequence (unlock blink 0-24 -> pressure steam 24-36 -> slide 36-120 -> settle 120-128)
 export const HATCH_OPEN_TICKS = 128;
+/** 2.1.5-C: 10 Öffnungs-Frames à 3 Ticks (20 FPS) */
+export const CHEST_OPEN_TICKS = 30;
 // 2.1.3: bulkhead leaf slide — close 12 ticks, open = 4 unlock + 18 slide
 export const DOOR_CLOSE_TICKS = 12;
 /** 2.1.4-G: points INSIDE the doorway cavity where the captain disappears / appears (door -> where the leaves sit). */
@@ -1782,7 +1784,7 @@ export class GoldenRoomSim {
   private openChest(chest: CrateState): void {
     if (!chest.opened) {
       chest.opened = true;
-      chest.openingTicks = 16;
+      chest.openingTicks = CHEST_OPEN_TICKS;
       this.spawnImpactRing(chest.x, chest.y - 12, 20, 0xffe8a3, false);
       this.bus.sound('sfx:chest_open');
     } else {
