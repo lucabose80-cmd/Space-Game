@@ -130,6 +130,29 @@ Damit Folge-Sprites (MK-II..IV-Rüstungen, neue Gegner, Bosse, Shop-NPCs) exakt 
 11. **F9-Szenensprünge:** `BOSS-LUKE` (startet Luken-Sequenz), `WRACK-LAGER`, `HEILQUELLE` (`debugWarpToRoomKind`).
 12. **`scripts/check_prop_integration.py`** (Palette, 1-px-Inseln, dunkle Ober-/Linkskante, Relikt-Zentrierung, Deck-Farbzahl ≤ 7500) → muss `ALLES OK` melden.
 
+### Ursache → Fix je Playtest-Befund (2.1.2 → 2.1.3)
+
+| Befund des Nutzers | Ursache (gemessen) | Fix |
+|---|---|---|
+| Geheimschlucht-Sparkle zu prominent | Weißer 16-px-Stern (`pit_sparkle.png`), Alpha 0.8, 3-Sterne-Kaskade beim Betreten + Chime + alle 5 s Erinnerung; ungetönt | Stern/Kaskade/Chime entfernt; seltene 1-px-Staubmotes, nur nah, Alpha ≤ 0.3 |
+| Kisten/Trümmer/Türen wie Fremdobjekte, „Mixels“ | (a) Props **ungetönt**, der Raum aber auf ~70 % abgedunkelt; (b) Trümmer = große KI-Bilder auf 22–34 px heruntergerechnet → Salz-und-Pfeffer-Rauschen, kalte Blau/Türkis-Farben; (c) Truhe mit schwarzer Rundumkontur; (d) Türen im Gitterkäfig-Stil statt Wandmaterial, nur 2 Zustände | Gemeinsame Tönung `envTint`; Props neu per Art-Gen → Palette-Mapping/Despeckle/lineless/Kontaktschatten (`p213_common.finalize`); Truhe 4-Frame-Animation; Türblätter aus Wandplatten-Textur mit Slide |
+| Türen schlecht animiert, Boss-Tür flackert | `door_arch_*` nur closed/half (12–14 Ticks); Boss-Tür Alpha-Sinus 0.74–0.98 → Hintergrund schimmert durch | Sub-Rect-Slide (12/22 Ticks), Alpha fix 1, Kollision erst ≥ 70 % offen |
+| Boden an der Wand wie Sticker | Boden lief in voller Helligkeit bis zur harten Linie, kein Wandschatten | Wand-AO-Bänder (`stampWallOcclusion`) |
+| Kryo/Boss/Lager „Sticker“, Kante unten im Lager, Rohre enden im Nichts | Alt-Decks hatten **komplett neu generierten Boden** (2–3× mehr Farben, anderer Fliesenlook), als Rechteck `64,76→576,304` eingeklebt; Objekte am Rand abgeschnitten; Rohre endeten an Fußleiste/mitten im Boden | Basisdeck + nur Objekt (Differenz-Maske), angeschnittene Boden-Objekte entfernt, Rohre mit Flansch in die Wand |
+| Kryo: Heil-Animation zu schnell, Kapitän soll schweben | Heilphase 72 Ticks, Scanstrahl-Periode 40 Ticks, Schritte alle 12 Ticks; Kapitän starr | 180 Ticks, 36er-Schritte, 150-Tick-Scan, Schweben −4/−5 px |
+| Boss-Luke: Sticker, öffnet hektisch, Schacht zu detailliert | 1-Frame-Umschalten auf anderes Overlay (anderer Rahmen, ungetönt); Rohre ohne Wandanschluss; Schacht voll beleuchtete Treppenhaus-Illustration | Rahmen bleibt BG, Torflügel-Slide ~2 s mit LED-Blink/Dampf/Einrasten, einfacher Schacht (Art-Gen), Tönung |
+| Bio-Sporen-Ampulle versetzt/hässlich | Sichtbarer Inhalt nur 6×12 px, Bbox-Zentrum x = 10 statt 14 (4 px links); Gyro 1,5 px versetzt | Neu aus Inventar-Icon (8×16, Zentrum 14.0), Gyro zentriert; Prüfskript |
+| Teleport-Optionen im Inventar komisch, kein Hover | Icons 28×28 (andere 32×32) und per `width: 74 %` **nicht ganzzahlig** skaliert; keine `:hover`-Regel | 32×32, `5cqw` = 1 Kunstpixel, Hover-Rahmen + Wippen + `sfx:ui_hover`, Fokus-Zustand |
+| Allgemein: „Golden Room war gut, jetzt alles Sticker“ | Golden Room kam aus **einem Bild**; seit 2.1.2 wurde jedes Teil einzeln generiert und ohne gemeinsame Tönung/Palette/AO/Wandanschluss aufgelegt | Querschnittsregeln A–D der Spec: gemeinsame Tönung, Wand-AO, Objekt-Splice auf Basisdeck, Prop-Pipeline mit Palette |
+
+### Fehlversuche / Erkenntnisse (nicht wiederholen)
+- **Differenz-Maske nur per Schwelle (`> 90`, Opening)** zerfiel in Fragmente (die Oktagon-Plattform ähnelt dem Boden). Erst Closing + `binary_fill_holes` + Komponentenfilter funktionierte; Komponenten, die den Rand berühren und ≥ 1500 px sind, dürfen **nicht** entfernt werden (sonst verschwindet die Plattform).
+- **Rohre an die Wand:** Komponenten-Filter (<1500 px) greift nicht, wenn Rohre mit der Plattform verbunden sind → Verlängerung läuft jetzt über **Läufe ≤ 12 px an der Bodenkante** (`runs()`), nicht über Komponentengröße (sonst klettert die Kapselkuppe in die Wand).
+- **Erste Truhen-Generierung** (5 Frames in einem Bild) lieferte blau-grüne Truhen mit Schloss und losgelöstem Deckel → verworfen. Funktioniert: nur **2 Frames (zu/offen)**, Farben explizit nennen („NO teal, NO padlock“), Zwischenframes (Stauchen/Überschwinger) per Bildverarbeitung ableiten.
+- **Kontur-Reste:** `lineless_top` allein reicht nicht (dunkle Nachbarn) → `finalize()` ersetzt dunkle Ober-/Linkskantenpixel durch die mittlere helle Objektfarbe und snappt alles auf die Palette.
+- **`gh release download`** und `gh pr`/`gh issue` laufen in Cloud-Sessions nicht (GraphQL gesperrt) → nur `gh api` (REST).
+- **Wand-Teil im Bild nicht mehr neu generieren:** Wände der Spezialdecks waren bereits identisch zum Basisdeck (Diff-Bbox `64,76→576,304`); nur der Boden war neu.
+
 ### Gotchas / Arbeitsweise (wichtig für neue Chats)
 - **Bildgenerierung in Cloud-Sessions:** `gen_asset.py` sendet ohne `GEMINI_API_KEY` **kein** `?key=`; der Proxy injiziert den Key (`generativelanguage.googleapis.com`). Modell `gemini-3-pro-image-preview`. Rohbilder nach `assets/staging/p213/` (**gitignored**, `assets/staging/*`); für Neuextraktion neu generieren.
 - **Referenz-Download:** `gh release download` scheitert (GraphQL) → REST: `gh api repos/lucabose80-cmd/Space-Game/releases/tags/art-references` + `gh api -H 'Accept: application/octet-stream' repos/.../releases/assets/<id>` (Beispiel im Spec-Dokument).
