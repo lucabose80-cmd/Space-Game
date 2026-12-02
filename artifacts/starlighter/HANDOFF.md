@@ -11,3 +11,6 @@
 ### 2.1.13d Südtür + Kryo-Pose
 - Südtür: wie W/E weiches Ausblenden (Alpha nach y, ab 4 px vor Wandkante bis Türmitte) statt Clip-Maske (`PixelWorldLayer.ts`); Norden bleibt Maske.
 - Kryo-Pose (Art Gen): `armors/captain_mk1/heal.png` (3 Frames: Ruhe / Arme hoch / Arme breit + Augen zu) via `scripts/extract_p223_heal.py captain_mk1 4` (Rohbild `assets/staging/p223/`, Referenz = hochskalierter Original-idle, damit Proportionen passen). State `heal` in `animations.json` (Fallback idle_down für andere Rüstungen, z. B. Titan noch ohne eigene Pose). Render: Frame 0 → 1 → 2 → zurück 1 → 0 über die Heilphase.
+
+### Offen: Captain-Größe in Angriffs-Animationen
+Analyse und Lösungsplan: `docs/FINDING_SPRITE_GROESSE_ANGRIFFE.md` (Angriffs-Kopf ~20–45 % kleiner als Idle/Walk, Sheets nicht auf gemeinsamen Maßstab gebracht). Noch nichts geändert.

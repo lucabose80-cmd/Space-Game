@@ -1,2 +1,3 @@
 - [x] 2.1.13 Kryo/Boss-Unterkante: Band-Angleichung der unteren 28 Zeilen (siehe HANDOFF).
 - [x] 2.1.13b–d Kryo höher/länger schweben + Art-Gen-Pose (Arme breit, Augen zu); Seiten-/Südtüren ohne Schnittkanten.
+- [ ] 2.2.0 Captain-Größe in Angriffs-/Lauf-/Dash-Sheets angleichen (Analyse: docs/FINDING_SPRITE_GROESSE_ANGRIFFE.md).
