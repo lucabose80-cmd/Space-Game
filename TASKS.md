@@ -54,7 +54,7 @@
   - [x] E Trümmer-Integration nach Moonlighter-Prinzip (Boden-Dekor, Pfützen, Krümel, Wand-/Grubennähe)
   - [x] F Türen als Wand-Variante mit Frame-Sheet (seitlich öffnend)
   - [ ] G Ausgangs-Sequenz: Tür/Luke schließt hinter Kapitän, dann Raumwechsel
-  - [ ] H Boss-Schacht als begehbare Liftplattform
+  - [x] H Boss-Schacht als begehbare Liftplattform
   - [x] I Wandvarianten Kryo/Boss (Rohre ohne Überlappung, keine offenen Enden)
   - [ ] J Geheimschlucht erkennbar (Kanten-Detail + Licht aus der Tiefe + Staub)
 - [ ] **2.2 Sektor-1-Gegnerroster, räumliche Fracht-Anomalien & Rückkehr-Gadgets:** Neue Sektor-1-Archetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), 24-Slot-Frachtraum-Anomalien (Zerbrechlich, Richtungsgebunden, Korrosiv, Magnetisch, Verflucht), Notfall-Teleporter & 2-Wege-Sprung-Bake.
