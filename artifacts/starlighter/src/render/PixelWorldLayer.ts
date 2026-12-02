@@ -1454,6 +1454,9 @@ export class PixelWorldLayer {
     for (const pit of snapshot.room.pits) {
       g.rect(pit.x, pit.y, pit.w, pit.h).stroke({ width: 1, color: 0xe5c165, alpha: 0.7 });
     }
+    for (const bl of snapshot.room.blockers) {
+      g.rect(bl.x, bl.y, bl.w, bl.h).stroke({ width: 1, color: 0xf46a4e, alpha: 0.85 });
+    }
 
     const foot = getCaptainFootRect(snapshot.captain);
     const hurt = getCaptainHurtboxRect(snapshot.captain);

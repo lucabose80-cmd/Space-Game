@@ -168,6 +168,13 @@ Damit Folge-Sprites (MK-II..IV-Rüstungen, neue Gegner, Bosse, Shop-NPCs) exakt 
 - Luke-Schacht bewusst simpel; falls zu dunkel, Aufhellung in `extract_p213_hatch.py`.
 - `sfx:ui_hover` ist leise (Synth); Lautstärke in `AudioEngine.ts` anpassbar.
 
+## Neu in Paket 2.1.4 (Playtest-Fixes 2.1.3) — Fortschritt
+
+- **A ✅** `descendToNextFloor()` persistiert den Boss-Raum **vor** dem Ebenentausch, `enterRoom(..., skipPersist=true)` verhindert das Vererben von Luke/Truhen/Trümmern in den neuen Startraum. Test: `scripts/tests/descend.test.ts`.
+- **B ✅** Neues Ampullen-Icon (Art-Gen `vial_4`, bauchige Flasche 18×26, mittig; `scripts/extract_p214_vial.py`, Welt-Relikt daraus neu), `brass_gyro`-Icon zentriert. Mengen-Badge = Pixel-Ziffern-Sprite `ui/digits_4x6.png` (1 Kunstpixel = `5cqw/32`), nur ab Menge ≥ 2. Ursache der „komischen Zahlen“: 0.78cqw-Schrift im Fallback-Font, nicht pixelgenau. `check_prop_integration.py` prüft jetzt auch UI-Icons.
+- **D ✅** `data/setpiece_blockers.json` (`common` = 4 Eck-Lampen, `camp` = Generator + Arbeitslampe, `heal` = Kryo-Kapsel, `boss` = leer) → `room.blockers`, wirkt in `collidesWithObstacles()` (Kapitän + Gegner-Nav) und im F9-Hitbox-Overlay (rot). Test: `scripts/tests/blockers.test.ts`. Hinweis für E: einzelne Trümmer-Spawns (`540,284`/`540,112`/`100,284`) stehen direkt an Eck-Lampen.
+- **Dev-Hook:** `window.__sim` (nur `import.meta.env.DEV`) für Playwright-Screenshots; Tests laufen mit `node $(ls -d node_modules/.pnpm/tsx@*/node_modules/tsx/dist/cli.mjs) scripts/tests/<name>.test.ts`.
+
 ## Offene Punkte / Nächste Schritte
 
 0. **Paket 2.1.4 (Playtest-Fixes 2.1.3)** — vollständiger Plan inkl. gemessener Ursachen in `artifacts/starlighter/docs/PAKET_2_1_4_PLAYTEST_FIXES.md`; Teilpaket A (Ebenenwechsel-Bug in `descendToNextFloor()`) zuerst.

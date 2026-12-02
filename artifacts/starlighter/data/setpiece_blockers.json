@@ -1,0 +1,17 @@
+{
+  "_doc": "2.1.4-D: feste Fuß-Rects (Welt-Pixel, absolut) für ins Deck gebackene Objekte. common = Eck-Lampen aller Standard-Decks.",
+  "common": [
+    { "label": "lampe_nw", "x": 68, "y": 84, "w": 22, "h": 18 },
+    { "label": "lampe_ne", "x": 550, "y": 84, "w": 22, "h": 18 },
+    { "label": "lampe_sw", "x": 68, "y": 288, "w": 22, "h": 16 },
+    { "label": "lampe_se", "x": 550, "y": 288, "w": 22, "h": 16 }
+  ],
+  "camp": [
+    { "label": "generator", "x": 280, "y": 204, "w": 44, "h": 34 },
+    { "label": "arbeitslampe", "x": 298, "y": 164, "w": 18, "h": 18 }
+  ],
+  "heal": [
+    { "label": "kryo_kapsel", "x": 276, "y": 104, "w": 88, "h": 132 }
+  ],
+  "boss": []
+}

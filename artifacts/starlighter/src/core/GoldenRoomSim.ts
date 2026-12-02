@@ -1,5 +1,6 @@
 import enemiesData from '../../data/enemies.json';
 import itemsData from '../../data/items.json';
+import blockersData from '../../data/setpiece_blockers.json';
 import {
   computeWeaponHitbox,
   getArmorProfile,
@@ -196,6 +197,7 @@ export class GoldenRoomSim {
       return {
         walkBounds: { x: 198, y: 108, w: 244, h: 156 },
         pits: [],
+        blockers: [],
         doors: [],
         reactorLights: [
           { x: 320, y: 170, color: 0xf6cf88, radius: 132, intensity: 0.22 },
@@ -209,6 +211,7 @@ export class GoldenRoomSim {
     return {
       walkBounds: { x: 64, y: 76, w: 512, h: 232 },
       pits: pits.map((p) => ({ ...p })),
+      blockers: [],
       doors: [
         { id: 'north', x: 288, y: 20, w: 64, h: 52, orientation: 'horizontal' },
         { id: 'south', x: 288, y: 304, w: 64, h: 44, orientation: 'horizontal' },
@@ -391,6 +394,10 @@ export class GoldenRoomSim {
     const isSubDeck = node.kind === 'secret_subdeck';
     const template = getRoomTemplate(node.templateId);
     this.state.room = this.createRoomGeometry(template.pits, isSubDeck);
+    if (!isSubDeck) {
+      const extra = (blockersData as unknown as Record<string, Array<{ x: number; y: number; w: number; h: number }> | undefined>)[node.kind] ?? [];
+      this.state.room.blockers = [...blockersData.common, ...extra].map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h }));
+    }
     floor.cryoSequence = null;
     floor.grappleSequence = null;
     floor.enemiesClearedNotified = false;
@@ -2689,6 +2696,9 @@ export class GoldenRoomSim {
       for (const pit of this.state.room.pits) {
         if (rectsOverlap(rect, pit)) return true;
       }
+    }
+    for (const bl of this.state.room.blockers) {
+      if (rectsOverlap(rect, bl)) return true;
     }
     for (const crate of this.state.crates) {
       if (rectsOverlap(rect, getCrateRect(crate))) return true;

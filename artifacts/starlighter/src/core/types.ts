@@ -380,6 +380,8 @@ export interface FloorMapState {
 export interface RoomGeometry {
   walkBounds: Rect;
   pits: Rect[];
+  /** 2.1.4-D: feste Fußflächen gebackener Set-Piece-Objekte (blockieren Kapitän, Gegner-Nav) */
+  blockers: Rect[];
   doors: DoorFrameDef[];
   reactorLights: Array<{ x: number; y: number; color: number; radius: number; intensity: number }>;
 }

@@ -47,10 +47,10 @@
   - **2.1.3 Teil 3 (Stand siehe `git log`):** ✅ Spezialdecks Heil/Boss/Lager sind jetzt **Original-Basisdeck + nur das Objekt** (`scripts/compose_setpiece_deck.py`: Differenz-Maske mit Closing/Fill-Holes, Palette-Mapping, Kontaktschatten, kleine angeschnittene Boden-Objekte entfernt, schmale Rohre laufen mit Flansch-Kappe in die Wand) → identischer Boden & Wände wie in Normalräumen, ✅ Boss-Luke: Rahmen aus BG, Torflügel (`boss_hatch_leaf_{l,r}.png`) gleiten ~2 s (`HATCH_OPEN_TICKS=128`, `prop.openTicks`, LEDs rot→grün, Dampf, Shake, `[E]` erst nach Ende) über einfachem Schacht (`boss_hatch_shaft.png`, Art-Gen → Palette), ✅ Türen: Wandmaterial-Türblätter (`door_leaf_{n,s,w,e}.png`, `extract_p213_doors.py`) fahren per Sub-Rect-Textur in den Sturz (Schließen 12 Ticks + Schlag/Shake, Öffnen 4 Entriegeln + 18 Gleiten), Boss-Tür ohne Alpha-Flackern, ✅ F9: `BOSS-LUKE` / `WRACK-LAGER`-Sprung.
   - **2.1.3 abgeschlossen (Teil 5):** ✅ `sfx:ui_hover` (HUD-Delegation auf `.art-beacon`/`.inv-slot.has-item`), ✅ Schleusen-Kollision erst bei ≥70 % offen (`doorAnimTicks > 5` blockiert), ✅ `scripts/check_prop_integration.py` (Palette/Inseln/dunkle Ober-Linkskante/Relikt-Zentrierung/Deck-Farbzahl → `ALLES OK`), `p213_common.finalize()` snappt Props exakt auf Palette. Rohbilder in `assets/staging/p213/` (gitignored) – bei Neuextraktion neu generieren (`gen_asset.py` läuft in Cloud-Sessions ohne Key). **Nächster Schritt: Vercel-Playtest 2.1.3 → dann Paket 2.2.**
 - [ ] **2.1.4 Playtest-Fixes 2.1.3 (VOR 2.2):** Plan mit Ursachen, Dateien und Abnahmekriterien in [`artifacts/starlighter/docs/PAKET_2_1_4_PLAYTEST_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_4_PLAYTEST_FIXES.md), Session-Schnitt 1–6.
-  - [ ] A Ebenenwechsel-Überlappung (Boss-Raum-Zustand wird in Startraum der neuen Ebene persistiert)
-  - [ ] B Bio-Ampullen-Icon neu (8×15 oben links + Streupixel) & Mengen-Zahlen pixelgenau
+  - [x] A Ebenenwechsel-Überlappung (Boss-Raum-Zustand wird in Startraum der neuen Ebene persistiert)
+  - [x] B Bio-Ampullen-Icon neu (8×15 oben links + Streupixel) & Mengen-Zahlen pixelgenau
   - [ ] C Truhe als verrostete Metalltruhe (Designsprache der UI) + gealtertes Truhen-UI
-  - [ ] D Kollision für gebackene Set-Piece-Objekte (`data/setpiece_blockers.json`)
+  - [x] D Kollision für gebackene Set-Piece-Objekte (`data/setpiece_blockers.json`)
   - [ ] E Trümmer-Integration nach Moonlighter-Prinzip (Boden-Dekor, Pfützen, Krümel, Wand-/Grubennähe)
   - [ ] F Türen als Wand-Variante mit Frame-Sheet (seitlich öffnend)
   - [ ] G Ausgangs-Sequenz: Tür/Luke schließt hinter Kapitän, dann Raumwechsel
