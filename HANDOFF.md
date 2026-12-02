@@ -114,7 +114,7 @@ Damit Folge-Sprites (MK-II..IV-Rüstungen, neue Gegner, Bosse, Shop-NPCs) exakt 
 
 ## Offene Punkte / Nächste Schritte
 
-1. **Vercel-Playtest-Abnahme für Paket 2.1.2 (`e2ed49d`).**
+1. **Paket 2.1.3 Raum-Integration** (Playtest 2.1.2 ergab „Sticker“-Look): Spezifikation `artifacts/starlighter/docs/PAKET_2_1_3_RAUM_INTEGRATION.md`.
 2. **Paket 2.2 (Sektor-1-Gegnerroster, Fracht-Anomalien & Rückkehr-Gadgets):** Neue Sektor-1-Gegnerarchetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), räumliche Relikt-Anomalien im `[I]`-Frachtraum, Notfall-Teleporter & 2-Wege-Sprung-Bake.
 3. **Paket 2.3 (Mina-Rettung, Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss).**
 4. **Optionale Rüstungs-Komplettierung:** Volle Walk-/Attack-Sheets für `captain_mk2_titan` sowie physische Designs für `captain_mk3_crystal` und `captain_mk4_elder`.

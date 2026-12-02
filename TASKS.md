@@ -1,7 +1,7 @@
 # STARLIGHTER — Aufgabenliste (Clean Reset)
 
 > **Status:** **Stufe 0**, **Stufe 1 (Golden Room V7.5)** und **Stufe 2 — Paket 2.1, 2.1.1 & 2.1.2 (`e2ed49d`)** sind auf `main` gepusht und grün gebaut (`tsc --noEmit && vite build`, 0 Fehler).
-> **Aktueller Schritt:** Vercel-Playtest für **Paket 2.1.2** → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
+> **Aktueller Schritt:** **Paket 2.1.3 Raum-Integration** (Playtest-Befunde 2.1.2, siehe `artifacts/starlighter/docs/PAKET_2_1_3_RAUM_INTEGRATION.md`) → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
 
 ---
 
@@ -42,6 +42,7 @@
   - Epische integrierte **Boss-Bodenluke** (`sector1_boss_bg.png` + `boss_hatch_open.png`, `186×165` mit beleuchtetem Unterdeck-Treppenhaus).
   - Tiefe Unterdeck-Stahlträger (`abyss_depth_tile.png`) + nahtloser Union-Masken-Compositor für **6 dynamische Moonlighter-Schlucht-Templates** (`island_abyss`, `grand_canyon`, `l_chasm_wing`, `twin_catwalks`, `staggered_gorges`, `scrapyard_bay`).
   - Ausgewogener Geheimabgrund-Indikator (`2,0 s` gestaffelte 3-Funken-Kaskade `pit_sparkle.png`, Peak `alpha 0.80` + Nahbereichs-Glint + leiser Ton).
+- [ ] **2.1.3 Raum-Integration statt „Sticker“ (Playtest 2.1.2, VOR 2.2):** Vollständige Ursachen-/Lösungs-Spezifikation in [`artifacts/starlighter/docs/PAKET_2_1_3_RAUM_INTEGRATION.md`](artifacts/starlighter/docs/PAKET_2_1_3_RAUM_INTEGRATION.md). Kurz: (A) gemeinsame Raum-Tönung für alle Umgebungs-Sprites, (B) gestufte Wand-AO im Compositor, (C) Spezialdecks als Objekt-Splice auf Original-Basisboden + Rohre an Wände anschließen, (D) Props neu nach Palette/Despeckle/Größe/Kontaktschatten/Gruppen-Platzierung + Truhen-Öffnungsanimation; Einzelpunkte: Geheimgruben-Sparkle → Luftzug-Staub, Türblätter im Wandmaterial + Gleit-Animation, Boss-Luke (Rahmen aus BG, Flügel-Sequenz ~2 s, einfacher Schacht), Kryo (3 s Heilung, ruhiger Scan, Schweben −4 px), Camp-Kante, Bio-Ampulle zentrieren/vergrößern, Gadget-Icons 32 px + Hover.
 - [ ] **2.2 Sektor-1-Gegnerroster, räumliche Fracht-Anomalien & Rückkehr-Gadgets:** Neue Sektor-1-Archetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), 24-Slot-Frachtraum-Anomalien (Zerbrechlich, Richtungsgebunden, Korrosiv, Magnetisch, Verflucht), Notfall-Teleporter & 2-Wege-Sprung-Bake.
 - [ ] **2.3 Crew-Rettung (Mina), Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss:** Story-Raum, mehrphasige Boss-KI mit Telegraphs, Boss-Bar & echter Sektor-1-Run-Abschluss.
 

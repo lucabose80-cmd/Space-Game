@@ -139,7 +139,9 @@
 - **Art-Referenzen (nur Stil-/Qualitäts-Referenz, nie kopieren oder bundlen):**
   Bilder/GIFs/WebPs/kleine MP4s liegen unter `references/moonlighter-art/{avif,gif,webp,mp4}/`;
   große `.mp4`-Videos (> 25 MB) liegen im GitHub-Pre-Release **`art-references`**
-  (`gh release download art-references --repo lucabose80-cmd/Space-Game --dir /tmp/moonlighter-mp4`).
+  (`gh release download art-references --repo lucabose80-cmd/Space-Game --dir /tmp/moonlighter-mp4`;
+  in Claude-Code-Cloud-Sessions geht das nicht (GraphQL) → REST-Variante siehe
+  `artifacts/starlighter/docs/PAKET_2_1_3_RAUM_INTEGRATION.md`, Abschnitt „Hinweis Referenz-Download“).
 - **Re-Analyse-Regel:** Die vorhandene Analyse (`VISUAL_REFERENCE_ANALYSIS.md`) ist die
   Standardgrundlage; keine unnötige Neuanalyse. Bei Unschlüssigkeit oder wenn neue Infos
   nötig sind, das Referenzmaterial **erneut analysieren**. Dafür **bevorzugt auf die
