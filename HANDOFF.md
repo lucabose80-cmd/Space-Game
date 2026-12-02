@@ -2,7 +2,7 @@
 
 ## Status
 
-**Stufe 0 (Fundament)**, **Stufe 1 (Golden Room V7.5 · Retro-Keramik-Roboter Variante C)** sowie **Stufe 2 — Paket 2.1, 2.1.1, 2.1.2 und 2.1.3 (`743a99f`, Raum-Integration)** sind auf `main`. **Nächster Schritt: Vercel-Playtest von 2.1.3 → Feedback → danach Paket 2.2.**
+**Stufe 0 (Fundament)**, **Stufe 1 (Golden Room V7.5 · Retro-Keramik-Roboter Variante C)** sowie **Stufe 2 — Paket 2.1, 2.1.1, 2.1.2 und 2.1.3 (`743a99f`, Raum-Integration)** sind auf `main`. **Playtest 2.1.3 ist erfolgt → nächster Schritt: Paket 2.1.4** (Plan: `artifacts/starlighter/docs/PAKET_2_1_4_PLAYTEST_FIXES.md`, Teilpakete A–J in 6 Sessions) **→ danach Paket 2.2.**
 **Paket 2.1.2 (2. Playtest-Architektur-Feinschliff: 10 Punkte)** ist grün gebaut (`pnpm --filter @workspace/starlighter run build` → `tsc --noEmit && vite build`, 0 Fehler), über `150/150` generierte Ebenen + 4-Tür-BFS auf allen 6 neuen Schlucht-Templates, 5 Headless-60-Hz-Simulationstests & Live-Chromium-Screenshots (`Rot 0 · Mixels 0`, 0 Page-Errors) verifiziert.
 `V1/` blieb komplett unberührt (Referenz & Rollback).
 
@@ -169,6 +169,8 @@ Damit Folge-Sprites (MK-II..IV-Rüstungen, neue Gegner, Bosse, Shop-NPCs) exakt 
 - `sfx:ui_hover` ist leise (Synth); Lautstärke in `AudioEngine.ts` anpassbar.
 
 ## Offene Punkte / Nächste Schritte
+
+0. **Paket 2.1.4 (Playtest-Fixes 2.1.3)** — vollständiger Plan inkl. gemessener Ursachen in `artifacts/starlighter/docs/PAKET_2_1_4_PLAYTEST_FIXES.md`; Teilpaket A (Ebenenwechsel-Bug in `descendToNextFloor()`) zuerst.
 
 1. **Vercel-Playtest-Abnahme für Paket 2.1.3 (`743a99f`)** — siehe „Bekannte Grenzen / Prüfpunkte“ oben; Rückmeldungen des Nutzers einarbeiten.
 2. **Paket 2.2 (Sektor-1-Gegnerroster, Fracht-Anomalien & Rückkehr-Gadgets):** Neue Sektor-1-Gegnerarchetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), räumliche Relikt-Anomalien im `[I]`-Frachtraum, Notfall-Teleporter & 2-Wege-Sprung-Bake.
