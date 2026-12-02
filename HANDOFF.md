@@ -2,7 +2,7 @@
 
 ## Status
 
-**Stufe 0 (Fundament)**, **Stufe 1 (Golden Room V7.5 · Retro-Keramik-Roboter Variante C)** sowie **Stufe 2 — Paket 2.1, 2.1.1 & 2.1.2 (`e2ed49d`)** sind auf `main`.
+**Stufe 0 (Fundament)**, **Stufe 1 (Golden Room V7.5 · Retro-Keramik-Roboter Variante C)** sowie **Stufe 2 — Paket 2.1, 2.1.1, 2.1.2 und 2.1.3 (`743a99f`, Raum-Integration)** sind auf `main`. **Nächster Schritt: Vercel-Playtest von 2.1.3 → Feedback → danach Paket 2.2.**
 **Paket 2.1.2 (2. Playtest-Architektur-Feinschliff: 10 Punkte)** ist grün gebaut (`pnpm --filter @workspace/starlighter run build` → `tsc --noEmit && vite build`, 0 Fehler), über `150/150` generierte Ebenen + 4-Tür-BFS auf allen 6 neuen Schlucht-Templates, 5 Headless-60-Hz-Simulationstests & Live-Chromium-Screenshots (`Rot 0 · Mixels 0`, 0 Page-Errors) verifiziert.
 `V1/` blieb komplett unberührt (Referenz & Rollback).
 
@@ -112,9 +112,42 @@ Damit Folge-Sprites (MK-II..IV-Rüstungen, neue Gegner, Bosse, Shop-NPCs) exakt 
 
 ---
 
+## Neu in Paket 2.1.3 — Raum-Integration statt „Sticker“ (Stand `743a99f`)
+
+**Anlass (Playtest 2.1.2):** Türen, Kisten, Trümmer, Kryo/Boss/Lager-Decks wirkten „aufgeklebt“, Boden an der Wand wie ein Sticker, Sparkle der Geheimschlucht zu auffällig. Vollständige Ursachen/Lösungen: `artifacts/starlighter/docs/PAKET_2_1_3_RAUM_INTEGRATION.md` (verbindlich für Sektoren 2–4).
+
+### Umgesetzt (Was · Wie · Warum)
+1. **Gemeinsame Raum-Tönung** (`PixelWorldLayer.ts`: `envTintFor()`/`multiplyTint()`, `envTint` pro Frame): Alle Umgebungs-Sprites (Türblätter, Boss-Türen, Kryo-Overlays, Luke, Seil, Trümmer, Truhen, Relikte) bekommen dieselbe Tönung wie der Hintergrund. *Warum:* vorher nur der BG getönt (~70 % Helligkeit) → Props wirkten heller/fremd. Kapitän/Gegner/VFX bleiben ungetönt.
+2. **Wand-AO** (`stampWallOcclusion()` in `ensureRoomBackgroundComposed`): gestufte Plum-Bänder (`rgba(40,30,34)`, oben 3×4 px `0.38/0.24/0.11`, Seiten 3×3 px, unten 3 px `0.2`), Türdurchgänge ausgespart. *Warum:* Boden lief hart an die Wand → Sticker-Look.
+3. **Geheimschlucht ohne Sparkle:** Kein Stern/Kaskade/Chime mehr (`secretShimmerTicks=0`). Nur seltene 1-px-Staubpartikel (`#a8754f`, Alpha ≤ 0.3), die in die Grube gesaugt werden, **nur** wenn Kapitän nah (`<= 56 px + halbe Gruben-Kante`). Deterministisch aus `snapshot.tick` + Raum-Hash.
+4. **Kryo-Kammer:** Heilphase `CRYO_HEAL_TICKS=180` (3 s), Schritte alle `CRYO_HEAL_STEP_TICKS=36`, ruhiger Scanstrahl (150-Tick-Periode, Sinus + Nachlauf), Kapitän **schwebt** (`hoverY` bis −4/−5 px, nur Render, Schatten bleibt unten, ganzzahlig).
+5. **Gadget-Slots im `[I]`-Inventar:** `beacon_{return,portal}.png` auf 32×32, CSS ganzzahlig (`5cqw` = 1 Kunstpixel), Hover = Auswahlrahmen (`slot_select.png`) + 2-Stufen-Wippen, `:focus-visible`, `prefers-reduced-motion`; `sfx:ui_hover` (HUD-Delegation auf `.art-beacon, .inv-slot.has-item` → `actions.onUiHover`).
+6. **Relikte** zentriert (`relic_bio_spore_vial.png` neu aus Inventar-Icon, `8×16`, Zentrum 14.0; `relic_brass_gyro` zentriert).
+7. **Trümmer + Truhe neu** per Art-Gen (`gemini-3-pro-image-preview`, `--ref assets/refs/crate_sector1_ortho_master.png`), Pipeline `scripts/p213_common.py` (Palette-Mapping auf `data/palettes/sector1_corvette.json` + Extras, Despeckle, Inseln, lineless Oberkante, Plum-Unterkante, Kontaktschatten, `finalize()` snappt exakt auf Palette) + `extract_p213_debris.py` / `extract_p213_crate.py`. Truhe: 4 Frames `32×40` (zu, gestaucht, Überschwinger-offen, offen), `animations.json` `cargo_crate`: `closed | opening (18 FPS, loop:false) | open`; Renderer wählt den `opening`-Frame aus `crate.openingTicks` (16→0). Trümmer-Platzierung in `data/room_templates.json`: **Gruppen à 2–3 in Ecken** (Abstände zu Pits/Truhen/Gegnern geprüft; `island_abyss` Mitte).
+8. **Spezialdecks Heil/Boss/Lager = Original-Basisdeck + nur Objekt** (`scripts/compose_setpiece_deck.py`): Differenz-Maske gegen `sector1_open_deck_bg.png` (Schwelle 70, Closing 3, `binary_fill_holes`, Komponenten ≥ 120/60 px), Palette-Mapping der Objektpixel, Kontaktschatten, kleine am Rand angeschnittene Boden-Objekte entfernt, **schmale Rohre (≤ 12 px an der Bodenkante) laufen mit Flansch-Kappe in die Wand** (oben 14+2 px, Seiten 6+2, unten 3+1). *Warum:* Alt-Decks hatten komplett neu generierten Boden (Mixel-Look, Schnittkanten). Wände/Boden sind jetzt pixelgleich zu Normalräumen. Eingabe: Alt-Decks aus `assets/staging/backup_2_1_2/` (**gitignored**, siehe Gotchas).
+9. **Boss-Luke:** Rahmen bleibt im BG; `boss_hatch_leaf_{l,r}.png` (Crops aus `sector1_boss_bg.png`) gleiten per **Sub-Rect-Texturen** (kein Mask) über `boss_hatch_shaft.png` (Art-Gen, einfach, Palette). Sequenz `HATCH_OPEN_TICKS=128`: 0–24 LEDs rot→grün (+Sound), 24 Dampf, 36–120 Gleiten (Sinus-Ease) + Mini-Shake, 128 Einrasten; `prop.openTicks` (`types.ts` `RoomPropState.openTicks?`); `[E]` erst am Ende (`updateHatchSequence()`). Alte `boss_hatch_open.png` bleibt als Datei, wird nicht mehr geladen.
+10. **Türen:** `door_leaf_{n,s,w,e}.png` (`extract_p213_doors.py`: Silhouette = alte Kavität, Textur = Wandplatten-Crop, Mittelnaht, Nieten, Warnkante) fahren per Sub-Rect in den Sturz. `DOOR_CLOSE_TICKS=12` (+Schlag-Shake), `DOOR_OPEN_TICKS=22` (4 Entriegeln + 18 Gleiten). Boss-Tür ohne Alpha-Flackern. `checkDoorTransition` blockt bis `doorAnimTicks <= 5` (≥ 70 % offen). Alte `door_arch_*`-Dateien bleiben liegen.
+11. **F9-Szenensprünge:** `BOSS-LUKE` (startet Luken-Sequenz), `WRACK-LAGER`, `HEILQUELLE` (`debugWarpToRoomKind`).
+12. **`scripts/check_prop_integration.py`** (Palette, 1-px-Inseln, dunkle Ober-/Linkskante, Relikt-Zentrierung, Deck-Farbzahl ≤ 7500) → muss `ALLES OK` melden.
+
+### Gotchas / Arbeitsweise (wichtig für neue Chats)
+- **Bildgenerierung in Cloud-Sessions:** `gen_asset.py` sendet ohne `GEMINI_API_KEY` **kein** `?key=`; der Proxy injiziert den Key (`generativelanguage.googleapis.com`). Modell `gemini-3-pro-image-preview`. Rohbilder nach `assets/staging/p213/` (**gitignored**, `assets/staging/*`); für Neuextraktion neu generieren.
+- **Referenz-Download:** `gh release download` scheitert (GraphQL) → REST: `gh api repos/lucabose80-cmd/Space-Game/releases/tags/art-references` + `gh api -H 'Accept: application/octet-stream' repos/.../releases/assets/<id>` (Beispiel im Spec-Dokument).
+- **Python:** `scripts/*` brauchen `numpy`, `Pillow`, `scipy` (`pip install scipy`). Preview-Screenshots: Playwright (`NODE_PATH=$(npm root -g)`), Dev-Server `npx vite --port 5199`, F9-Panel (`#debug-warp-*`).
+- **Backups:** Alt-Assets liegen unversioniert in `assets/staging/backup_2_1_2/`; Alt-Zustand ist über Git-Historie (`e2ed49d`/`7807355`) wiederherstellbar.
+- **Tint-Regel:** Neue Umgebungs-Sprites immer `sp.tint = envTint` setzen (sonst wieder Sticker-Look).
+- **Neue Spezialräume (Sektor 2–4):** Basisdeck + Objekt-Splice (Punkt 8) statt Komplett-Deck; Rohre an Wände anschließen; Props über `p213_common` auf die Sektorpalette mappen und mit `check_prop_integration.py` prüfen.
+- **Push-Hinweis:** Der Auto-Mode-Filter blockiert Pushes/Berechtigungsänderungen ohne ausdrückliche Nutzer-Anweisung; „push auf main“ muss der Nutzer sagen.
+
+### Bekannte Grenzen / Prüfpunkte für den Vercel-Playtest
+- Tür-Gleit-Animation wurde im Spiel **noch nicht live angesehen** (nur Standbild/Build); Warnkante an den Türblättern kaum erkennbar; kein Staubwölkchen beim Schließen (nur Shake + Ton).
+- Trümmer „pipes/scrap“ sind kontrastarm (Palette-Mapping) – ggf. `max_colors` im Extraktor erhöhen.
+- Luke-Schacht bewusst simpel; falls zu dunkel, Aufhellung in `extract_p213_hatch.py`.
+- `sfx:ui_hover` ist leise (Synth); Lautstärke in `AudioEngine.ts` anpassbar.
+
 ## Offene Punkte / Nächste Schritte
 
-1. **Paket 2.1.3 Raum-Integration** (Playtest 2.1.2 ergab „Sticker“-Look): Spezifikation `artifacts/starlighter/docs/PAKET_2_1_3_RAUM_INTEGRATION.md`.
+1. **Vercel-Playtest-Abnahme für Paket 2.1.3 (`743a99f`)** — siehe „Bekannte Grenzen / Prüfpunkte“ oben; Rückmeldungen des Nutzers einarbeiten.
 2. **Paket 2.2 (Sektor-1-Gegnerroster, Fracht-Anomalien & Rückkehr-Gadgets):** Neue Sektor-1-Gegnerarchetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), räumliche Relikt-Anomalien im `[I]`-Frachtraum, Notfall-Teleporter & 2-Wege-Sprung-Bake.
 3. **Paket 2.3 (Mina-Rettung, Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss).**
 4. **Optionale Rüstungs-Komplettierung:** Volle Walk-/Attack-Sheets für `captain_mk2_titan` sowie physische Designs für `captain_mk3_crystal` und `captain_mk4_elder`.

@@ -1,5 +1,7 @@
 # Paket 2.1.3 — Raum-Integration statt „Sticker“ (Playtest-Analyse 2.1.2)
 
+> **STATUS: UMGESETZT (`743a99f`).** Umsetzungsdetails und Abweichungen: `HANDOFF.md` → „Neu in Paket 2.1.3“. Wichtigste Abweichung: Spezialdecks = *Objekt per Differenz-Maske auf das Basisdeck* (`compose_setpiece_deck.py`); Türen/Luke nutzen Sub-Rect-Texturen statt Masken; Schacht, Trümmer, Truhe wurden neu per Art-Gen erzeugt.
+
 > Analyse: Hauptmodell, 2026-12-02. Umsetzung: Sonnet. Alle Befunde unten wurden an den echten
 > `assets/prod/`-PNGs und am Render-Code gemessen (nicht geschätzt). Reihenfolge = Priorität.
 > Vor Start lesen: `AGENTS.md` (Render-Schichten, Programmer-Art-Verbot, Lineless-Stil), diese Datei.

@@ -4,11 +4,12 @@ Lies vor jeder Aufgabe **zwingend** zuerst die folgenden Dateien (in dieser Reih
 
 1. **[AGENTS.md](AGENTS.md)** — Alle verbindlichen Projekt-, Render-, Stil-, Sicherheits- und Zusammenarbeitsregeln (uneingeschränkt bindend).
 2. **[HANDOFF.md](HANDOFF.md)** — Aktueller Projektstand, umgesetzte Pakete (Was, Wie & Warum), V7-Asset-Rezept und verbindliche Architektur-Muster (inkl. Spezialraum-Splicing, Kavität-geclippte Türen, 1:1-Kammer-Interaktionen, Union-Masken-Schluchten & Debris).
-3. **[TASKS.md](TASKS.md)** — Abgeschlossene Stufen (`0`, `1`, `2.1–2.1.2`) und nächste offene Pakete (`2.2`, `2.3`, Stufen `3–5`).
+3. **[TASKS.md](TASKS.md)** — Abgeschlossene Stufen (`0`, `1`, `2.1–2.1.3`) und nächste offene Pakete (`2.2`, `2.3`, Stufen `3–5`).
 
 ## Verbindliche Spezifikationen & Referenz-Analysen (gezielt benötigte Abschnitte lesen)
 
 - **[Master-Spezifikation](artifacts/starlighter/docs/STARLIGHTER_MASTER_SPEC.md)** — Komplettes Game-Design, Helden-Kanon (Variante C · Retro-Keramik-Bergungsroboter), 3 Render-Schichten, 4-Ecken-HUD, Wirtschaft, Sektoren & Story.
+- **[Paket 2.1.3 Raum-Integration](artifacts/starlighter/docs/PAKET_2_1_3_RAUM_INTEGRATION.md)** — Ursachen/Lösungen gegen den „Sticker“-Look (Tönung, Wand-AO, Spezialdecks, Props); verbindliche Regeln für alle neuen Räume/Props.
 - **[Visuelle Referenz- & Bewegungsanalyse](artifacts/starlighter/docs/VISUAL_REFERENCE_ANALYSIS.md)** — Exakte `640×360`-Pixelmessungen, Größen-Hierarchie, Animations-FPS, Schritt/Sprint/Roll-Gesetze und Stil-Regeln aus 80 analysierten Art-Referenzen (54 animierte Clips + 3 native `640×360` MP4s).
 - **[System-Architektur-Blueprint](artifacts/starlighter/docs/STARLIGHTER_SYSTEMS_BLUEPRINT.md)** — 9-Layer-Architektur, Weapon-Swap (`[Q]`), 4 Kollisions-Fixes, BFS-Dungeon-Invarianten, Festkomma-5-Stufen-Preis-Engine, Fracht-Anomalien & Dual-Input.
 - **[Gegner-Design & KI-Leitlinie](artifacts/starlighter/docs/ENEMY_DESIGN_AI_GUIDELINE.md)** — 9 Gegner-Archetypen, 4-Phasen-Kampflogik (`POSITION → TELEGRAPH → EXECUTE → RECOVER`), Hit-Stop, 2-stufiger Impact-Punch & `sfx:hit_blocked`.
