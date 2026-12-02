@@ -1,7 +1,7 @@
 # STARLIGHTER — Aufgabenliste (Clean Reset)
 
 > **Status:** **Stufe 0**, **Stufe 1 (Golden Room V7.5)** und **Stufe 2 — Paket 2.1, 2.1.1 & 2.1.2 (`e2ed49d`)** sind auf `main` gepusht und grün gebaut (`tsc --noEmit && vite build`, 0 Fehler).
-> **Aktueller Schritt:** **Paket 2.1.4** (Playtest-Fixes 2.1.3, Plan: `artifacts/starlighter/docs/PAKET_2_1_4_PLAYTEST_FIXES.md`, Teilpakete A–J) → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
+> **Aktueller Schritt:** **Paket 2.1.5** (Integrations-Fixes nach Playtest 2.1.4, Plan: `artifacts/starlighter/docs/PAKET_2_1_5_INTEGRATION_FIXES.md`, Teilpakete A–G) → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
 
 ---
 
@@ -46,7 +46,7 @@
   - **2.1.3 Fortschritt (Stand `3d50ddb`, Build grün, im Browser geprüft):** ✅ A Raum-Tönung (`envTintFor`/`multiplyTint`), ✅ B Wand-AO (`stampWallOcclusion`), ✅ Sparkle → Luftzug-Staub, ✅ Kryo 3 s + ruhiger Scan + Schweben, ✅ Gadget-Icons 32 px + Hover, ✅ Relikte zentriert, ✅ D Trümmer (`debris_*.png`) + Truhe (`v7_crate_sector1.png` 4 Frames `32×40`, Squash→Überschwinger→offen, `animations.json` `opening`) neu per Art-Gen → Palette/Despeckle/lineless/Kontaktschatten (`scripts/p213_common.py`, `extract_p213_{debris,crate}.py`; Rohbilder in `assets/staging/p213/`, gitignored), ✅ Gruppen-Platzierung in `room_templates.json`, ✅ `gen_asset.py` läuft in Cloud-Sessions ohne lokalen Key (Proxy injiziert, kein `?key=`).
   - **2.1.3 Teil 3 (Stand siehe `git log`):** ✅ Spezialdecks Heil/Boss/Lager sind jetzt **Original-Basisdeck + nur das Objekt** (`scripts/compose_setpiece_deck.py`: Differenz-Maske mit Closing/Fill-Holes, Palette-Mapping, Kontaktschatten, kleine angeschnittene Boden-Objekte entfernt, schmale Rohre laufen mit Flansch-Kappe in die Wand) → identischer Boden & Wände wie in Normalräumen, ✅ Boss-Luke: Rahmen aus BG, Torflügel (`boss_hatch_leaf_{l,r}.png`) gleiten ~2 s (`HATCH_OPEN_TICKS=128`, `prop.openTicks`, LEDs rot→grün, Dampf, Shake, `[E]` erst nach Ende) über einfachem Schacht (`boss_hatch_shaft.png`, Art-Gen → Palette), ✅ Türen: Wandmaterial-Türblätter (`door_leaf_{n,s,w,e}.png`, `extract_p213_doors.py`) fahren per Sub-Rect-Textur in den Sturz (Schließen 12 Ticks + Schlag/Shake, Öffnen 4 Entriegeln + 18 Gleiten), Boss-Tür ohne Alpha-Flackern, ✅ F9: `BOSS-LUKE` / `WRACK-LAGER`-Sprung.
   - **2.1.3 abgeschlossen (Teil 5):** ✅ `sfx:ui_hover` (HUD-Delegation auf `.art-beacon`/`.inv-slot.has-item`), ✅ Schleusen-Kollision erst bei ≥70 % offen (`doorAnimTicks > 5` blockiert), ✅ `scripts/check_prop_integration.py` (Palette/Inseln/dunkle Ober-Linkskante/Relikt-Zentrierung/Deck-Farbzahl → `ALLES OK`), `p213_common.finalize()` snappt Props exakt auf Palette. Rohbilder in `assets/staging/p213/` (gitignored) – bei Neuextraktion neu generieren (`gen_asset.py` läuft in Cloud-Sessions ohne Key). **Nächster Schritt: Vercel-Playtest 2.1.3 → dann Paket 2.2.**
-- [ ] **2.1.4 Playtest-Fixes 2.1.3 (VOR 2.2):** Plan mit Ursachen, Dateien und Abnahmekriterien in [`artifacts/starlighter/docs/PAKET_2_1_4_PLAYTEST_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_4_PLAYTEST_FIXES.md), Session-Schnitt 1–6.
+- [x] **2.1.4 Playtest-Fixes 2.1.3 (VOR 2.2):** Plan mit Ursachen, Dateien und Abnahmekriterien in [`artifacts/starlighter/docs/PAKET_2_1_4_PLAYTEST_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_4_PLAYTEST_FIXES.md), Session-Schnitt 1–6.
   - [x] A Ebenenwechsel-Überlappung (Boss-Raum-Zustand wird in Startraum der neuen Ebene persistiert)
   - [x] B Bio-Ampullen-Icon neu (8×15 oben links + Streupixel) & Mengen-Zahlen pixelgenau
   - [x] C Truhe als verrostete Metalltruhe (Designsprache der UI) + gealtertes Truhen-UI
@@ -57,6 +57,14 @@
   - [x] H Boss-Schacht als begehbare Liftplattform
   - [x] I Wandvarianten Kryo/Boss (Rohre ohne Überlappung, keine offenen Enden)
   - [x] J Geheimschlucht erkennbar (Kanten-Detail + Licht aus der Tiefe + Staub)
+- [ ] **2.1.5 Integrations-Fixes nach Playtest 2.1.4 (VOR 2.2):** Plan mit Befund, Ursachen, Dateien und Abnahme in [`artifacts/starlighter/docs/PAKET_2_1_5_INTEGRATION_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_5_INTEGRATION_FIXES.md), Session-Schnitt 1–6. Grundregel: lieber weglassen als Sticker.
+  - [ ] A Boden-Decals + Laufzeit-Rand der Geheimschlucht entfernen
+  - [ ] F Rohr-Enden in Kryo/Boss/Camp: Bodengitter, Flansch oder defekt; Kryo-Rohr anschließen
+  - [ ] C Kiste: 2.1.3-Silhouette + Rost-Titan-Farbe + 10 Öffnungs-Frames mit Innenraum
+  - [ ] D Türen als Wandsegment-Sprites je Richtung, 12 Frames, Naht-Test = 0
+  - [ ] E Boss-Lift: Plattform fährt hoch, dann mit Roboter runter (Maske statt Crop)
+  - [ ] B Trümmer aus Deck-Material in Reihen/Clustern (Tonne bleibt, scrap/pipes/thruster raus)
+  - [ ] G Geheimschlucht mit eigenen Bruchkanten-Sprites + gemaltem Schein
 - [ ] **2.2 Sektor-1-Gegnerroster, räumliche Fracht-Anomalien & Rückkehr-Gadgets:** Neue Sektor-1-Archetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), 24-Slot-Frachtraum-Anomalien (Zerbrechlich, Richtungsgebunden, Korrosiv, Magnetisch, Verflucht), Notfall-Teleporter & 2-Wege-Sprung-Bake.
 - [ ] **2.3 Crew-Rettung (Mina), Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss:** Story-Raum, mehrphasige Boss-KI mit Telegraphs, Boss-Bar & echter Sektor-1-Run-Abschluss.
 
