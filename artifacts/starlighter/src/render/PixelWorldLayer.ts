@@ -1477,7 +1477,17 @@ export class PixelWorldLayer {
         }
       }
       const doorPass = exitSeq && (exitSeq.kind === 'door' || exitSeq.kind === 'arrive') && exitSeq.dir ? exitSeq.dir : null;
-      if (doorPass && !isFalling) {
+      if (doorPass && !isFalling && (doorPass === 'west' || doorPass === 'east')) {
+        // 2.1.13: Seitentüren – die schräge Rahmenöffnung zerschnitt den Roboter (Fetzen/Kante). Statt harter Maske
+        // blendet er auf den letzten Pixeln vor/in der Wandlinie weich aus (arrive: umgekehrt, gleiche Formel).
+        const dm = doorWallData[doorPass === 'west' ? 'w' : 'e'];
+        const edge = doorPass === 'west' ? dm.x + dm.w : dm.x;
+        const goalX = doorPass === 'west' ? 44 : 596;
+        const d = doorPass === 'west' ? (edge + 6) - cap.x : cap.x - (edge - 6);
+        const span = Math.abs(goalX - (doorPass === 'west' ? edge + 6 : edge - 6));
+        s.mask = null;
+        s.alpha = Math.max(0, Math.min(1, 1 - d / Math.max(1, span)));
+      } else if (doorPass && !isFalling) {
         const mk = this.doorClipMask(doorPass === 'north' ? 'n' : doorPass === 'south' ? 's' : doorPass === 'west' ? 'w' : 'e');
         this.ySortLayer.addChild(mk);
         s.mask = mk;
