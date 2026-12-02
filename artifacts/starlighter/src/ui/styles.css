@@ -747,16 +747,24 @@ body {
 }
 
 .slot-count {
+  --ap: 0.15625cqw; /* 1 art pixel = 5cqw / 32 */
   position: absolute;
-  right: 5%;
-  bottom: 2%;
-  font-size: 0.78cqw;
-  font-weight: 700;
-  color: #eef8ff;
-  text-shadow: 0.1cqw 0.1cqw 0 #091018;
+  right: 4%;
+  bottom: 3%;
+  display: flex;
   pointer-events: none;
   z-index: 3;
 }
+
+.slot-count i {
+  display: block;
+  width: calc(4 * var(--ap));
+  height: calc(6 * var(--ap));
+  background: url('/assets/prod/ui/digits_4x6.png') calc(var(--d) * -4 * var(--ap)) 0 / calc(40 * var(--ap)) calc(6 * var(--ap)) no-repeat;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
 
 /* Left Console Bottom: Circular Plasma Disintegrator Drop Target & Glowing Cyan Beacon Docks */
 .art-recycler-drop {

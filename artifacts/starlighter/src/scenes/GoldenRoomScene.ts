@@ -24,6 +24,7 @@ export class GoldenRoomScene {
 
   async start(rootEl: HTMLElement, pixiMountEl: HTMLElement): Promise<void> {
     await this.animator.init();
+    if (import.meta.env.DEV) (window as unknown as { __sim: GoldenRoomSim }).__sim = this.sim; // dev-only test hook
     await this.pixi.init(pixiMountEl, this.animator, this.sim.state);
 
     this.hud = new HudController(rootEl, {

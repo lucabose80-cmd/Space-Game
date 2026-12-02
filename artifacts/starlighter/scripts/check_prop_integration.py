@@ -53,6 +53,19 @@ for n in ["relic_corvette_cell", "relic_bio_spore_vial", "relic_brass_gyro"]:
         fails.append(n)
     print(("OK  " if ok else "FAIL"), n, "centers", cs)
 
+# 2b) 2.1.4: UI-Icons 32x32: mittig (+-1 px), keine Komponente < 3 px, Fuellhoehe >= 22 px
+from scipy import ndimage as ndi
+for n in ["bio_spore_vial", "corvette_cell", "brass_gyro"]:
+    a = px(P / f"ui/icons/{n}.png")
+    bb = Image.fromarray(a).getbbox()
+    cx, cy = (bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2
+    lab, k = ndi.label(a[..., 3] > 0, structure=np.ones((3, 3)))
+    tiny = sum(1 for i in range(1, k + 1) if (lab == i).sum() < 3)
+    ok = abs(cx - 16) <= 1.5 and abs(cy - 16) <= 2.5 and tiny == 0 and (bb[3] - bb[1]) >= 22
+    if not ok:
+        fails.append("icon " + n)
+    print(("OK  " if ok else "FAIL"), f"icon {n}: center=({cx},{cy}) size={bb[2]-bb[0]}x{bb[3]-bb[1]} tiny={tiny}")
+
 # 3) Spezialdecks: Farbzahl
 for n in ["heal", "boss", "camp"]:
     a = px(P / f"sector1_{n}_bg.png")

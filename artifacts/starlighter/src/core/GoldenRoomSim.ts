@@ -363,8 +363,9 @@ export class GoldenRoomSim {
     travelDir: DoorDir | 'down' | 'up' | null,
     isInitial = false,
     customPos?: { x: number; y: number },
+    skipPersist = false,
   ): void {
-    if (!isInitial) {
+    if (!isInitial && !skipPersist) {
       this.persistCurrentRoomState();
     }
 
@@ -597,18 +598,20 @@ export class GoldenRoomSim {
   }
 
   descendToNextFloor(): void {
+    // 2.1.4-A: save the boss room BEFORE the floor object is replaced, and never persist it into the new floor's start node
+    this.persistCurrentRoomState();
     const nextFloor = this.state.floor.floor + 1;
     if (nextFloor > 3) {
       this.runSeed = (this.runSeed + 7919) >>> 0;
       this.state.floor = generateSectorFloor(1, 1, this.runSeed);
       this.state.debug.sceneName = 'SEKTOR 1 · EBENE 1';
-      this.enterRoom(this.state.floor.currentRoomId, 'down');
+      this.enterRoom(this.state.floor.currentRoomId, 'down', false, undefined, true);
       this.setNotice('SEKTOR 1 ABGESCHLOSSEN · Neuer Sektor-Seed gestartet!', 180);
       return;
     }
     this.state.floor = generateSectorFloor(1, nextFloor, this.runSeed);
     this.state.debug.sceneName = `SEKTOR 1 · EBENE ${nextFloor}`;
-    this.enterRoom(this.state.floor.currentRoomId, 'down');
+    this.enterRoom(this.state.floor.currentRoomId, 'down', false, undefined, true);
     this.setNotice(`Abstieg auf Sektor 1 · Ebene ${nextFloor}/3`, 150);
   }
 

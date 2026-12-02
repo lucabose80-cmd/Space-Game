@@ -447,10 +447,19 @@ export class HudController {
       img.alt = entry.name;
       img.draggable = false;
 
-      const cnt = document.createElement('b');
-      cnt.className = 'slot-count';
-      cnt.textContent = `${entry.count}`;
-      slot.append(img, cnt);
+      slot.append(img);
+      if (entry.count >= 2) {
+        // 2.1.4-B: pixel-digit sprite badge (integer art-pixel grid), only shown for stacks >= 2
+        const cnt = document.createElement('b');
+        cnt.className = 'slot-count';
+        cnt.setAttribute('aria-label', `${entry.count}`);
+        for (const ch of `${entry.count}`) {
+          const d = document.createElement('i');
+          d.style.setProperty('--d', ch);
+          cnt.append(d);
+        }
+        slot.append(cnt);
+      }
 
       slot.addEventListener('dragstart', (e) => {
         this.draggingSlot = ref;
