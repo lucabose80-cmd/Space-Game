@@ -226,7 +226,7 @@ die Türen (bei Kampf) wieder zu.
    (bestehender `transitionTicks`) → `enterRoom()`.
    **Ankunft:** Kapitän startet im Durchgang, Tür steht offen, er läuft automatisch ~14 px herein;
    in Kampfräumen schnappen danach alle Türen zu (bestehender `closing`-Pfad, jetzt mit Frames).
-   *(Annahme: in bereits geräumten Räumen bleibt die Eingangstür offen — beim Nutzer gegenprüfen.)*
+   **Vom Nutzer bestätigt:** In bereits geräumten Räumen bleiben die Türen offen (kein Zuschnappen).
 3. **Luke:** `[E]` → Kapitän läuft zur Plattformmitte, Plattform sinkt 3–4 Frames (Kapitän wird per
    Schachtmaske abgeschnitten), Lukenflügel fahren **rückwärts** zu (gleiche Sequenz wie Öffnen, ~1 s,
    LEDs grün → rot, Dampf, Einrasten) → Fade → `descendToNextFloor()` (mit Fix aus A).
@@ -318,6 +318,6 @@ erkennbar „anders“ (Nutzer soll sie ohne Erklärung finden); daneben normale
 
 Nach Session 6: Vercel-Playtest 2.1.4 durch den Nutzer → danach Paket 2.2.
 
-## Offene Rückfragen an den Nutzer (bei Unsicherheit, nicht raten)
-- Mengen-Zahlen: genaues Erscheinungsbild unklar (kein Foto) → in B erst reproduzieren.
-- Ankunft in bereits geräumten Räumen: Eingangstür offen lassen oder ebenfalls zuschnappen? (G, Annahme: offen.)
+## Rückfragen an den Nutzer (geklärt)
+- Mengen-Zahlen: kein Foto vorhanden → **Nutzer-Entscheid: Sonnet reproduziert selbst** (Screenshots 100 %/125 %) und behebt, was falsch aussieht (B, Punkt 4).
+- ~~Ankunft in geräumten Räumen~~ → **entschieden: Türen bleiben offen** (G).
