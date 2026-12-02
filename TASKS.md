@@ -49,7 +49,7 @@
 - [ ] **2.1.4 Playtest-Fixes 2.1.3 (VOR 2.2):** Plan mit Ursachen, Dateien und Abnahmekriterien in [`artifacts/starlighter/docs/PAKET_2_1_4_PLAYTEST_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_4_PLAYTEST_FIXES.md), Session-Schnitt 1–6.
   - [x] A Ebenenwechsel-Überlappung (Boss-Raum-Zustand wird in Startraum der neuen Ebene persistiert)
   - [x] B Bio-Ampullen-Icon neu (8×15 oben links + Streupixel) & Mengen-Zahlen pixelgenau
-  - [ ] C Truhe als verrostete Metalltruhe (Designsprache der UI) + gealtertes Truhen-UI
+  - [x] C Truhe als verrostete Metalltruhe (Designsprache der UI) + gealtertes Truhen-UI
   - [x] D Kollision für gebackene Set-Piece-Objekte (`data/setpiece_blockers.json`)
   - [ ] E Trümmer-Integration nach Moonlighter-Prinzip (Boden-Dekor, Pfützen, Krümel, Wand-/Grubennähe)
   - [ ] F Türen als Wand-Variante mit Frame-Sheet (seitlich öffnend)
