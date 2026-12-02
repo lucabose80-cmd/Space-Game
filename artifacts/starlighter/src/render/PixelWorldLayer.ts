@@ -894,7 +894,7 @@ export class PixelWorldLayer {
       const isLarge = deb.kind === 'pipes' || deb.kind === 'thruster';
       const dShadow = new Sprite(isLarge ? this.crateShadowTex : this.relicShadowTex);
       dShadow.anchor.set(0.5, 0.5);
-      dShadow.alpha = isLarge ? 0.42 : 0.36;
+      dShadow.alpha = isLarge ? 0.3 : 0.26;
       dShadow.position.set(Math.round(deb.x), Math.round(deb.y - 1));
       dShadow.zIndex = Math.round(deb.y - 2);
       this.ySortLayer.addChild(dShadow);
@@ -913,18 +913,20 @@ export class PixelWorldLayer {
     for (const crate of snapshot.crates) {
       const shadow = new Sprite(this.crateShadowTex);
       shadow.anchor.set(0.5, 0.5);
-      shadow.alpha = 0.42;
+      shadow.alpha = 0.3;
       shadow.position.set(Math.round(crate.x), Math.round(crate.y - 1));
       shadow.zIndex = Math.round(crate.y - 1);
       this.ySortLayer.addChild(shadow);
 
-      const stateName = crate.opened ? 'open' : 'closed';
-      const sample = this.animator.sample('cargo_crate', stateName, 0);
+      // 2.1.3: Moonlighter chest juice — squash (anticipation) -> overshoot -> rest, 18 FPS, driven by openingTicks (16 -> 0)
+      const sample =
+        crate.opened && crate.openingTicks > 0
+          ? this.animator.sampleFrame('cargo_crate', 'opening', crate.openingTicks > 11 ? 0 : crate.openingTicks > 5 ? 1 : 2)
+          : this.animator.sample('cargo_crate', crate.opened ? 'open' : 'closed', 0);
       if (sample) {
         const s = new Sprite(sample.texture);
         s.anchor.set(sample.clip.anchor[0], sample.clip.anchor[1]);
-        const openPopY = crate.openingTicks > 10 ? -2 : crate.openingTicks > 5 ? -1 : 0;
-        s.position.set(Math.round(crate.x), Math.round(crate.y + openPopY));
+        s.position.set(Math.round(crate.x), Math.round(crate.y));
         s.tint = envTint;
         s.zIndex = Math.round(crate.y);
         if (hasLiveEnemies && !crate.opened) {

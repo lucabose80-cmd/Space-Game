@@ -38,8 +38,7 @@ def generate_image(
     refs: list[Path] | None = None,
 ) -> None:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY ist nicht in der Umgebung gesetzt.")
+    # Ohne Env-Key (z. B. Claude-Code-Cloud-Session) wird KEIN ?key= gesendet: der Proxy injiziert den Schlüssel selbst.
 
     parts: list[dict] = []
     if refs:
@@ -60,7 +59,9 @@ def generate_image(
         "generationConfig": generation_config,
     }
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    if api_key:
+        url += f"?key={api_key}"
     data = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
         url,

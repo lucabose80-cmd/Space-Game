@@ -83,11 +83,12 @@
     },
     "cargo_crate": {
       "cellWidth": 32,
-      "cellHeight": 32,
+      "cellHeight": 40,
       "anchor": [0.5, 1.0],
       "states": {
         "closed": { "sheet": "assets/prod/v7_crate_sector1.png", "startFrame": 0, "frames": 1, "fps": 10, "loop": true },
-        "open": { "sheet": "assets/prod/v7_crate_sector1.png", "startFrame": 1, "frames": 1, "fps": 10, "loop": true }
+        "opening": { "sheet": "assets/prod/v7_crate_sector1.png", "startFrame": 1, "frames": 3, "fps": 18, "loop": false },
+        "open": { "sheet": "assets/prod/v7_crate_sector1.png", "startFrame": 3, "frames": 1, "fps": 10, "loop": true }
       }
     },
     "relic": {
