@@ -1,5 +1,7 @@
 import doorWallData from '../../data/door_wall.json';
 import damageFxData from '../../data/room_damage_fx.json';
+import schottData from '../../data/schott.json';
+import { getRoomTemplate } from '../core/SectorGenerator.ts';
 const DOOR_WALL_FRAMES = doorWallData.n.frames;
 const LIFT_DEPTH_FRAMES = 16;
 const HATCH_RECT = { x: 250, y: 128, w: 142, h: 112 }; // 2.1.5-D: 12 frames per direction
@@ -347,6 +349,10 @@ export class PixelWorldLayer {
       ['boss_hatch_leaf_r', '/assets/prod/props/boss_hatch_leaf_r.png'],
       ['return_grapple', '/assets/prod/props/return_grapple.png'],
       ['landing_pad', '/assets/prod/props/landing_pad.png'],
+      ['schott_halls_0', '/assets/prod/props/schott_halls_0.png'],
+      ['schott_halls_1', '/assets/prod/props/schott_halls_1.png'],
+      ['schott_lanes_0', '/assets/prod/props/schott_lanes_0.png'],
+      ['schott_lanes_1', '/assets/prod/props/schott_lanes_1.png'],
       ['door_wall_n', '/assets/prod/props/door_wall_n.png'],
       ['door_wall_s', '/assets/prod/props/door_wall_s.png'],
       ['door_wall_w', '/assets/prod/props/door_wall_w.png'],
@@ -1061,6 +1067,21 @@ export class PixelWorldLayer {
         pad.zIndex = 3;
         this.ySortLayer.addChild(pad);
       }
+    }
+
+    // 2.2.0: Schott-Wandsegmente (Art-Gen auf dem echten Deck), je Wand eigene y-Sortierung
+    const schottKey = currNode ? getRoomTemplate(currNode.templateId).schott : undefined;
+    if (schottKey) {
+      const sd = (schottData as Record<string, { pieces: Array<{ x: number; y: number; z: number }> }>)[schottKey];
+      sd?.pieces.forEach((pc, i) => {
+        const tex = this.propTextures.get(`schott_${schottKey}_${i}`);
+        if (!tex) return;
+        const sp = new Sprite(tex);
+        sp.position.set(pc.x, pc.y);
+        sp.tint = envTint;
+        sp.zIndex = pc.z - 1;
+        this.ySortLayer.addChild(sp);
+      });
     }
 
     // 1d) Integrated Special Room Set-Piece Overlays (Cryo-Med Bay Canopy/Spent, Open Boss Elevator Hatch, Camp CRT Blink, Ceiling Grapple Cable)

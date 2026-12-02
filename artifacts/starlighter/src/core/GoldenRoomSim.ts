@@ -429,7 +429,7 @@ export class GoldenRoomSim {
     this.state.room = this.createRoomGeometry(template.pits, isSubDeck);
     if (!isSubDeck) {
       const extra = (blockersData as unknown as Record<string, Array<{ x: number; y: number; w: number; h: number }> | undefined>)[node.kind] ?? [];
-      this.state.room.blockers = [...blockersData.common, ...extra].map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h }));
+      this.state.room.blockers = [...blockersData.common, ...extra, ...(template.walls ?? [])].map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h }));
     }
     floor.cryoSequence = null;
     floor.grappleSequence = null;

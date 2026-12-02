@@ -10,6 +10,7 @@ for (const [id, t] of Object.entries((templatesData as { templates: Record<strin
   const obst: R[] = [
     ...t.pits.map((p: R) => ({ x: p.x - 4, y: p.y - 4, w: p.w + 8, h: p.h + 8 })),
     ...blockersData.common,
+    ...(t.walls ?? []),
     ...(t.debrisSpawns ?? []).filter((d: any) => d.kind === 'rubble_m' || d.kind === 'rubble_l').map((d: any) => (d.kind === 'rubble_l' ? { x: d.x - 18, y: d.y - 18, w: 36, h: 18 } : { x: d.x - 13, y: d.y - 14, w: 26, h: 14 })),
   ];
   const cols = Math.ceil((X1 - X0) / C), rows = Math.ceil((Y1 - Y0) / C);

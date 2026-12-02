@@ -5,6 +5,9 @@ export interface RoomTemplateDef {
   id: string;
   label: string;
   pits: Rect[];
+  /** 2.2.0: Schott-Wandsegmente (Kollision); Sprite aus data/schott.json[schott] */
+  walls?: Rect[];
+  schott?: string;
   enemySpawns: Array<{ x: number; y: number }>;
   crateSpawns: Array<{ x: number; y: number }>;
   debrisSpawns: Array<{ x: number; y: number; kind: DebrisKind }>;
@@ -42,6 +45,8 @@ const COMBAT_TEMPLATE_IDS = [
   'void_cross',
   'sky_island',
   'slot_lanes',
+  'schott_halls',
+  'schott_lanes',
 ];
 
 const PIT_TEMPLATE_IDS = [
@@ -54,6 +59,8 @@ const PIT_TEMPLATE_IDS = [
   'void_cross',
   'sky_island',
   'slot_lanes',
+  'schott_halls',
+  'schott_lanes',
 ];
 
 export const SECTOR1_ECHO_LOGS: Array<{ title: string; body: string }> = [
@@ -114,7 +121,7 @@ export function validateRoomReachability(
         blocked[row * NAV_COLS + col] = 1;
         continue;
       }
-      for (const pit of template.pits) {
+      for (const pit of [...template.pits, ...(template.walls ?? [])]) {
         if (
           cx > pit.x - pad &&
           cx < pit.x + pit.w + pad &&
