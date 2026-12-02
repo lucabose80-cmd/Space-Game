@@ -3,9 +3,12 @@
 ## Startfreigabe
 
 - Lies vor jeder Aufgabe `HANDOFF.md`, `TASKS.md` und die **relevanten Abschnitte**
-  der [Master-Spezifikation](artifacts/starlighter/docs/STARLIGHTER_MASTER_SPEC.md)
-  (statt sie bei jeder Kleinigkeit komplett neu einzulesen). Alle Vorgaben der
-  Master-Spezifikation bleiben uneingeschränkt verbindlich.
+  der verbindlichen Dokumente (statt sie bei jeder Kleinigkeit komplett neu einzulesen):
+  - [Master-Spezifikation](artifacts/starlighter/docs/STARLIGHTER_MASTER_SPEC.md)
+  - [Visuelle Referenz- & Bewegungsanalyse](artifacts/starlighter/docs/VISUAL_REFERENCE_ANALYSIS.md) (exakte `640×360`-Messungen aus 80 Art-Referenzen)
+  - [System-Architektur-Blueprint](artifacts/starlighter/docs/STARLIGHTER_SYSTEMS_BLUEPRINT.md)
+  - [Gegner-Design & KI-Leitlinie](artifacts/starlighter/docs/ENEMY_DESIGN_AI_GUIDELINE.md)
+  Alle Vorgaben dieser Dokumente bleiben uneingeschränkt verbindlich.
 - Die bestehende App und ihre bisherigen Änderungen liegen in `V1/`.
 - Bis der Nutzer ein neues Startskript beziehungsweise eine ausdrückliche
   Startanweisung sendet, **keine Gameplay-Implementierung, Szenen, Bildgenerierung
