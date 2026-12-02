@@ -207,7 +207,6 @@ export function validateRoomReachability(
 function buildTopology(
   rand: () => number,
   targetRooms: number,
-  reservedKey: string | null = null,
 ): Map<string, { gx: number; gy: number; neighbors: Record<DoorDir, string | null> }> {
   const startX = 3;
   const startY = 3;
@@ -242,7 +241,7 @@ function buildTopology(
       const ny = parent.gy + d.dy;
       if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) continue;
       const nid = keyOf(nx, ny);
-      if (cells.has(nid) || nid === reservedKey) continue;
+      if (cells.has(nid)) continue;
 
       // Avoid dense 2x2 blobs (keep crisp Moonlighter corridors + clear leaves!)
       let adjacentCount = 0;
@@ -305,9 +304,7 @@ export function generateSectorFloor(sector: number, floor: number, seed: number)
     const rand = createMulberry32(attemptSeed);
     const targetRooms = 10 + Math.floor(rand() * 5); // 10..14 rooms per floor
     const startId = keyOf(3, 3);
-    // 2.1.10: ab Ebene 2 liegt westlich des Startdecks der Ankunftsgang (Lift-Schleuse) -> Zelle für den Baum reservieren
-    const corridorKey = floor > 1 ? keyOf(2, 3) : null;
-    const cells = buildTopology(rand, targetRooms, corridorKey);
+    const cells = buildTopology(rand, targetRooms);
 
     if (cells.size < 10) continue;
 
@@ -411,7 +408,7 @@ export function generateSectorFloor(sector: number, floor: number, seed: number)
         templateId,
         label,
         doors: { ...cell.neighbors },
-        visited: id === startId && floor === 1,
+        visited: id === startId,
         revealed: id === startId,
         cleared: kind === 'start' || kind === 'heal' || kind === 'camp',
         isBossRoomDoor,
@@ -429,23 +426,6 @@ export function generateSectorFloor(sector: number, floor: number, seed: number)
         hasLiveEnemies: kind === 'combat' || kind === 'teaser' || kind === 'boss',
         hasLootCrates: kind === 'combat' || kind === 'teaser' || kind === 'camp',
       };
-    }
-
-    // 2.1.10: Ankunftsgang (Lift am Westende, Tür nach Osten ins Startdeck) – eigener Raum außerhalb des Baums
-    let corridorId: string | null = null;
-    if (corridorKey) {
-      corridorId = corridorKey;
-      rooms[corridorId] = {
-        id: corridorId, gx: 2, gy: 3, kind: 'start', landing: true, templateId: 'arrival_corridor',
-        label: `SEKTOR ${sector} · EBENE ${floor} · LIFT-SCHLEUSE`,
-        doors: { north: null, south: null, west: null, east: startId },
-        visited: true, revealed: true, cleared: true,
-        isBossRoomDoor: { north: false, south: false, west: false, east: false },
-        secretPitIndex: null, secretSubDeckId: null, secretDiscovered: false, secretShimmerTicks: 0, parentRoomId: null,
-        returnX: 320, returnY: 196, floorTheme: 'sector1',
-        persistedCrates: null, persistedProps: null, persistedDebris: null, hasLiveEnemies: false, hasLootCrates: false,
-      };
-      rooms[startId]!.doors.west = corridorId;
     }
 
     // Reveal immediate neighbors of Start room on the tactical radar map!
@@ -510,7 +490,7 @@ export function generateSectorFloor(sector: number, floor: number, seed: number)
       floor,
       seed: attemptSeed,
       gridSize: GRID_SIZE,
-      currentRoomId: corridorId ?? startId,
+      currentRoomId: startId,
       rooms,
       transitionTicks: 0,
       transitionTotalTicks: 14,
@@ -522,7 +502,7 @@ export function generateSectorFloor(sector: number, floor: number, seed: number)
       cryoSequence: null,
       grappleSequence: null,
       exitSequence: null,
-      roomTitle: rooms[corridorId ?? startId]!.label,
+      roomTitle: startNode.label,
       echoLog: null,
     };
   }

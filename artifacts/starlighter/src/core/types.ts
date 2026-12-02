@@ -318,8 +318,6 @@ export interface FloorRoomNode {
   gx: number;
   gy: number;
   kind: RoomKind;
-  /** 2.1.10: lift lock corridor (arrival room of floor >= 2, west of the start deck) */
-  landing?: boolean;
   templateId: string;
   label: string;
   doors: Record<DoorDir, string | null>;
@@ -363,7 +361,7 @@ export interface GrappleSequenceState {
 
 /** 2.1.4-G: scripted room exit (door closes behind the captain / captain sinks into the hatch) and the matching arrival walk-in. */
 export interface ExitSequenceState {
-  /** 2.1.10: 'lift_arrive' = lift lock corridor arrival on the new floor (phase 'rise' = fade-in, doors open, captain walks out) */
+  /** 2.1.11: 'lift_arrive' = lift crash/arrival hinted by black screen + rumble + shake (phase 'rise'), then the normal door-arrive walk-in follows */
   kind: 'door' | 'hatch' | 'arrive' | 'lift_arrive';
   dir: DoorDir | null;
   targetRoomId: string;

@@ -28,6 +28,7 @@ import type {
   DebrisKind,
   Direction4,
   DoorDir,
+  ExitSequenceState,
   EnemyState,
   FloorRoomNode,
   GoldenRoomSnapshot,
@@ -140,10 +141,8 @@ export const DOOR_DOORWAY_POINTS: Record<DoorDir, { x: number; y: number }> = {
   east: { x: 596, y: 196 },
 };
 const HATCH_PLATFORM_POINT = { x: 320, y: 190 };
-/** 2.1.10: arrival on floor >= 2 = lift lock corridor: lift car doors open, the captain steps out and walks the corridor to the east door. */
-const LIFT_ARRIVE_TICKS = 160;
-const LIFT_CAR_POINT = { x: 143, y: 198 };
-const LIFT_EXIT_X = 246;
+/** 2.1.11: arrival on floor >= 2 = lift crash hinted only (black screen, rumble, shakes, creaks), then the captain walks out of a normal door. */
+const LIFT_ARRIVE_TICKS = 150;
 const DOOR_OUT_VEC: Record<DoorDir, { x: number; y: number }> = {
   north: { x: 0, y: -1 }, south: { x: 0, y: 1 }, west: { x: -1, y: 0 }, east: { x: 1, y: 0 },
 };
@@ -494,8 +493,7 @@ export class GoldenRoomSim {
         slots: cr.slots.map((s) => (s ? { ...s } : null)),
       }));
     } else if (node.kind === 'start') {
-      // 2.1.10: lift lock corridor has no starter crate
-      this.state.crates = node.landing ? [] : [this.createCrateAt(208, 126, 'starter')];
+      this.state.crates = [this.createCrateAt(208, 126, 'starter')];
     } else if (node.kind === 'camp') {
       this.state.crates = [this.createCrateAt(436, 184, 'rich')];
     } else if (node.kind === 'secret_subdeck') {
@@ -565,8 +563,6 @@ export class GoldenRoomSim {
     // Restore or create environmental derelict ship scrap & broken tech debris props (Moonlighter rocks/rubble equivalent!)
     if (node.persistedDebris) {
       this.state.debris = node.persistedDebris.map((d) => ({ ...d }));
-    } else if (node.kind === 'start' && node.landing) {
-      this.state.debris = [];
     } else if (node.kind === 'start') {
       this.state.debris = [
         { id: this.nextId++, kind: 'barrel', x: 486, y: 128, w: 18, h: 12, destructible: true, broken: false, hitFlashTicks: 0 },
@@ -733,22 +729,19 @@ export class GoldenRoomSim {
     }
 
     if (seq.phase === 'rise') {
-      // 2.1.10 lift arrival: dark fade-in + rumble, ding, doors slide open (render), the captain steps out and walks east
-      const el = 1 - seq.ticks / Math.max(1, seq.totalTicks);
-      if (seq.ticks === seq.totalTicks - 2) this.triggerShake(0.5);
-      if (seq.ticks === Math.round(seq.totalTicks * 0.72)) this.bus.sound('sfx:door_unlock');
-      if (el > 0.52) {
-        const step = (LIFT_EXIT_X - LIFT_CAR_POINT.x) / (seq.totalTicks * 0.48);
-        cap.x = Math.min(LIFT_EXIT_X, cap.x + step);
-        cap.facing = 'right';
-        cap.action = 'walk';
-      } else {
-        cap.action = 'idle';
-      }
-      if (seq.ticks > 0) return;
+      // 2.1.11 lift crash hint: black screen, rumble + shakes + creaks; then the stored door walk-in starts (render hides the captain)
       cap.action = 'idle';
-      cap.lastSafeX = cap.x; cap.lastSafeY = cap.y;
-      floor.exitSequence = null;
+      const t = seq.totalTicks - seq.ticks;
+      if (t === 2 || t === 40 || t === 78) this.triggerShake(t === 2 ? 1.6 : 1.0);
+      if (t === 2) this.bus.sound('sfx:secret_drop');
+      if (t === 40) this.bus.sound('sfx:door_lock');
+      if (t === 78) this.bus.sound('sfx:door_lock');
+      if (t % 14 === 6 && t < 120) this.triggerShake(0.35);
+      if (t === 118) this.bus.sound('sfx:door_unlock');
+      if (seq.ticks > 0) return;
+      floor.exitSequence = this.pendingArrive;
+      this.pendingArrive = null;
+      if (floor.exitSequence) this.bus.sound('sfx:door_enter');
       return;
     }
 
@@ -789,20 +782,27 @@ export class GoldenRoomSim {
     this.enterRoom(target, dir);
   }
 
-  /** 2.1.10: new floor = lift lock corridor; the captain stands in the lift car, doors open, he walks out (render: fade + door leaves). */
+  private pendingArrive: ExitSequenceState | null = null;
+
+  /** 2.1.11: new floor: the lift 'crashes' (hint only: black + rumble), then the captain walks out of the first real door of the start deck. */
   private beginLiftArrival(): void {
-    const node = this.state.floor.rooms[this.state.floor.currentRoomId];
-    if (!node?.landing) return;
+    const floor = this.state.floor;
+    const node = floor.rooms[floor.currentRoomId];
+    if (!node) return;
+    const pick = (['west', 'east', 'north', 'south'] as DoorDir[]).find((d) => node.doors[d]);
+    if (pick) {
+      this.enterRoom(node.id, OPPOSITE_DIR[pick], false, undefined, true);   // sets the normal door 'arrive' walk-in
+      this.pendingArrive = floor.exitSequence;
+    }
     const cap = this.state.captain;
-    cap.x = LIFT_CAR_POINT.x; cap.y = LIFT_CAR_POINT.y;
-    this.lockCaptainForSequence('right');
+    this.lockCaptainForSequence('down');
+    cap.x = pick ? DOOR_DOORWAY_POINTS[pick].x : 320; cap.y = pick ? DOOR_DOORWAY_POINTS[pick].y : 196;
     cap.lastSafeX = cap.x; cap.lastSafeY = cap.y;
-    this.state.floor.exitSequence = {
+    floor.exitSequence = {
       kind: 'lift_arrive', dir: null, targetRoomId: node.id, phase: 'rise', ticks: LIFT_ARRIVE_TICKS, totalTicks: LIFT_ARRIVE_TICKS,
-      startX: cap.x, startY: cap.y, goalX: LIFT_EXIT_X, goalY: cap.y, lockAfter: false,
+      startX: cap.x, startY: cap.y, goalX: cap.x, goalY: cap.y, lockAfter: false,
     };
-    this.roomEntryGraceTicks = LIFT_ARRIVE_TICKS + 30;
-    this.bus.sound('sfx:secret_drop');
+    this.roomEntryGraceTicks = LIFT_ARRIVE_TICKS + 60;
   }
 
   descendToNextFloor(): void {

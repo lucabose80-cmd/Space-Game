@@ -1,7 +1,6 @@
 import doorWallData from '../../data/door_wall.json';
 import damageFxData from '../../data/room_damage_fx.json';
 import schottData from '../../data/schott.json';
-import arrivalData from '../../data/arrival.json';
 import { getRoomTemplate } from '../core/SectorGenerator.ts';
 const DOOR_WALL_FRAMES = doorWallData.n.frames;
 const LIFT_DEPTH_FRAMES = 16;
@@ -229,7 +228,6 @@ export class PixelWorldLayer {
   private healDeckImg: HTMLImageElement | null = null;
   private campDeckImg: HTMLImageElement | null = null;
   private bossDeckImg: HTMLImageElement | null = null;
-  private arrivalDeckImg: HTMLImageElement | null = null;
   private abyssDepthData: ImageData | null = null;
   private pitRibData: ImageData | null = null;
   /** 2.1.5-G: hand-drawn broken-floor detail sprites (shards, cables, cracks) for the secret chasm */
@@ -350,8 +348,6 @@ export class PixelWorldLayer {
       ['boss_hatch_leaf_l', '/assets/prod/props/boss_hatch_leaf_l.png'],
       ['boss_hatch_leaf_r', '/assets/prod/props/boss_hatch_leaf_r.png'],
       ['return_grapple', '/assets/prod/props/return_grapple.png'],
-      ['arrival_door_l', '/assets/prod/props/arrival_door_l.png'],
-      ['arrival_door_r', '/assets/prod/props/arrival_door_r.png'],
       ['schott_halls_0', '/assets/prod/props/schott_halls_0.png'],
       ['schott_halls_1', '/assets/prod/props/schott_halls_1.png'],
       ['schott_lanes_0', '/assets/prod/props/schott_lanes_0.png'],
@@ -393,13 +389,12 @@ export class PixelWorldLayer {
       }),
     );
 
-    const [openImg, subImg, healImg, campImg, bossImg, arrivalImg, fallbackImg, pit9, abyssImg, plugN, plugS, plugW, plugE] = await Promise.all([
+    const [openImg, subImg, healImg, campImg, bossImg, fallbackImg, pit9, abyssImg, plugN, plugS, plugW, plugE] = await Promise.all([
       this.loadImage('/assets/prod/sector1_open_deck_bg.png'),
       this.loadImage('/assets/prod/sector1_subdeck_bg.png'),
       this.loadImage('/assets/prod/sector1_heal_bg.png'),
       this.loadImage('/assets/prod/sector1_camp_bg.png'),
       this.loadImage('/assets/prod/sector1_boss_bg.png'),
-      this.loadImage('/assets/prod/sector1_arrival_bg.png'),
       this.loadImage('/assets/prod/sector1_cargo_deck_bg.png'),
       this.loadImage('/assets/prod/props/pit_9slice.png'),
       this.loadImage('/assets/prod/props/abyss_depth_tile.png'),
@@ -413,7 +408,6 @@ export class PixelWorldLayer {
     this.healDeckImg = healImg;
     this.campDeckImg = campImg;
     this.bossDeckImg = bossImg;
-    this.arrivalDeckImg = arrivalImg;
     if (abyssImg) this.abyssDepthData = this.extractImageData(abyssImg);
     if (pit9) this.pitRibData = this.extractImageData(pit9);
     await Promise.all(
@@ -841,7 +835,7 @@ export class PixelWorldLayer {
   private ensureRoomBackgroundComposed(snapshot: GoldenRoomSnapshot): void {
     const node = snapshot.floor.rooms[snapshot.floor.currentRoomId];
     if (!node) return;
-    const loadedFlags = `${this.prodBgLoaded ? 1 : 0}${this.subDeckImg ? 1 : 0}${this.healDeckImg ? 1 : 0}${this.campDeckImg ? 1 : 0}${this.bossDeckImg ? 1 : 0}${this.arrivalDeckImg ? 1 : 0}${this.abyssDepthData ? 1 : 0}${this.pitBitImgs.shard1 ? 1 : 0}`;
+    const loadedFlags = `${this.prodBgLoaded ? 1 : 0}${this.subDeckImg ? 1 : 0}${this.healDeckImg ? 1 : 0}${this.campDeckImg ? 1 : 0}${this.bossDeckImg ? 1 : 0}${this.abyssDepthData ? 1 : 0}${this.pitBitImgs.shard1 ? 1 : 0}`;
     const key = `${snapshot.floor.seed}:${snapshot.floor.floor}:${node.id}:${loadedFlags}`;
     if (key === this.lastComposedRoomKey) return;
     this.lastComposedRoomKey = key;
@@ -857,25 +851,23 @@ export class PixelWorldLayer {
             ? this.campDeckImg
             : node.kind === 'boss' && this.bossDeckImg
               ? this.bossDeckImg
-              : node.landing && this.arrivalDeckImg
-                ? this.arrivalDeckImg
-                : this.openDeckImg;
+              : this.openDeckImg;
       this.roomCtx.drawImage(baseRoomImg, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
       // Seal inactive doorways seamlessly with solid Sector-1 ship hull wall segments!
-      if (!node.landing && !node.doors.north && this.wallPlugImgs.north) {
+      if (!node.doors.north && this.wallPlugImgs.north) {
         this.roomCtx.drawImage(this.wallPlugImgs.north, 282, 12);
       }
-      if (!node.landing && !node.doors.south && this.wallPlugImgs.south) {
+      if (!node.doors.south && this.wallPlugImgs.south) {
         this.roomCtx.drawImage(this.wallPlugImgs.south, 282, 308);
       }
-      if (!node.landing && !node.doors.west && this.wallPlugImgs.west) {
+      if (!node.doors.west && this.wallPlugImgs.west) {
         this.roomCtx.drawImage(this.wallPlugImgs.west, 12, 136);
       }
-      if (!node.landing && !node.doors.east && this.wallPlugImgs.east) {
+      if (!node.doors.east && this.wallPlugImgs.east) {
         this.roomCtx.drawImage(this.wallPlugImgs.east, 574, 136);
       }
       // 2.1.3: stepped wall ambient-occlusion so the floor sits INSIDE the walls (no 'floor sticker' edge)
-      if (!node.landing) this.stampWallOcclusion(node.doors);
+      this.stampWallOcclusion(node.doors);
       // Stamp connected dynamic Moonlighter chasms with real deep lower-deck girder depth!
       if (snapshot.room.pits.length > 0) {
         this.drawRoomChasmsOnCanvas(snapshot.room.pits, node.secretPitIndex);
@@ -911,6 +903,15 @@ export class PixelWorldLayer {
 
     const currNode = snapshot.floor.rooms[snapshot.floor.currentRoomId];
     const envTint = envTintFor(currNode?.floorTheme);
+    // 2.1.11: lift crash hint on arrival (floor >= 2): black screen with short flickers on the impacts, stepped fade-in at the end
+    const liftSeq = snapshot.floor.exitSequence;
+    if (liftSeq?.kind === 'lift_arrive') {
+      const t = liftSeq.totalTicks - liftSeq.ticks;
+      const flick = [2, 3, 40, 41, 78, 79].includes(t) || (t > 100 && t < 118 && Math.floor(t / 3) % 2 === 0);
+      const fade = t < 118 ? 0 : (t - 118) / Math.max(1, liftSeq.totalTicks - 118);
+      const a = flick ? 0.8 : fade <= 0 ? 1 : Math.ceil((1 - fade) * 4) / 4;
+      this.overlayLayer.addChild(new Graphics().rect(0, 0, WORLD_WIDTH, WORLD_HEIGHT).fill({ color: 0x07090f, alpha: a }));
+    }
     const exitSeq = snapshot.floor.exitSequence; // 2.1.4-G
 
     // 1) Fallback door frames only when prod room background isn't loaded
@@ -1052,28 +1053,6 @@ export class PixelWorldLayer {
 
     // 1c2) 2.1.6-B: Schadensanzeigen (Dampf am abgerissenen Rohr, Funken an hängenden Kabeln, flackernde Wandlampe)
     if (currNode) this.drawDamageFx(currNode.kind, snapshot.tick, envTint);
-    // 2.1.10: lift lock corridor – closed lift doors (Art-Gen leaves) slide apart while the lift arrives
-    if (currNode?.landing) {
-      const seq = snapshot.floor.exitSequence;
-      const el = seq?.kind === 'lift_arrive' ? 1 - seq.ticks / Math.max(1, seq.totalTicks) : 1;
-      const open = Math.max(0, Math.min(1, (el - 0.32) / 0.2));
-      const eased = 0.5 - 0.5 * Math.cos(open * Math.PI);
-      const dm = arrivalData.door;
-      const lt = this.propTextures.get('arrival_door_l');
-      const rt = this.propTextures.get('arrival_door_r');
-      if (lt && rt && eased < 1) {
-        const w = lt.frame.width;
-        const d = Math.min(w, Math.round(eased * w));
-        if (d < w) {
-          const l = new Sprite(this.hatchLeafTex('l', lt, d, w));
-          l.position.set(dm.x, dm.y);
-          const r = new Sprite(this.hatchLeafTex('r', rt, d, w));
-          r.position.set(dm.mid + d, dm.y);
-          for (const sp of [l, r]) { sp.tint = envTint; sp.zIndex = 400; this.ySortLayer.addChild(sp); }
-        }
-      }
-    }
-
     // 2.2.0: Schott-Wandsegmente (Art-Gen auf dem echten Deck), je Wand eigene y-Sortierung
     const schottKey = currNode ? getRoomTemplate(currNode.templateId).schott : undefined;
     if (schottKey) {
@@ -1441,14 +1420,8 @@ export class PixelWorldLayer {
         }
         capTex = Texture.EMPTY;
       }
-      // 2.1.10: lift arrival = fade in from black (4 steps) + faint lift rumble flicker, captain stays whole (no crop/scale)
-      if (exitSeq?.kind === 'lift_arrive') {
-        const el = 1 - exitSeq.ticks / Math.max(1, exitSeq.totalTicks);
-        if (el < 0.2) {
-          const a = Math.ceil((1 - el / 0.2) * 4) / 4;
-          this.vfxPixelGraphics.rect(0, 0, WORLD_WIDTH, WORLD_HEIGHT).fill({ color: 0x0b0e17, alpha: a * 0.9 });
-        }
-      }
+      // 2.1.11: lift crash hint -> the captain is not on stage yet (black screen overlay is drawn by the world layer)
+      if (exitSeq?.kind === 'lift_arrive') capTex = Texture.EMPTY;
       const s = new Sprite(capTex);
       s.anchor.set(capSample.clip.anchor[0], (capSample.clip.anchor[1] * capSample.texture.frame.height) / Math.max(1, capTex.frame.height));
       if (isFalling) {

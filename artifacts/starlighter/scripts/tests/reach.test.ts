@@ -7,7 +7,6 @@ const hit = (a: R, b: R) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.
 const errs: string[] = [];
 const C = 6, X0 = 64, X1 = 576, Y0 = 76, Y1 = 308;
 for (const [id, t] of Object.entries((templatesData as { templates: Record<string, any> }).templates)) {
-  if (id === 'arrival_corridor') continue;   // 2.1.10: nur Lift West + Tür Ost (separat in descend.test.ts geprüft)
   const obst: R[] = [
     ...t.pits.map((p: R) => ({ x: p.x - 4, y: p.y - 4, w: p.w + 8, h: p.h + 8 })),
     ...blockersData.common,
