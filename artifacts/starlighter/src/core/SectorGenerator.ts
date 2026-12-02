@@ -479,6 +479,11 @@ export function generateSectorFloor(sector: number, floor: number, seed: number)
       transitionTotalTicks: 14,
       transitionDir: null,
       doorsLocked: false,
+      doorAnimTicks: 0,
+      doorAnimMode: 'none',
+      enemiesClearedNotified: false,
+      cryoSequence: null,
+      grappleSequence: null,
       roomTitle: startNode.label,
       echoLog: null,
     };

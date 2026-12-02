@@ -1312,13 +1312,13 @@ button.armor-btn:hover {
   white-space: nowrap;
 }
 
-/* [E] Abandoned Wreck Camp Echo-Log Modal */
+/* [E] Abandoned Wreck Camp Widescreen Ship Blackbox Echo-Log Display */
 .echo-log-overlay {
   position: absolute;
   inset: 0;
   z-index: 24;
   pointer-events: auto;
-  background: rgba(6, 10, 18, 0.72);
+  background: rgba(5, 9, 16, 0.78);
   display: grid;
   place-items: center;
 }
@@ -1328,49 +1328,88 @@ button.armor-btn:hover {
 }
 
 .echo-log-card {
-  width: 44cqw;
-  max-width: 82%;
-  padding: 1.4cqw 1.8cqw;
-  background: #17202c;
-  border: 0.18cqw solid var(--brass);
-  box-shadow: 0 0.7cqw 1.8cqw rgba(0, 0, 0, 0.72), inset 0 0 0 0.1cqw rgba(107, 227, 235, 0.36);
+  width: 72cqw;
+  max-width: 88%;
+  min-height: 26cqw;
+  padding: 2.2cqw 2.8cqw 2.0cqw;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(108, 232, 245, 0.035) 0px,
+      rgba(108, 232, 245, 0.035) 2px,
+      transparent 2px,
+      transparent 5px
+    ),
+    linear-gradient(180deg, #16202d 0%, #101722 100%);
+  border: 0.22cqw solid var(--brass);
+  box-shadow:
+    0 1.0cqw 2.8cqw rgba(0, 0, 0, 0.84),
+    inset 0 0 0 0.14cqw rgba(107, 227, 235, 0.34),
+    inset 0 0 2.4cqw rgba(18, 42, 58, 0.55);
   display: flex;
   flex-direction: column;
-  gap: 0.9cqw;
+  justify-content: space-between;
+  gap: 1.45cqw;
+}
+
+.echo-log-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.76cqw;
+  letter-spacing: 0.14em;
+  color: #caa463;
+  text-transform: uppercase;
 }
 
 .echo-log-head {
   display: flex;
   align-items: center;
-  gap: 0.6cqw;
-  font-size: 0.84cqw;
-  color: #8cf2ff;
-  letter-spacing: 0.05em;
-  border-bottom: 0.1cqw solid rgba(107, 227, 235, 0.28);
-  padding-bottom: 0.55cqw;
+  gap: 0.85cqw;
+  font-size: 1.28cqw;
+  font-weight: 700;
+  color: #8ef4ff;
+  letter-spacing: 0.04em;
+  border-bottom: 0.14cqw solid rgba(107, 227, 235, 0.32);
+  padding-bottom: 0.85cqw;
 }
 
 .echo-log-dot {
-  width: 0.55cqw;
-  height: 0.55cqw;
+  width: 0.75cqw;
+  height: 0.75cqw;
   border-radius: 50%;
-  background: #5ce8f8;
-  box-shadow: 0 0 0.45cqw #5ce8f8;
+  background: #62eefc;
+  box-shadow: 0 0 0.65cqw #62eefc;
   flex-shrink: 0;
 }
 
 .echo-log-body {
   margin: 0;
+  padding: 0.4cqw 0.2cqw;
   font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
-  font-size: 0.92cqw;
-  line-height: 1.55;
-  color: #e4f2fa;
+  font-size: 1.26cqw;
+  line-height: 1.72;
+  color: #eef7fd;
+  text-shadow: 0 0.1cqw 0 rgba(0, 0, 0, 0.55);
 }
 
 .echo-log-foot {
   display: flex;
-  justify-content: flex-end;
-  padding-top: 0.25cqw;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 0.1cqw solid rgba(107, 227, 235, 0.2);
+  padding-top: 0.95cqw;
+}
+
+.echo-log-foot .chest-close-btn {
+  padding: 0.58cqw 1.3cqw;
+  font-size: 0.92cqw;
+}
+
+.echo-log-status {
+  font-size: 0.82cqw;
+  color: rgba(164, 218, 232, 0.75);
+  letter-spacing: 0.06em;
 }
 
 /* F9 Debug Panel */

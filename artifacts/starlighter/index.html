@@ -128,13 +128,13 @@
                 <canvas id="discard-vfx-canvas" class="discard-vfx-canvas" width="64" height="64" hidden></canvas>
               </button>
 
-              <!-- Art-Gen Beacons positioned cleanly over the 2 glowing cyan circular beacon docks -->
-              <div class="art-beacon beacon-left" title="Notfall-Teleporter (Paket 2.5)">
-                <img class="beacon-sprite" src="/assets/prod/ui/icons/beacon_return.png" alt="" draggable="false" />
+              <!-- Art-Gen Space Warp Gadgets positioned cleanly over the 2 glowing cyan circular beacon docks -->
+              <div class="art-beacon beacon-left" title="Notfall-Warp-Transponder · Direkt-Rücksprung nach Port Solaris (Paket 2.2)">
+                <img class="beacon-sprite" src="/assets/prod/ui/icons/beacon_return.png" alt="Notfall-Warp-Transponder" draggable="false" />
                 <span class="beacon-pill">50<i class="mini-coin"></i></span>
               </div>
-              <div class="art-beacon beacon-right" title="2-Wege-Sprungbake (Paket 2.5)">
-                <img class="beacon-sprite" src="/assets/prod/ui/icons/beacon_portal.png" alt="" draggable="false" />
+              <div class="art-beacon beacon-right" title="2-Wege-Sprung-Bake · Temporäres Slipspace-Relais (Paket 2.2)">
+                <img class="beacon-sprite" src="/assets/prod/ui/icons/beacon_portal.png" alt="2-Wege-Sprung-Bake" draggable="false" />
                 <span class="beacon-pill">2000<i class="mini-coin"></i></span>
               </div>
             </div>
@@ -222,16 +222,23 @@
           </div>
         </div>
 
-        <!-- [E] ECHO-LOG TRANSMISSION MODAL (ABANDONED WRECK CAMP LORE TERMINAL) -->
+        <!-- [E] WIDESCREEN SHIP BLACKBOX ECHO-LOG MODAL (ABANDONED WRECK CAMP LORE TERMINAL) -->
         <div id="echo-log-modal" class="echo-log-overlay" hidden role="dialog" aria-modal="true" aria-label="Echo-Log Übertragung">
           <div class="echo-log-card">
-            <div class="echo-log-head">
-              <span class="echo-log-dot"></span>
-              <strong id="echo-log-title">ECHO-LOG</strong>
+            <div>
+              <div class="echo-log-meta">
+                <span>SCHWARZBOX-DATENLOG · SEKTOR 1 KORVETTE</span>
+                <span>SIGNAL ENTSCHLÜSSELT</span>
+              </div>
+              <div class="echo-log-head">
+                <span class="echo-log-dot"></span>
+                <strong id="echo-log-title">ECHO-LOG</strong>
+              </div>
             </div>
             <p id="echo-log-body" class="echo-log-body"></p>
             <div class="echo-log-foot">
-              <button id="echo-log-close" class="chest-close-btn" type="button"><kbd>E</kbd> / <kbd>ESC</kbd> SCHLIESSEN</button>
+              <span class="echo-log-status">ARCHIV-EINTRAG GESPEICHERT</span>
+              <button id="echo-log-close" class="chest-close-btn" type="button"><kbd>E</kbd> / <kbd>ESC</kbd> LOG SCHLIESSEN</button>
             </div>
           </div>
         </div>

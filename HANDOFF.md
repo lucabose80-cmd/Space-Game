@@ -90,22 +90,23 @@ Damit Folge-Sprites (MK-II..IV-Rüstungen, neue Gegner, Bosse, Shop-NPCs) exakt 
 
 ---
 
-## Neu in Stufe 2 — Paket 2.1 (Prozeduraler Sektor 1 · lokal geprüft)
+## Neu in Stufe 2 — Paket 2.1 & 2.1.1 (Prozeduraler Sektor 1 + 9 Playtest-Fixes)
 
 - **Seeded `7×7`-Generator (`src/core/SectorGenerator.ts`, `data/room_templates.json`):**
-  - Mulberry32-deterministischer Generator für `3 Ebenen × 10–14 Räume` über `6` Raum-Templates (`open_bay`, `dual_chasm`, `center_pit`, `four_corners`, `staggered_trenches`, `twin_bridge`).
-  - Alle **6 Blueprint-Topologie-Invarianten** erzwungen und über `300/300` Ebenen mit `0` Fehlern geprüft: sicherer Start, Sackgassen-Wrack-Lager + Echo-Log-Modal, Kryo-Med-Heilquelle `1–2` Räume vor Boss, `~25 %` Sektor-2-Teaser-Raum, `1–2` Geheimabgründe mit `1,5 s`-Schimmer → Unterdeck + Rückholseil, `40×22`-BFS-Erreichbarkeits-Validator.
-- **Multi-Room-Engine & `1×1`-Raum-Kompositor (`GoldenRoomSim.ts`, `PixelWorldLayer.ts`, `AudioEngine.ts`):**
-  - Offscreen `640×360`-Kompositor setzt `sector1_open_deck_bg.png` + nahtlose Wandblenden (`wall_plug_{n,s,w,e}.png`) + gekachelte `1×1` 9-Slice-Gruben (`pit_9slice.png`) mit **0 Mixels / 0 Rotation** zusammen.
-  - Luftschleusen-Übergänge mit `14`-Tick-Wipe, Kampfsperren (`door_seal_{h,v}.png`), bündige Boss-Warnsiegel (`door_boss_{h,v}.png`), Kryo-Heilquelle (`heal_spring.png`), Echo-Log-Terminal (`wreck_terminal.png`), Ebenen-Transferluke (`floor_hatch_{closed,open}.png`, `Ebene 1 → 2 → 3`) & Rückholseil (`return_grapple.png`).
-- **Live-Minimap, `7×7`-`[M]`-Radar-Map & F9-Debug (`HudController.ts`, `styles.css`, `index.html`):**
-  - Zentrierte `3×3`-HUD-Minimap, auto-skalierende `7×7`-Taktik-Radar-Map mit vorab dekodierten Icons (`marker_{heal,camp,boss,secret}.png`) und leuchtenden Doppelrail-Schleusen (`door_h`/`door_v`), Retro-Sci-Fi-Echo-Log-Modal (`[E]`) sowie 4 neue F9-Buttons (`NEUER SEED`, `MAP ZEIGEN`, `HEILQUELLE`, `EBENE +1`).
+  - Mulberry32-deterministischer Generator für `3 Ebenen × 10–14 Räume` über `6` Raum-Templates (`open_bay`, `dual_chasm`, `center_pit`, `four_corners`, `staggered_trenches`, `twin_bridge`), 6 Blueprint-Invarianten & `40×22`-BFS-Validator (`300/300` Ebenen fehlerfrei).
+- **Paket 2.1.1 Playtest-Feinschliff (9 Fixes):**
+  - **Echte 3/4-Abgrundtiefe:** `pit_9slice.png` (`48×112`) mit `64 px` vertikaler Schacht-Innenwand direkt aus `sector1_cargo_deck_bg.png` statt schwarzem Loch.
+  - **Integrierte Metall-Schleusentore:** `door_blast_{h,v}_{closed,half}.png` bündig in den Türrahmen mit Zu-/Auf-Animation & klemmendem Hydraulik-Zittern statt Laserbalken.
+  - **Kampf-/Truhen-Logik:** Truhen bleiben im Kampf gesperrt; Schleusen öffnen erst, wenn alle Gegner besiegt UND alle Raum-Truhen geöffnet wurden.
+  - **Einmalige Kryo-Med-Kapsel:** `cryo_pod_{ready,active,used}.png` (`40×62`) mit 3-Phasen-Animation (Einstieg → Scan-Heilung mit sichtbarem Bot innen → Dampf-Ausstieg, danach dauerhaft verbraucht).
+  - **Kompakter Unterdeck-Geheimraum & Decken-Seilwinde:** `sector1_subdeck_bg.png` (`244×156` begehbar) + von `y = 0` herabhängendes geflochtenes Bergungsseil (`return_grapple.png`) mit Aufstiegs-Animation; Geheimabgrund-Glanz auf subtilen `12×12`-Mikro-Glint (`alpha <= 0.42`, `1,33 s`) reduziert.
+  - **Sektor-1-Style-Match & Widescreen-Log:** Strikt orthogonales Roststahl-Terminal (`wreck_terminal.png`), passende Roststahl-Ebenenluken (`floor_hatch_{closed,open}.png`), großes Widescreen-Echo-Log (`72cqw`, `1,26cqw`-Text) sowie reine Retro-Sci-Fi-Gadget-Icons (`beacon_return.png`, `beacon_portal.png`) im `[I]`-Inventar.
 
 ---
 
 ## Offene Punkte / Nächste Schritte
 
-1. **Nutzer-Push-Freigabe & Vercel-Playtest für Paket 2.1** (danach ggf. Feinschliff aus dem Live-Test).
+1. **Nutzer-Push-Freigabe & Vercel-Playtest für Paket 2.1.1.**
 2. **Paket 2.2 (Sektor-1-Gegnerroster, Fracht-Anomalien & Rückkehr-Gadgets):** Neue Sektor-1-Gegnerarchetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), räumliche Relikt-Anomalien im `[I]`-Frachtraum, Notfall-Teleporter & 2-Wege-Sprung-Bake.
 3. **Paket 2.3 (Mina-Rettung, Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss).**
 4. **Optionale Rüstungs-Komplettierung:** Volle Walk-/Attack-Sheets für `captain_mk2_titan` sowie physische Designs für `captain_mk3_crystal` und `captain_mk4_elder`.

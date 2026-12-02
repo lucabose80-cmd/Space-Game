@@ -321,6 +321,25 @@ export interface FloorRoomNode {
   hasLootCrates: boolean;
 }
 
+export interface CryoSequenceState {
+  propId: string;
+  phase: 'enter' | 'heal' | 'exit';
+  ticks: number;
+  totalTicks: number;
+  podX: number;
+  podY: number;
+  startX: number;
+  startY: number;
+}
+
+export interface GrappleSequenceState {
+  ticks: number;
+  totalTicks: number;
+  startX: number;
+  startY: number;
+  returnRoomId: string;
+}
+
 export interface FloorMapState {
   sector: number;
   floor: number;
@@ -332,6 +351,11 @@ export interface FloorMapState {
   transitionTotalTicks: number;
   transitionDir: DoorDir | 'down' | 'up' | null;
   doorsLocked: boolean;
+  doorAnimTicks: number;
+  doorAnimMode: 'none' | 'closing' | 'opening';
+  enemiesClearedNotified: boolean;
+  cryoSequence: CryoSequenceState | null;
+  grappleSequence: GrappleSequenceState | null;
   roomTitle: string;
   echoLog: { title: string; body: string } | null;
 }

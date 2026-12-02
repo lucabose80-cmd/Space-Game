@@ -202,6 +202,7 @@ export class PixelWorldLayer {
 
   private prodBgLoaded = false;
   private openDeckImg: HTMLImageElement | null = null;
+  private subDeckImg: HTMLImageElement | null = null;
   private pit9Img: HTMLImageElement | null = null;
   private readonly wallPlugImgs: Partial<Record<'north' | 'south' | 'west' | 'east', HTMLImageElement>> = {};
   private readonly propTextures = new Map<string, Texture>();
@@ -298,8 +299,9 @@ export class PixelWorldLayer {
   }
 
   private async loadDungeonRoomAssets(): Promise<void> {
-    const [openImg, fallbackImg, pit9, plugN, plugS, plugW, plugE] = await Promise.all([
+    const [openImg, subImg, fallbackImg, pit9, plugN, plugS, plugW, plugE] = await Promise.all([
       this.loadImage('/assets/prod/sector1_open_deck_bg.png'),
+      this.loadImage('/assets/prod/sector1_subdeck_bg.png'),
       this.loadImage('/assets/prod/sector1_cargo_deck_bg.png'),
       this.loadImage('/assets/prod/props/pit_9slice.png'),
       this.loadImage('/assets/prod/props/wall_plug_n.png'),
@@ -308,6 +310,7 @@ export class PixelWorldLayer {
       this.loadImage('/assets/prod/props/wall_plug_e.png'),
     ]);
     this.openDeckImg = openImg ?? fallbackImg;
+    this.subDeckImg = subImg;
     this.pit9Img = pit9;
     if (plugN) this.wallPlugImgs.north = plugN;
     if (plugS) this.wallPlugImgs.south = plugS;
@@ -319,13 +322,17 @@ export class PixelWorldLayer {
     }
 
     const propList: Array<[string, string]> = [
-      ['heal_spring', '/assets/prod/props/heal_spring.png'],
+      ['cryo_pod_ready', '/assets/prod/props/cryo_pod_ready.png'],
+      ['cryo_pod_active', '/assets/prod/props/cryo_pod_active.png'],
+      ['cryo_pod_used', '/assets/prod/props/cryo_pod_used.png'],
       ['wreck_terminal', '/assets/prod/props/wreck_terminal.png'],
       ['floor_hatch_closed', '/assets/prod/props/floor_hatch_closed.png'],
       ['floor_hatch_open', '/assets/prod/props/floor_hatch_open.png'],
       ['return_grapple', '/assets/prod/props/return_grapple.png'],
-      ['door_seal_h', '/assets/prod/props/door_seal_h.png'],
-      ['door_seal_v', '/assets/prod/props/door_seal_v.png'],
+      ['door_blast_h_closed', '/assets/prod/props/door_blast_h_closed.png'],
+      ['door_blast_h_half', '/assets/prod/props/door_blast_h_half.png'],
+      ['door_blast_v_closed', '/assets/prod/props/door_blast_v_closed.png'],
+      ['door_blast_v_half', '/assets/prod/props/door_blast_v_half.png'],
       ['door_boss_h', '/assets/prod/props/door_boss_h.png'],
       ['door_boss_v', '/assets/prod/props/door_boss_v.png'],
       ['pit_sparkle', '/assets/prod/props/pit_sparkle.png'],
@@ -349,47 +356,59 @@ export class PixelWorldLayer {
     const oh = Math.round(pit.h + 16);
 
     if (!p9) {
-      ctx.fillStyle = '#111622';
+      ctx.fillStyle = '#111521';
       ctx.fillRect(pit.x, pit.y, pit.w, pit.h);
       return;
     }
 
-    // Fill abyss interior at crisp 1x1 tile steps (zero stretching!)
-    for (let y = oy + 16; y < oy + oh - 16; y += 16) {
-      const sh = Math.min(16, oy + oh - 16 - y);
-      for (let x = ox + 16; x < ox + ow - 16; x += 16) {
-        const sw = Math.min(16, ox + ow - 16 - x);
-        ctx.drawImage(p9, 16, 16, sw, sh, x, y, sw, sh);
-      }
-    }
-    // Top & bottom beveled rims
+    // Deep 3/4 vertical bulkhead drop-wall atlas (48x88):
+    //   sy=0..56  (56px): 16px chamfered top rim + 40px ribbed vertical steel drop-wall fading smoothly into abyss!
+    //   sy=56..72 (16px): pure deep abyssal void (#101422) + left/right armored rims
+    //   sy=72..88 (16px): 16px chamfered bottom armored rim
+    // Cap topBandH to ~54% of pit interior so even compact pits clearly show BOTH vertical wall AND deep dark abyss!
+    const topBandH = Math.min(56, Math.max(24, Math.round((oh - 16) * 0.56)));
+    const voidStartY = oy + topBandH;
+    const bottomY = oy + oh - 16;
+
+    // 1) Top beveled rim + 3/4 ribbed steel bulkhead drop-wall (tiled horizontally at 1x1!)
+    ctx.drawImage(p9, 0, 0, 16, topBandH, ox, oy, 16, topBandH);
     for (let x = ox + 16; x < ox + ow - 16; x += 16) {
       const sw = Math.min(16, ox + ow - 16 - x);
-      ctx.drawImage(p9, 16, 0, sw, 16, x, oy, sw, 16);
-      ctx.drawImage(p9, 16, 32, sw, 16, x, oy + oh - 16, sw, 16);
+      ctx.drawImage(p9, 16, 0, sw, topBandH, x, oy, sw, topBandH);
     }
-    // Left & right beveled rims
-    for (let y = oy + 16; y < oy + oh - 16; y += 16) {
-      const sh = Math.min(16, oy + oh - 16 - y);
-      ctx.drawImage(p9, 0, 16, 16, sh, ox, y, 16, sh);
-      ctx.drawImage(p9, 32, 16, 16, sh, ox + ow - 16, y, 16, sh);
+    ctx.drawImage(p9, 32, 0, 16, topBandH, ox + ow - 16, oy, 16, topBandH);
+
+    // 2) Deep abyssal void + left/right armored rims below the vertical drop-wall
+    for (let y = voidStartY; y < bottomY; y += 16) {
+      const sh = Math.min(16, bottomY - y);
+      ctx.drawImage(p9, 0, 56, 16, sh, ox, y, 16, sh);
+      for (let x = ox + 16; x < ox + ow - 16; x += 16) {
+        const sw = Math.min(16, ox + ow - 16 - x);
+        ctx.drawImage(p9, 16, 56, sw, sh, x, y, sw, sh);
+      }
+      ctx.drawImage(p9, 32, 56, 16, sh, ox + ow - 16, y, 16, sh);
     }
-    // 4 chamfered armored corners
-    ctx.drawImage(p9, 0, 0, 16, 16, ox, oy, 16, 16);
-    ctx.drawImage(p9, 32, 0, 16, 16, ox + ow - 16, oy, 16, 16);
-    ctx.drawImage(p9, 0, 32, 16, 16, ox, oy + oh - 16, 16, 16);
-    ctx.drawImage(p9, 32, 32, 16, 16, ox + ow - 16, oy + oh - 16, 16, 16);
+
+    // 3) Bottom chamfered armored rim
+    ctx.drawImage(p9, 0, 72, 16, 16, ox, bottomY, 16, 16);
+    for (let x = ox + 16; x < ox + ow - 16; x += 16) {
+      const sw = Math.min(16, ox + ow - 16 - x);
+      ctx.drawImage(p9, 16, 72, sw, 16, x, bottomY, sw, 16);
+    }
+    ctx.drawImage(p9, 32, 72, 16, 16, ox + ow - 16, bottomY, 16, 16);
   }
 
   private ensureRoomBackgroundComposed(snapshot: GoldenRoomSnapshot): void {
     const node = snapshot.floor.rooms[snapshot.floor.currentRoomId];
     if (!node) return;
-    const key = `${snapshot.floor.seed}:${snapshot.floor.floor}:${node.id}:${this.prodBgLoaded ? 1 : 0}`;
+    const key = `${snapshot.floor.seed}:${snapshot.floor.floor}:${node.id}:${this.prodBgLoaded ? 1 : 0}:${this.subDeckImg ? 1 : 0}`;
     if (key === this.lastComposedRoomKey) return;
     this.lastComposedRoomKey = key;
 
     this.roomCtx.imageSmoothingEnabled = false;
-    if (this.openDeckImg) {
+    if (node.kind === 'secret_subdeck' && this.subDeckImg) {
+      this.roomCtx.drawImage(this.subDeckImg, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+    } else if (this.openDeckImg) {
       this.roomCtx.drawImage(this.openDeckImg, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
       // Seal inactive doorways seamlessly with solid Sector-1 ship hull wall segments!
       if (!node.doors.north && this.wallPlugImgs.north) {
@@ -418,7 +437,7 @@ export class PixelWorldLayer {
       node.floorTheme === 'sector2_teaser'
         ? 0x9aa2cc
         : node.floorTheme === 'subdeck'
-          ? 0x7e8ea8
+          ? 0xa4aab8
           : V7_ROOM_FLOOR_TINT;
   }
 
@@ -452,25 +471,45 @@ export class PixelWorldLayer {
       }
     }
 
-    // 1b) Active Airlock Combat Seals & Boss-Chamber Warning Seals
+    // 1b) Flush Integrated Metal Blast Doors (Slam-Shut / Jammed Hydraulic Shudder / Retract-Open) & Boss Warning Seals
     if (currNode) {
       const doorCenters: Record<'north' | 'south' | 'west' | 'east', { x: number; y: number; horiz: boolean; z: number }> = {
-        north: { x: 320, y: 69, horiz: true, z: 72 },
-        south: { x: 320, y: 314, horiz: true, z: WORLD_HEIGHT + 4 },
-        west: { x: 64, y: 188, horiz: false, z: 192 },
-        east: { x: 576, y: 188, horiz: false, z: 192 },
+        north: { x: 320, y: 56, horiz: true, z: 72 },
+        south: { x: 320, y: 327, horiz: true, z: WORLD_HEIGHT + 4 },
+        west: { x: 46, y: 185, horiz: false, z: 192 },
+        east: { x: 594, y: 185, horiz: false, z: 192 },
       };
+      const doorMode = snapshot.floor.doorAnimMode;
+      const doorTicks = snapshot.floor.doorAnimTicks;
+      const showBlastDoor = snapshot.floor.doorsLocked || (doorMode === 'opening' && doorTicks > 0);
+      const isHalfOpen =
+        (doorMode === 'closing' && doorTicks > 6) ||
+        (doorMode === 'opening' && doorTicks > 0);
+      // Rusty hydraulic jammed shudder: every ~96 ticks, closed blast doors briefly twitch by 1px!
+      const jamCycle = snapshot.tick % 96;
+      const jammedTwitch = snapshot.floor.doorsLocked && !isHalfOpen && jamCycle >= 90 && jamCycle <= 93
+        ? (jamCycle % 2 === 0 ? 1 : -1)
+        : 0;
+
       for (const dir of ['north', 'south', 'west', 'east'] as const) {
         if (!currNode.doors[dir]) continue;
         const pos = doorCenters[dir];
         const isBossDoor = currNode.isBossRoomDoor[dir];
-        if (snapshot.floor.doorsLocked) {
-          const sealTex = this.propTextures.get(pos.horiz ? 'door_seal_h' : 'door_seal_v');
-          if (sealTex) {
-            const sp = new Sprite(sealTex);
+        if (showBlastDoor) {
+          const key = pos.horiz
+            ? isHalfOpen
+              ? 'door_blast_h_half'
+              : 'door_blast_h_closed'
+            : isHalfOpen
+              ? 'door_blast_v_half'
+              : 'door_blast_v_closed';
+          const blastTex = this.propTextures.get(key);
+          if (blastTex) {
+            const sp = new Sprite(blastTex);
             sp.anchor.set(0.5, 0.5);
-            sp.position.set(pos.x, pos.y);
-            sp.alpha = 0.86 + Math.sin(snapshot.tick * 0.22) * 0.14;
+            const jx = pos.horiz ? jammedTwitch : 0;
+            const jy = pos.horiz ? 0 : jammedTwitch;
+            sp.position.set(pos.x + jx, pos.y + jy);
             sp.zIndex = pos.z;
             this.ySortLayer.addChild(sp);
           }
@@ -479,9 +518,7 @@ export class PixelWorldLayer {
           if (bossTex) {
             const sp = new Sprite(bossTex);
             sp.anchor.set(0.5, 0.5);
-            const ox = dir === 'west' ? -18 : dir === 'east' ? 18 : 0;
-            const oy = dir === 'north' ? -10 : dir === 'south' ? 10 : 0;
-            sp.position.set(pos.x + ox, pos.y + oy);
+            sp.position.set(pos.x, pos.y);
             sp.alpha = 0.94;
             sp.zIndex = pos.z;
             this.ySortLayer.addChild(sp);
@@ -489,24 +526,102 @@ export class PixelWorldLayer {
         }
       }
 
-      // 1c) Secret Chasm 1.5 s Shimmer Sparkles (Invariant 5!)
+      // 1c) Subtle Secret Chasm Micro-Glint (deliberately quiet & easy to miss if rushing!)
       if (currNode.secretPitIndex !== null && currNode.secretShimmerTicks > 0) {
         const sPit = snapshot.room.pits[currNode.secretPitIndex];
         const sparkTex = this.propTextures.get('pit_sparkle');
         if (sPit && sparkTex) {
+          const progress = 1 - currNode.secretShimmerTicks / 80;
+          const bell = Math.sin(Math.max(0, Math.min(1, progress)) * Math.PI);
           const sp = new Sprite(sparkTex);
           sp.anchor.set(0.5, 0.5);
-          const bobY = Math.round(Math.sin(snapshot.tick * 0.28) * 2);
-          sp.position.set(Math.round(sPit.x + sPit.w * 0.5), Math.round(sPit.y + sPit.h * 0.5 + bobY));
-          sp.alpha = Math.min(1, currNode.secretShimmerTicks / 24) * (0.72 + Math.sin(snapshot.tick * 0.45) * 0.28);
+          sp.position.set(Math.round(sPit.x + sPit.w * 0.56), Math.round(sPit.y + Math.min(26, sPit.h * 0.35)));
+          sp.alpha = bell * 0.42;
           sp.zIndex = 60;
           this.ySortLayer.addChild(sp);
         }
       }
     }
 
-    // 1d) Interactive Sector-1 Room Props (Healing Spring, Echo-Log Terminal, Deck Hatch, Return Grapple)
+    // 1d) Interactive Sector-1 Room Props (Cryo-Med Pod, Orthogonal Terminal, Sector-1 Hatch, Ceiling-Hanging Cable)
+    const cryoSeq = snapshot.floor.cryoSequence;
+    const grappleSeq = snapshot.floor.grappleSequence;
     for (const prop of snapshot.props) {
+      if (prop.kind === 'heal_spring') {
+        const isHealingInside = cryoSeq?.propId === prop.id && cryoSeq.phase === 'heal';
+        const podKey = isHealingInside ? 'cryo_pod_active' : prop.used ? 'cryo_pod_used' : 'cryo_pod_ready';
+        const tex = this.propTextures.get(podKey);
+        if (!tex) continue;
+
+        const podShadow = new Sprite(this.crateShadowTex);
+        podShadow.anchor.set(0.5, 0.5);
+        podShadow.alpha = 0.48;
+        podShadow.position.set(Math.round(prop.x), Math.round(prop.y + 1));
+        podShadow.zIndex = Math.round(prop.y - 2);
+        this.ySortLayer.addChild(podShadow);
+
+        const sp = new Sprite(tex);
+        sp.anchor.set(0.5, 0.88);
+        sp.position.set(Math.round(prop.x), Math.round(prop.y + 4));
+        sp.zIndex = Math.round(prop.y);
+        this.ySortLayer.addChild(sp);
+
+        // Sweeping 1px bio-mint cryo scan beam across glass canopy while healing inside!
+        if (isHealingInside && cryoSeq) {
+          const sweepT = (snapshot.tick % 36) / 36;
+          const scanY = Math.round(prop.y - 40 + Math.sin(sweepT * Math.PI * 2) * 14 + 14);
+          this.vfxPixelGraphics.rect(Math.round(prop.x - 12), scanY, 24, 1).fill({ color: 0x9cfef0, alpha: 0.85 });
+          this.vfxPixelGraphics.rect(Math.round(prop.x - 11), scanY + 1, 22, 1).fill({ color: 0x4de6d4, alpha: 0.35 });
+        }
+        continue;
+      }
+
+      if (prop.kind === 'return_grapple') {
+        const tex = this.propTextures.get('return_grapple');
+        if (!tex) continue;
+        // Braided salvage cable hangs straight DOWN from ceiling breach (y=0) to claw at y=174!
+        let pullUpOffset = 0;
+        if (grappleSeq) {
+          const t = 1 - grappleSeq.ticks / Math.max(1, grappleSeq.totalTicks);
+          pullUpOffset = Math.round(t * t * 150);
+        }
+        const swayX = grappleSeq ? 0 : Math.round(Math.sin(snapshot.tick * 0.05) * 1);
+        const sp = new Sprite(tex);
+        sp.anchor.set(0.5, 0.0);
+        sp.position.set(Math.round(prop.x + swayX), -pullUpOffset);
+        sp.zIndex = Math.round(prop.y + 8);
+        this.ySortLayer.addChild(sp);
+
+        // Soft floor shadow directly beneath dangling claw
+        if (pullUpOffset < 100) {
+          const cShadow = new Sprite(this.relicShadowTex);
+          cShadow.anchor.set(0.5, 0.5);
+          cShadow.alpha = Math.max(0, 0.42 * (1 - pullUpOffset / 100));
+          cShadow.position.set(Math.round(prop.x + swayX), Math.round(prop.y + 10));
+          cShadow.zIndex = Math.round(prop.y - 10);
+          this.ySortLayer.addChild(cShadow);
+        }
+        continue;
+      }
+
+      if (prop.kind === 'wreck_terminal') {
+        const tex = this.propTextures.get('wreck_terminal');
+        if (!tex) continue;
+        const tShadow = new Sprite(this.crateShadowTex);
+        tShadow.anchor.set(0.5, 0.5);
+        tShadow.alpha = 0.46;
+        tShadow.position.set(Math.round(prop.x), Math.round(prop.y + 2));
+        tShadow.zIndex = Math.round(prop.y - 2);
+        this.ySortLayer.addChild(tShadow);
+
+        const sp = new Sprite(tex);
+        sp.anchor.set(0.5, 0.86);
+        sp.position.set(Math.round(prop.x), Math.round(prop.y + 4));
+        sp.zIndex = Math.round(prop.y);
+        this.ySortLayer.addChild(sp);
+        continue;
+      }
+
       const texKey =
         prop.kind === 'floor_hatch'
           ? prop.unlocked
@@ -516,20 +631,14 @@ export class PixelWorldLayer {
       const tex = this.propTextures.get(texKey);
       if (!tex) continue;
       const sp = new Sprite(tex);
-      if (prop.kind === 'wreck_terminal' || prop.kind === 'return_grapple') {
-        sp.anchor.set(0.5, 0.85);
-        sp.position.set(Math.round(prop.x), Math.round(prop.y));
-        sp.zIndex = Math.round(prop.y);
-      } else {
-        // Floor pads (heal_spring, floor_hatch) sit cleanly under Captain feet!
-        sp.anchor.set(0.5, 0.5);
-        sp.position.set(Math.round(prop.x), Math.round(prop.y));
-        sp.zIndex = 12;
-      }
+      sp.anchor.set(0.5, 0.5);
+      sp.position.set(Math.round(prop.x), Math.round(prop.y));
+      sp.zIndex = 12;
       this.ySortLayer.addChild(sp);
     }
 
-    // 2) Openable Moonlighter Salvage Chests (closed -> [E] -> open!)
+    // 2) Openable Moonlighter Salvage Chests (locked during combat -> unlock when enemies defeated!)
+    const hasLiveEnemies = snapshot.enemies.some((e) => e.phase !== 'dead');
     for (const crate of snapshot.crates) {
       const shadow = new Sprite(this.crateShadowTex);
       shadow.anchor.set(0.5, 0.5);
@@ -546,6 +655,9 @@ export class PixelWorldLayer {
         const openPopY = crate.openingTicks > 10 ? -2 : crate.openingTicks > 5 ? -1 : 0;
         s.position.set(Math.round(crate.x), Math.round(crate.y + openPopY));
         s.zIndex = Math.round(crate.y);
+        if (hasLiveEnemies && !crate.opened) {
+          s.tint = 0xb4bcc8;
+        }
         if (crate.openingTicks > 12) s.filters = [this.whiteFlashFilter];
         this.ySortLayer.addChild(s);
       }
@@ -570,11 +682,13 @@ export class PixelWorldLayer {
       }
     }
 
-    // 4) Captain (V7.1 Retro Ceramic Salvage Robot · exact phase-locked animations!)
+    // 4) Captain (V7.1 Retro Ceramic Salvage Robot · hidden externally while visibly healing inside Cryo-Med Pod!)
     const cap = snapshot.captain;
     const isFalling = cap.action === 'fall' && cap.fallTicks > 0;
+    const isInsideCryoPod = cryoSeq?.phase === 'heal';
+    const isRidingCable = grappleSeq !== null;
 
-    if (!isFalling && snapshot.debug.showLightLayer) {
+    if (!isFalling && !isInsideCryoPod && !isRidingCable && snapshot.debug.showLightLayer) {
       const behindGlow = new Sprite(this.behindGlowTex);
       behindGlow.anchor.set(0.5, 0.5);
       behindGlow.alpha = 0.08;
@@ -583,7 +697,7 @@ export class PixelWorldLayer {
       this.ySortLayer.addChild(behindGlow);
     }
 
-    if (!isFalling) {
+    if (!isFalling && !isInsideCryoPod && !isRidingCable) {
       const capShadow = new Sprite(this.captainShadowTex);
       capShadow.anchor.set(0.5, 0.5);
       capShadow.alpha = cap.action === 'dash' ? 0.26 : 0.44;
@@ -668,7 +782,7 @@ export class PixelWorldLayer {
       capSample = this.animator.sample('captain', capStateKey, this.captainAnimElapsed);
     }
 
-    if (capSample) {
+    if (capSample && !isInsideCryoPod) {
       const s = new Sprite(capSample.texture);
       s.anchor.set(capSample.clip.anchor[0], capSample.clip.anchor[1]);
       if (isFalling) {
@@ -688,7 +802,7 @@ export class PixelWorldLayer {
             : 0;
         s.position.set(Math.round(cap.x + windupBackX), Math.round(cap.y));
         s.scale.set(capSample.clip.flipX ? -1 : 1, 1);
-        s.zIndex = Math.round(cap.y);
+        s.zIndex = isRidingCable ? 260 : cryoSeq ? Math.round(cryoSeq.podY + 4) : Math.round(cap.y);
         if (cap.hitFlashTicks > 0) {
           s.filters = [this.redFlashFilter];
         } else if (cap.parryFlashTicks > 6) {
