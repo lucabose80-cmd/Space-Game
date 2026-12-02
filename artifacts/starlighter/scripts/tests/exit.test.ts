@@ -42,10 +42,16 @@ if (sim.state.floor.doorAnimMode === 'closing' && !lockedBeforeWalk) errs.push('
 // hatch exit
 sim.debugWarpToRoomKind('boss');
 sim.state.enemies.length = 0; sim.state.floor.doorsLocked = false;
-for (const p of sim.state.props) if (p.kind === 'floor_hatch') { p.unlocked = true; p.openTicks = 128; }
+for (const p of sim.state.props) if (p.kind === 'floor_hatch') { p.unlocked = true; p.openTicks = 128; p.liftTicks = 0; }
 c.x = 320; c.y = 232;
 for (let i = 0; i < 20; i++) sim.step(idle);
 const floorBefore = sim.state.floor.floor;
+// 2.1.5-E: platform still below the rim -> [E] must not start the exit
+sim.step({ ...idle, interactPressed: true });
+if (sim.state.floor.exitSequence) errs.push('hatch exit started before the lift platform arrived');
+for (let i = 0; i < 80; i++) sim.step(idle);
+const hp = sim.state.props.find((p) => p.kind === 'floor_hatch');
+if ((hp?.liftTicks ?? 0) < 72) errs.push('lift did not rise: ' + hp?.liftTicks);
 sim.step({ ...idle, interactPressed: true });
 if (sim.state.floor.exitSequence?.kind !== 'hatch') errs.push('hatch exit not started');
 let t = 0;

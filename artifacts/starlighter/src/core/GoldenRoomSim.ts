@@ -139,7 +139,10 @@ export const DOOR_DOORWAY_POINTS: Record<DoorDir, { x: number; y: number }> = {
   east: { x: 596, y: 196 },
 };
 const HATCH_PLATFORM_POINT = { x: 320, y: 190 };
-const HATCH_SINK_TICKS = 28;
+/** 2.1.5-E: lift platform rises from below the rim (72 ticks) / rides down with the captain (72 ticks, render travel 90 px) */
+export const LIFT_UP_TICKS = 72;
+export const LIFT_TRAVEL_PX = 90;
+const HATCH_SINK_TICKS = LIFT_UP_TICKS;
 const HATCH_CLOSE_SPEED = 2; // openTicks per tick while closing (128 -> 0 in 64 ticks)
 export const DOOR_OPEN_TICKS = 22;
 
@@ -530,6 +533,7 @@ export class GoldenRoomSim {
           used: false,
           unlocked: node.cleared,
           openTicks: node.cleared ? HATCH_OPEN_TICKS : 0,
+          liftTicks: node.cleared ? LIFT_UP_TICKS : 0,
         },
       ];
     } else if (node.kind === 'secret_subdeck') {
@@ -1028,7 +1032,7 @@ export class GoldenRoomSim {
       for (const p of this.state.props) {
         if (p.kind === 'floor_hatch') {
           p.unlocked = true;
-          p.openTicks = 0;
+          p.openTicks = 0; p.liftTicks = 0;
         }
       }
     }
@@ -1206,7 +1210,7 @@ export class GoldenRoomSim {
           for (const p of this.state.props) {
             if (p.kind === 'floor_hatch') {
               p.unlocked = true;
-              p.openTicks = 0;
+              p.openTicks = 0; p.liftTicks = 0;
             }
           }
           const nextLabel = this.state.floor.floor < 3 ? `Luke zu Ebene ${this.state.floor.floor + 1}` : 'Rückkehr-Luke';
@@ -2223,7 +2227,16 @@ export class GoldenRoomSim {
       if (p.kind !== 'floor_hatch' || !p.unlocked) continue;
       const t = p.openTicks ?? HATCH_OPEN_TICKS;
       if (this.state.floor.exitSequence?.kind === 'hatch') continue; // closing is driven by the exit sequence
-      if (t >= HATCH_OPEN_TICKS) continue;
+      if (t >= HATCH_OPEN_TICKS) {
+        // 2.1.5-E: after the leaves are open the lift platform rises into view; [E] unlocks when it is flush
+        const lt = p.liftTicks ?? LIFT_UP_TICKS;
+        if (lt < LIFT_UP_TICKS) {
+          p.liftTicks = lt + 1;
+          if (lt === 0) this.bus.sound('sfx:door_enter');
+          if (lt === LIFT_UP_TICKS - 1) { this.triggerShake(0.9); this.bus.sound('sfx:door_unlock'); }
+        }
+        continue;
+      }
       p.openTicks = t + 1;
       if (t === 0) this.bus.sound('sfx:door_unlock');
       if (t === 24) {
@@ -2397,7 +2410,7 @@ export class GoldenRoomSim {
               ? 68
               : 48;
       if (dist <= interactRadius && (!nearestProp || dist < nearestDist)) {
-        if (prop.kind === 'floor_hatch' && (!prop.unlocked || (prop.openTicks ?? HATCH_OPEN_TICKS) < HATCH_OPEN_TICKS)) continue;
+        if (prop.kind === 'floor_hatch' && (!prop.unlocked || (prop.openTicks ?? HATCH_OPEN_TICKS) < HATCH_OPEN_TICKS || (prop.liftTicks ?? LIFT_UP_TICKS) < LIFT_UP_TICKS)) continue;
         if (prop.kind === 'heal_spring' && prop.used) continue;
         nearestDist = dist;
         nearestProp = prop;

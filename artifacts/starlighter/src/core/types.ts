@@ -293,6 +293,8 @@ export interface RoomPropState {
   unlocked: boolean;
   /** floor_hatch: ticks since unlock (opening sequence 0..HATCH_OPEN_TICKS) */
   openTicks?: number;
+  /** floor_hatch: ticks since fully open while the lift platform rises (0..LIFT_UP_TICKS); [E] only when complete */
+  liftTicks?: number;
   echoTitle?: string;
   echoText?: string;
 }

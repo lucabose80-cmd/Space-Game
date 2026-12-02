@@ -3,6 +3,8 @@ const DOOR_WALL_FRAMES = doorWallData.n.frames; // 2.1.5-D: 12 frames per direct
 import { ColorMatrixFilter, Container, Graphics, Rectangle, RenderTexture, Sprite, Texture, type Renderer } from 'pixi.js';
 import {
   CHEST_OPEN_TICKS,
+  LIFT_TRAVEL_PX,
+  LIFT_UP_TICKS,
   DOOR_CLOSE_TICKS,
   getCaptainFootRect,
   getCaptainHurtboxRect,
@@ -334,6 +336,7 @@ export class PixelWorldLayer {
       ['heal_chamber_spent', '/assets/prod/props/heal_chamber_spent.png'],
       ['heal_chamber_canopy', '/assets/prod/props/heal_chamber_canopy.png'],
       ['boss_hatch_shaft', '/assets/prod/props/boss_hatch_shaft.png'],
+      ['boss_lift_platform', '/assets/prod/props/boss_lift_platform.png'],
       ['boss_hatch_leaf_l', '/assets/prod/props/boss_hatch_leaf_l.png'],
       ['boss_hatch_leaf_r', '/assets/prod/props/boss_hatch_leaf_r.png'],
       ['return_grapple', '/assets/prod/props/return_grapple.png'],
@@ -636,6 +639,18 @@ export class PixelWorldLayer {
     const t = new Texture({ source: sheet.source, frame: new Rectangle(f.x + idx * fw, f.y, fw, f.height) });
     this.doorLeafCache.set(key, t);
     return t;
+  }
+
+  /** 2.1.5-E: lift platform drop below the flush position in world px (0 = flush with the floor, LIFT_TRAVEL_PX = hidden below the shaft rim). */
+  private liftDrop(snapshot: GoldenRoomSnapshot, hatchLiftTicks: number): number {
+    const ease = (t: number) => 0.5 - 0.5 * Math.cos(Math.max(0, Math.min(1, t)) * Math.PI);
+    const seq = snapshot.floor.exitSequence;
+    if (seq?.kind === 'hatch') {
+      if (seq.phase === 'walk') return 0;
+      if (seq.phase === 'sink') return Math.round(ease(1 - seq.ticks / Math.max(1, seq.totalTicks)) * LIFT_TRAVEL_PX);
+      return LIFT_TRAVEL_PX;
+    }
+    return Math.round((1 - ease(hatchLiftTicks / LIFT_UP_TICKS)) * LIFT_TRAVEL_PX);
   }
 
   private readonly hatchLeafCache = new Map<string, Texture>();
@@ -942,6 +957,23 @@ export class PixelWorldLayer {
             sh.tint = envTint;
             sh.zIndex = 12;
             this.ySortLayer.addChild(sh);
+            // 2.1.5-E: lift platform (own sprite). Flush = standing point of the captain; lowered = shifted down and
+            // hidden by the near shaft rim (y = HY + HH) via a cropped sub-rect texture (no scaling).
+            const platTex = this.propTextures.get('boss_lift_platform');
+            if (platTex && t >= 128) {
+              const drop = this.liftDrop(snapshot, prop.liftTicks ?? LIFT_UP_TICKS);
+              const PX = 264, PY = 156, RIM = HY + HH;
+              const vis = Math.min(platTex.frame.height, RIM - (PY + drop));
+              if (vis > 0) {
+                const f = platTex.frame;
+                const sub = new Texture({ source: platTex.source, frame: new Rectangle(f.x, f.y, f.width, vis) });
+                const pl = new Sprite(sub);
+                pl.position.set(PX, PY + drop);
+                pl.tint = multiplyTint(envTint, drop > 0 ? 0xc8ccd8 : 0xffffff);
+                pl.zIndex = 13;
+                this.ySortLayer.addChild(pl);
+              }
+            }
             const slideT = Math.max(0, Math.min(1, (t - 36) / 84));
             const eased = 0.5 - 0.5 * Math.cos(slideT * Math.PI);
             const leafW = [SEAM_X - HX, HX + HW - SEAM_X];
@@ -1056,7 +1088,8 @@ export class PixelWorldLayer {
     const isInsideCryoPod = cryoSeq?.phase === 'heal';
     const isRidingCable = grappleSeq !== null;
     const inDoorClose = exitSeq?.kind === 'door' && exitSeq.phase === 'close';
-    const hatchSink = exitSeq?.kind === 'hatch' && exitSeq.phase === 'sink' ? Math.round((1 - exitSeq.ticks / Math.max(1, exitSeq.totalTicks)) * 36) : 0;
+    const hatchProp = snapshot.props.find((pp) => pp.kind === 'floor_hatch');
+    const hatchDrop = exitSeq?.kind === 'hatch' && exitSeq.phase === 'sink' ? this.liftDrop(snapshot, hatchProp?.liftTicks ?? LIFT_UP_TICKS) : 0;
     const hatchGone = exitSeq?.kind === 'hatch' && exitSeq.phase === 'close';
     // 2.1.3: Captain floats gently inside the Cryo-Med chamber (render-only, whole pixels; shadow stays on the floor)
     let hoverY = 0;
@@ -1078,7 +1111,7 @@ export class PixelWorldLayer {
       this.ySortLayer.addChild(behindGlow);
     }
 
-    if (!isFalling && !isRidingCable && !inDoorClose && !hatchGone && hatchSink < 10) {
+    if (!isFalling && !isRidingCable && !inDoorClose && !hatchGone && hatchDrop < 6) {
       const capShadow = new Sprite(this.captainShadowTex);
       capShadow.anchor.set(0.5, 0.5);
       capShadow.alpha = isInsideCryoPod ? (hoverY < -2 ? 0.2 : 0.26) : cap.action === 'dash' ? 0.26 : 0.44;
@@ -1165,14 +1198,17 @@ export class PixelWorldLayer {
 
     if (capSample && !hatchGone) {
       let capTex = capSample.texture;
-      if (hatchSink > 0) {
-        // sinking behind the front lip of the hatch: crop the bottom rows, the rest slides down with the platform
+      if (hatchDrop > 0) {
+        // riding down on the lift: the near shaft rim (y = 240) hides everything below it (crop, no scaling)
         const f = capTex.frame;
-        const cut = Math.min(f.height - 2, hatchSink);
-        capTex = new Texture({ source: capTex.source, frame: new Rectangle(f.x, f.y, f.width, f.height - cut) });
+        const bottomY = cap.y + hatchDrop + (1 - capSample.clip.anchor[1]) * f.height;
+        const cut = Math.max(0, Math.ceil(bottomY - 240));
+        if (cut >= f.height - 1) capTex = Texture.EMPTY;
+        else capTex = new Texture({ source: capTex.source, frame: new Rectangle(f.x, f.y, f.width, f.height - cut) });
       }
       const s = new Sprite(capTex);
-      s.anchor.set(capSample.clip.anchor[0], capSample.clip.anchor[1]);
+      // cropped textures keep the same absolute anchor (pixels), not the same fraction
+      s.anchor.set(capSample.clip.anchor[0], (capSample.clip.anchor[1] * capSample.texture.frame.height) / Math.max(1, capTex.frame.height));
       if (isFalling) {
         const progress = 1 - cap.fallTicks / Math.max(1, cap.fallTotalTicks);
         const dropY = Math.round(progress * progress * 34);
@@ -1188,7 +1224,7 @@ export class PixelWorldLayer {
           cap.weaponId === 'grav_greatsword' && cap.attackSubPhase === 'windup'
             ? (cap.facing === 'right' ? -2 : cap.facing === 'left' ? 2 : 0)
             : 0;
-        s.position.set(Math.round(cap.x + windupBackX), Math.round(cap.y) + hoverY);
+        s.position.set(Math.round(cap.x + windupBackX), Math.round(cap.y) + hoverY + hatchDrop);
         s.scale.set(capSample.clip.flipX ? -1 : 1, 1);
         s.zIndex = isRidingCable ? 260 : inDoorClose && (exitSeq?.dir === 'west' || exitSeq?.dir === 'east') ? 6 : Math.round(cap.y);
         if (cap.hitFlashTicks > 0) {
