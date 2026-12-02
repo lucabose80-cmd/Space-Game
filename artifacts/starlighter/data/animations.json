@@ -17,6 +17,7 @@
         "idle_down": { "sheet": "assets/prod/armors/captain_mk1/idle_down.png", "armorFile": "idle_down.png", "fallbackState": "idle_right", "frames": 16, "fps": 7, "loop": true },
         "lift_ride": { "sheet": "assets/prod/armors/captain_mk1/lift_ride.png", "armorFile": "lift_ride.png", "frames": 16, "fps": 1, "loop": false },
         "getup": { "sheet": "assets/prod/armors/captain_mk1/getup.png", "armorFile": "getup.png", "fallbackState": "idle_down", "frames": 6, "fps": 1, "loop": false },
+        "heal": { "sheet": "assets/prod/armors/captain_mk1/heal.png", "armorFile": "heal.png", "fallbackState": "idle_down", "frames": 3, "fps": 1, "loop": false },
         "idle_up": { "sheet": "assets/prod/armors/captain_mk1/idle_up.png", "armorFile": "idle_up.png", "fallbackState": "idle_right", "frames": 16, "fps": 7, "loop": true },
         "walk_right": { "sheet": "assets/prod/armors/captain_mk1/step_right.png", "armorFile": "step_right.png", "fallbackState": "idle_right", "frames": 8, "fps": 12, "loop": true },
         "walk_left": { "sheet": "assets/prod/armors/captain_mk1/step_right.png", "armorFile": "step_right.png", "fallbackState": "idle_left", "frames": 8, "fps": 12, "loop": true, "flipX": true },

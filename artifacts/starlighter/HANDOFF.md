@@ -7,3 +7,7 @@
 
 ### 2.1.13c Seitentüren (W/E) ohne Schnittkanten
 - Was: Roboter wurde an der schrägen Rahmenöffnung der Seitentüren zerschnitten (Fetzen/Kante). Wie: `PixelWorldLayer.ts` – bei W/E keine Clip-Maske mehr, stattdessen weiches Ausblenden (Alpha nach x) ab 6 px vor der Wandlinie bis Türmitte (arrive: gleiche Formel rückwärts). Norden/Süden unverändert (Clip-Maske).
+
+### 2.1.13d Südtür + Kryo-Pose
+- Südtür: wie W/E weiches Ausblenden (Alpha nach y, ab 4 px vor Wandkante bis Türmitte) statt Clip-Maske (`PixelWorldLayer.ts`); Norden bleibt Maske.
+- Kryo-Pose (Art Gen): `armors/captain_mk1/heal.png` (3 Frames: Ruhe / Arme hoch / Arme breit + Augen zu) via `scripts/extract_p223_heal.py captain_mk1 4` (Rohbild `assets/staging/p223/`, Referenz = hochskalierter Original-idle, damit Proportionen passen). State `heal` in `animations.json` (Fallback idle_down für andere Rüstungen, z. B. Titan noch ohne eigene Pose). Render: Frame 0 → 1 → 2 → zurück 1 → 0 über die Heilphase.

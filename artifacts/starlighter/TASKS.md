@@ -1,1 +1,2 @@
 - [x] 2.1.13 Kryo/Boss-Unterkante: Band-Angleichung der unteren 28 Zeilen (siehe HANDOFF).
+- [x] 2.1.13b–d Kryo höher/länger schweben + Art-Gen-Pose (Arme breit, Augen zu); Seiten-/Südtüren ohne Schnittkanten.

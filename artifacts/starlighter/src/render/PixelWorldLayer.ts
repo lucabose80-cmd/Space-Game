@@ -1421,6 +1421,13 @@ export class PixelWorldLayer {
       const gs = this.animator.sampleFrame('captain', 'getup', gi);
       if (gs) capSample = gs;
     }
+    // 2.1.13: Kryo-Kapsel – Arme langsam nach außen, Augen zu (Art-Gen-Sheet armors/<set>/heal.png: 0 Ruhe, 1 Arme hoch, 2 Arme breit/Augen zu)
+    if (cryoSeq?.phase === 'heal') {
+      const el = cryoSeq.totalTicks - cryoSeq.ticks;
+      const hi = el < 22 ? 0 : el < 40 ? 1 : cryoSeq.ticks > 52 ? 2 : cryoSeq.ticks > 30 ? 1 : 0;
+      const hs = this.animator.sampleFrame('captain', 'heal', hi);
+      if (hs) capSample = hs;
+    }
     if (capSample) {
       let capTex = capSample.texture;
       if (hatchRide && hatchRide.k > 0) {
@@ -1487,6 +1494,11 @@ export class PixelWorldLayer {
         const span = Math.abs(goalX - (doorPass === 'west' ? edge + 6 : edge - 6));
         s.mask = null;
         s.alpha = Math.max(0, Math.min(1, 1 - d / Math.max(1, span)));
+      } else if (doorPass === 'south' && !isFalling) {
+        // 2.1.13d: Südtür wie die Seitentüren: weich ausblenden statt Maskenkante (Kopf über der Rahmenkante)
+        const dm = doorWallData.s;
+        s.mask = null;
+        s.alpha = Math.max(0, Math.min(1, 1 - (cap.y - (dm.y - 4)) / 22));
       } else if (doorPass && !isFalling) {
         const mk = this.doorClipMask(doorPass === 'north' ? 'n' : doorPass === 'south' ? 's' : doorPass === 'west' ? 'w' : 'e');
         this.ySortLayer.addChild(mk);
