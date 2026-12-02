@@ -18,6 +18,6 @@ Lies vor jeder Aufgabe **zwingend** zuerst die folgenden Dateien (in dieser Reih
 - **`V1/` niemals verändern** (nur Archiv & Rollback).
 - **Niemals auf GitHub pushen**, wenn der Nutzer es nicht ausdrücklich verlangt.
 - **Kein Programmer Art:** Figuren, Gegner, Waffen, Props und Raum-Decks sind echte `1×1`-Pixel-Art-PNGs unter `artifacts/starlighter/assets/prod/` (generiert über `artifacts/starlighter/scripts/gen_asset.py` mit Stil-Ankern aus `artifacts/starlighter/assets/refs/` + `scripts/extract_v7_prod.py`).
-- **Art-Referenzen (nur Stil-Referenz, nie kopieren oder bundlen):** `references/moonlighter-art/` sowie GitHub-Pre-Release `art-references`.
+- **Art-Referenzen (nur Stil-Referenz, nie kopieren oder bundlen):** `references/moonlighter-art/` sowie GitHub-Pre-Release `art-references`. Bei Unschlüssigkeit/neuem Infobedarf Referenzen erneut analysieren und dafür bevorzugt den Pre-Release nutzen (dort vollständige Animationen; im Repo teils nur Einzelbild/fehlerhaft). Sonst die vorhandene Analyse nutzen.
 - **Build & Prüfung:** `pnpm --filter @workspace/starlighter run build` (`tsc --noEmit && vite build`).
 - **Nach jedem Paket:** `TASKS.md` und `HANDOFF.md` knapp aktualisieren (Was, Wie, Warum).
