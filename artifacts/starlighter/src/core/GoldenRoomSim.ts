@@ -124,6 +124,8 @@ export function getCrateRect(crate: CrateState): Rect {
 // 2.1.3: calm Cryo-Med heal (3 s, 5 gentle steps)
 export const CRYO_HEAL_TICKS = 180;
 export const CRYO_HEAL_STEP_TICKS = 36;
+// 2.1.3: boss hatch opening sequence (unlock blink 0-24 -> pressure steam 24-36 -> slide 36-120 -> settle 120-128)
+export const HATCH_OPEN_TICKS = 128;
 
 export class GoldenRoomSim {
   readonly bus: EventBus;
@@ -496,6 +498,7 @@ export class GoldenRoomSim {
           h: 148,
           used: false,
           unlocked: node.cleared,
+          openTicks: node.cleared ? HATCH_OPEN_TICKS : 0,
         },
       ];
     } else if (node.kind === 'secret_subdeck') {
@@ -868,6 +871,23 @@ export class GoldenRoomSim {
     }
   }
 
+  /** F9 scene jump: warp to the first room of a kind; boss -> hatch unlock sequence starts immediately. */
+  debugWarpToRoomKind(kind: 'boss' | 'camp' | 'heal'): void {
+    const node = Object.values(this.state.floor.rooms).find((r) => r.kind === kind);
+    if (!node) return;
+    this.state.activeModal = 'none';
+    this.enterRoom(node.id, null);
+    if (kind === 'boss') {
+      for (const p of this.state.props) {
+        if (p.kind === 'floor_hatch') {
+          p.unlocked = true;
+          p.openTicks = 0;
+        }
+      }
+    }
+    this.setNotice(`DEBUG: Sprung zu ${kind.toUpperCase()}`, 100);
+  }
+
   debugDamageCaptain(amount = 35): void {
     const c = this.state.captain;
     c.hp = Math.max(10, c.hp - amount);
@@ -981,6 +1001,8 @@ export class GoldenRoomSim {
       return;
     }
 
+    this.updateHatchSequence();
+
     // Active scripted Cryo-Med Pod enter -> heal -> exit animation sequence!
     if (this.state.floor.cryoSequence) {
       this.updateCryoSequence();
@@ -1023,7 +1045,10 @@ export class GoldenRoomSim {
         this.bus.sound('sfx:door_unlock');
         if (currNode.kind === 'boss') {
           for (const p of this.state.props) {
-            if (p.kind === 'floor_hatch') p.unlocked = true;
+            if (p.kind === 'floor_hatch') {
+              p.unlocked = true;
+              p.openTicks = 0;
+            }
           }
           const nextLabel = this.state.floor.floor < 3 ? `Luke zu Ebene ${this.state.floor.floor + 1}` : 'Rückkehr-Luke';
           this.setNotice(`WÄCHTER BESIEGT · ${nextLabel} geöffnet!`, 160);
@@ -2030,6 +2055,27 @@ export class GoldenRoomSim {
     this.setNotice('Steige in Kryo-Med-Kapsel ein…', 100);
   }
 
+  private updateHatchSequence(): void {
+    for (const p of this.state.props) {
+      if (p.kind !== 'floor_hatch' || !p.unlocked) continue;
+      const t = p.openTicks ?? HATCH_OPEN_TICKS;
+      if (t >= HATCH_OPEN_TICKS) continue;
+      p.openTicks = t + 1;
+      if (t === 0) this.bus.sound('sfx:door_unlock');
+      if (t === 24) {
+        // pneumatic pressure release at both pistons
+        this.spawnVfx('foot_dust_overlay', p.x - 62, p.y + 18, 0.3);
+        this.spawnVfx('foot_dust_overlay', p.x + 62, p.y + 18, 0.3);
+      }
+      if (t === 36) this.bus.sound('sfx:door_enter');
+      if (t > 36 && t < 120 && t % 28 === 0) this.triggerShake(0.8);
+      if (t === HATCH_OPEN_TICKS - 1) {
+        this.triggerShake(1.4);
+        this.bus.sound('sfx:door_unlock');
+      }
+    }
+  }
+
   private updateCryoSequence(): void {
     const seq = this.state.floor.cryoSequence;
     if (!seq) return;
@@ -2187,7 +2233,7 @@ export class GoldenRoomSim {
               ? 68
               : 48;
       if (dist <= interactRadius && (!nearestProp || dist < nearestDist)) {
-        if (prop.kind === 'floor_hatch' && !prop.unlocked) continue;
+        if (prop.kind === 'floor_hatch' && (!prop.unlocked || (prop.openTicks ?? HATCH_OPEN_TICKS) < HATCH_OPEN_TICKS)) continue;
         if (prop.kind === 'heal_spring' && prop.used) continue;
         nearestDist = dist;
         nearestProp = prop;

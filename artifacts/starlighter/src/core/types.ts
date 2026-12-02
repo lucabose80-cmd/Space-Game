@@ -291,6 +291,8 @@ export interface RoomPropState {
   h: number;
   used: boolean;
   unlocked: boolean;
+  /** floor_hatch: ticks since unlock (opening sequence 0..HATCH_OPEN_TICKS) */
+  openTicks?: number;
   echoTitle?: string;
   echoText?: string;
 }

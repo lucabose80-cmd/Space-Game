@@ -57,6 +57,8 @@ export class GoldenRoomScene {
       onRevealMap: () => this.sim.revealEntireFloor(),
       onNextFloor: () => this.sim.advanceFloorDebug(),
       onWarpToHeal: () => this.sim.teleportNearBossDebug(),
+      onWarpToBoss: () => this.sim.debugWarpToRoomKind('boss'),
+      onWarpToCamp: () => this.sim.debugWarpToRoomKind('camp'),
     });
 
     this.hud.syncViewport(this.pixi.viewport);

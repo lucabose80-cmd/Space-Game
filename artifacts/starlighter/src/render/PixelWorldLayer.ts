@@ -1,4 +1,4 @@
-import { ColorMatrixFilter, Container, Graphics, RenderTexture, Sprite, Texture, type Renderer } from 'pixi.js';
+import { ColorMatrixFilter, Container, Graphics, Rectangle, RenderTexture, Sprite, Texture, type Renderer } from 'pixi.js';
 import {
   getCaptainFootRect,
   getCaptainHurtboxRect,
@@ -329,7 +329,9 @@ export class PixelWorldLayer {
     const propList: Array<[string, string]> = [
       ['heal_chamber_spent', '/assets/prod/props/heal_chamber_spent.png'],
       ['heal_chamber_canopy', '/assets/prod/props/heal_chamber_canopy.png'],
-      ['boss_hatch_open', '/assets/prod/props/boss_hatch_open.png'],
+      ['boss_hatch_shaft', '/assets/prod/props/boss_hatch_shaft.png'],
+      ['boss_hatch_leaf_l', '/assets/prod/props/boss_hatch_leaf_l.png'],
+      ['boss_hatch_leaf_r', '/assets/prod/props/boss_hatch_leaf_r.png'],
       ['return_grapple', '/assets/prod/props/return_grapple.png'],
       ['door_arch_n_closed', '/assets/prod/props/door_arch_n_closed.png'],
       ['door_arch_n_half', '/assets/prod/props/door_arch_n_half.png'],
@@ -613,6 +615,23 @@ export class PixelWorldLayer {
     hSpan(Y1 - 3, 3, 0.2, doors.south);
   }
 
+  private readonly hatchLeafCache = new Map<string, Texture>();
+
+  /** Sub-rect texture of a hatch leaf: left leaf shows columns [0, w-d) sliding left (anchored at HX), right leaf shows [d, w). */
+  private hatchLeafTex(side: 'l' | 'r', base: Texture, d: number, w: number): Texture {
+    const key = `${side}:${d}`;
+    const hit = this.hatchLeafCache.get(key);
+    if (hit) return hit;
+    const f = base.frame;
+    const frame =
+      side === 'l'
+        ? new Rectangle(f.x + d, f.y, w - d, f.height)
+        : new Rectangle(f.x, f.y, w - d, f.height);
+    const t = new Texture({ source: base.source, frame });
+    this.hatchLeafCache.set(key, t);
+    return t;
+  }
+
   private ensureRoomBackgroundComposed(snapshot: GoldenRoomSnapshot): void {
     const node = snapshot.floor.rooms[snapshot.floor.currentRoomId];
     if (!node) return;
@@ -868,17 +887,50 @@ export class PixelWorldLayer {
       }
 
       if (prop.kind === 'floor_hatch') {
-        // Closed monumental transfer hatch is baked seamlessly into sector1_boss_bg.png!
-        // When Boss Chamber is cleared, overlay the epic open split-door lower-deck stairwell pixel-exact at (227, 100)!
+        // Closed hatch frame + leaves are baked into sector1_boss_bg.png. 2.1.3: leaves slide apart into the frame (≈2 s),
+        // revealing a simple dark shaft (no mask: sub-rect textures are cropped per integer offset).
         if (prop.unlocked) {
-          const openTex = this.propTextures.get('boss_hatch_open');
-          if (openTex) {
-            const sp = new Sprite(openTex);
-            sp.anchor.set(0, 0);
-            sp.position.set(227, 100);
-            sp.tint = envTint;
-            sp.zIndex = 12;
-            this.ySortLayer.addChild(sp);
+          const HX = 250, HY = 128, HW = 142, HH = 112, SEAM_X = 317;
+          const t = prop.openTicks ?? 128;
+          const shaftTex = this.propTextures.get('boss_hatch_shaft');
+          const leafL = this.propTextures.get('boss_hatch_leaf_l');
+          const leafR = this.propTextures.get('boss_hatch_leaf_r');
+          if (shaftTex && leafL && leafR) {
+            const sh = new Sprite(shaftTex);
+            sh.position.set(HX, HY);
+            sh.tint = envTint;
+            sh.zIndex = 12;
+            this.ySortLayer.addChild(sh);
+            const slideT = Math.max(0, Math.min(1, (t - 36) / 84));
+            const eased = 0.5 - 0.5 * Math.cos(slideT * Math.PI);
+            const leafW = [SEAM_X - HX, HX + HW - SEAM_X];
+            const d = [Math.round(eased * leafW[0]), Math.round(eased * leafW[1])];
+            if (d[0] < leafW[0]) {
+              const sub = this.hatchLeafTex('l', leafL, d[0], leafW[0]);
+              const sp = new Sprite(sub);
+              sp.position.set(HX, HY);
+              sp.tint = envTint;
+              sp.zIndex = 13;
+              this.ySortLayer.addChild(sp);
+            }
+            if (d[1] < leafW[1]) {
+              const sub = this.hatchLeafTex('r', leafR, d[1], leafW[1]);
+              const sp = new Sprite(sub);
+              sp.position.set(SEAM_X + d[1], HY);
+              sp.tint = envTint;
+              sp.zIndex = 13;
+              this.ySortLayer.addChild(sp);
+            }
+            // Unlock blink: the two red status LEDs turn green (pixel rects, 24 ticks)
+            if (t < 24) {
+              const green = Math.floor(t / 6) % 2 === 1;
+              const c = green ? 0x6ee08a : 0xe04a3a;
+              this.vfxPixelGraphics.rect(233, 117, 4, 3).fill({ color: c, alpha: 0.9 });
+              this.vfxPixelGraphics.rect(402, 117, 4, 3).fill({ color: c, alpha: 0.9 });
+            } else if (t < 128) {
+              this.vfxPixelGraphics.rect(233, 117, 4, 3).fill({ color: 0x6ee08a, alpha: 0.9 });
+              this.vfxPixelGraphics.rect(402, 117, 4, 3).fill({ color: 0x6ee08a, alpha: 0.9 });
+            }
           }
         }
         continue;

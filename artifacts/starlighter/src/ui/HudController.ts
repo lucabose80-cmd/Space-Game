@@ -26,6 +26,8 @@ export interface HudActions {
   onRevealMap: () => void;
   onNextFloor: () => void;
   onWarpToHeal: () => void;
+  onWarpToBoss: () => void;
+  onWarpToCamp: () => void;
 }
 
 interface ItemMeta {
@@ -131,6 +133,8 @@ export class HudController {
   private readonly debugNewSeed = document.getElementById('debug-new-seed') as HTMLButtonElement;
   private readonly debugRevealMap = document.getElementById('debug-reveal-map') as HTMLButtonElement;
   private readonly debugWarpHeal = document.getElementById('debug-warp-heal') as HTMLButtonElement;
+  private readonly debugWarpBoss = document.getElementById('debug-warp-boss') as HTMLButtonElement;
+  private readonly debugWarpCamp = document.getElementById('debug-warp-camp') as HTMLButtonElement;
   private readonly debugNextFloor = document.getElementById('debug-next-floor') as HTMLButtonElement;
   private readonly debugCredits = document.getElementById('debug-credits') as HTMLButtonElement;
   private readonly debugNote = document.getElementById('debug-note')!;
@@ -281,6 +285,8 @@ export class HudController {
     this.debugNewSeed.addEventListener('click', () => actions.onNewSeed());
     this.debugRevealMap.addEventListener('click', () => actions.onRevealMap());
     this.debugWarpHeal.addEventListener('click', () => actions.onWarpToHeal());
+    this.debugWarpBoss.addEventListener('click', () => actions.onWarpToBoss());
+    this.debugWarpCamp.addEventListener('click', () => actions.onWarpToCamp());
     this.debugNextFloor.addEventListener('click', () => actions.onNextFloor());
     this.debugCredits.addEventListener('click', () => actions.onAddCredits());
   }
