@@ -9,7 +9,8 @@ Lies vor jeder Aufgabe **zwingend** zuerst die folgenden Dateien (in dieser Reih
 ## Verbindliche Spezifikationen & Referenz-Analysen (gezielt benötigte Abschnitte lesen)
 
 - **[Master-Spezifikation](artifacts/starlighter/docs/STARLIGHTER_MASTER_SPEC.md)** — Komplettes Game-Design, Helden-Kanon (Variante C · Retro-Keramik-Bergungsroboter), 3 Render-Schichten, 4-Ecken-HUD, Wirtschaft, Sektoren & Story.
-- **[Paket 2.1.6 Playtest-Fixes (aktueller Stand)](artifacts/starlighter/docs/PAKET_2_1_6_PLAYTEST_FIXES.md)** — Truhe (Moonlighter-Bauweise), Rohrenden in echten Rosten + Schadensanzeigen, Lift aus der Tiefe, Türen per Art-Gen auf dem Deck.
+- **[Paket 2.1.7 Playtest-Fixes (aktueller Stand)](artifacts/starlighter/docs/PAKET_2_1_7_PLAYTEST_FIXES.md)** — Roboter-Clip in Türen + W/E-Mittelplatte, Rohre laufen unter die Roste, Lift bis Lukenschluss + Ankunftsdeck auf neuer Ebene.
+- **[Paket 2.1.6 Playtest-Fixes (abgeschlossen)](artifacts/starlighter/docs/PAKET_2_1_6_PLAYTEST_FIXES.md)** — Truhe (Moonlighter-Bauweise), Rohrenden in echten Rosten + Schadensanzeigen, Lift aus der Tiefe, Türen per Art-Gen auf dem Deck.
 - **[Paket 2.1.5 Integrations-Fixes (abgeschlossen)](artifacts/starlighter/docs/PAKET_2_1_5_INTEGRATION_FIXES.md)** — Teilpakete A–G (Decals raus, Rohr-Enden, Kiste, Türen als Wandsegmente, Boss-Lift, Trümmer, Geheimschlucht).
 - **[Paket 2.1.4 Playtest-Fixes (abgeschlossen)](artifacts/starlighter/docs/PAKET_2_1_4_PLAYTEST_FIXES.md)** — Teilpakete A–J mit Ursachen, Dateien & Abnahmekriterien.
 - **[Paket 2.1.3 Raum-Integration](artifacts/starlighter/docs/PAKET_2_1_3_RAUM_INTEGRATION.md)** — Ursachen/Lösungen gegen den „Sticker“-Look (Tönung, Wand-AO, Spezialdecks, Props); verbindliche Regeln für alle neuen Räume/Props.

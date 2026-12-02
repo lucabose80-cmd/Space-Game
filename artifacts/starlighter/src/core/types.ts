@@ -318,6 +318,8 @@ export interface FloorRoomNode {
   gx: number;
   gy: number;
   kind: RoomKind;
+  /** 2.1.7: start room of floor >= 2 = cargo-lift landing deck (lift shaft deck, the captain rides up from the depth) */
+  landing?: boolean;
   templateId: string;
   label: string;
   doors: Record<DoorDir, string | null>;
@@ -361,10 +363,11 @@ export interface GrappleSequenceState {
 
 /** 2.1.4-G: scripted room exit (door closes behind the captain / captain sinks into the hatch) and the matching arrival walk-in. */
 export interface ExitSequenceState {
-  kind: 'door' | 'hatch' | 'arrive';
+  /** 2.1.7: 'lift_arrive' = platform rises from the shaft with the captain on the new floor's landing deck */
+  kind: 'door' | 'hatch' | 'arrive' | 'lift_arrive';
   dir: DoorDir | null;
   targetRoomId: string;
-  phase: 'walk' | 'sink' | 'close';
+  phase: 'walk' | 'sink' | 'close' | 'rise';
   ticks: number;
   totalTicks: number;
   startX: number;

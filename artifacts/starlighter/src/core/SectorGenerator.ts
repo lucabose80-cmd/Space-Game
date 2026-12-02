@@ -374,7 +374,9 @@ export function generateSectorFloor(sector: number, floor: number, seed: number)
       const floorPrefix = `SEKTOR ${sector} · EBENE ${floor}`;
       const label =
         kind === 'start'
-          ? `${floorPrefix} · EINSTIEGSDECK`
+          ? floor > 1
+            ? `${floorPrefix} · LIFT-ANKUNFT`
+            : `${floorPrefix} · EINSTIEGSDECK`
           : kind === 'heal'
             ? `${floorPrefix} · KRYO-HEILQUELLE`
             : kind === 'camp'
@@ -392,6 +394,7 @@ export function generateSectorFloor(sector: number, floor: number, seed: number)
         gx: cell.gx,
         gy: cell.gy,
         kind,
+        landing: kind === 'start' && floor > 1,
         templateId,
         label,
         doors: { ...cell.neighbors },

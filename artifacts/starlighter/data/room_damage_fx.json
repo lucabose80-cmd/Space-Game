@@ -1,5 +1,5 @@
 {
- "_doc": "2.1.6-B Schadensanzeigen je Spezialraum. steam/sparks: Sprite-Sheet-Position (links oben), period/len/phase in Sim-Ticks (60 Hz). cable: hängendes Kabelbündel von der Wandkante (pit_broken_cableN). flicker: Lampe-aus-Ausschnitt (rect = x0,y0,x1,y1 im Raumbild) wird nach Muster eingeblendet.",
+ "_doc": "2.1.6-B Schadensanzeigen je Spezialraum. steam/sparks: Sprite-Sheet-Position (links oben), period/len/phase in Sim-Ticks (60 Hz). cable: hängendes Kabelbündel von der Wandkante (pit_broken_cableN). flicker: Lampe-aus-Ausschnitt (rect = x0,y0,x1,y1 im Raumbild) wird nach Muster eingeblendet. 2.1.7: hängende Kabel + Funken entfernt (wirkten aufgeklebt) – Schaden = Dampf am abgerissenen Rohr/aus den Rosten + flackernde Lampe.",
  "rooms": {
   "heal": [
    {
@@ -17,28 +17,6 @@
     "period": 260,
     "len": 64,
     "phase": 40
-   },
-   {
-    "type": "cable",
-    "sprite": "pit_broken_cable2",
-    "x": 244,
-    "y": 48
-   },
-   {
-    "type": "sparks",
-    "x": 244,
-    "y": 71,
-    "period": 210,
-    "len": 18,
-    "phase": 30
-   },
-   {
-    "type": "sparks",
-    "x": 245,
-    "y": 72,
-    "period": 210,
-    "len": 18,
-    "phase": 52
    },
    {
     "type": "flicker",
@@ -68,39 +46,17 @@
   ],
   "boss": [
    {
-    "type": "cable",
-    "sprite": "pit_broken_cable4",
-    "x": 520,
-    "y": 48
-   },
-   {
-    "type": "sparks",
-    "x": 520,
-    "y": 72,
-    "period": 190,
-    "len": 18,
-    "phase": 0
-   },
-   {
-    "type": "sparks",
-    "x": 519,
-    "y": 73,
-    "period": 190,
-    "len": 18,
-    "phase": 24
-   },
-   {
     "type": "steam",
-    "x": 185,
-    "y": 266,
+    "x": 192,
+    "y": 274,
     "period": 300,
     "len": 64,
     "phase": 120
    },
    {
     "type": "steam",
-    "x": 448,
-    "y": 266,
+    "x": 436,
+    "y": 274,
     "period": 340,
     "len": 64,
     "phase": 10

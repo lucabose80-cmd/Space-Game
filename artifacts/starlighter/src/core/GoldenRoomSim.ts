@@ -140,6 +140,13 @@ export const DOOR_DOORWAY_POINTS: Record<DoorDir, { x: number; y: number }> = {
   east: { x: 596, y: 196 },
 };
 const HATCH_PLATFORM_POINT = { x: 320, y: 190 };
+/** 2.1.7: lift arrival on the landing deck (rise from the depth, then step off south of the hatch). */
+const LIFT_RISE_TICKS = 110;
+const LIFT_STEP_OFF_POINT = { x: 320, y: 266 };
+const DOOR_OUT_VEC: Record<DoorDir, { x: number; y: number }> = {
+  north: { x: 0, y: -1 }, south: { x: 0, y: 1 }, west: { x: -1, y: 0 }, east: { x: 1, y: 0 },
+};
+const DOOR_OUT_SPEED = 1.4;
 /** 2.1.6-C: lift platform rises from the depth of the shaft (72 ticks) / rides down into it with the captain (100 ticks).
  *  Render: pre-rendered depth frames (props/boss_lift_depth.png, armors/<set>/lift_ride.png), no 2D travel. */
 export const LIFT_UP_TICKS = 72;
@@ -486,7 +493,8 @@ export class GoldenRoomSim {
         slots: cr.slots.map((s) => (s ? { ...s } : null)),
       }));
     } else if (node.kind === 'start') {
-      this.state.crates = [this.createCrateAt(208, 126, 'starter')];
+      // 2.1.7: landing deck (lift shaft deck): crate on the free floor bottom-left, clear of pipes and vents
+      this.state.crates = [node.landing ? this.createCrateAt(150, 300, 'starter') : this.createCrateAt(208, 126, 'starter')];
     } else if (node.kind === 'camp') {
       this.state.crates = [this.createCrateAt(436, 184, 'rich')];
     } else if (node.kind === 'secret_subdeck') {
@@ -529,6 +537,15 @@ export class GoldenRoomSim {
           echoText: log.body,
         },
       ];
+    } else if (node.landing) {
+      // 2.1.7: arrival lift = the same cargo-elevator hatch, open with the platform deep in the shaft; it rises with the
+      // captain (exit sequence 'lift_arrive'), then the leaves close for good (used = no interaction).
+      this.state.props = [
+        {
+          id: `hatch_${node.id}`, kind: 'floor_hatch', x: 320, y: 182, w: 170, h: 148,
+          used: true, unlocked: true, openTicks: HATCH_OPEN_TICKS, liftTicks: LIFT_UP_TICKS,
+        },
+      ];
     } else if (node.kind === 'boss') {
       // Monumental central Deck-Transfer Cargo Elevator Hatch baked into sector1_boss_bg.png!
       this.state.props = [
@@ -556,6 +573,8 @@ export class GoldenRoomSim {
     // Restore or create environmental derelict ship scrap & broken tech debris props (Moonlighter rocks/rubble equivalent!)
     if (node.persistedDebris) {
       this.state.debris = node.persistedDebris.map((d) => ({ ...d }));
+    } else if (node.kind === 'start' && node.landing) {
+      this.state.debris = [];
     } else if (node.kind === 'start') {
       this.state.debris = [
         { id: this.nextId++, kind: 'barrel', x: 486, y: 128, w: 18, h: 12, destructible: true, broken: false, hitFlashTicks: 0 },
@@ -699,6 +718,10 @@ export class GoldenRoomSim {
       cap.action = seq.ticks > 0 ? (moving ? 'run' : 'walk') : 'idle';
       if (seq.ticks > 0) return;
       cap.x = seq.goalX; cap.y = seq.goalY; cap.action = 'idle';
+      if (seq.kind === 'lift_arrive') {
+        floor.exitSequence = null; // the hatch closes on its own (updateHatchSequence, prop.used)
+        return;
+      }
       if (seq.kind === 'arrive') {
         floor.exitSequence = null;
         if (seq.lockAfter) {
@@ -721,6 +744,16 @@ export class GoldenRoomSim {
       return;
     }
 
+    if (seq.phase === 'rise') {
+      cap.action = 'idle';
+      if (seq.ticks > 0) return;
+      this.triggerShake(0.9);
+      this.bus.sound('sfx:door_unlock');
+      seq.phase = 'walk'; seq.totalTicks = 30; seq.ticks = 30;
+      seq.startX = cap.x; seq.startY = cap.y; seq.goalX = LIFT_STEP_OFF_POINT.x; seq.goalY = LIFT_STEP_OFF_POINT.y;
+      return;
+    }
+
     if (seq.phase === 'sink') {
       cap.action = 'idle';
       if (seq.ticks > 0) return;
@@ -733,6 +766,12 @@ export class GoldenRoomSim {
 
     // phase 'close'
     cap.action = 'idle';
+    if (seq.kind === 'door' && seq.dir) {
+      // 2.1.7: keep stepping out through the doorway while the leaves close (render clips him to the cavity)
+      const v = DOOR_OUT_VEC[seq.dir];
+      cap.x += v.x * DOOR_OUT_SPEED; cap.y += v.y * DOOR_OUT_SPEED;
+      cap.action = 'walk';
+    }
     if (seq.kind === 'hatch') {
       for (const p of this.state.props) {
         if (p.kind === 'floor_hatch') {
@@ -752,6 +791,22 @@ export class GoldenRoomSim {
     this.enterRoom(target, dir);
   }
 
+  /** 2.1.7: on the landing deck the platform rises from the depth with the captain, he steps off, the hatch closes. */
+  private beginLiftArrival(): void {
+    const node = this.state.floor.rooms[this.state.floor.currentRoomId];
+    if (!node?.landing) return;
+    const cap = this.state.captain;
+    cap.x = HATCH_PLATFORM_POINT.x; cap.y = HATCH_PLATFORM_POINT.y;
+    this.lockCaptainForSequence('down');
+    cap.lastSafeX = LIFT_STEP_OFF_POINT.x; cap.lastSafeY = LIFT_STEP_OFF_POINT.y;
+    this.state.floor.exitSequence = {
+      kind: 'lift_arrive', dir: null, targetRoomId: node.id, phase: 'rise', ticks: LIFT_RISE_TICKS, totalTicks: LIFT_RISE_TICKS,
+      startX: cap.x, startY: cap.y, goalX: cap.x, goalY: cap.y, lockAfter: false,
+    };
+    this.roomEntryGraceTicks = LIFT_RISE_TICKS + 40;
+    this.bus.sound('sfx:door_enter');
+  }
+
   descendToNextFloor(): void {
     // 2.1.4-A: save the boss room BEFORE the floor object is replaced, and never persist it into the new floor's start node
     this.persistCurrentRoomState();
@@ -767,6 +822,7 @@ export class GoldenRoomSim {
     this.state.floor = generateSectorFloor(1, nextFloor, this.runSeed);
     this.state.debug.sceneName = `SEKTOR 1 · EBENE ${nextFloor}`;
     this.enterRoom(this.state.floor.currentRoomId, 'down', false, undefined, true);
+    this.beginLiftArrival();
     this.setNotice(`Abstieg auf Sektor 1 · Ebene ${nextFloor}/3`, 150);
   }
 
@@ -2237,6 +2293,15 @@ export class GoldenRoomSim {
       if (p.kind !== 'floor_hatch' || !p.unlocked) continue;
       const t = p.openTicks ?? HATCH_OPEN_TICKS;
       if (this.state.floor.exitSequence?.kind === 'hatch') continue; // closing is driven by the exit sequence
+      if (p.used) {
+        // 2.1.7: landing hatch closes once the captain stepped off (and stays closed)
+        if (this.state.floor.exitSequence?.kind === 'lift_arrive') continue;
+        const nt = Math.max(0, t - HATCH_CLOSE_SPEED);
+        if (nt === 0) { p.unlocked = false; this.triggerShake(1.4); this.bus.sound('sfx:door_unlock'); }
+        else if (t >= HATCH_OPEN_TICKS) this.bus.sound('sfx:door_enter');
+        p.openTicks = nt;
+        continue;
+      }
       if (t >= HATCH_OPEN_TICKS) {
         // 2.1.5-E: after the leaves are open the lift platform rises into view; [E] unlocks when it is flush
         const lt = p.liftTicks ?? LIFT_UP_TICKS;
@@ -2420,7 +2485,7 @@ export class GoldenRoomSim {
               ? 68
               : 48;
       if (dist <= interactRadius && (!nearestProp || dist < nearestDist)) {
-        if (prop.kind === 'floor_hatch' && (!prop.unlocked || (prop.openTicks ?? HATCH_OPEN_TICKS) < HATCH_OPEN_TICKS || (prop.liftTicks ?? LIFT_UP_TICKS) < LIFT_UP_TICKS)) continue;
+        if (prop.kind === 'floor_hatch' && (prop.used || !prop.unlocked || (prop.openTicks ?? HATCH_OPEN_TICKS) < HATCH_OPEN_TICKS || (prop.liftTicks ?? LIFT_UP_TICKS) < LIFT_UP_TICKS)) continue;
         if (prop.kind === 'heal_spring' && prop.used) continue;
         nearestDist = dist;
         nearestProp = prop;

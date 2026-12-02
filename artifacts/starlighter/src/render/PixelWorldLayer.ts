@@ -735,16 +735,6 @@ export class PixelWorldLayer {
     if (!items) return;
     for (const it of items) {
       const x = it.x as number, y = it.y as number;
-      if (it.type === 'cable') {
-        const tex = this.propTextures.get(it.sprite as string);
-        if (!tex) continue;
-        const sp = new Sprite(tex);
-        sp.position.set(x, y);
-        sp.tint = envTint;
-        sp.zIndex = 4;
-        this.ySortLayer.addChild(sp);
-        continue;
-      }
       if (it.type === 'flicker') {
         const period = it.period as number;
         const local = tick % period;
@@ -788,6 +778,10 @@ export class PixelWorldLayer {
       if (seq.phase === 'sink') return ease(1 - seq.ticks / Math.max(1, seq.totalTicks));
       return 1;
     }
+    if (seq?.kind === 'lift_arrive') {
+      // 2.1.7: rides UP out of the depth (reverse of the descent), flush afterwards
+      return seq.phase === 'rise' ? 1 - ease(1 - seq.ticks / Math.max(1, seq.totalTicks)) : 0;
+    }
     return 1 - ease(hatchLiftTicks / LIFT_UP_TICKS);
   }
 
@@ -800,6 +794,25 @@ export class PixelWorldLayer {
   }
 
   private readonly hatchLeafCache = new Map<string, Texture>();
+  private readonly doorClipMasks = new Map<string, Graphics>();
+
+  /** 2.1.7-B: robot clip while passing a doorway = exact cavity rows (data/door_wall.json clip) + the room side in front
+   *  of the wall line. Whatever is inside the wall / the corridor behind it is hidden by the wall (no poking through). */
+  private doorClipMask(code: 'n' | 's' | 'w' | 'e'): Graphics {
+    const hit = this.doorClipMasks.get(code);
+    if (hit) return hit;
+    const g = new Graphics();
+    const dm = doorWallData[code];
+    for (const [y, x0, x1] of dm.clip) g.rect(x0!, y!, x1! - x0!, 1);
+    const top = dm.y, bot = dm.y + dm.h, left = dm.x, right = dm.x + dm.w;
+    if (code === 'n') g.rect(0, bot, WORLD_WIDTH, WORLD_HEIGHT - bot);
+    else if (code === 's') g.rect(0, 0, WORLD_WIDTH, top);
+    else if (code === 'w') g.rect(right, 0, WORLD_WIDTH - right, WORLD_HEIGHT);
+    else g.rect(0, 0, left, WORLD_HEIGHT);
+    g.fill({ color: 0xffffff });
+    this.doorClipMasks.set(code, g);
+    return g;
+  }
 
   /** Sub-rect texture of a hatch leaf: left leaf shows columns [0, w-d) sliding left (anchored at HX), right leaf shows [d, w). */
   private hatchLeafTex(side: 'l' | 'r', base: Texture, d: number, w: number): Texture {
@@ -833,7 +846,7 @@ export class PixelWorldLayer {
           ? this.healDeckImg
           : node.kind === 'camp' && this.campDeckImg
             ? this.campDeckImg
-            : node.kind === 'boss' && this.bossDeckImg
+            : (node.kind === 'boss' || node.landing) && this.bossDeckImg
               ? this.bossDeckImg
               : this.openDeckImg;
       this.roomCtx.drawImage(baseRoomImg, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
@@ -1027,7 +1040,7 @@ export class PixelWorldLayer {
     }
 
     // 1c2) 2.1.6-B: Schadensanzeigen (Dampf am abgerissenen Rohr, Funken an hängenden Kabeln, flackernde Wandlampe)
-    if (currNode) this.drawDamageFx(currNode.kind, snapshot.tick, envTint);
+    if (currNode) this.drawDamageFx(currNode.landing ? 'boss' : currNode.kind, snapshot.tick, envTint);
 
     // 1d) Integrated Special Room Set-Piece Overlays (Cryo-Med Bay Canopy/Spent, Open Boss Elevator Hatch, Camp CRT Blink, Ceiling Grapple Cable)
     const cryoSeq = snapshot.floor.cryoSequence;
@@ -1254,8 +1267,12 @@ export class PixelWorldLayer {
     const isRidingCable = grappleSeq !== null;
     const inDoorClose = exitSeq?.kind === 'door' && exitSeq.phase === 'close';
     const hatchProp = snapshot.props.find((pp) => pp.kind === 'floor_hatch');
-    const hatchRide = exitSeq?.kind === 'hatch' && exitSeq.phase === 'sink' ? this.liftFrame(this.liftDepth(snapshot, hatchProp?.liftTicks ?? LIFT_UP_TICKS)) : null;
-    const hatchGone = exitSeq?.kind === 'hatch' && exitSeq.phase === 'close';
+    // 2.1.7: the robot stays on the deep platform while the leaves close over him (leaves z 13 > ride z 12.7);
+    // on the landing deck he rides up the same way.
+    const onLift =
+      (exitSeq?.kind === 'hatch' && (exitSeq.phase === 'sink' || exitSeq.phase === 'close')) ||
+      (exitSeq?.kind === 'lift_arrive' && exitSeq.phase === 'rise');
+    const hatchRide = onLift ? this.liftFrame(this.liftDepth(snapshot, hatchProp?.liftTicks ?? LIFT_UP_TICKS)) : null;
     // 2.1.3: Captain floats gently inside the Cryo-Med chamber (render-only, whole pixels; shadow stays on the floor)
     let hoverY = 0;
     if (cryoSeq?.phase === 'heal') {
@@ -1267,7 +1284,7 @@ export class PixelWorldLayer {
       hoverY = -Math.round(Math.min(eased(rise), fall) * (4.5 + breathe));
     }
 
-    if (!isFalling && !isInsideCryoPod && !isRidingCable && !inDoorClose && !hatchGone && snapshot.debug.showLightLayer) {
+    if (!isFalling && !isInsideCryoPod && !isRidingCable && !inDoorClose && !(hatchRide && hatchRide.k > 0) && snapshot.debug.showLightLayer) {
       const behindGlow = new Sprite(this.behindGlowTex);
       behindGlow.anchor.set(0.5, 0.5);
       behindGlow.alpha = 0.08;
@@ -1276,7 +1293,7 @@ export class PixelWorldLayer {
       this.ySortLayer.addChild(behindGlow);
     }
 
-    if (!isFalling && !isRidingCable && !inDoorClose && !hatchGone && !(hatchRide && hatchRide.k > 0)) {
+    if (!isFalling && !isRidingCable && !inDoorClose && !(hatchRide && hatchRide.k > 0)) {
       const capShadow = new Sprite(this.captainShadowTex);
       capShadow.anchor.set(0.5, 0.5);
       capShadow.alpha = isInsideCryoPod ? (hoverY < -2 ? 0.2 : 0.26) : cap.action === 'dash' ? 0.26 : 0.44;
@@ -1361,7 +1378,7 @@ export class PixelWorldLayer {
       capSample = this.animator.sample('captain', capStateKey, this.captainAnimElapsed);
     }
 
-    if (capSample && !hatchGone) {
+    if (capSample) {
       let capTex = capSample.texture;
       if (hatchRide && hatchRide.k > 0) {
         // 2.1.6-C: riding down = robot depth frame in the same scale as the platform (pre-rendered, no runtime scaling)
@@ -1397,7 +1414,16 @@ export class PixelWorldLayer {
             : 0;
         s.position.set(Math.round(cap.x + windupBackX), Math.round(cap.y) + hoverY);
         s.scale.set(capSample.clip.flipX ? -1 : 1, 1);
-        s.zIndex = isRidingCable ? 260 : inDoorClose && (exitSeq?.dir === 'west' || exitSeq?.dir === 'east') ? 6 : Math.round(cap.y);
+        // 2.1.7-B: while the leaves close the robot always sorts BEHIND them (door z: N 68, S WORLD_HEIGHT+4, W/E 12)
+        s.zIndex = isRidingCable
+          ? 260
+          : inDoorClose
+            ? exitSeq?.dir === 'west' || exitSeq?.dir === 'east'
+              ? 6
+              : exitSeq?.dir === 'north'
+                ? Math.min(Math.round(cap.y), 67)
+                : Math.min(Math.round(cap.y), WORLD_HEIGHT + 3)
+            : Math.round(cap.y);
         if (cap.hitFlashTicks > 0) {
           s.filters = [this.redFlashFilter];
         } else if (cap.parryFlashTicks > 6) {
@@ -1405,6 +1431,14 @@ export class PixelWorldLayer {
         } else if (cap.iFrameTicks > 0 && cap.action !== 'dash' && !isInsideCryoPod && Math.floor(cap.iFrameTicks / 3) % 2 === 0) {
           s.alpha = 0.55;
         }
+      }
+      const doorPass = exitSeq && (exitSeq.kind === 'door' || exitSeq.kind === 'arrive') && exitSeq.dir ? exitSeq.dir : null;
+      if (doorPass && !isFalling) {
+        const mk = this.doorClipMask(doorPass === 'north' ? 'n' : doorPass === 'south' ? 's' : doorPass === 'west' ? 'w' : 'e');
+        this.ySortLayer.addChild(mk);
+        s.mask = mk;
+      } else {
+        s.mask = null;
       }
       this.ySortLayer.addChild(s);
     }

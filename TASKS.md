@@ -1,7 +1,7 @@
 # STARLIGHTER — Aufgabenliste (Clean Reset)
 
 > **Status:** **Stufe 0**, **Stufe 1 (Golden Room V7.5)** und **Stufe 2 — Paket 2.1, 2.1.1 & 2.1.2 (`e2ed49d`)** sind auf `main` gepusht und grün gebaut (`tsc --noEmit && vite build`, 0 Fehler).
-> **Aktueller Schritt:** **Playtest Paket 2.1.6** (Truhe, Rohre + Schaden, Lift, Türen; Plan: `artifacts/starlighter/docs/PAKET_2_1_6_PLAYTEST_FIXES.md`) → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
+> **Aktueller Schritt:** **Playtest Paket 2.1.7** (Türen-Clip + Mittelplatte, Rohre unter Rosten, Lift-Ankunft; Plan: `artifacts/starlighter/docs/PAKET_2_1_7_PLAYTEST_FIXES.md`) → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
 
 ---
 
@@ -70,6 +70,10 @@
   - [x] B Rohrenden in echten Bodenrosten, Kryo-Rohr an Plattform angeschlossen, Schadensanzeigen (Dampf, Funken, Kabel, Lampenflackern)
   - [x] C Boss-Lift als Tiefen-Frames (füllt Öffnung bündig, Roboter fährt im Maßstab mit)
   - [x] D Türen per Art-Gen auf dem echten Deck-Ausschnitt, Seiten ohne Scherung
+- [x] **2.1.7 Playtest-Fixes nach 2.1.6:** [`artifacts/starlighter/docs/PAKET_2_1_7_PLAYTEST_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_7_PLAYTEST_FIXES.md).
+  - [x] A Lift: Roboter bis Lukenschluss sichtbar; Ankunft Ebene ≥2 auf Lift-Ankunftsdeck (Plattform fährt mit Roboter hoch, Luke schließt)
+  - [x] B Türen: Roboter geclippt (kein Durchschauen), W/E mit Hazard-Mittelplatte
+  - [x] C Rohrenden laufen unter die Roste (Kryo + Boss), Hängekabel/Funken entfernt
 - [ ] **2.2 Sektor-1-Gegnerroster, räumliche Fracht-Anomalien & Rückkehr-Gadgets:** Neue Sektor-1-Archetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), 24-Slot-Frachtraum-Anomalien (Zerbrechlich, Richtungsgebunden, Korrosiv, Magnetisch, Verflucht), Notfall-Teleporter & 2-Wege-Sprung-Bake.
 - [ ] **2.3 Crew-Rettung (Mina), Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss:** Story-Raum, mehrphasige Boss-KI mit Telegraphs, Boss-Bar & echter Sektor-1-Run-Abschluss.
 

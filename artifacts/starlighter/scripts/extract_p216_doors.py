@@ -54,6 +54,26 @@ def deck_palette(mask):
     return np.concatenate([keep, extra]).astype(float)
 
 
+def add_seam_plate(art, m, seam):
+    """2.1.7: W/E bekamen von der Art-Gen nur 1-2 gelbe Pixel an der Fuge. Die Hazard-Mittelplatte der Nordtür
+    (gleiches Material, Frame 0, Zeilen 12-26 / Spalten 18-25) wird um 90° gedreht und spaltenweise auf die Fuge gesetzt
+    (folgt der Wandschräge um ganze Pixel) -> beide Hälften tragen ihre halbe Platte, wie bei N/S."""
+    n = np.array(Image.open(ROOT / "assets/prod/props/door_wall_n.png").convert("RGBA"))
+    plate = np.rot90(n[12:27, 18:26], 1)                     # 8 Zeilen x 15 Spalten
+    ph, pw = plate.shape[:2]
+    out = art.copy()
+    xc = art.shape[1] // 2
+    for j in range(pw):
+        x = xc - pw // 2 + j
+        if not (0 <= x < art.shape[1]): continue
+        top = int(round(seam[x])) - (ph // 2 - 1)
+        for i in range(ph):
+            y = top + i
+            if 0 <= y < art.shape[0] and m[y, x] and plate[i, j, 3]:
+                out[y, x] = plate[i, j]
+    return out
+
+
 def build(code):
     full, mask = aligned_gen(code)
     ys, xs = np.nonzero(mask)
@@ -70,6 +90,8 @@ def build(code):
         seam = np.full(h, (w - 1) / 2.0)
     else:
         seam = np.array([(np.nonzero(m[:, x])[0].min() + np.nonzero(m[:, x])[0].max()) / 2.0 if m[:, x].any() else h / 2 for x in range(w)])
+    if not horiz:
+        art = add_seam_plate(art, m, seam)
     half = (w / 2.0) if horiz else max((m.sum(0).max()) / 2.0, 1)
     frames = []
     for t in range(K):
@@ -104,7 +126,8 @@ def main():
         meta[code] = mt
     p = ROOT / "data/door_wall.json"
     old = json.loads(p.read_text())
-    old.update(meta)
+    for c, mt in meta.items():                     # 2.1.7: zusätzliche Felder (clip) erhalten
+        old[c] = {**old.get(c, {}), **mt}
     p.write_text(json.dumps(old, indent=1))
     print(meta)
 
