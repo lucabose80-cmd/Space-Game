@@ -1,6 +1,7 @@
 import doorWallData from '../../data/door_wall.json';
 import damageFxData from '../../data/room_damage_fx.json';
 import schottData from '../../data/schott.json';
+import arrivalData from '../../data/arrival.json';
 import { getRoomTemplate } from '../core/SectorGenerator.ts';
 const DOOR_WALL_FRAMES = doorWallData.n.frames;
 const LIFT_DEPTH_FRAMES = 16;
@@ -228,6 +229,7 @@ export class PixelWorldLayer {
   private healDeckImg: HTMLImageElement | null = null;
   private campDeckImg: HTMLImageElement | null = null;
   private bossDeckImg: HTMLImageElement | null = null;
+  private arrivalDeckImg: HTMLImageElement | null = null;
   private abyssDepthData: ImageData | null = null;
   private pitRibData: ImageData | null = null;
   /** 2.1.5-G: hand-drawn broken-floor detail sprites (shards, cables, cracks) for the secret chasm */
@@ -348,7 +350,8 @@ export class PixelWorldLayer {
       ['boss_hatch_leaf_l', '/assets/prod/props/boss_hatch_leaf_l.png'],
       ['boss_hatch_leaf_r', '/assets/prod/props/boss_hatch_leaf_r.png'],
       ['return_grapple', '/assets/prod/props/return_grapple.png'],
-      ['landing_pad', '/assets/prod/props/landing_pad.png'],
+      ['arrival_door_l', '/assets/prod/props/arrival_door_l.png'],
+      ['arrival_door_r', '/assets/prod/props/arrival_door_r.png'],
       ['schott_halls_0', '/assets/prod/props/schott_halls_0.png'],
       ['schott_halls_1', '/assets/prod/props/schott_halls_1.png'],
       ['schott_lanes_0', '/assets/prod/props/schott_lanes_0.png'],
@@ -390,12 +393,13 @@ export class PixelWorldLayer {
       }),
     );
 
-    const [openImg, subImg, healImg, campImg, bossImg, fallbackImg, pit9, abyssImg, plugN, plugS, plugW, plugE] = await Promise.all([
+    const [openImg, subImg, healImg, campImg, bossImg, arrivalImg, fallbackImg, pit9, abyssImg, plugN, plugS, plugW, plugE] = await Promise.all([
       this.loadImage('/assets/prod/sector1_open_deck_bg.png'),
       this.loadImage('/assets/prod/sector1_subdeck_bg.png'),
       this.loadImage('/assets/prod/sector1_heal_bg.png'),
       this.loadImage('/assets/prod/sector1_camp_bg.png'),
       this.loadImage('/assets/prod/sector1_boss_bg.png'),
+      this.loadImage('/assets/prod/sector1_arrival_bg.png'),
       this.loadImage('/assets/prod/sector1_cargo_deck_bg.png'),
       this.loadImage('/assets/prod/props/pit_9slice.png'),
       this.loadImage('/assets/prod/props/abyss_depth_tile.png'),
@@ -409,6 +413,7 @@ export class PixelWorldLayer {
     this.healDeckImg = healImg;
     this.campDeckImg = campImg;
     this.bossDeckImg = bossImg;
+    this.arrivalDeckImg = arrivalImg;
     if (abyssImg) this.abyssDepthData = this.extractImageData(abyssImg);
     if (pit9) this.pitRibData = this.extractImageData(pit9);
     await Promise.all(
@@ -799,18 +804,6 @@ export class PixelWorldLayer {
 
   private readonly hatchLeafCache = new Map<string, Texture>();
   private readonly doorClipMasks = new Map<string, Graphics>();
-  private readonly cropCache = new Map<string, Texture>();
-
-  /** bottom `vis` rows of a texture (whole pixels, cached) */
-  private cropTex(t: Texture, vis: number): Texture {
-    const f = t.frame;
-    const key = `${t.source.uid}:${f.x},${f.y},${f.width},${f.height}:${vis}`;
-    const hit = this.cropCache.get(key);
-    if (hit) return hit;
-    const nt = new Texture({ source: t.source, frame: new Rectangle(f.x, f.y + f.height - vis, f.width, vis) });
-    this.cropCache.set(key, nt);
-    return nt;
-  }
 
   /** 2.1.7-B: robot clip while passing a doorway = exact cavity rows (data/door_wall.json clip) + the room side in front
    *  of the wall line. Whatever is inside the wall / the corridor behind it is hidden by the wall (no poking through). */
@@ -848,7 +841,7 @@ export class PixelWorldLayer {
   private ensureRoomBackgroundComposed(snapshot: GoldenRoomSnapshot): void {
     const node = snapshot.floor.rooms[snapshot.floor.currentRoomId];
     if (!node) return;
-    const loadedFlags = `${this.prodBgLoaded ? 1 : 0}${this.subDeckImg ? 1 : 0}${this.healDeckImg ? 1 : 0}${this.campDeckImg ? 1 : 0}${this.bossDeckImg ? 1 : 0}${this.abyssDepthData ? 1 : 0}${this.pitBitImgs.shard1 ? 1 : 0}`;
+    const loadedFlags = `${this.prodBgLoaded ? 1 : 0}${this.subDeckImg ? 1 : 0}${this.healDeckImg ? 1 : 0}${this.campDeckImg ? 1 : 0}${this.bossDeckImg ? 1 : 0}${this.arrivalDeckImg ? 1 : 0}${this.abyssDepthData ? 1 : 0}${this.pitBitImgs.shard1 ? 1 : 0}`;
     const key = `${snapshot.floor.seed}:${snapshot.floor.floor}:${node.id}:${loadedFlags}`;
     if (key === this.lastComposedRoomKey) return;
     this.lastComposedRoomKey = key;
@@ -864,23 +857,25 @@ export class PixelWorldLayer {
             ? this.campDeckImg
             : node.kind === 'boss' && this.bossDeckImg
               ? this.bossDeckImg
-              : this.openDeckImg;
+              : node.landing && this.arrivalDeckImg
+                ? this.arrivalDeckImg
+                : this.openDeckImg;
       this.roomCtx.drawImage(baseRoomImg, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
       // Seal inactive doorways seamlessly with solid Sector-1 ship hull wall segments!
-      if (!node.doors.north && this.wallPlugImgs.north) {
+      if (!node.landing && !node.doors.north && this.wallPlugImgs.north) {
         this.roomCtx.drawImage(this.wallPlugImgs.north, 282, 12);
       }
-      if (!node.doors.south && this.wallPlugImgs.south) {
+      if (!node.landing && !node.doors.south && this.wallPlugImgs.south) {
         this.roomCtx.drawImage(this.wallPlugImgs.south, 282, 308);
       }
-      if (!node.doors.west && this.wallPlugImgs.west) {
+      if (!node.landing && !node.doors.west && this.wallPlugImgs.west) {
         this.roomCtx.drawImage(this.wallPlugImgs.west, 12, 136);
       }
-      if (!node.doors.east && this.wallPlugImgs.east) {
+      if (!node.landing && !node.doors.east && this.wallPlugImgs.east) {
         this.roomCtx.drawImage(this.wallPlugImgs.east, 574, 136);
       }
       // 2.1.3: stepped wall ambient-occlusion so the floor sits INSIDE the walls (no 'floor sticker' edge)
-      this.stampWallOcclusion(node.doors);
+      if (!node.landing) this.stampWallOcclusion(node.doors);
       // Stamp connected dynamic Moonlighter chasms with real deep lower-deck girder depth!
       if (snapshot.room.pits.length > 0) {
         this.drawRoomChasmsOnCanvas(snapshot.room.pits, node.secretPitIndex);
@@ -1057,15 +1052,25 @@ export class PixelWorldLayer {
 
     // 1c2) 2.1.6-B: Schadensanzeigen (Dampf am abgerissenen Rohr, Funken an hängenden Kabeln, flackernde Wandlampe)
     if (currNode) this.drawDamageFx(currNode.kind, snapshot.tick, envTint);
-    // 2.1.9: unique arrival room = landing pad (Art-Gen prop) on the island in the abyss
+    // 2.1.10: lift lock corridor – closed lift doors (Art-Gen leaves) slide apart while the lift arrives
     if (currNode?.landing) {
-      const padTex = this.propTextures.get('landing_pad');
-      if (padTex) {
-        const pad = new Sprite(padTex);
-        pad.position.set(320 - Math.floor(padTex.frame.width / 2), 169);
-        pad.tint = envTint;
-        pad.zIndex = 3;
-        this.ySortLayer.addChild(pad);
+      const seq = snapshot.floor.exitSequence;
+      const el = seq?.kind === 'lift_arrive' ? 1 - seq.ticks / Math.max(1, seq.totalTicks) : 1;
+      const open = Math.max(0, Math.min(1, (el - 0.32) / 0.2));
+      const eased = 0.5 - 0.5 * Math.cos(open * Math.PI);
+      const dm = arrivalData.door;
+      const lt = this.propTextures.get('arrival_door_l');
+      const rt = this.propTextures.get('arrival_door_r');
+      if (lt && rt && eased < 1) {
+        const w = lt.frame.width;
+        const d = Math.min(w, Math.round(eased * w));
+        if (d < w) {
+          const l = new Sprite(this.hatchLeafTex('l', lt, d, w));
+          l.position.set(dm.x, dm.y);
+          const r = new Sprite(this.hatchLeafTex('r', rt, d, w));
+          r.position.set(dm.mid + d, dm.y);
+          for (const sp of [l, r]) { sp.tint = envTint; sp.zIndex = 400; this.ySortLayer.addChild(sp); }
+        }
       }
     }
 
@@ -1436,40 +1441,16 @@ export class PixelWorldLayer {
         }
         capTex = Texture.EMPTY;
       }
-      // 2.1.9: arrival = scanline reveal from the feet up (whole-pixel crop of the real sprite, no scaling) + beam + iris
-      let beamCrop = 0;
-      if (exitSeq?.kind === 'beam_arrive') {
+      // 2.1.10: lift arrival = fade in from black (4 steps) + faint lift rumble flicker, captain stays whole (no crop/scale)
+      if (exitSeq?.kind === 'lift_arrive') {
         const el = 1 - exitSeq.ticks / Math.max(1, exitSeq.totalTicks);
-        const rp = Math.max(0, Math.min(1, (el - 0.14) / 0.6));
-        const eased = 0.5 - 0.5 * Math.cos(rp * Math.PI);
-        const f = capTex.frame;
-        const vis = Math.max(0, Math.ceil(f.height * eased));
-        const gx = Math.round(cap.x), gy = Math.round(cap.y);
-        const g = this.vfxPixelGraphics;
-        if (el < 0.74) {
-          const top = gy - vis;
-          const flick = Math.floor(snapshot.tick / 2) % 2 === 0;
-          g.rect(gx - 15, gy - 78, 30, 78).fill({ color: 0x5fd8c4, alpha: 0.10 });   // Strahl von oben
-          g.rect(gx - 6, gy - 78, 12, 78).fill({ color: 0x9ff6e8, alpha: flick ? 0.2 : 0.14 });
-          g.rect(gx - 14, top, 28, 1).fill({ color: 0xe8fff8, alpha: 0.95 });         // Scanline
-          g.rect(gx - 14, top - 1, 28, 1).fill({ color: 0x5fd8c4, alpha: 0.6 });
-        }
-        if (el < 0.3) {                                                                 // Blende aus Schwarz in 4 Stufen
-          const a = Math.ceil((1 - el / 0.3) * 4) / 4;
-          g.rect(0, 0, WORLD_WIDTH, WORLD_HEIGHT).fill({ color: 0x0b0e17, alpha: a * 0.85 });
-        }
-        if (vis < f.height) {
-          capTex = vis === 0 ? Texture.EMPTY : this.cropTex(capTex, vis);
-          beamCrop = f.height - vis;
+        if (el < 0.2) {
+          const a = Math.ceil((1 - el / 0.2) * 4) / 4;
+          this.vfxPixelGraphics.rect(0, 0, WORLD_WIDTH, WORLD_HEIGHT).fill({ color: 0x0b0e17, alpha: a * 0.9 });
         }
       }
       const s = new Sprite(capTex);
-      // cropped textures keep the same absolute anchor (pixels), not the same fraction
-      if (beamCrop > 0 && capTex !== Texture.EMPTY) {
-        s.anchor.set(capSample.clip.anchor[0], (capSample.clip.anchor[1] * capSample.texture.frame.height - beamCrop) / Math.max(1, capTex.frame.height));
-      } else {
-        s.anchor.set(capSample.clip.anchor[0], (capSample.clip.anchor[1] * capSample.texture.frame.height) / Math.max(1, capTex.frame.height));
-      }
+      s.anchor.set(capSample.clip.anchor[0], (capSample.clip.anchor[1] * capSample.texture.frame.height) / Math.max(1, capTex.frame.height));
       if (isFalling) {
         const progress = 1 - cap.fallTicks / Math.max(1, cap.fallTotalTicks);
         const dropY = Math.round(progress * progress * 34);

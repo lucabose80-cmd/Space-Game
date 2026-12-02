@@ -56,6 +56,7 @@ def build(room, n):
     m = ndi.binary_fill_holes(m)
     m = ndi.binary_opening(m, iterations=1)
     cx0, cy0, cx1, cy1 = CORE[room]
+    m[Y1 - 14:] = False                      # 2.1.10: Schattenkante am Unterrand (Art-Gen-Wand-AO) -> Doppellinie; Deck-Pixel behalten
     m[cy0:cy1, cx0:cx1] = False
     lab, k = ndi.label(m)
     sizes = ndi.sum(m, lab, range(1, k + 1))

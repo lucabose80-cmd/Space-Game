@@ -572,63 +572,6 @@
     }
    ]
   },
-  "landing_pad": {
-   "id": "landing_pad",
-   "label": "LANDE-PLATTFORM",
-   "pits": [
-    {
-     "x": 88,
-     "y": 84,
-     "w": 208,
-     "h": 64
-    },
-    {
-     "x": 88,
-     "y": 148,
-     "w": 176,
-     "h": 24
-    },
-    {
-     "x": 344,
-     "y": 84,
-     "w": 208,
-     "h": 64
-    },
-    {
-     "x": 376,
-     "y": 148,
-     "w": 176,
-     "h": 24
-    },
-    {
-     "x": 88,
-     "y": 236,
-     "w": 208,
-     "h": 64
-    },
-    {
-     "x": 88,
-     "y": 220,
-     "w": 176,
-     "h": 16
-    },
-    {
-     "x": 344,
-     "y": 236,
-     "w": 208,
-     "h": 64
-    },
-    {
-     "x": 376,
-     "y": 220,
-     "w": 176,
-     "h": 16
-    }
-   ],
-   "enemySpawns": [],
-   "crateSpawns": [],
-   "debrisSpawns": []
-  },
   "void_cross": {
    "id": "void_cross",
    "label": "KREUZ-STEG",
@@ -949,6 +892,34 @@
      "y": 130
     }
    ],
+   "debrisSpawns": []
+  },
+  "arrival_corridor": {
+   "id": "arrival_corridor",
+   "label": "LIFT-SCHLEUSE",
+   "pits": [],
+   "walls": [
+    {
+     "x": 0,
+     "y": 0,
+     "w": 640,
+     "h": 152
+    },
+    {
+     "x": 0,
+     "y": 226,
+     "w": 640,
+     "h": 134
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "w": 216,
+     "h": 360
+    }
+   ],
+   "enemySpawns": [],
+   "crateSpawns": [],
    "debrisSpawns": []
   }
  }

@@ -207,6 +207,7 @@ export function validateRoomReachability(
 function buildTopology(
   rand: () => number,
   targetRooms: number,
+  reservedKey: string | null = null,
 ): Map<string, { gx: number; gy: number; neighbors: Record<DoorDir, string | null> }> {
   const startX = 3;
   const startY = 3;
@@ -241,7 +242,7 @@ function buildTopology(
       const ny = parent.gy + d.dy;
       if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) continue;
       const nid = keyOf(nx, ny);
-      if (cells.has(nid)) continue;
+      if (cells.has(nid) || nid === reservedKey) continue;
 
       // Avoid dense 2x2 blobs (keep crisp Moonlighter corridors + clear leaves!)
       let adjacentCount = 0;
@@ -304,7 +305,9 @@ export function generateSectorFloor(sector: number, floor: number, seed: number)
     const rand = createMulberry32(attemptSeed);
     const targetRooms = 10 + Math.floor(rand() * 5); // 10..14 rooms per floor
     const startId = keyOf(3, 3);
-    const cells = buildTopology(rand, targetRooms);
+    // 2.1.10: ab Ebene 2 liegt westlich des Startdecks der Ankunftsgang (Lift-Schleuse) -> Zelle für den Baum reservieren
+    const corridorKey = floor > 1 ? keyOf(2, 3) : null;
+    const cells = buildTopology(rand, targetRooms, corridorKey);
 
     if (cells.size < 10) continue;
 
@@ -366,7 +369,7 @@ export function generateSectorFloor(sector: number, floor: number, seed: number)
       const activeDoors = DIRS.filter((d) => cell.neighbors[d.dir] !== null).map((d) => d.dir);
 
       // Special rooms use open_bay; combat/teaser rooms cycle varied pit templates with BFS validation!
-      let templateId = kind === 'start' && floor > 1 ? 'landing_pad' : 'open_bay';
+      let templateId = 'open_bay';
       if (kind === 'combat' || kind === 'teaser') {
         const pool = rand() < 0.82 ? PIT_TEMPLATE_IDS : COMBAT_TEMPLATE_IDS;
         const candidateId = pool[Math.floor(rand() * pool.length)]!;
@@ -387,9 +390,7 @@ export function generateSectorFloor(sector: number, floor: number, seed: number)
       const floorPrefix = `SEKTOR ${sector} · EBENE ${floor}`;
       const label =
         kind === 'start'
-          ? floor > 1
-            ? `${floorPrefix} · LIFT-ANKUNFT`
-            : `${floorPrefix} · EINSTIEGSDECK`
+          ? `${floorPrefix} · EINSTIEGSDECK`
           : kind === 'heal'
             ? `${floorPrefix} · KRYO-HEILQUELLE`
             : kind === 'camp'
@@ -407,11 +408,10 @@ export function generateSectorFloor(sector: number, floor: number, seed: number)
         gx: cell.gx,
         gy: cell.gy,
         kind,
-        landing: kind === 'start' && floor > 1,
         templateId,
         label,
         doors: { ...cell.neighbors },
-        visited: id === startId,
+        visited: id === startId && floor === 1,
         revealed: id === startId,
         cleared: kind === 'start' || kind === 'heal' || kind === 'camp',
         isBossRoomDoor,
@@ -429,6 +429,23 @@ export function generateSectorFloor(sector: number, floor: number, seed: number)
         hasLiveEnemies: kind === 'combat' || kind === 'teaser' || kind === 'boss',
         hasLootCrates: kind === 'combat' || kind === 'teaser' || kind === 'camp',
       };
+    }
+
+    // 2.1.10: Ankunftsgang (Lift am Westende, Tür nach Osten ins Startdeck) – eigener Raum außerhalb des Baums
+    let corridorId: string | null = null;
+    if (corridorKey) {
+      corridorId = corridorKey;
+      rooms[corridorId] = {
+        id: corridorId, gx: 2, gy: 3, kind: 'start', landing: true, templateId: 'arrival_corridor',
+        label: `SEKTOR ${sector} · EBENE ${floor} · LIFT-SCHLEUSE`,
+        doors: { north: null, south: null, west: null, east: startId },
+        visited: true, revealed: true, cleared: true,
+        isBossRoomDoor: { north: false, south: false, west: false, east: false },
+        secretPitIndex: null, secretSubDeckId: null, secretDiscovered: false, secretShimmerTicks: 0, parentRoomId: null,
+        returnX: 320, returnY: 196, floorTheme: 'sector1',
+        persistedCrates: null, persistedProps: null, persistedDebris: null, hasLiveEnemies: false, hasLootCrates: false,
+      };
+      rooms[startId]!.doors.west = corridorId;
     }
 
     // Reveal immediate neighbors of Start room on the tactical radar map!
@@ -493,7 +510,7 @@ export function generateSectorFloor(sector: number, floor: number, seed: number)
       floor,
       seed: attemptSeed,
       gridSize: GRID_SIZE,
-      currentRoomId: startId,
+      currentRoomId: corridorId ?? startId,
       rooms,
       transitionTicks: 0,
       transitionTotalTicks: 14,
@@ -505,7 +522,7 @@ export function generateSectorFloor(sector: number, floor: number, seed: number)
       cryoSequence: null,
       grappleSequence: null,
       exitSequence: null,
-      roomTitle: startNode.label,
+      roomTitle: rooms[corridorId ?? startId]!.label,
       echoLog: null,
     };
   }

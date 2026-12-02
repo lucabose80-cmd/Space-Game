@@ -140,9 +140,10 @@ export const DOOR_DOORWAY_POINTS: Record<DoorDir, { x: number; y: number }> = {
   east: { x: 596, y: 196 },
 };
 const HATCH_PLATFORM_POINT = { x: 320, y: 190 };
-/** 2.1.9: arrival on floor >= 2 = the captain materializes on the landing pad (island in the abyss), no lift ride backwards. */
-const BEAM_ARRIVE_TICKS = 96;
-const LANDING_PAD_POINT = { x: 320, y: 206 };
+/** 2.1.10: arrival on floor >= 2 = lift lock corridor: lift car doors open, the captain steps out and walks the corridor to the east door. */
+const LIFT_ARRIVE_TICKS = 160;
+const LIFT_CAR_POINT = { x: 143, y: 198 };
+const LIFT_EXIT_X = 246;
 const DOOR_OUT_VEC: Record<DoorDir, { x: number; y: number }> = {
   north: { x: 0, y: -1 }, south: { x: 0, y: 1 }, west: { x: -1, y: 0 }, east: { x: 1, y: 0 },
 };
@@ -493,7 +494,7 @@ export class GoldenRoomSim {
         slots: cr.slots.map((s) => (s ? { ...s } : null)),
       }));
     } else if (node.kind === 'start') {
-      // 2.1.9: landing pad room (island in the abyss) has no starter crate
+      // 2.1.10: lift lock corridor has no starter crate
       this.state.crates = node.landing ? [] : [this.createCrateAt(208, 126, 'starter')];
     } else if (node.kind === 'camp') {
       this.state.crates = [this.createCrateAt(436, 184, 'rich')];
@@ -732,10 +733,21 @@ export class GoldenRoomSim {
     }
 
     if (seq.phase === 'rise') {
-      cap.action = 'idle';
-      if (seq.ticks === 18) this.bus.sound('sfx:door_unlock');
+      // 2.1.10 lift arrival: dark fade-in + rumble, ding, doors slide open (render), the captain steps out and walks east
+      const el = 1 - seq.ticks / Math.max(1, seq.totalTicks);
+      if (seq.ticks === seq.totalTicks - 2) this.triggerShake(0.5);
+      if (seq.ticks === Math.round(seq.totalTicks * 0.72)) this.bus.sound('sfx:door_unlock');
+      if (el > 0.52) {
+        const step = (LIFT_EXIT_X - LIFT_CAR_POINT.x) / (seq.totalTicks * 0.48);
+        cap.x = Math.min(LIFT_EXIT_X, cap.x + step);
+        cap.facing = 'right';
+        cap.action = 'walk';
+      } else {
+        cap.action = 'idle';
+      }
       if (seq.ticks > 0) return;
-      this.triggerShake(0.9);
+      cap.action = 'idle';
+      cap.lastSafeX = cap.x; cap.lastSafeY = cap.y;
       floor.exitSequence = null;
       return;
     }
@@ -777,19 +789,19 @@ export class GoldenRoomSim {
     this.enterRoom(target, dir);
   }
 
-  /** 2.1.9: new floor = unique landing pad island; the captain materializes on it (render: iris + scanline reveal). */
-  private beginBeamArrival(): void {
+  /** 2.1.10: new floor = lift lock corridor; the captain stands in the lift car, doors open, he walks out (render: fade + door leaves). */
+  private beginLiftArrival(): void {
     const node = this.state.floor.rooms[this.state.floor.currentRoomId];
     if (!node?.landing) return;
     const cap = this.state.captain;
-    cap.x = LANDING_PAD_POINT.x; cap.y = LANDING_PAD_POINT.y;
-    this.lockCaptainForSequence('down');
+    cap.x = LIFT_CAR_POINT.x; cap.y = LIFT_CAR_POINT.y;
+    this.lockCaptainForSequence('right');
     cap.lastSafeX = cap.x; cap.lastSafeY = cap.y;
     this.state.floor.exitSequence = {
-      kind: 'beam_arrive', dir: null, targetRoomId: node.id, phase: 'rise', ticks: BEAM_ARRIVE_TICKS, totalTicks: BEAM_ARRIVE_TICKS,
-      startX: cap.x, startY: cap.y, goalX: cap.x, goalY: cap.y, lockAfter: false,
+      kind: 'lift_arrive', dir: null, targetRoomId: node.id, phase: 'rise', ticks: LIFT_ARRIVE_TICKS, totalTicks: LIFT_ARRIVE_TICKS,
+      startX: cap.x, startY: cap.y, goalX: LIFT_EXIT_X, goalY: cap.y, lockAfter: false,
     };
-    this.roomEntryGraceTicks = BEAM_ARRIVE_TICKS + 30;
+    this.roomEntryGraceTicks = LIFT_ARRIVE_TICKS + 30;
     this.bus.sound('sfx:secret_drop');
   }
 
@@ -808,7 +820,7 @@ export class GoldenRoomSim {
     this.state.floor = generateSectorFloor(1, nextFloor, this.runSeed);
     this.state.debug.sceneName = `SEKTOR 1 · EBENE ${nextFloor}`;
     this.enterRoom(this.state.floor.currentRoomId, 'down', false, undefined, true);
-    this.beginBeamArrival();
+    this.beginLiftArrival();
     this.setNotice(`Abstieg auf Sektor 1 · Ebene ${nextFloor}/3`, 150);
   }
 

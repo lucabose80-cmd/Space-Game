@@ -35,13 +35,23 @@ def platform():
     tw = int(round(rh * W / H))                          # auf 142:112 zuschneiden (mittig)
     x0 = (rw - tw) // 2
     raw = raw[:, x0:x0 + tw]
-    pal = C.load_palette()
+    # 2.1.10: Palette = Projekt + häufigste Farben des Boss-Raums (Plattform war „schärfer gepixelt“ als der Raum), Kontrast
+    # 12 % zum Raummittel gedämpft; Frame 0 mit 3 px Rand zum Rahmen (Plattformkante sitzt zwischen den Toren, nicht darüber)
+    bg = np.array(Image.open(ROOT / "assets/prod/sector1_boss_bg.png").convert("RGB"))[76:304, 64:576].reshape(-1, 3)
+    cols, cnt = np.unique(bg, axis=0, return_counts=True)
+    room = cols[np.argsort(-cnt)][:36]
+    pal = np.concatenate([np.array(C.load_palette()).reshape(-1, 3)[:, :3], room]).astype(float)
+    mean = bg.mean(0)
+    raw = raw.copy()
+    raw[..., :3] = np.where(raw[..., 3:4] > 0, raw[..., :3] * 0.88 + mean * 0.12, raw[..., :3]).astype(np.uint8)
+    INSET = 3
     frames = []
     for k in range(K):
         s, z = scale_of(k)
+        s *= (W - 2 * INSET) / W
         w, h = max(4, round(W * s)), max(4, round(H * s))
         small = crisp_median_downsample(raw, w, h, alpha_cutoff=0.0)
-        small = C.map_to_palette(small, pal, max_colors=14)
+        small = C.map_to_palette(small, pal, max_colors=22)
         small = C.despeckle(small, 1)
         f = np.zeros((H, W, 4), np.uint8)
         fx = int(round(CX - w / 2)); fy = int(round(CY - h / 2 + DROP_DEEP * z))
