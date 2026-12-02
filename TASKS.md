@@ -55,7 +55,7 @@
   - [x] F Türen als Wand-Variante mit Frame-Sheet (seitlich öffnend)
   - [ ] G Ausgangs-Sequenz: Tür/Luke schließt hinter Kapitän, dann Raumwechsel
   - [ ] H Boss-Schacht als begehbare Liftplattform
-  - [ ] I Wandvarianten Kryo/Boss (Rohre ohne Überlappung, keine offenen Enden)
+  - [x] I Wandvarianten Kryo/Boss (Rohre ohne Überlappung, keine offenen Enden)
   - [ ] J Geheimschlucht erkennbar (Kanten-Detail + Licht aus der Tiefe + Staub)
 - [ ] **2.2 Sektor-1-Gegnerroster, räumliche Fracht-Anomalien & Rückkehr-Gadgets:** Neue Sektor-1-Archetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), 24-Slot-Frachtraum-Anomalien (Zerbrechlich, Richtungsgebunden, Korrosiv, Magnetisch, Verflucht), Notfall-Teleporter & 2-Wege-Sprung-Bake.
 - [ ] **2.3 Crew-Rettung (Mina), Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss:** Story-Raum, mehrphasige Boss-KI mit Telegraphs, Boss-Bar & echter Sektor-1-Run-Abschluss.
