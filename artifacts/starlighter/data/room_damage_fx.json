@@ -1,20 +1,36 @@
 {
- "_doc": "2.1.6-B Schadensanzeigen je Spezialraum. steam/sparks: Sprite-Sheet-Position (links oben), period/len/phase in Sim-Ticks (60 Hz). cable: hängendes Kabelbündel von der Wandkante (pit_broken_cableN). flicker: Lampe-aus-Ausschnitt (rect = x0,y0,x1,y1 im Raumbild) wird nach Muster eingeblendet. 2.1.7: Kabel + Funken entfernt; Dampf steigt aus den Art-Gen-Bodenschächten, Lampe flackert.",
+ "_doc": "2.1.6-B Schadensanzeigen je Spezialraum. steam/sparks: Sprite-Sheet-Position (links oben), period/len/phase in Sim-Ticks (60 Hz). cable: hängendes Kabelbündel von der Wandkante (pit_broken_cableN). flicker: Lampe-aus-Ausschnitt (rect = x0,y0,x1,y1 im Raumbild) wird nach Muster eingeblendet. 2.1.8: Kabel + Funken entfernt; Dampf steigt aus den frei stehenden Bodengittern (Rohre enden im Boden), Lampe flackert.",
  "rooms": {
   "heal": [
    {
     "type": "steam",
-    "x": 160,
-    "y": 94,
+    "x": 121,
+    "y": 124,
     "period": 260,
     "len": 64,
     "phase": 0
    },
    {
     "type": "steam",
-    "x": 160,
-    "y": 94,
+    "x": 505,
+    "y": 262,
     "period": 260,
+    "len": 64,
+    "phase": 90
+   },
+   {
+    "type": "steam",
+    "x": 121,
+    "y": 262,
+    "period": 300,
+    "len": 64,
+    "phase": 170
+   },
+   {
+    "type": "steam",
+    "x": 505,
+    "y": 124,
+    "period": 280,
     "len": 64,
     "phase": 40
    },
@@ -47,19 +63,35 @@
   "boss": [
    {
     "type": "steam",
-    "x": 160,
-    "y": 266,
-    "period": 300,
+    "x": 132,
+    "y": 88,
+    "period": 260,
     "len": 64,
-    "phase": 120
+    "phase": 0
    },
    {
     "type": "steam",
-    "x": 466,
-    "y": 266,
-    "period": 340,
+    "x": 495,
+    "y": 88,
+    "period": 300,
     "len": 64,
-    "phase": 10
+    "phase": 110
+   },
+   {
+    "type": "steam",
+    "x": 122,
+    "y": 226,
+    "period": 260,
+    "len": 64,
+    "phase": 60
+   },
+   {
+    "type": "steam",
+    "x": 505,
+    "y": 226,
+    "period": 280,
+    "len": 64,
+    "phase": 190
    },
    {
     "type": "flicker",

@@ -73,7 +73,7 @@
 - [x] **2.1.7 Playtest-Fixes nach 2.1.6:** [`artifacts/starlighter/docs/PAKET_2_1_7_PLAYTEST_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_7_PLAYTEST_FIXES.md).
   - [x] A Lift: Roboter bis Lukenschluss sichtbar; Ankunft Ebene ≥2 auf Lift-Ankunftsdeck (Plattform fährt mit Roboter hoch, Luke schließt)
   - [x] B Türen: Roboter geclippt (kein Durchschauen), W/E mit Hazard-Mittelplatte
-  - [x] C Rohrnetz Kryo + Boss als ein Art-Gen-Bild (jedes Rohr endet in mitgemaltem Bodenschacht), Hängekabel/Funken entfernt
+  - [x] C Rohrnetz Kryo + Boss als ein Art-Gen-Bild (Rohre enden mit Kragen im Boden, freie Bodengitter dampfen), Hängekabel/Funken entfernt
 - [ ] **2.2 Sektor-1-Gegnerroster, räumliche Fracht-Anomalien & Rückkehr-Gadgets:** Neue Sektor-1-Archetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), 24-Slot-Frachtraum-Anomalien (Zerbrechlich, Richtungsgebunden, Korrosiv, Magnetisch, Verflucht), Notfall-Teleporter & 2-Wege-Sprung-Bake.
 - [ ] **2.3 Crew-Rettung (Mina), Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss:** Story-Raum, mehrphasige Boss-KI mit Telegraphs, Boss-Bar & echter Sektor-1-Run-Abschluss.
 

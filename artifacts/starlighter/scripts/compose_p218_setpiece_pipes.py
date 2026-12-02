@@ -24,7 +24,7 @@ ROOT = C.ROOT
 ST = ROOT / "assets/staging/p218"
 DECK = np.array(Image.open(ROOT / "assets/prod/sector1_open_deck_bg.png").convert("RGBA"))
 X0, X1, Y0, Y1 = 64, 576, 76, 304
-THR = {'heal': 75, 'boss': 48}
+THR = {'heal': 50, 'boss': 48}
 MIN_COMP = 90
 
 
