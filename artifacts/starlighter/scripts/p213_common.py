@@ -124,3 +124,22 @@ def crop_alpha(rgba: np.ndarray) -> np.ndarray:
 def save(rgba: np.ndarray, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(rgba, "RGBA").save(path)
+
+
+def finalize(rgba: np.ndarray, pal: np.ndarray) -> np.ndarray:
+    """Letzter Schritt: dunkle Pixel an Ober-/Linkskante hell ersetzen (lineless), dann alles exakt auf die Palette snappen (inkl. Plum-Mischtöne)."""
+    out = rgba.copy(); h, w = out.shape[:2]
+    luma = lambda p: 0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2]
+    opaque = out[out[..., 3] == 255][:, :3]
+    lit = opaque[[luma(c) > 60 for c in opaque]]
+    fill = np.median(lit, axis=0).astype(np.uint8) if len(lit) else np.array([110, 80, 60], np.uint8)
+    for y in range(h):
+        for x in range(w):
+            if out[y, x, 3] == 255 and luma(out[y, x]) < 36:
+                if (y == 0 or out[y - 1, x, 3] == 0) or (x == 0 or out[y, x - 1, 3] == 0):
+                    out[y, x, :3] = fill
+    solid = out[..., 3] == 255
+    tmp = out.copy(); tmp[~solid, 3] = 0
+    mapped = map_to_palette(tmp, np.vstack([pal, np.array([PLUM], float)]))
+    out[solid] = mapped[solid]
+    return out

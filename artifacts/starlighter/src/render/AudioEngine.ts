@@ -129,6 +129,9 @@ export class AudioEngine {
         this.sweep('sine', 440, 72, 0.42, 0.14, now);
         this.sweep('triangle', 260, 48, 0.36, 0.1, now + 0.06);
         break;
+      case 'sfx:ui_hover':
+        this.sweep('triangle', 720, 840, 0.03, 0.035, now);
+        break;
       case 'sfx:ui_toggle':
         this.sweep('triangle', 460, 620, 0.05, 0.08, now);
         break;

@@ -26,6 +26,7 @@ export interface HudActions {
   onRevealMap: () => void;
   onNextFloor: () => void;
   onWarpToHeal: () => void;
+  onUiHover?: () => void;
   onWarpToBoss: () => void;
   onWarpToCamp: () => void;
 }
@@ -160,6 +161,14 @@ export class HudController {
   constructor(rootEl: HTMLElement, actions: HudActions) {
     this.rootEl = rootEl;
     this.actions = actions;
+
+    // 2.1.3: quiet hover tick on interactive inventory slots / gadget docks (Moonlighter-style)
+    let lastHover: Element | null = null;
+    this.rootEl.addEventListener('pointerover', (ev) => {
+      const el = (ev.target as Element | null)?.closest?.('.art-beacon, .inv-slot.has-item');
+      if (el && el !== lastHover) this.actions.onUiHover?.();
+      lastHover = el ?? null;
+    });
 
     this.preloadHeroPreview('salvage_mk1', '/assets/prod/armors/captain_mk1/idle_down.png');
     this.preloadHeroPreview('titan_mk2', '/assets/prod/armors/captain_mk2_titan/idle_right.png');

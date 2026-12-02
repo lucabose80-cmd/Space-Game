@@ -1502,6 +1502,10 @@ export class GoldenRoomSim {
     if (this.state.floor.doorsLocked || this.state.floor.transitionTicks > 0 || c.fallTicks > 0) {
       return false;
     }
+    // 2.1.3: bulkhead leaf must be >= 70 % raised before the doorway is passable (matches the slide animation)
+    if (this.state.floor.doorAnimMode === 'opening' && this.state.floor.doorAnimTicks > 5) {
+      return false;
+    }
     const node = this.getCurrentNode();
     const b = this.state.room.walkBounds;
     if (node.doors.north && my < -0.15 && c.x >= 286 && c.x <= 354 && c.y <= b.y + CAPTAIN_FOOT_BOX.h + 4) {

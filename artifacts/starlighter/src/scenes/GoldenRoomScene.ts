@@ -57,6 +57,7 @@ export class GoldenRoomScene {
       onRevealMap: () => this.sim.revealEntireFloor(),
       onNextFloor: () => this.sim.advanceFloorDebug(),
       onWarpToHeal: () => this.sim.teleportNearBossDebug(),
+      onUiHover: () => this.audio.play('sfx:ui_hover'),
       onWarpToBoss: () => this.sim.debugWarpToRoomKind('boss'),
       onWarpToCamp: () => this.sim.debugWarpToRoomKind('camp'),
     });

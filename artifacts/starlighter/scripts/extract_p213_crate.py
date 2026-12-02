@@ -38,7 +38,7 @@ for h in halves:
     s = crisp_median_downsample(h, tw, th)
     s = C.map_to_palette(s, pal, max_colors=13)
     s = C.despeckle(s); s = C.drop_islands(s, 3); s = C.lineless_top(s, 48); s = C.plum_bottom_edge(s)
-    frames.append(fill_gap_rows(s))
+    frames.append(C.finalize(fill_gap_rows(s), pal))
 
 def cell(f, bottom=37):
     c = np.zeros((40, 32, 4), np.uint8)

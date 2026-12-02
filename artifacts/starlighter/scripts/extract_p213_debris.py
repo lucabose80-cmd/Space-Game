@@ -21,6 +21,7 @@ for name, (qx, qy), tw in SPEC:
     small = C.map_to_palette(small, pal, max_colors=10)
     small = C.despeckle(small); small = C.drop_islands(small, 4)
     small = C.lineless_top(small); small = C.plum_bottom_edge(small)
+    small = C.finalize(small, pal)
     small = C.pad_with_shadow(small, 2, 0.4)
     C.save(small, C.ROOT / f"assets/prod/props/debris_{name}.png")
     print(name, small.shape[1], small.shape[0], "colors", len({tuple(p[:3]) for p in small.reshape(-1, 4) if p[3] == 255}))
