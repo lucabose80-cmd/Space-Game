@@ -75,6 +75,23 @@ def build(room, n):
     out = DECK.copy()
     IN = 0                                              # Naht liegt auf der Wandkante (dunkle Linie) – kein Innenrand, sonst harte Kante im Boden
     out[Y0 + IN:Y1 - IN, X0 + IN:X1 - IN] = mapped[Y0 + IN:Y1 - IN, X0 + IN:X1 - IN]
+    # 2.1.12b: Restkante an der Wandkante: der Art-Gen-Boden hat dort eine eigene Schattierung (AO) -> Farbsprung zur Deck-Zeile.
+    # Spaltenweiser Versatz (Deck - Gen) aus den letzten 4 Zeilen, nur aus bodenähnlichen Spalten, entlang x geglättet (σ=6),
+    # linear über die letzten 14 Zeilen eingeblendet -> die Naht verschwindet, Rohre/Gitter bleiben unverändert strukturiert.
+    ys = slice(Y1 - 4, Y1)
+    B = 28                                                                            # Bandhöhe: Art-Gen-AO-Schatten an der Wand angleichen
+    rs = slice(Y1 - B, Y1)
+    dd = DECK[rs, :, :3].astype(float) - out[rs, :, :3].astype(float)                 # (B,640,3)
+    ok = (np.abs(dd).sum(2) < 110).astype(float)
+    num = np.stack([ndi.gaussian_filter(dd[..., c] * ok, (1.5, 8)) for c in range(3)], 2)
+    den = ndi.gaussian_filter(ok, (1.5, 8))[..., None] + 1e-6
+    offr = num / den                                                                  # (B,640,3)
+    w = np.clip((np.arange(B) - 2) / 12.0, 0, 1); w = w * w * (3 - 2 * w)
+    ramp = np.zeros((360, 1, 1)); ramp[Y1 - B:Y1, 0, 0] = w
+    off = np.zeros((360, 640, 3)); off[Y1 - B:Y1] = offr
+    region = np.zeros((360, 640), bool); region[Y0:Y1, X0:X1] = True
+    adj = out[..., :3].astype(float) + ramp * off
+    out[..., :3] = np.where(region[..., None], np.clip(adj, 0, 255), out[..., :3]).astype(np.uint8)
     cx0, cy0, cx1, cy1 = CORE[room]
     # Maschine pixelgleich obenauf (nur ihre Objektpixel, Boden darunter bleibt Basisdeck)
     out[cy0:cy1, cx0:cx1] = cur[cy0:cy1, cx0:cx1]

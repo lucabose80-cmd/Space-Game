@@ -1,0 +1,1 @@
+- [x] 2.1.13 Kryo/Boss-Unterkante: Band-Angleichung der unteren 28 Zeilen (siehe HANDOFF).
