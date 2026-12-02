@@ -1307,7 +1307,7 @@ export class PixelWorldLayer {
       const fall = Math.min(1, cryoSeq.ticks / 24);
       const eased = (t: number) => 1 - (1 - t) * (1 - t);
       const breathe = Math.sin((el / 120) * Math.PI * 2) * 0.5;
-      hoverY = -Math.round(Math.min(eased(rise), fall) * (4.5 + breathe));
+      hoverY = -Math.round(Math.min(eased(rise), fall) * (8 + breathe));   // 2.1.13: höher schweben
     }
 
     if (!isFalling && !isInsideCryoPod && !isRidingCable && !inDoorClose && !(hatchRide && hatchRide.k > 0) && snapshot.debug.showLightLayer) {

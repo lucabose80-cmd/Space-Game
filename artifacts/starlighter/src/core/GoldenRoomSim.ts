@@ -123,9 +123,9 @@ export function getCrateRect(crate: CrateState): Rect {
   };
 }
 
-// 2.1.3: calm Cryo-Med heal (3 s, 5 gentle steps)
-export const CRYO_HEAL_TICKS = 180;
-export const CRYO_HEAL_STEP_TICKS = 36;
+// 2.1.13: calm Cryo-Med heal (4.8 s, 6 gentle steps)
+export const CRYO_HEAL_TICKS = 288;
+export const CRYO_HEAL_STEP_TICKS = 48;
 // 2.1.3: boss hatch opening sequence (unlock blink 0-24 -> pressure steam 24-36 -> slide 36-120 -> settle 120-128)
 export const HATCH_OPEN_TICKS = 128;
 /** 2.1.5-C: 10 Öffnungs-Frames à 3 Ticks (20 FPS) */
