@@ -10,22 +10,18 @@ const node = s.floor.rooms[s.floor.currentRoomId]!;
 const errs: string[] = [];
 if (s.floor.floor !== 2) errs.push('floor != 2');
 if (node.kind !== 'start') errs.push('not start room: ' + node.kind);
-// 2.1.7: floor >= 2 starts on the lift landing deck: only its own (used) arrival hatch, no boss-room state leaked
-if (!node.landing) errs.push('start room of floor 2 is not a landing deck');
-if (s.props.length !== 1 || s.props[0]!.kind !== 'floor_hatch' || !s.props[0]!.used || s.props[0]!.id !== `hatch_${node.id}`)
-  errs.push('props: ' + JSON.stringify(s.props));
-if (s.crates.length !== 1) errs.push('crates=' + s.crates.length);
+// 2.1.9: floor >= 2 starts on the landing pad island (unique arrival room), no boss-room state leaked
+if (!node.landing) errs.push('start room of floor 2 is not a landing pad room');
+if (node.templateId !== 'landing_pad') errs.push('template ' + node.templateId);
+if (s.props.length !== 0) errs.push('props leaked: ' + s.props.map((p) => p.kind));
+if (s.crates.length !== 0) errs.push('crates=' + s.crates.length);
 if (s.debris.length !== 0) errs.push('debris=' + s.debris.map((d) => d.kind));
-if (s.floor.exitSequence?.kind !== 'lift_arrive' || s.floor.exitSequence.phase !== 'rise') errs.push('no lift arrival: ' + JSON.stringify(s.floor.exitSequence));
-// run the arrival: rise -> step off -> hatch closes for good (no interaction afterwards)
+if (s.floor.exitSequence?.kind !== 'beam_arrive' || s.floor.exitSequence.phase !== 'rise') errs.push('no beam arrival: ' + JSON.stringify(s.floor.exitSequence));
 const idle = { moveX: 0, moveY: 0, attackPressed: false, dashPressed: false, shieldHeld: false, shieldJustPressed: false, stimPressed: false, swapWeaponPressed: false, interactPressed: false };
 let t = 0;
 while (s.floor.exitSequence && t < 400) { sim.step(idle as never); t++; }
 if (s.floor.exitSequence) errs.push('arrival never ended');
-if (Math.round(s.captain.y) !== 266) errs.push('captain not stepped off: ' + s.captain.y);
-for (let i = 0; i < 120; i++) sim.step(idle as never);
-if (s.props[0]!.unlocked || (s.props[0]!.openTicks ?? 1) !== 0) errs.push('landing hatch not closed: ' + JSON.stringify(s.props[0]));
-sim.step({ ...idle, interactPressed: true } as never);
-if (s.floor.exitSequence) errs.push('closed landing hatch still interactive');
+if (s.room.pits.some((p) => s.captain.x > p.x && s.captain.x < p.x + p.w && s.captain.y > p.y && s.captain.y < p.y + p.h)) errs.push('captain spawned over the abyss');
+if (s.captain.fallTicks > 0) errs.push('captain falling after arrival');
 if (errs.length) { console.error('FAIL', errs); process.exit(1); }
-console.log(`OK descend: landing deck clean, lift arrival ${t} ticks, hatch closed`);
+console.log(`OK descend: landing pad room, beam arrival ${t} ticks, captain on island`);

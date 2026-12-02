@@ -39,6 +39,9 @@ const COMBAT_TEMPLATE_IDS = [
   'twin_catwalks',
   'staggered_gorges',
   'scrapyard_bay',
+  'void_cross',
+  'sky_island',
+  'slot_lanes',
 ];
 
 const PIT_TEMPLATE_IDS = [
@@ -48,6 +51,9 @@ const PIT_TEMPLATE_IDS = [
   'twin_catwalks',
   'staggered_gorges',
   'scrapyard_bay',
+  'void_cross',
+  'sky_island',
+  'slot_lanes',
 ];
 
 export const SECTOR1_ECHO_LOGS: Array<{ title: string; body: string }> = [
@@ -353,7 +359,7 @@ export function generateSectorFloor(sector: number, floor: number, seed: number)
       const activeDoors = DIRS.filter((d) => cell.neighbors[d.dir] !== null).map((d) => d.dir);
 
       // Special rooms use open_bay; combat/teaser rooms cycle varied pit templates with BFS validation!
-      let templateId = 'open_bay';
+      let templateId = kind === 'start' && floor > 1 ? 'landing_pad' : 'open_bay';
       if (kind === 'combat' || kind === 'teaser') {
         const pool = rand() < 0.82 ? PIT_TEMPLATE_IDS : COMBAT_TEMPLATE_IDS;
         const candidateId = pool[Math.floor(rand() * pool.length)]!;

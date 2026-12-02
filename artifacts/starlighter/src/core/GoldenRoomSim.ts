@@ -140,9 +140,9 @@ export const DOOR_DOORWAY_POINTS: Record<DoorDir, { x: number; y: number }> = {
   east: { x: 596, y: 196 },
 };
 const HATCH_PLATFORM_POINT = { x: 320, y: 190 };
-/** 2.1.7: lift arrival on the landing deck (rise from the depth, then step off south of the hatch). */
-const LIFT_RISE_TICKS = 110;
-const LIFT_STEP_OFF_POINT = { x: 320, y: 266 };
+/** 2.1.9: arrival on floor >= 2 = the captain materializes on the landing pad (island in the abyss), no lift ride backwards. */
+const BEAM_ARRIVE_TICKS = 96;
+const LANDING_PAD_POINT = { x: 320, y: 206 };
 const DOOR_OUT_VEC: Record<DoorDir, { x: number; y: number }> = {
   north: { x: 0, y: -1 }, south: { x: 0, y: 1 }, west: { x: -1, y: 0 }, east: { x: 1, y: 0 },
 };
@@ -493,8 +493,8 @@ export class GoldenRoomSim {
         slots: cr.slots.map((s) => (s ? { ...s } : null)),
       }));
     } else if (node.kind === 'start') {
-      // 2.1.7: landing deck (lift shaft deck): crate on the free floor bottom-left, clear of pipes and vents
-      this.state.crates = [node.landing ? this.createCrateAt(150, 300, 'starter') : this.createCrateAt(208, 126, 'starter')];
+      // 2.1.9: landing pad room (island in the abyss) has no starter crate
+      this.state.crates = node.landing ? [] : [this.createCrateAt(208, 126, 'starter')];
     } else if (node.kind === 'camp') {
       this.state.crates = [this.createCrateAt(436, 184, 'rich')];
     } else if (node.kind === 'secret_subdeck') {
@@ -535,15 +535,6 @@ export class GoldenRoomSim {
           unlocked: true,
           echoTitle: log.title,
           echoText: log.body,
-        },
-      ];
-    } else if (node.landing) {
-      // 2.1.7: arrival lift = the same cargo-elevator hatch, open with the platform deep in the shaft; it rises with the
-      // captain (exit sequence 'lift_arrive'), then the leaves close for good (used = no interaction).
-      this.state.props = [
-        {
-          id: `hatch_${node.id}`, kind: 'floor_hatch', x: 320, y: 182, w: 170, h: 148,
-          used: true, unlocked: true, openTicks: HATCH_OPEN_TICKS, liftTicks: LIFT_UP_TICKS,
         },
       ];
     } else if (node.kind === 'boss') {
@@ -718,10 +709,6 @@ export class GoldenRoomSim {
       cap.action = seq.ticks > 0 ? (moving ? 'run' : 'walk') : 'idle';
       if (seq.ticks > 0) return;
       cap.x = seq.goalX; cap.y = seq.goalY; cap.action = 'idle';
-      if (seq.kind === 'lift_arrive') {
-        floor.exitSequence = null; // the hatch closes on its own (updateHatchSequence, prop.used)
-        return;
-      }
       if (seq.kind === 'arrive') {
         floor.exitSequence = null;
         if (seq.lockAfter) {
@@ -746,11 +733,10 @@ export class GoldenRoomSim {
 
     if (seq.phase === 'rise') {
       cap.action = 'idle';
+      if (seq.ticks === 18) this.bus.sound('sfx:door_unlock');
       if (seq.ticks > 0) return;
       this.triggerShake(0.9);
-      this.bus.sound('sfx:door_unlock');
-      seq.phase = 'walk'; seq.totalTicks = 30; seq.ticks = 30;
-      seq.startX = cap.x; seq.startY = cap.y; seq.goalX = LIFT_STEP_OFF_POINT.x; seq.goalY = LIFT_STEP_OFF_POINT.y;
+      floor.exitSequence = null;
       return;
     }
 
@@ -791,20 +777,20 @@ export class GoldenRoomSim {
     this.enterRoom(target, dir);
   }
 
-  /** 2.1.7: on the landing deck the platform rises from the depth with the captain, he steps off, the hatch closes. */
-  private beginLiftArrival(): void {
+  /** 2.1.9: new floor = unique landing pad island; the captain materializes on it (render: iris + scanline reveal). */
+  private beginBeamArrival(): void {
     const node = this.state.floor.rooms[this.state.floor.currentRoomId];
     if (!node?.landing) return;
     const cap = this.state.captain;
-    cap.x = HATCH_PLATFORM_POINT.x; cap.y = HATCH_PLATFORM_POINT.y;
+    cap.x = LANDING_PAD_POINT.x; cap.y = LANDING_PAD_POINT.y;
     this.lockCaptainForSequence('down');
-    cap.lastSafeX = LIFT_STEP_OFF_POINT.x; cap.lastSafeY = LIFT_STEP_OFF_POINT.y;
+    cap.lastSafeX = cap.x; cap.lastSafeY = cap.y;
     this.state.floor.exitSequence = {
-      kind: 'lift_arrive', dir: null, targetRoomId: node.id, phase: 'rise', ticks: LIFT_RISE_TICKS, totalTicks: LIFT_RISE_TICKS,
+      kind: 'beam_arrive', dir: null, targetRoomId: node.id, phase: 'rise', ticks: BEAM_ARRIVE_TICKS, totalTicks: BEAM_ARRIVE_TICKS,
       startX: cap.x, startY: cap.y, goalX: cap.x, goalY: cap.y, lockAfter: false,
     };
-    this.roomEntryGraceTicks = LIFT_RISE_TICKS + 40;
-    this.bus.sound('sfx:door_enter');
+    this.roomEntryGraceTicks = BEAM_ARRIVE_TICKS + 30;
+    this.bus.sound('sfx:secret_drop');
   }
 
   descendToNextFloor(): void {
@@ -822,7 +808,7 @@ export class GoldenRoomSim {
     this.state.floor = generateSectorFloor(1, nextFloor, this.runSeed);
     this.state.debug.sceneName = `SEKTOR 1 · EBENE ${nextFloor}`;
     this.enterRoom(this.state.floor.currentRoomId, 'down', false, undefined, true);
-    this.beginLiftArrival();
+    this.beginBeamArrival();
     this.setNotice(`Abstieg auf Sektor 1 · Ebene ${nextFloor}/3`, 150);
   }
 
@@ -2293,15 +2279,6 @@ export class GoldenRoomSim {
       if (p.kind !== 'floor_hatch' || !p.unlocked) continue;
       const t = p.openTicks ?? HATCH_OPEN_TICKS;
       if (this.state.floor.exitSequence?.kind === 'hatch') continue; // closing is driven by the exit sequence
-      if (p.used) {
-        // 2.1.7: landing hatch closes once the captain stepped off (and stays closed)
-        if (this.state.floor.exitSequence?.kind === 'lift_arrive') continue;
-        const nt = Math.max(0, t - HATCH_CLOSE_SPEED);
-        if (nt === 0) { p.unlocked = false; this.triggerShake(1.4); this.bus.sound('sfx:door_unlock'); }
-        else if (t >= HATCH_OPEN_TICKS) this.bus.sound('sfx:door_enter');
-        p.openTicks = nt;
-        continue;
-      }
       if (t >= HATCH_OPEN_TICKS) {
         // 2.1.5-E: after the leaves are open the lift platform rises into view; [E] unlocks when it is flush
         const lt = p.liftTicks ?? LIFT_UP_TICKS;
@@ -2485,7 +2462,7 @@ export class GoldenRoomSim {
               ? 68
               : 48;
       if (dist <= interactRadius && (!nearestProp || dist < nearestDist)) {
-        if (prop.kind === 'floor_hatch' && (prop.used || !prop.unlocked || (prop.openTicks ?? HATCH_OPEN_TICKS) < HATCH_OPEN_TICKS || (prop.liftTicks ?? LIFT_UP_TICKS) < LIFT_UP_TICKS)) continue;
+        if (prop.kind === 'floor_hatch' && (!prop.unlocked || (prop.openTicks ?? HATCH_OPEN_TICKS) < HATCH_OPEN_TICKS || (prop.liftTicks ?? LIFT_UP_TICKS) < LIFT_UP_TICKS)) continue;
         if (prop.kind === 'heal_spring' && prop.used) continue;
         nearestDist = dist;
         nearestProp = prop;

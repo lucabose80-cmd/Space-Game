@@ -1,7 +1,7 @@
 # STARLIGHTER — Aufgabenliste (Clean Reset)
 
 > **Status:** **Stufe 0**, **Stufe 1 (Golden Room V7.5)** und **Stufe 2 — Paket 2.1, 2.1.1 & 2.1.2 (`e2ed49d`)** sind auf `main` gepusht und grün gebaut (`tsc --noEmit && vite build`, 0 Fehler).
-> **Aktueller Schritt:** **Playtest Paket 2.1.7** (Türen-Clip + Mittelplatte, Rohre unter Rosten, Lift-Ankunft; Plan: `artifacts/starlighter/docs/PAKET_2_1_7_PLAYTEST_FIXES.md`) → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
+> **Aktueller Schritt:** **Playtest Paket 2.1.9** (Ankunft auf Landeplattform, Schnittkanten, neue Abgrund-Layouts; Plan: `artifacts/starlighter/docs/PAKET_2_1_9_PLAYTEST_FIXES.md`) → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
 
 ---
 
@@ -74,6 +74,8 @@
   - [x] A Lift: Roboter bis Lukenschluss sichtbar; Ankunft Ebene ≥2 auf Lift-Ankunftsdeck (Plattform fährt mit Roboter hoch, Luke schließt)
   - [x] B Türen: Roboter geclippt (kein Durchschauen), W/E mit Hazard-Mittelplatte
   - [x] C Rohrnetz Kryo + Boss als ein Art-Gen-Bild (Rohre enden mit Kragen im Boden, freie Bodengitter dampfen), Hängekabel/Funken entfernt
+- [x] **2.1.9 Playtest-Fixes nach 2.1.8:** [`artifacts/starlighter/docs/PAKET_2_1_9_PLAYTEST_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_9_PLAYTEST_FIXES.md).
+  - [x] A Schnittkanten Boss/Kryo, B Plattform dunkler, C Ankunftsraum Landeplattform + Beam-Animation, D drei neue Abgrund-Layouts
 - [ ] **2.2 Sektor-1-Gegnerroster, räumliche Fracht-Anomalien & Rückkehr-Gadgets:** Neue Sektor-1-Archetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), 24-Slot-Frachtraum-Anomalien (Zerbrechlich, Richtungsgebunden, Korrosiv, Magnetisch, Verflucht), Notfall-Teleporter & 2-Wege-Sprung-Bake.
 - [ ] **2.3 Crew-Rettung (Mina), Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss:** Story-Raum, mehrphasige Boss-KI mit Telegraphs, Boss-Bar & echter Sektor-1-Run-Abschluss.
 

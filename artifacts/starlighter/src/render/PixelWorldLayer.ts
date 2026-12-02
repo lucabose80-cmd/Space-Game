@@ -346,6 +346,7 @@ export class PixelWorldLayer {
       ['boss_hatch_leaf_l', '/assets/prod/props/boss_hatch_leaf_l.png'],
       ['boss_hatch_leaf_r', '/assets/prod/props/boss_hatch_leaf_r.png'],
       ['return_grapple', '/assets/prod/props/return_grapple.png'],
+      ['landing_pad', '/assets/prod/props/landing_pad.png'],
       ['door_wall_n', '/assets/prod/props/door_wall_n.png'],
       ['door_wall_s', '/assets/prod/props/door_wall_s.png'],
       ['door_wall_w', '/assets/prod/props/door_wall_w.png'],
@@ -778,10 +779,7 @@ export class PixelWorldLayer {
       if (seq.phase === 'sink') return ease(1 - seq.ticks / Math.max(1, seq.totalTicks));
       return 1;
     }
-    if (seq?.kind === 'lift_arrive') {
-      // 2.1.7: rides UP out of the depth (reverse of the descent), flush afterwards
-      return seq.phase === 'rise' ? 1 - ease(1 - seq.ticks / Math.max(1, seq.totalTicks)) : 0;
-    }
+
     return 1 - ease(hatchLiftTicks / LIFT_UP_TICKS);
   }
 
@@ -795,6 +793,18 @@ export class PixelWorldLayer {
 
   private readonly hatchLeafCache = new Map<string, Texture>();
   private readonly doorClipMasks = new Map<string, Graphics>();
+  private readonly cropCache = new Map<string, Texture>();
+
+  /** bottom `vis` rows of a texture (whole pixels, cached) */
+  private cropTex(t: Texture, vis: number): Texture {
+    const f = t.frame;
+    const key = `${t.source.uid}:${f.x},${f.y},${f.width},${f.height}:${vis}`;
+    const hit = this.cropCache.get(key);
+    if (hit) return hit;
+    const nt = new Texture({ source: t.source, frame: new Rectangle(f.x, f.y + f.height - vis, f.width, vis) });
+    this.cropCache.set(key, nt);
+    return nt;
+  }
 
   /** 2.1.7-B: robot clip while passing a doorway = exact cavity rows (data/door_wall.json clip) + the room side in front
    *  of the wall line. Whatever is inside the wall / the corridor behind it is hidden by the wall (no poking through). */
@@ -846,7 +856,7 @@ export class PixelWorldLayer {
           ? this.healDeckImg
           : node.kind === 'camp' && this.campDeckImg
             ? this.campDeckImg
-            : (node.kind === 'boss' || node.landing) && this.bossDeckImg
+            : node.kind === 'boss' && this.bossDeckImg
               ? this.bossDeckImg
               : this.openDeckImg;
       this.roomCtx.drawImage(baseRoomImg, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
@@ -1040,7 +1050,18 @@ export class PixelWorldLayer {
     }
 
     // 1c2) 2.1.6-B: Schadensanzeigen (Dampf am abgerissenen Rohr, Funken an hängenden Kabeln, flackernde Wandlampe)
-    if (currNode) this.drawDamageFx(currNode.landing ? 'boss' : currNode.kind, snapshot.tick, envTint);
+    if (currNode) this.drawDamageFx(currNode.kind, snapshot.tick, envTint);
+    // 2.1.9: unique arrival room = landing pad (Art-Gen prop) on the island in the abyss
+    if (currNode?.landing) {
+      const padTex = this.propTextures.get('landing_pad');
+      if (padTex) {
+        const pad = new Sprite(padTex);
+        pad.position.set(320 - Math.floor(padTex.frame.width / 2), 169);
+        pad.tint = envTint;
+        pad.zIndex = 3;
+        this.ySortLayer.addChild(pad);
+      }
+    }
 
     // 1d) Integrated Special Room Set-Piece Overlays (Cryo-Med Bay Canopy/Spent, Open Boss Elevator Hatch, Camp CRT Blink, Ceiling Grapple Cable)
     const cryoSeq = snapshot.floor.cryoSequence;
@@ -1145,7 +1166,9 @@ export class PixelWorldLayer {
             if (depthTex) {
               const pl = new Sprite(depthTex);
               pl.position.set(HX, HY);
-              pl.tint = multiplyTint(envTint, lf.shade);
+              // 2.1.9: Plattform war heller als der Raum -> ~22 % abdunkeln (nur Laufzeit-Tint, Sheet bleibt)
+              const pg = Math.round(255 * 0.78 * (1 - 0.8 * lf.z));
+              pl.tint = multiplyTint(envTint, (pg << 16) | (pg << 8) | pg);
               pl.zIndex = 12.5;
               this.ySortLayer.addChild(pl);
             }
@@ -1269,9 +1292,7 @@ export class PixelWorldLayer {
     const hatchProp = snapshot.props.find((pp) => pp.kind === 'floor_hatch');
     // 2.1.7: the robot stays on the deep platform while the leaves close over him (leaves z 13 > ride z 12.7);
     // on the landing deck he rides up the same way.
-    const onLift =
-      (exitSeq?.kind === 'hatch' && (exitSeq.phase === 'sink' || exitSeq.phase === 'close')) ||
-      (exitSeq?.kind === 'lift_arrive' && exitSeq.phase === 'rise');
+    const onLift = exitSeq?.kind === 'hatch' && (exitSeq.phase === 'sink' || exitSeq.phase === 'close');
     const hatchRide = onLift ? this.liftFrame(this.liftDepth(snapshot, hatchProp?.liftTicks ?? LIFT_UP_TICKS)) : null;
     // 2.1.3: Captain floats gently inside the Cryo-Med chamber (render-only, whole pixels; shadow stays on the floor)
     let hoverY = 0;
@@ -1394,9 +1415,40 @@ export class PixelWorldLayer {
         }
         capTex = Texture.EMPTY;
       }
+      // 2.1.9: arrival = scanline reveal from the feet up (whole-pixel crop of the real sprite, no scaling) + beam + iris
+      let beamCrop = 0;
+      if (exitSeq?.kind === 'beam_arrive') {
+        const el = 1 - exitSeq.ticks / Math.max(1, exitSeq.totalTicks);
+        const rp = Math.max(0, Math.min(1, (el - 0.14) / 0.6));
+        const eased = 0.5 - 0.5 * Math.cos(rp * Math.PI);
+        const f = capTex.frame;
+        const vis = Math.max(0, Math.ceil(f.height * eased));
+        const gx = Math.round(cap.x), gy = Math.round(cap.y);
+        const g = this.vfxPixelGraphics;
+        if (el < 0.74) {
+          const top = gy - vis;
+          const flick = Math.floor(snapshot.tick / 2) % 2 === 0;
+          g.rect(gx - 15, gy - 78, 30, 78).fill({ color: 0x5fd8c4, alpha: 0.10 });   // Strahl von oben
+          g.rect(gx - 6, gy - 78, 12, 78).fill({ color: 0x9ff6e8, alpha: flick ? 0.2 : 0.14 });
+          g.rect(gx - 14, top, 28, 1).fill({ color: 0xe8fff8, alpha: 0.95 });         // Scanline
+          g.rect(gx - 14, top - 1, 28, 1).fill({ color: 0x5fd8c4, alpha: 0.6 });
+        }
+        if (el < 0.3) {                                                                 // Blende aus Schwarz in 4 Stufen
+          const a = Math.ceil((1 - el / 0.3) * 4) / 4;
+          g.rect(0, 0, WORLD_WIDTH, WORLD_HEIGHT).fill({ color: 0x0b0e17, alpha: a * 0.85 });
+        }
+        if (vis < f.height) {
+          capTex = vis === 0 ? Texture.EMPTY : this.cropTex(capTex, vis);
+          beamCrop = f.height - vis;
+        }
+      }
       const s = new Sprite(capTex);
       // cropped textures keep the same absolute anchor (pixels), not the same fraction
-      s.anchor.set(capSample.clip.anchor[0], (capSample.clip.anchor[1] * capSample.texture.frame.height) / Math.max(1, capTex.frame.height));
+      if (beamCrop > 0 && capTex !== Texture.EMPTY) {
+        s.anchor.set(capSample.clip.anchor[0], (capSample.clip.anchor[1] * capSample.texture.frame.height - beamCrop) / Math.max(1, capTex.frame.height));
+      } else {
+        s.anchor.set(capSample.clip.anchor[0], (capSample.clip.anchor[1] * capSample.texture.frame.height) / Math.max(1, capTex.frame.height));
+      }
       if (isFalling) {
         const progress = 1 - cap.fallTicks / Math.max(1, cap.fallTotalTicks);
         const dropY = Math.round(progress * progress * 34);

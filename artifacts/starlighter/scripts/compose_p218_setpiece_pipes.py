@@ -25,6 +25,9 @@ ST = ROOT / "assets/staging/p218"
 DECK = np.array(Image.open(ROOT / "assets/prod/sector1_open_deck_bg.png").convert("RGBA"))
 X0, X1, Y0, Y1 = 64, 576, 76, 304
 THR = {'heal': 50, 'boss': 48}
+# pixelgleicher Kern aus dem Altraum (x0,y0,x1,y1): hier hängen Overlays/Sprites (Kapsel-Kappe, Luken-Flügel/Schacht). Alles
+# andere (Rahmen, Plattform, Stummel) kommt aus dem Art-Gen-Bild -> keine harten Schnittkanten durch Stummel/Rohre.
+CORE = {'heal': (270, 76, 372, 240), 'boss': (246, 124, 396, 246)}
 MIN_COMP = 90
 
 
@@ -52,7 +55,8 @@ def build(room, n):
     m = ndi.binary_closing(d, iterations=2)
     m = ndi.binary_fill_holes(m)
     m = ndi.binary_opening(m, iterations=1)
-    m &= ~ndi.binary_erosion(machine, iterations=2)
+    cx0, cy0, cx1, cy1 = CORE[room]
+    m[cy0:cy1, cx0:cx1] = False
     lab, k = ndi.label(m)
     sizes = ndi.sum(m, lab, range(1, k + 1))
     m = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= MIN_COMP])
@@ -72,8 +76,7 @@ def build(room, n):
     sh[:Y0] = False; sh[Y1:] = False; sh[:, :X0] = False; sh[:, X1:] = False
     out[sh, :3] = (out[sh, :3] * 0.62 + np.array(C.PLUM) * 0.38).astype(np.uint8)
     # Maschine pixelgleich obenauf (nur ihre Objektpixel, Boden darunter bleibt Basisdeck)
-    mobj = machine & (np.abs(cur[..., :3].astype(int) - DECK[..., :3].astype(int)).sum(2) > 24)
-    out[mobj] = cur[mobj]
+    out[cy0:cy1, cx0:cx1] = cur[cy0:cy1, cx0:cx1]
     return out
 
 
