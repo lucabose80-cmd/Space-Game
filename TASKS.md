@@ -74,7 +74,7 @@
   - [x] A Lift: Roboter bis Lukenschluss sichtbar; Ankunft Ebene ≥2 auf Lift-Ankunftsdeck (Plattform fährt mit Roboter hoch, Luke schließt)
   - [x] B Türen: Roboter geclippt (kein Durchschauen), W/E mit Hazard-Mittelplatte
   - [x] C Rohrnetz Kryo + Boss als ein Art-Gen-Bild (Rohre enden mit Kragen im Boden, freie Bodengitter dampfen), Hängekabel/Funken entfernt
-- [x] **2.1.11 Playtest-Fixes nach 2.1.10:** Ankunft nur angedeutet (Schwarzbild/Rumpeln, dann aus normaler Tür; ersetzt Landeplattform), Doppellinie am Unterrand Kryo/Boss, Lift-Plattform mit Rand + Raumpalette; Details `HANDOFF.md` → „2.1.11“.
+- [x] **2.1.11 Playtest-Fixes nach 2.1.10:** Ankunft nur angedeutet (Schwarzbild/Rumpeln, dann Absturz ins Startdeck; ersetzt Landeplattform), Doppellinie am Unterrand Kryo/Boss, Lift-Plattform mit Rand + Raumpalette; Details `HANDOFF.md` → „2.1.11“.
 - [x] **2.1.10 Schott-Layouts:** Wandsegmente im Raum (Templates `schott_halls`, `schott_lanes`), per Art-Gen auf dem echten Deck, Kollision + BFS; Details `HANDOFF.md` → „2.1.10“.
 - [x] **2.1.9 Playtest-Fixes nach 2.1.8:** [`artifacts/starlighter/docs/PAKET_2_1_9_PLAYTEST_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_9_PLAYTEST_FIXES.md).
   - [x] A Schnittkanten Boss/Kryo, B Plattform dunkler, C Ankunftsraum Landeplattform + Beam-Animation, D drei neue Abgrund-Layouts

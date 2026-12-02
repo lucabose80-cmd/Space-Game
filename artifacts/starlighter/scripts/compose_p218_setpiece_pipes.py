@@ -46,8 +46,23 @@ def aligned(gen_path):
     return np.roll(np.roll(small, dy, 0), dx, 1)
 
 
+def tone_correct(gen):
+    """2.1.11: Art-Gen malt den Boden etwas heller/kühler als das Basisdeck -> harte Kanten dort, wo Art-Gen-Pixel an Deck-Pixel stoßen.
+    Niederfrequenten Farbversatz (nur aus bodenähnlichen Pixeln, Gauß σ=14) abziehen; Objekte bleiben unverändert strukturiert."""
+    d = gen[..., :3].astype(float) - DECK[..., :3].astype(float)
+    for _ in range(2):
+        w = (np.abs(d).sum(2) < 70).astype(float)
+        num = np.stack([ndi.gaussian_filter(d[..., c] * w, 14) for c in range(3)], 2)
+        den = ndi.gaussian_filter(w, 14)[..., None] + 1e-6
+        off = num / den
+        d = gen[..., :3].astype(float) - DECK[..., :3].astype(float) - off
+    out = gen.copy()
+    out[..., :3] = np.clip(gen[..., :3].astype(float) - off, 0, 255).astype(np.uint8)
+    return out
+
+
 def build(room, n):
-    gen = aligned(ST / f"{room}_gen_{n}.png")
+    gen = tone_correct(aligned(ST / f"{room}_gen_{n}.png"))
     cur = np.array(Image.open(ROOT / f"assets/staging/p217/{room}_bg_base.png").convert("RGBA"))   # Stand 2.1.6 (Maschine)
     machine = np.load(ST / f"{room}_machine.npy")
     d = np.abs(gen[..., :3].astype(int) - DECK[..., :3].astype(int)).sum(2) > THR[room]

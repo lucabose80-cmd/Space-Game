@@ -905,7 +905,7 @@ export class PixelWorldLayer {
     const envTint = envTintFor(currNode?.floorTheme);
     // 2.1.11: lift crash hint on arrival (floor >= 2): black screen with short flickers on the impacts, stepped fade-in at the end
     const liftSeq = snapshot.floor.exitSequence;
-    if (liftSeq?.kind === 'lift_arrive') {
+    if (liftSeq?.kind === 'lift_arrive' && liftSeq.phase === 'rise') {
       const t = liftSeq.totalTicks - liftSeq.ticks;
       const flick = [2, 3, 40, 41, 78, 79].includes(t) || (t > 100 && t < 118 && Math.floor(t / 3) % 2 === 0);
       const fade = t < 118 ? 0 : (t - 118) / Math.max(1, liftSeq.totalTicks - 118);
@@ -1319,10 +1319,16 @@ export class PixelWorldLayer {
       this.ySortLayer.addChild(behindGlow);
     }
 
+    // 2.1.11: lift crash arrival – the captain drops in from above the screen (accelerating), shadow grows on the floor
+    const dropSeq = snapshot.floor.exitSequence?.kind === 'lift_arrive' && snapshot.floor.exitSequence.phase === 'sink' ? snapshot.floor.exitSequence : null;
+    if (dropSeq) {
+      const pr = 1 - dropSeq.ticks / Math.max(1, dropSeq.totalTicks);
+      hoverY = -Math.round(230 * (1 - pr * pr));
+    }
     if (!isFalling && !isRidingCable && !inDoorClose && !(hatchRide && hatchRide.k > 0)) {
       const capShadow = new Sprite(this.captainShadowTex);
       capShadow.anchor.set(0.5, 0.5);
-      capShadow.alpha = isInsideCryoPod ? (hoverY < -2 ? 0.2 : 0.26) : cap.action === 'dash' ? 0.26 : 0.44;
+      capShadow.alpha = dropSeq ? 0.44 * (1 - dropSeq.ticks / Math.max(1, dropSeq.totalTicks)) : isInsideCryoPod ? (hoverY < -2 ? 0.2 : 0.26) : cap.action === 'dash' ? 0.26 : 0.44;
       capShadow.position.set(Math.round(cap.x), Math.round(cap.y - 1));
       capShadow.zIndex = Math.round(cap.y - 1);
       this.ySortLayer.addChild(capShadow);
@@ -1421,7 +1427,7 @@ export class PixelWorldLayer {
         capTex = Texture.EMPTY;
       }
       // 2.1.11: lift crash hint -> the captain is not on stage yet (black screen overlay is drawn by the world layer)
-      if (exitSeq?.kind === 'lift_arrive') capTex = Texture.EMPTY;
+      if (exitSeq?.kind === 'lift_arrive' && exitSeq.phase === 'rise') capTex = Texture.EMPTY;
       const s = new Sprite(capTex);
       s.anchor.set(capSample.clip.anchor[0], (capSample.clip.anchor[1] * capSample.texture.frame.height) / Math.max(1, capTex.frame.height));
       if (isFalling) {

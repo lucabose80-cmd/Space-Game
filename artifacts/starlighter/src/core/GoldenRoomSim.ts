@@ -28,7 +28,6 @@ import type {
   DebrisKind,
   Direction4,
   DoorDir,
-  ExitSequenceState,
   EnemyState,
   FloorRoomNode,
   GoldenRoomSnapshot,
@@ -141,8 +140,10 @@ export const DOOR_DOORWAY_POINTS: Record<DoorDir, { x: number; y: number }> = {
   east: { x: 596, y: 196 },
 };
 const HATCH_PLATFORM_POINT = { x: 320, y: 190 };
-/** 2.1.11: arrival on floor >= 2 = lift crash hinted only (black screen, rumble, shakes, creaks), then the captain walks out of a normal door. */
+/** 2.1.11: arrival on floor >= 2 = lift crash hinted only (black screen, rumble, shakes, creaks), then the captain drops into the start deck. */
 const LIFT_ARRIVE_TICKS = 150;
+const LIFT_DROP_TICKS = 20;
+const LIFT_LAND_POINT = { x: 320, y: 208 };
 const DOOR_OUT_VEC: Record<DoorDir, { x: number; y: number }> = {
   north: { x: 0, y: -1 }, south: { x: 0, y: 1 }, west: { x: -1, y: 0 }, east: { x: 1, y: 0 },
 };
@@ -739,9 +740,18 @@ export class GoldenRoomSim {
       if (t % 14 === 6 && t < 120) this.triggerShake(0.35);
       if (t === 118) this.bus.sound('sfx:door_unlock');
       if (seq.ticks > 0) return;
-      floor.exitSequence = this.pendingArrive;
-      this.pendingArrive = null;
-      if (floor.exitSequence) this.bus.sound('sfx:door_enter');
+      seq.phase = 'sink'; seq.totalTicks = LIFT_DROP_TICKS; seq.ticks = LIFT_DROP_TICKS;   // drop into the room
+      this.bus.sound('sfx:secret_drop');
+      return;
+    }
+
+    if (seq.phase === 'sink' && seq.kind === 'lift_arrive') {
+      cap.action = 'idle';
+      if (seq.ticks > 0) return;
+      this.triggerShake(2.2);
+      this.bus.sound('sfx:door_lock');
+      cap.lastSafeX = cap.x; cap.lastSafeY = cap.y;
+      floor.exitSequence = null;
       return;
     }
 
@@ -782,27 +792,20 @@ export class GoldenRoomSim {
     this.enterRoom(target, dir);
   }
 
-  private pendingArrive: ExitSequenceState | null = null;
-
-  /** 2.1.11: new floor: the lift 'crashes' (hint only: black + rumble), then the captain walks out of the first real door of the start deck. */
+  /** 2.1.11: new floor: the lift 'crashes' (hint only: black + rumble), then the captain drops into the start deck (no door: a door would lead back into the floor). */
   private beginLiftArrival(): void {
     const floor = this.state.floor;
     const node = floor.rooms[floor.currentRoomId];
     if (!node) return;
-    const pick = (['west', 'east', 'north', 'south'] as DoorDir[]).find((d) => node.doors[d]);
-    if (pick) {
-      this.enterRoom(node.id, OPPOSITE_DIR[pick], false, undefined, true);   // sets the normal door 'arrive' walk-in
-      this.pendingArrive = floor.exitSequence;
-    }
     const cap = this.state.captain;
     this.lockCaptainForSequence('down');
-    cap.x = pick ? DOOR_DOORWAY_POINTS[pick].x : 320; cap.y = pick ? DOOR_DOORWAY_POINTS[pick].y : 196;
+    cap.x = LIFT_LAND_POINT.x; cap.y = LIFT_LAND_POINT.y;
     cap.lastSafeX = cap.x; cap.lastSafeY = cap.y;
     floor.exitSequence = {
       kind: 'lift_arrive', dir: null, targetRoomId: node.id, phase: 'rise', ticks: LIFT_ARRIVE_TICKS, totalTicks: LIFT_ARRIVE_TICKS,
       startX: cap.x, startY: cap.y, goalX: cap.x, goalY: cap.y, lockAfter: false,
     };
-    this.roomEntryGraceTicks = LIFT_ARRIVE_TICKS + 60;
+    this.roomEntryGraceTicks = LIFT_ARRIVE_TICKS + LIFT_DROP_TICKS + 60;
   }
 
   descendToNextFloor(): void {

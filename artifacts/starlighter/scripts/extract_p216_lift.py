@@ -44,7 +44,7 @@ def platform():
     mean = bg.mean(0)
     raw = raw.copy()
     raw[..., :3] = np.where(raw[..., 3:4] > 0, raw[..., :3] * 0.88 + mean * 0.12, raw[..., :3]).astype(np.uint8)
-    INSET = 3
+    INSET = 0
     frames = []
     for k in range(K):
         s, z = scale_of(k)
