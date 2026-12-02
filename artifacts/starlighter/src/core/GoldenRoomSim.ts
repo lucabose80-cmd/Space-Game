@@ -121,6 +121,10 @@ export function getCrateRect(crate: CrateState): Rect {
   };
 }
 
+// 2.1.3: calm Cryo-Med heal (3 s, 5 gentle steps)
+export const CRYO_HEAL_TICKS = 180;
+export const CRYO_HEAL_STEP_TICKS = 36;
+
 export class GoldenRoomSim {
   readonly bus: EventBus;
   readonly state: GoldenRoomSnapshot;
@@ -562,12 +566,9 @@ export class GoldenRoomSim {
       node.hasLiveEnemies = false;
     }
 
-    // Invariant 5: Goldilocks 2.0 s staggered 3-sparkle cascade inside the Secret Chasm + whisper-soft chime!
+    // Invariant 5 (2.1.3): quiet secret chasm — no entry cascade, only rare draft-dust motes when the captain is close.
     if (firstVisit && node.secretPitIndex !== null && !node.secretDiscovered) {
-      node.secretShimmerTicks = 120;
-      if (!isInitial) {
-        this.bus.sound('sfx:secret_shimmer');
-      }
+      node.secretShimmerTicks = 0; // 2.1.3: no entry cascade / chime — only a faint draft-dust hint when close
     }
 
     this.state.projectiles = [];
@@ -2045,8 +2046,8 @@ export class GoldenRoomSim {
       cap.y = seq.startY + (seq.podY - 10 - seq.startY) * progress;
       if (seq.ticks <= 0) {
         seq.phase = 'heal';
-        seq.ticks = 72;
-        seq.totalTicks = 72;
+        seq.ticks = CRYO_HEAL_TICKS;
+        seq.totalTicks = CRYO_HEAL_TICKS;
         cap.x = seq.podX;
         cap.y = seq.podY - 10;
         cap.facing = 'down';
@@ -2063,22 +2064,22 @@ export class GoldenRoomSim {
       cap.facing = 'down';
       cap.action = 'idle';
       // Progressive smooth HP & EN regeneration + floating mint motes during cryo scan!
-      if (seq.ticks % 12 === 0) {
+      if (seq.ticks % CRYO_HEAL_STEP_TICKS === 0 && seq.ticks > 0) {
         const missingHp = Math.max(0, cap.maxHp - cap.hp);
-        const stepHeal = missingHp > 0 ? Math.min(missingHp, Math.ceil(cap.maxHp * 0.28)) : 0;
+        const stepHeal = missingHp > 0 ? Math.min(missingHp, Math.ceil(cap.maxHp * 0.24)) : 0;
         if (stepHeal > 0) {
           cap.hp = Math.min(cap.maxHp, cap.hp + stepHeal);
           this.spawnDamageNumber(seq.podX + (this.nextRand() * 18 - 9), seq.podY - 46, stepHeal, false, true);
         }
-        cap.en = Math.min(cap.maxEn, cap.en + Math.ceil(cap.maxEn * 0.35));
-        for (let i = 0; i < 3; i++) {
+        cap.en = Math.min(cap.maxEn, cap.en + Math.ceil(cap.maxEn * 0.3));
+        for (let i = 0; i < 2; i++) {
           this.state.healParticles.push({
             id: this.nextId++,
             x: seq.podX + (this.nextRand() * 34 - 17),
             y: seq.podY - 10 - this.nextRand() * 38,
-            vy: -22 - this.nextRand() * 14,
+            vy: -10 - this.nextRand() * 6,
             ageTicks: 0,
-            maxTicks: 24,
+            maxTicks: 40,
           });
         }
       }

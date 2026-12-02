@@ -25,6 +25,18 @@ export const SHARP_PRESCALE = 4; // 640x360 -> 2560x1440 exact nearest prescale 
 // Calmed V7 room tint (brings cargo deck floor to Luma ~59 so ivory Retro-Bot pops cleanly >= 35%)
 const V7_ROOM_FLOOR_TINT = 0xa6b0be;
 
+/** 2.1.3: one shared environment grade for the room AND every environment sprite laid on it (no 'sticker' brightness jump). */
+function envTintFor(floorTheme: string | undefined): number {
+  return floorTheme === 'sector2_teaser' ? 0x9aa2cc : floorTheme === 'subdeck' ? 0xa4aab8 : V7_ROOM_FLOOR_TINT;
+}
+
+function multiplyTint(a: number, b: number): number {
+  const r = (((a >> 16) & 255) * ((b >> 16) & 255)) / 255;
+  const g = (((a >> 8) & 255) * ((b >> 8) & 255)) / 255;
+  const bl = ((a & 255) * (b & 255)) / 255;
+  return (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(bl);
+}
+
 // Crisp 3x5 hand-crafted 1x1 pixel font bitmaps for Moonlighter-style floating numbers & [E] prompt
 const PIXEL_GLYPHS: Record<string, string[]> = {
   '0': ['111', '101', '101', '101', '111'],
@@ -565,6 +577,42 @@ export class PixelWorldLayer {
     ctx.putImageData(frame, bx0, by0);
   }
 
+  /** Stepped (no gradient/blur) warm-plum AO bands along the inner wall edges; door openings stay bright. */
+  private stampWallOcclusion(doorLinks: Record<"north" | "south" | "west" | "east", string | null>): void {
+    const doors = { north: !!doorLinks.north, south: !!doorLinks.south, west: !!doorLinks.west, east: !!doorLinks.east };
+    const ctx = this.roomCtx;
+    const X0 = 64, X1 = 576, Y0 = 76, Y1 = 304;
+    const DN = [290, 350], DW = [142, 226]; // door opening spans (x for N/S, y for W/E)
+    const band = (x: number, y: number, w: number, h: number, a: number): void => {
+      ctx.fillStyle = `rgba(40,30,34,${a})`;
+      ctx.fillRect(x, y, w, h);
+    };
+    const hSpan = (y: number, h: number, a: number, skip: boolean): void => {
+      if (!skip) {
+        band(X0, y, X1 - X0, h, a);
+      } else {
+        band(X0, y, DN[0] - X0, h, a);
+        band(DN[1], y, X1 - DN[1], h, a);
+      }
+    };
+    const vSpan = (x: number, w: number, a: number, skip: boolean): void => {
+      if (!skip) {
+        band(x, Y0, w, Y1 - Y0, a);
+      } else {
+        band(x, Y0, w, DW[0] - Y0, a);
+        band(x, DW[1], w, Y1 - DW[1], a);
+      }
+    };
+    const topA = [0.38, 0.24, 0.11];
+    for (let i = 0; i < 3; i++) hSpan(Y0 + i * 4, 4, topA[i], doors.north);
+    const sideA = [0.3, 0.18, 0.08];
+    for (let i = 0; i < 3; i++) {
+      vSpan(X0 + i * 3, 3, sideA[i], doors.west);
+      vSpan(X1 - (i + 1) * 3, 3, sideA[i], doors.east);
+    }
+    hSpan(Y1 - 3, 3, 0.2, doors.south);
+  }
+
   private ensureRoomBackgroundComposed(snapshot: GoldenRoomSnapshot): void {
     const node = snapshot.floor.rooms[snapshot.floor.currentRoomId];
     if (!node) return;
@@ -599,6 +647,8 @@ export class PixelWorldLayer {
       if (!node.doors.east && this.wallPlugImgs.east) {
         this.roomCtx.drawImage(this.wallPlugImgs.east, 574, 136);
       }
+      // 2.1.3: stepped wall ambient-occlusion so the floor sits INSIDE the walls (no 'floor sticker' edge)
+      this.stampWallOcclusion(node.doors);
       // Stamp connected dynamic Moonlighter chasms with real deep lower-deck girder depth!
       if (snapshot.room.pits.length > 0) {
         this.drawRoomChasmsOnCanvas(snapshot.room.pits);
@@ -609,12 +659,7 @@ export class PixelWorldLayer {
     }
 
     this.bgSprite.texture.source.update();
-    this.bgSprite.tint =
-      node.floorTheme === 'sector2_teaser'
-        ? 0x9aa2cc
-        : node.floorTheme === 'subdeck'
-          ? 0xa4aab8
-          : V7_ROOM_FLOOR_TINT;
+    this.bgSprite.tint = envTintFor(node.floorTheme);
   }
 
   render(renderer: Renderer, snapshot: GoldenRoomSnapshot, dtSeconds: number): PixelAuditReport {
@@ -635,6 +680,7 @@ export class PixelWorldLayer {
     );
 
     const currNode = snapshot.floor.rooms[snapshot.floor.currentRoomId];
+    const envTint = envTintFor(currNode?.floorTheme);
 
     // 1) Fallback door frames only when prod room background isn't loaded
     if (!this.prodBgLoaded) {
@@ -688,6 +734,7 @@ export class PixelWorldLayer {
             const sp = new Sprite(blastTex);
             sp.anchor.set(0, 0);
             sp.position.set(cfg.x, cfg.y);
+            sp.tint = envTint;
             sp.zIndex = cfg.z;
             this.ySortLayer.addChild(sp);
           }
@@ -701,53 +748,38 @@ export class PixelWorldLayer {
             const sp = new Sprite(bossTex);
             sp.anchor.set(0, 0);
             sp.position.set(cfg.x, cfg.y);
-            sp.alpha = 0.86 + Math.sin(snapshot.tick * 0.08) * 0.12;
+            sp.tint = envTint;
             sp.zIndex = cfg.z;
             this.ySortLayer.addChild(sp);
           }
         }
       }
 
-      // 1c) Goldilocks Secret Chasm Indicator (noticeable 2.0 s staggered 3-sparkle cascade on entry + quiet nearby reminder!)
-      if (currNode.secretPitIndex !== null) {
+      // 1c) Secret chasm hint (2.1.3): NO star, NO cascade — rare 1px draft-dust motes drift from the rim into the pit,
+      //     only visible when the captain is close. Deterministic from tick (no sim state needed).
+      if (currNode.secretPitIndex !== null && !currNode.secretDiscovered) {
         const sPit = snapshot.room.pits[currNode.secretPitIndex];
-        const sparkTex = this.propTextures.get('pit_sparkle');
-        if (sPit && sparkTex) {
-          if (currNode.secretShimmerTicks > 0) {
-            const elapsed = 120 - currNode.secretShimmerTicks;
-            const sparkles = [
-              { offset: 0, dur: 64, fx: 0.48, fy: 0.34 },
-              { offset: 26, dur: 64, fx: 0.64, fy: 0.54 },
-              { offset: 52, dur: 64, fx: 0.36, fy: 0.62 },
-            ];
-            for (const sk of sparkles) {
-              const local = elapsed - sk.offset;
-              if (local >= 0 && local <= sk.dur) {
-                const bell = Math.sin((local / sk.dur) * Math.PI);
-                const sp = new Sprite(sparkTex);
-                sp.anchor.set(0.5, 0.5);
-                sp.position.set(
-                  Math.round(sPit.x + Math.max(12, Math.min(sPit.w - 12, sPit.w * sk.fx))),
-                  Math.round(sPit.y + Math.max(16, Math.min(sPit.h - 12, sPit.h * sk.fy))),
-                );
-                sp.alpha = bell * 0.80;
-                sp.zIndex = 60;
-                this.ySortLayer.addChild(sp);
-              }
-            }
-          } else if (!currNode.secretDiscovered) {
-            const cx = sPit.x + sPit.w * 0.5;
-            const cy = sPit.y + sPit.h * 0.5;
-            const dist = Math.hypot(snapshot.captain.x - cx, snapshot.captain.y - cy);
-            const remPhase = snapshot.tick % 300;
-            if (dist <= 86 && remPhase < 32) {
-              const bell = Math.sin((remPhase / 32) * Math.PI);
-              const sp = new Sprite(sparkTex);
-              sp.anchor.set(0.5, 0.5);
-              sp.position.set(Math.round(sPit.x + sPit.w * 0.52), Math.round(sPit.y + Math.min(36, sPit.h * 0.42)));
-              sp.alpha = bell * 0.56;
-              sp.zIndex = 60;
-              this.ySortLayer.addChild(sp);
+        if (sPit) {
+          const dist = Math.hypot(
+            snapshot.captain.x - (sPit.x + sPit.w * 0.5),
+            snapshot.captain.y - (sPit.y + sPit.h * 0.5),
+          );
+          let roomHash = 0;
+          for (const ch of snapshot.floor.currentRoomId) roomHash = (roomHash * 31 + ch.charCodeAt(0)) >>> 0;
+          const MOTE_PERIOD = 150;
+          const MOTE_LIFE = 84;
+          if (dist <= 56 + Math.min(sPit.w, sPit.h) * 0.5) {
+            for (let k = 0; k < 2; k++) {
+              const cycle = Math.floor((snapshot.tick + k * 75) / MOTE_PERIOD);
+              const local = (snapshot.tick + k * 75) % MOTE_PERIOD;
+              if (local > MOTE_LIFE) continue;
+              const hash = ((cycle * 2654435761 + k * 97 + roomHash * 31) >>> 0) % 1000;
+              const fx = 0.2 + (hash / 1000) * 0.6;
+              const bell = Math.sin((local / MOTE_LIFE) * Math.PI);
+              const px = Math.round(sPit.x + sPit.w * fx + (sPit.w * 0.5 - sPit.w * fx) * (local / MOTE_LIFE) * 0.35);
+              const py = Math.round(sPit.y + 3 + local * 0.1);
+              this.vfxPixelGraphics.rect(px, py, 1, 1).fill({ color: 0xa8754f, alpha: bell * 0.3 });
+              if (local > 18) this.vfxPixelGraphics.rect(px - 1, py - 1, 1, 1).fill({ color: 0x897461, alpha: bell * 0.14 });
             }
           }
         }
@@ -767,6 +799,7 @@ export class PixelWorldLayer {
             const sp = new Sprite(spentTex);
             sp.anchor.set(0, 0);
             sp.position.set(270, 97);
+            sp.tint = envTint;
             sp.zIndex = 12;
             this.ySortLayer.addChild(sp);
           }
@@ -777,14 +810,21 @@ export class PixelWorldLayer {
             const sp = new Sprite(canopyTex);
             sp.anchor.set(0, 0);
             sp.position.set(270, 97);
+            sp.tint = envTint;
             sp.zIndex = Math.round(snapshot.captain.y + 8);
             this.ySortLayer.addChild(sp);
           }
           // Sweeping 1px bio-mint medical cryo scan beam across the glass cylinder!
-          const sweepT = (snapshot.tick % 40) / 40;
-          const scanY = Math.round(148 + (0.5 - 0.5 * Math.cos(sweepT * Math.PI * 2)) * 58);
-          this.vfxPixelGraphics.rect(295, scanY, 50, 1).fill({ color: 0xb2fff4, alpha: 0.85 });
-          this.vfxPixelGraphics.rect(296, scanY + 1, 48, 1).fill({ color: 0x4de6d4, alpha: 0.36 });
+          // 2.1.3: slow, calm sweep (150-tick period, sine ease) + faint trailing beam
+          const heal = cryoSeq ?? undefined;
+          const elapsedHeal = heal ? heal.totalTicks - heal.ticks : snapshot.tick;
+          const sweepT = (elapsedHeal % 150) / 150;
+          const ease = 0.5 - 0.5 * Math.cos(sweepT * Math.PI * 2);
+          const scanY = Math.round(148 + ease * 58);
+          const trailY = Math.round(148 + (0.5 - 0.5 * Math.cos(Math.max(0, sweepT - 0.04) * Math.PI * 2)) * 58);
+          this.vfxPixelGraphics.rect(295, scanY, 50, 1).fill({ color: 0xb2fff4, alpha: 0.7 });
+          this.vfxPixelGraphics.rect(296, scanY + 1, 48, 1).fill({ color: 0x4de6d4, alpha: 0.3 });
+          if (trailY !== scanY) this.vfxPixelGraphics.rect(296, trailY, 48, 1).fill({ color: 0x4de6d4, alpha: 0.25 });
         }
         continue;
       }
@@ -802,6 +842,7 @@ export class PixelWorldLayer {
         const sp = new Sprite(tex);
         sp.anchor.set(0.5, 0.0);
         sp.position.set(Math.round(prop.x + swayX), -pullUpOffset);
+        sp.tint = envTint;
         sp.zIndex = Math.round(prop.y + 8);
         this.ySortLayer.addChild(sp);
 
@@ -835,6 +876,7 @@ export class PixelWorldLayer {
             const sp = new Sprite(openTex);
             sp.anchor.set(0, 0);
             sp.position.set(227, 100);
+            sp.tint = envTint;
             sp.zIndex = 12;
             this.ySortLayer.addChild(sp);
           }
@@ -860,6 +902,7 @@ export class PixelWorldLayer {
       const sp = new Sprite(tex);
       sp.anchor.set(0.5, 0.88);
       sp.position.set(Math.round(deb.x), Math.round(deb.y + 2));
+      sp.tint = envTint;
       sp.zIndex = Math.round(deb.y);
       if (deb.hitFlashTicks > 0) sp.filters = [this.whiteFlashFilter];
       this.ySortLayer.addChild(sp);
@@ -882,9 +925,10 @@ export class PixelWorldLayer {
         s.anchor.set(sample.clip.anchor[0], sample.clip.anchor[1]);
         const openPopY = crate.openingTicks > 10 ? -2 : crate.openingTicks > 5 ? -1 : 0;
         s.position.set(Math.round(crate.x), Math.round(crate.y + openPopY));
+        s.tint = envTint;
         s.zIndex = Math.round(crate.y);
         if (hasLiveEnemies && !crate.opened) {
-          s.tint = 0xb4bcc8;
+          s.tint = multiplyTint(envTint, 0xb4bcc8);
         }
         if (crate.openingTicks > 12) s.filters = [this.whiteFlashFilter];
         this.ySortLayer.addChild(s);
@@ -905,6 +949,7 @@ export class PixelWorldLayer {
         const s = new Sprite(sample.texture);
         s.anchor.set(sample.clip.anchor[0], sample.clip.anchor[1]);
         s.position.set(Math.round(loot.x), Math.round(loot.y - loot.z));
+        s.tint = envTint;
         s.zIndex = Math.round(loot.y + 1);
         this.ySortLayer.addChild(s);
       }
@@ -915,6 +960,16 @@ export class PixelWorldLayer {
     const isFalling = cap.action === 'fall' && cap.fallTicks > 0;
     const isInsideCryoPod = cryoSeq?.phase === 'heal';
     const isRidingCable = grappleSeq !== null;
+    // 2.1.3: Captain floats gently inside the Cryo-Med chamber (render-only, whole pixels; shadow stays on the floor)
+    let hoverY = 0;
+    if (cryoSeq?.phase === 'heal') {
+      const el = cryoSeq.totalTicks - cryoSeq.ticks;
+      const rise = Math.min(1, el / 30);
+      const fall = Math.min(1, cryoSeq.ticks / 24);
+      const eased = (t: number) => 1 - (1 - t) * (1 - t);
+      const breathe = Math.sin((el / 120) * Math.PI * 2) * 0.5;
+      hoverY = -Math.round(Math.min(eased(rise), fall) * (4.5 + breathe));
+    }
 
     if (!isFalling && !isInsideCryoPod && !isRidingCable && snapshot.debug.showLightLayer) {
       const behindGlow = new Sprite(this.behindGlowTex);
@@ -928,7 +983,7 @@ export class PixelWorldLayer {
     if (!isFalling && !isRidingCable) {
       const capShadow = new Sprite(this.captainShadowTex);
       capShadow.anchor.set(0.5, 0.5);
-      capShadow.alpha = isInsideCryoPod ? 0.24 : cap.action === 'dash' ? 0.26 : 0.44;
+      capShadow.alpha = isInsideCryoPod ? (hoverY < -2 ? 0.2 : 0.26) : cap.action === 'dash' ? 0.26 : 0.44;
       capShadow.position.set(Math.round(cap.x), Math.round(cap.y - 1));
       capShadow.zIndex = Math.round(cap.y - 1);
       this.ySortLayer.addChild(capShadow);
@@ -1028,7 +1083,7 @@ export class PixelWorldLayer {
           cap.weaponId === 'grav_greatsword' && cap.attackSubPhase === 'windup'
             ? (cap.facing === 'right' ? -2 : cap.facing === 'left' ? 2 : 0)
             : 0;
-        s.position.set(Math.round(cap.x + windupBackX), Math.round(cap.y));
+        s.position.set(Math.round(cap.x + windupBackX), Math.round(cap.y) + hoverY);
         s.scale.set(capSample.clip.flipX ? -1 : 1, 1);
         s.zIndex = isRidingCable ? 260 : Math.round(cap.y);
         if (cap.hitFlashTicks > 0) {
