@@ -146,6 +146,7 @@ export class GoldenRoomSim {
       room,
       floor,
       props: [],
+      debris: [],
       captain: this.createCaptain('plasma_blade', 'salvage_mk1'),
       enemies: [],
       projectiles: [],
@@ -308,6 +309,7 @@ export class GoldenRoomSim {
       slots: cr.slots.map((s) => (s ? { ...s } : null)),
     }));
     node.persistedProps = this.state.props.map((p) => ({ ...p }));
+    node.persistedDebris = this.state.debris.map((d) => ({ ...d }));
     node.hasLootCrates = this.state.crates.some((cr) => cr.slots.some((s) => s !== null));
     node.hasLiveEnemies = !node.cleared && this.state.enemies.some((e) => e.phase !== 'dead');
   }
@@ -402,7 +404,7 @@ export class GoldenRoomSim {
       c.facing = 'up';
     } else if (node.kind === 'heal') {
       c.x = 320;
-      c.y = 240;
+      c.y = 258;
       c.facing = 'up';
     } else if (travelDir === 'down') {
       c.x = 320;
@@ -437,7 +439,7 @@ export class GoldenRoomSim {
     } else if (node.kind === 'start') {
       this.state.crates = [this.createCrateAt(208, 126, 'starter')];
     } else if (node.kind === 'camp') {
-      this.state.crates = [this.createCrateAt(374, 194, 'rich')];
+      this.state.crates = [this.createCrateAt(436, 184, 'rich')];
     } else if (node.kind === 'secret_subdeck') {
       this.state.crates = [
         this.createCrateAt(232, 168, 'rich'),
@@ -457,19 +459,21 @@ export class GoldenRoomSim {
     if (node.persistedProps) {
       this.state.props = node.persistedProps.map((p) => ({ ...p }));
     } else if (node.kind === 'heal') {
+      // Integrated monumental Cryo-Med Bay baked into sector1_heal_bg.png!
       this.state.props = [
-        { id: `heal_${node.id}`, kind: 'heal_spring', x: 320, y: 186, w: 34, h: 24, used: false, unlocked: true },
+        { id: `heal_${node.id}`, kind: 'heal_spring', x: 320, y: 214, w: 68, h: 52, used: false, unlocked: true },
       ];
     } else if (node.kind === 'camp') {
+      // Floor-bolted Blackbox Terminal baked seamlessly into sector1_camp_bg.png!
       const log = SECTOR1_ECHO_LOGS[(floor.floor + floor.seed) % SECTOR1_ECHO_LOGS.length]!;
       this.state.props = [
         {
           id: `camp_${node.id}`,
           kind: 'wreck_terminal',
-          x: 274,
-          y: 186,
-          w: 38,
-          h: 26,
+          x: 192,
+          y: 212,
+          w: 62,
+          h: 54,
           used: false,
           unlocked: true,
           echoTitle: log.title,
@@ -477,14 +481,15 @@ export class GoldenRoomSim {
         },
       ];
     } else if (node.kind === 'boss') {
+      // Monumental central Deck-Transfer Cargo Elevator Hatch baked into sector1_boss_bg.png!
       this.state.props = [
         {
           id: `hatch_${node.id}`,
           kind: 'floor_hatch',
           x: 320,
-          y: 142,
-          w: 52,
-          h: 52,
+          y: 182,
+          w: 170,
+          h: 148,
           used: false,
           unlocked: node.cleared,
         },
@@ -495,6 +500,33 @@ export class GoldenRoomSim {
       ];
     } else {
       this.state.props = [];
+    }
+
+    // Restore or create environmental derelict ship scrap & broken tech debris props (Moonlighter rocks/rubble equivalent!)
+    if (node.persistedDebris) {
+      this.state.debris = node.persistedDebris.map((d) => ({ ...d }));
+    } else if (node.kind === 'start') {
+      this.state.debris = [
+        { id: this.nextId++, kind: 'barrel', x: 486, y: 128, w: 18, h: 12, destructible: true, broken: false, hitFlashTicks: 0 },
+        { id: this.nextId++, kind: 'scrap', x: 142, y: 262, w: 24, h: 12, destructible: true, broken: false, hitFlashTicks: 0 },
+      ];
+    } else if (node.kind === 'combat' || node.kind === 'teaser') {
+      this.state.debris = (template.debrisSpawns ?? []).map((ds) => {
+        const isSolid = ds.kind === 'pipes' || ds.kind === 'thruster';
+        return {
+          id: this.nextId++,
+          kind: ds.kind,
+          x: ds.x,
+          y: ds.y,
+          w: isSolid ? 28 : ds.kind === 'scrap' ? 22 : 18,
+          h: isSolid ? 16 : 12,
+          destructible: !isSolid,
+          broken: false,
+          hitFlashTicks: 0,
+        };
+      });
+    } else {
+      this.state.debris = [];
     }
 
     // Spawn enemies if room is an uncleared combat / teaser / boss deck!
@@ -530,9 +562,12 @@ export class GoldenRoomSim {
       node.hasLiveEnemies = false;
     }
 
-    // Invariant 5: Subtle brief visual micro-glint (1.33 s) inside the Secret Chasm (deliberately easy to overlook!)
+    // Invariant 5: Goldilocks 2.0 s staggered 3-sparkle cascade inside the Secret Chasm + whisper-soft chime!
     if (firstVisit && node.secretPitIndex !== null && !node.secretDiscovered) {
-      node.secretShimmerTicks = 80;
+      node.secretShimmerTicks = 120;
+      if (!isInitial) {
+        this.bus.sound('sfx:secret_shimmer');
+      }
     }
 
     this.state.projectiles = [];
@@ -1497,6 +1532,19 @@ export class GoldenRoomSim {
       }
     }
 
+    // Smashable derelict scrap piles & coolant drums break cleanly into pixel smoke puffs!
+    for (const deb of this.state.debris) {
+      if (deb.broken || !deb.destructible) continue;
+      const debRect: Rect = { x: deb.x - deb.w * 0.5, y: deb.y - deb.h, w: deb.w, h: deb.h };
+      if (rectsOverlap(hitbox, debRect)) {
+        deb.broken = true;
+        this.navTargetCell = -1;
+        this.spawnSmokeBurst(deb.x, deb.y - 6, 4);
+        this.triggerShake(1.6);
+        this.bus.sound('sfx:crate_break');
+      }
+    }
+
     // Moonlighter chests are OPENABLE via [E], NOT destructible by sword hits!
     if (landed) {
       c.attackHitApplied = true;
@@ -1963,6 +2011,7 @@ export class GoldenRoomSim {
     cap.shieldHeld = false;
     cap.attackTicks = 0;
     cap.dashTicks = 0;
+    cap.hitFlashTicks = 0;
     cap.iFrameTicks = 130;
     cap.facing = 'up';
     cap.action = 'walk';
@@ -1993,40 +2042,40 @@ export class GoldenRoomSim {
       cap.facing = 'up';
       cap.action = 'walk';
       cap.x = seq.startX + (seq.podX - seq.startX) * progress;
-      cap.y = seq.startY + (seq.podY - 6 - seq.startY) * progress;
+      cap.y = seq.startY + (seq.podY - 10 - seq.startY) * progress;
       if (seq.ticks <= 0) {
         seq.phase = 'heal';
         seq.ticks = 72;
         seq.totalTicks = 72;
         cap.x = seq.podX;
-        cap.y = seq.podY - 6;
+        cap.y = seq.podY - 10;
         cap.facing = 'down';
-        cap.action = 'stim';
+        cap.action = 'idle';
         this.bus.sound('sfx:heal_spring');
-        this.spawnImpactRing(seq.podX, seq.podY - 14, 24, 0x8ef7e0, false);
+        this.spawnImpactRing(seq.podX, seq.podY - 22, 32, 0x8ef7e0, false);
       }
       return;
     }
 
     if (seq.phase === 'heal') {
       cap.x = seq.podX;
-      cap.y = seq.podY - 6;
+      cap.y = seq.podY - 10;
       cap.facing = 'down';
-      cap.action = 'stim';
+      cap.action = 'idle';
       // Progressive smooth HP & EN regeneration + floating mint motes during cryo scan!
       if (seq.ticks % 12 === 0) {
         const missingHp = Math.max(0, cap.maxHp - cap.hp);
         const stepHeal = missingHp > 0 ? Math.min(missingHp, Math.ceil(cap.maxHp * 0.28)) : 0;
         if (stepHeal > 0) {
           cap.hp = Math.min(cap.maxHp, cap.hp + stepHeal);
-          this.spawnDamageNumber(seq.podX + (this.nextRand() * 14 - 7), seq.podY - 34, stepHeal, false, true);
+          this.spawnDamageNumber(seq.podX + (this.nextRand() * 18 - 9), seq.podY - 46, stepHeal, false, true);
         }
         cap.en = Math.min(cap.maxEn, cap.en + Math.ceil(cap.maxEn * 0.35));
         for (let i = 0; i < 3; i++) {
           this.state.healParticles.push({
             id: this.nextId++,
-            x: seq.podX + (this.nextRand() * 22 - 11),
-            y: seq.podY - 6 - this.nextRand() * 24,
+            x: seq.podX + (this.nextRand() * 34 - 17),
+            y: seq.podY - 10 - this.nextRand() * 38,
             vy: -22 - this.nextRand() * 14,
             ageTicks: 0,
             maxTicks: 24,
@@ -2041,19 +2090,19 @@ export class GoldenRoomSim {
         seq.ticks = 24;
         seq.totalTicks = 24;
         seq.startX = seq.podX;
-        seq.startY = seq.podY - 4;
+        seq.startY = seq.podY - 8;
         this.bus.sound('sfx:door_unlock');
         // Pneumatic cryo-vapor release puffs when canopy slides open
-        this.spawnVfx('foot_dust_overlay', seq.podX - 10, seq.podY + 4, 0.28);
-        this.spawnVfx('foot_dust_overlay', seq.podX + 10, seq.podY + 4, 0.28);
+        this.spawnVfx('foot_dust_overlay', seq.podX - 16, seq.podY + 8, 0.3);
+        this.spawnVfx('foot_dust_overlay', seq.podX + 16, seq.podY + 8, 0.3);
       }
       return;
     }
 
-    // phase === 'exit': Captain steps cleanly out in front of spent Cryo-Med Pod!
+    // phase === 'exit': Captain steps cleanly out in front of spent Cryo-Med Bay!
     cap.facing = 'down';
     cap.action = 'walk';
-    const exitY = seq.podY + 26;
+    const exitY = seq.podY + 42;
     cap.x = seq.startX;
     cap.y = seq.startY + (exitY - seq.startY) * progress;
     if (seq.ticks <= 0) {
@@ -2064,7 +2113,7 @@ export class GoldenRoomSim {
       cap.action = 'idle';
       cap.iFrameTicks = 24;
       this.state.floor.cryoSequence = null;
-      this.setNotice('Kryo-Heilung abgeschlossen · Kapsel erschöpft', 140);
+      this.setNotice('Kryo-Heilung abgeschlossen · Kammer erschöpft', 140);
     }
   }
 
@@ -2128,7 +2177,14 @@ export class GoldenRoomSim {
 
     for (const prop of this.state.props) {
       const dist = Math.hypot(cap.x - prop.x, cap.y - prop.y);
-      const interactRadius = prop.kind === 'heal_spring' ? 58 : 48;
+      const interactRadius =
+        prop.kind === 'floor_hatch'
+          ? 104
+          : prop.kind === 'heal_spring'
+            ? 84
+            : prop.kind === 'wreck_terminal'
+              ? 68
+              : 48;
       if (dist <= interactRadius && (!nearestProp || dist < nearestDist)) {
         if (prop.kind === 'floor_hatch' && !prop.unlocked) continue;
         if (prop.kind === 'heal_spring' && prop.used) continue;
@@ -2141,7 +2197,7 @@ export class GoldenRoomSim {
     if (nearestProp && cap.fallTicks === 0) {
       const label =
         nearestProp.kind === 'heal_spring'
-          ? 'KRYO-POD'
+          ? 'KRYO-KAMMER'
           : nearestProp.kind === 'wreck_terminal'
             ? 'ECHO-LOG'
             : nearestProp.kind === 'floor_hatch'
@@ -2151,7 +2207,14 @@ export class GoldenRoomSim {
               : 'SEILWINDE';
       this.state.interactPrompt = {
         x: nearestProp.x,
-        y: nearestProp.kind === 'heal_spring' ? nearestProp.y - 46 : nearestProp.y - 32,
+        y:
+          nearestProp.kind === 'heal_spring'
+            ? nearestProp.y - 84
+            : nearestProp.kind === 'floor_hatch'
+              ? nearestProp.y - 54
+              : nearestProp.kind === 'wreck_terminal'
+                ? nearestProp.y - 54
+                : nearestProp.y - 32,
         key: 'E',
         label,
       };
@@ -2573,6 +2636,11 @@ export class GoldenRoomSim {
         const pRect: Rect = { x: prop.x - prop.w * 0.5, y: prop.y - prop.h, w: prop.w, h: prop.h };
         if (rectsOverlap(rect, pRect)) return true;
       }
+    }
+    for (const deb of this.state.debris) {
+      if (deb.broken) continue;
+      const dRect: Rect = { x: deb.x - deb.w * 0.5, y: deb.y - deb.h, w: deb.w, h: deb.h };
+      if (rectsOverlap(rect, dRect)) return true;
     }
     return false;
   }

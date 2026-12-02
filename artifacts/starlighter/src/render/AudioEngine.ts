@@ -156,8 +156,8 @@ export class AudioEngine {
         this.sweep('sine', 840, 1520, 0.2, 0.08, now + 0.18);
         break;
       case 'sfx:secret_shimmer':
-        this.sweep('sine', 960, 1480, 0.18, 0.07, now);
-        this.sweep('sine', 1240, 1860, 0.2, 0.06, now + 0.09);
+        this.sweep('sine', 1080, 1520, 0.14, 0.042, now);
+        this.sweep('sine', 1360, 1920, 0.16, 0.034, now + 0.11);
         break;
       case 'sfx:secret_drop':
         this.sweep('sine', 640, 260, 0.22, 0.12, now);

@@ -2,12 +2,11 @@
 
 ## Status
 
-**Stufe 0 (Fundament)** und **Stufe 1 (Golden Room V7.5 · Retro-Keramik-Roboter Variante C)** sind
-abgenommen und auf `main`.
-**Stufe 2 — Paket 2.1 (Prozeduraler Sektor 1: Generator, Raum-Templates, Luftschleusen-Übergänge,
-Heilquelle, Wrack-Lager, Geheimabgründe & dynamische `7×7`-Radar-Map)** ist lokal vollständig
-implementiert, grün gebaut (`pnpm --filter @workspace/starlighter run build` → `tsc --noEmit && vite build`,
-0 Fehler), über `300/300` generierte Ebenen, Headless-60-Hz-Durchlauf & Live-Chromium-Screenshots
+**Stufe 0 (Fundament)**, **Stufe 1 (Golden Room V7.5 · Retro-Keramik-Roboter Variante C)** sowie **Stufe 2 — Paket 2.1 & 2.1.1** sind auf `main`.
+**Stufe 2 — Paket 2.1.2 (2. Playtest-Architektur-Feinschliff: 10 Punkte)** ist lokal vollständig
+umgesetzt, grün gebaut (`pnpm --filter @workspace/starlighter run build` → `tsc --noEmit && vite build`,
+0 Fehler), über `150/150` generierte Ebenen + 4-Tür-BFS auf allen 6 neuen Schlucht-Templates,
+5 Headless-60-Hz-Simulationstests & Live-Chromium-Screenshots (`Rot 0 · Mixels 0`, 0 Page-Errors)
 verifiziert und wartet auf Push-Freigabe durch den Nutzer.
 `V1/` blieb komplett unberührt (Referenz & Rollback).
 
@@ -102,11 +101,23 @@ Damit Folge-Sprites (MK-II..IV-Rüstungen, neue Gegner, Bosse, Shop-NPCs) exakt 
   - **Kompakter Unterdeck-Geheimraum & Decken-Seilwinde:** `sector1_subdeck_bg.png` (`244×156` begehbar) + von `y = 0` herabhängendes geflochtenes Bergungsseil (`return_grapple.png`) mit Aufstiegs-Animation; Geheimabgrund-Glanz auf subtilen `12×12`-Mikro-Glint (`alpha <= 0.42`, `1,33 s`) reduziert.
   - **Sektor-1-Style-Match & Widescreen-Log:** Strikt orthogonales Roststahl-Terminal (`wreck_terminal.png`), passende Roststahl-Ebenenluken (`floor_hatch_{closed,open}.png`), großes Widescreen-Echo-Log (`72cqw`, `1,26cqw`-Text) sowie reine Retro-Sci-Fi-Gadget-Icons (`beacon_return.png`, `beacon_portal.png`) im `[I]`-Inventar.
 
+## Neu in Stufe 2 — Paket 2.1.2 (2. Playtest-Architektur-Feinschliff · 10 Punkte)
+
+- **Architektonisch hinter den Türbögen sitzende Schotts & Boss-Durchgänge:** `door_arch_{n,s,w,e}_{closed,half}.png` und `door_boss_{n,s,w,e}.png` werden exakt in die dunkle Durchgangs-Kavität von `sector1_open_deck_bg.png` eingepasst (hinter den Original-Türbögen, 0 aufgesetzte Rahmen/Plaketten).
+- **Vollständig in den Raum integrierte Spezialdecks (`640×360`):**
+  - **Monumentale Kryo-Med-Kammer (`sector1_heal_bg.png`):** Fest verschweißte achteckige Plattform mit Kühlleitungen; der echte Kapitän steht in voller `1:1`-Größe (`34 px`, null Schrumpfen!) hinter der halbtransparenten Bio-Mint-Glaskuppel (`heal_chamber_canopy.png`) + Scan-Strahl, danach dauerhaft erloschen (`heal_chamber_spent.png`).
+  - **Belebtes Wrack-Lager (`sector1_camp_bg.png`):** Bodenverschraubtes Schwarzbox-Terminal, Stromkabel, Generator, warme Arbeitslampe, Planen & Schrott direkt im Deck verankert.
+  - **Epische Boss-Transferluke (`sector1_boss_bg.png` + `boss_hatch_open.png`, `186×165`):** Massive zentrale Bodenluke, die nach Raum-Clear in ein beleuchtetes Unterdeck-Treppenhaus aufgleitet.
+- **Dynamische verbundene Schluchten & tiefe Unterdeck-Stahlträger (`data/room_templates.json`, `drawRoomChasmsOnCanvas`):**
+  - 6 neue Moonlighter-Layouts (`island_abyss`, `grand_canyon`, `l_chasm_wing`, `twin_catwalks`, `staggered_gorges`, `scrapyard_bay`), nahtlos per Union-Maske verschmolzen und mit `abyss_depth_tile.png` (neblige Unterdeck-Träger statt schwarzem Loch) + 3/4-Rippen-Schachtwänden gefüllt.
+- **Umgebungs-Schrott, Sektor-1-Rosttruhe, Goldilocks-Geheimfunkeln & größere UI-Schrift:**
+  - `v7_crate_sector1.png` im verwitterten Korvetten-Rost-Look; 4 Umgebungs-Debris-Props (`debris_{pipes,thruster,scrap,barrel}.png`, Deckung + zerschlagbarer Schrott mit Rauchwolken & Nav-Grid-Update); `2,0 s` gestaffelte 3-Funken-Kaskade (`pit_sparkle.png`, Peak `alpha 0.80`) + Nahbereichs-Glint für Geheimabgründe; vergrößerte Schrift/Keycaps/Preise/LCD-Stats in `src/ui/styles.css`.
+
 ---
 
 ## Offene Punkte / Nächste Schritte
 
-1. **Nutzer-Push-Freigabe & Vercel-Playtest für Paket 2.1.1.**
+1. **Nutzer-Push-Freigabe & Vercel-Playtest für Paket 2.1.2.**
 2. **Paket 2.2 (Sektor-1-Gegnerroster, Fracht-Anomalien & Rückkehr-Gadgets):** Neue Sektor-1-Gegnerarchetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), räumliche Relikt-Anomalien im `[I]`-Frachtraum, Notfall-Teleporter & 2-Wege-Sprung-Bake.
 3. **Paket 2.3 (Mina-Rettung, Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss).**
 4. **Optionale Rüstungs-Komplettierung:** Volle Walk-/Attack-Sheets für `captain_mk2_titan` sowie physische Designs für `captain_mk3_crystal` und `captain_mk4_elder`.

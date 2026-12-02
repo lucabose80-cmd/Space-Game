@@ -1,7 +1,7 @@
 # STARLIGHTER — Aufgabenliste (Clean Reset)
 
-> **Status:** **Stufe 0**, **Stufe 1 (Golden Room V7.5)** und **Stufe 2 — Paket 2.1** sind auf `main`. **Paket 2.1.1 (9 Playtest-Fixes)** ist lokal vollständig umgesetzt, grün gebaut (`tsc --noEmit && vite build`, 0 Fehler), per 60-Hz-Sim-Tests & Live-Chromium-Screenshots geprüft und wartet auf Push-Freigabe.
-> **Aktueller Schritt:** Push-Freigabe & Vercel-Playtest für **Paket 2.1.1** → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
+> **Status:** **Stufe 0**, **Stufe 1 (Golden Room V7.5)** und **Stufe 2 — Paket 2.1 & 2.1.1** sind auf `main`. **Paket 2.1.2 (2. Playtest-Architektur-Feinschliff: 10 Punkte)** ist lokal vollständig umgesetzt, grün gebaut (`tsc --noEmit && vite build`, 0 Fehler), per BFS/60-Hz-Sim & Live-Chromium-Screenshots geprüft und wartet auf Push-Freigabe.
+> **Aktueller Schritt:** Push-Freigabe & Vercel-Playtest für **Paket 2.1.2** → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
 
 ---
 
@@ -30,17 +30,18 @@
 
 ## Stufe 2 — Prozeduraler Sektor 1 (Korvette)
 
-- [x] **2.1 Prozeduraler Sektor-1-Generator, Raum-Übergänge & dynamische `7×7`-Radar-Map:** Mulberry32-Generator (`3 Ebenen × 10–14 Räume`), 6 Topologie-Invarianten + `40×22`-BFS-Validator, `6` Raum-Templates, Multi-Room-Persistenz, Live-`3×3`-Minimap & `7×7`-`[M]`-Radar-Map. (Auf `main` gepusht.)
-- [x] **2.1.1 Sektor-1 Playtest-Feinschliff (9 Fixes):**
-  - Subtiler Geheimabgrund-Mikro-Glanz (`12×12`, Peak-Alpha `0,42`, `1,33 s`, ohne lautes Signal — gezielt übersehbar).
-  - Strikt orthogonales Sektor-1-Schwarzbox-Terminal (`wreck_terminal.png` in Roststahl/Messing) + großes Widescreen-Datenlog-Overlay (`72cqw`, `1,26cqw`-Schrift).
-  - Kampf-Truhenregel: Truhen im Kampf verriegelt; Schleusen öffnen sich erst, wenn **alle Gegner besiegt UND alle Raum-Truhen geöffnet** sind.
-  - Echte 3/4-Abgrundtiefe (`pit_9slice.png` `48×112` mit `64 px` vertikaler Schachtwand direkt aus dem V7-Korvettendeck statt schwarzem Loch).
-  - Sektor-1-Roststahl-Ebenenluken (`floor_hatch_{closed,open}.png` mit absteigender Wartungsleiter).
-  - Einmalige **Kryo-Med-Kapsel** (`cryo_pod_{ready,active,used}.png`, `40×62`) mit 3-Phasen-Sequenz (Einstieg → Scan-Heilung mit sichtbarem Bot in der Kapsel → Dampf-Ausstieg, danach dauerhaft erschöpft).
-  - Bündig in die Türrahmen integrierte **Metall-Schleusentore** (`door_blast_{h,v}_{closed,half}.png`) mit Zu-/Auf-Animation & klemmendem Hydraulik-Zittern statt draufgesetzter Laser.
-  - Kompakter, beengter **Unterdeck-Geheimraum** (`sector1_subdeck_bg.png`, `244×156` begehbar) + von der Decke herabhängendes geflochtenes **Bergungsseil** (`return_grapple.png`, `y = 0..174`) mit Winden-Aufstiegsanimation.
-  - Reine **Retro-Sci-Fi-Gadget-Icons** im Inventar (`beacon_return.png` Notfall-Warp-Transponder & `beacon_portal.png` 2-Wege-Sprung-Bake statt Moonlighter-Amulett/Rune).
+- [x] **2.1 Prozeduraler Sektor-1-Generator, Raum-Übergänge & dynamische `7×7`-Radar-Map:** Mulberry32-Generator (`3 Ebenen × 10–14 Räume`), 6 Topologie-Invarianten + `40×22`-BFS-Validator, Multi-Room-Persistenz, Live-`3×3`-Minimap & `7×7`-`[M]`-Radar-Map. (Auf `main` gepusht.)
+- [x] **2.1.1 Sektor-1 Playtest-Feinschliff (9 Fixes):** Kampf-Truhenregel (Truhen erst nach Gegner-Clear, Türen erst nach Truhen-Öffnung), Widescreen-Echo-Log (`72cqw`), kompakter Geheimraum (`sector1_subdeck_bg.png`) + Decken-Bergungsseil (`return_grapple.png`), Retro-Sci-Fi-Gadget-Icons (`beacon_return.png`, `beacon_portal.png`). (Auf `main` gepusht.)
+- [x] **2.1.2 Sektor-1 Architektur-Feinschliff (10 Playtest-Fixes):**
+  - Kavität-geclippte Schotts (`door_arch_{n,s,w,e}_{closed,half}.png`) & Boss-Warndurchgänge (`door_boss_{n,s,w,e}.png`) direkt **hinter** den Raum-Türbögen (0 aufgesetzte Sprites/Plaketten).
+  - Verwitterte Sektor-1-Schrott-/Rost-Bergungstruhe (`v7_crate_sector1.png`).
+  - Größere, klar lesbare Schrift/Tasten/Preise/LCD-Werte im `[I]`-Inventar & `[E]`-Truhenmenü (`src/ui/styles.css`).
+  - Monumentale fest im Raum verbaute **Kryo-Med-Kammer** (`sector1_heal_bg.png` + `heal_chamber_{canopy,spent}.png`) mit echtem **1:1-Vollgrößen-Kapitän** (`34 px`, kein Schrumpfen!) + Scan-Strahl, danach dauerhaft erloschen.
+  - Umwelt-Schrott & defekte Technik (`debris_{pipes,thruster,scrap,barrel}.png` als Deckung + zerschlagbare Trümmer).
+  - Belebtes integriertes **Wrack-Lager** (`sector1_camp_bg.png` mit bodenverschraubtem Terminal, Generator, Arbeitslampe, Kabeln & Schrott).
+  - Epische integrierte **Boss-Bodenluke** (`sector1_boss_bg.png` + `boss_hatch_open.png`, `186×165` mit beleuchtetem Unterdeck-Treppenhaus).
+  - Tiefe Unterdeck-Stahlträger (`abyss_depth_tile.png`) + nahtloser Union-Masken-Compositor für **6 dynamische Moonlighter-Schlucht-Templates** (`island_abyss`, `grand_canyon`, `l_chasm_wing`, `twin_catwalks`, `staggered_gorges`, `scrapyard_bay`).
+  - Ausgewogener Geheimabgrund-Indikator (`2,0 s` gestaffelte 3-Funken-Kaskade `pit_sparkle.png`, Peak `alpha 0.80` + Nahbereichs-Glint + leiser Ton).
 - [ ] **2.2 Sektor-1-Gegnerroster, räumliche Fracht-Anomalien & Rückkehr-Gadgets:** Neue Sektor-1-Archetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), 24-Slot-Frachtraum-Anomalien (Zerbrechlich, Richtungsgebunden, Korrosiv, Magnetisch, Verflucht), Notfall-Teleporter & 2-Wege-Sprung-Bake.
 - [ ] **2.3 Crew-Rettung (Mina), Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss:** Story-Raum, mehrphasige Boss-KI mit Telegraphs, Boss-Bar & echter Sektor-1-Run-Abschluss.
 

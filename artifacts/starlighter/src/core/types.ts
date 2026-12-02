@@ -295,6 +295,20 @@ export interface RoomPropState {
   echoText?: string;
 }
 
+export type DebrisKind = 'pipes' | 'thruster' | 'scrap' | 'barrel';
+
+export interface RoomDebrisState {
+  id: number;
+  kind: DebrisKind;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  destructible: boolean;
+  broken: boolean;
+  hitFlashTicks: number;
+}
+
 export interface FloorRoomNode {
   id: string;
   gx: number;
@@ -317,6 +331,7 @@ export interface FloorRoomNode {
   floorTheme: 'sector1' | 'sector2_teaser' | 'subdeck';
   persistedCrates: CrateState[] | null;
   persistedProps: RoomPropState[] | null;
+  persistedDebris: RoomDebrisState[] | null;
   hasLiveEnemies: boolean;
   hasLootCrates: boolean;
 }
@@ -389,6 +404,7 @@ export interface GoldenRoomSnapshot {
   room: RoomGeometry;
   floor: FloorMapState;
   props: RoomPropState[];
+  debris: RoomDebrisState[];
   captain: CaptainState;
   enemies: EnemyState[];
   projectiles: ProjectileState[];

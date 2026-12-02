@@ -750,7 +750,7 @@ body {
   position: absolute;
   right: 5%;
   bottom: 2%;
-  font-size: 0.68cqw;
+  font-size: 0.78cqw;
   font-weight: 700;
   color: #eef8ff;
   text-shadow: 0.1cqw 0.1cqw 0 #091018;
@@ -853,8 +853,8 @@ body {
 .beacon-right { left: 71.0%; }
 
 .beacon-sprite {
-  width: 68%;
-  height: 68%;
+  width: 74%;
+  height: 74%;
   object-fit: contain;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
@@ -862,24 +862,24 @@ body {
 
 .beacon-pill {
   position: absolute;
-  bottom: -24%;
+  bottom: -34%;
   display: inline-flex;
   align-items: center;
-  gap: 0.18cqw;
-  padding: 0.12cqw 0.44cqw;
-  border-radius: 0.6cqw;
-  background: #1a2c38;
-  border: 0.09cqw solid #56d6e8;
-  color: #ddf8ff;
-  font-size: 0.58cqw;
+  gap: 0.24cqw;
+  padding: 0.18cqw 0.56cqw;
+  border-radius: 0.7cqw;
+  background: #162834;
+  border: 0.11cqw solid #62e2f4;
+  color: #ebfbff;
+  font-size: 0.82cqw;
   font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 0.12cqw 0 rgba(8, 12, 18, 0.65);
+  box-shadow: 0 0.16cqw 0 rgba(8, 12, 18, 0.72);
 }
 
 .mini-coin {
-  width: 0.5cqw;
-  height: 0.5cqw;
+  width: 0.62cqw;
+  height: 0.62cqw;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fff4bc 0%, var(--brass-hi) 65%, var(--brass) 100%);
   display: inline-block;
@@ -939,20 +939,20 @@ body {
 .set-badge {
   position: absolute;
   z-index: 5;
-  bottom: -14%;
-  right: -10%;
-  width: 1.32cqw;
-  height: 1.32cqw;
+  bottom: -15%;
+  right: -12%;
+  width: 1.56cqw;
+  height: 1.56cqw;
   border-radius: 50%;
   background: #2b3442;
-  border: 0.09cqw solid var(--brass);
+  border: 0.1cqw solid var(--brass);
   color: #dcebf4;
   font-style: normal;
-  font-size: 0.62cqw;
+  font-size: 0.78cqw;
   font-weight: 700;
   display: grid;
   place-items: center;
-  box-shadow: 0 0.1cqw 0 rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0.12cqw 0 rgba(0, 0, 0, 0.58);
 }
 
 .art-eq-btn.is-active .set-badge {
@@ -997,11 +997,11 @@ button.armor-btn:hover {
 }
 
 .armor-chip {
-  font-size: 0.56cqw;
+  font-size: 0.68cqw;
   font-weight: 700;
   letter-spacing: 0.03em;
-  color: #8cf4ff;
-  text-shadow: 0.08cqw 0.08cqw 0 #07131a;
+  color: #9af6ff;
+  text-shadow: 0.09cqw 0.09cqw 0 #07131a;
   pointer-events: none;
 }
 
@@ -1034,53 +1034,53 @@ button.armor-btn:hover {
 }
 
 .hero-stage-label {
-  font-size: 0.62cqw;
+  font-size: 0.78cqw;
   font-weight: 700;
-  color: #8cf2ff;
+  color: #9bf5ff;
   letter-spacing: 0.08em;
-  text-shadow: 0.1cqw 0.1cqw 0 #08131c;
+  text-shadow: 0.12cqw 0.12cqw 0 #08131c;
 }
 
 /* Live LCD Stat Numbers Aligned Directly Inside the 5 Bolted Steel Telemetry Slots */
 .bm-stat {
   position: absolute;
-  left: 84.0%;
-  width: 12.2%;
-  height: 7.8%;
+  left: 83.2%;
+  width: 13.8%;
+  height: 8.6%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.8cqw;
+  font-size: 1.02cqw;
   font-weight: 700;
-  color: #d8f8ff;
-  text-shadow: 0.09cqw 0.09cqw 0 #07131a;
+  color: #e6fbff;
+  text-shadow: 0.11cqw 0.11cqw 0 #07131a;
   pointer-events: none;
 }
 
-.bm-hp    { top: 20.4%; }
-.bm-atk   { top: 33.2%; }
-.bm-en    { top: 45.8%; }
-.bm-spd   { top: 58.6%; }
-.bm-cargo { top: 71.4%; font-size: 0.68cqw; }
+.bm-hp    { top: 20.0%; }
+.bm-atk   { top: 32.8%; }
+.bm-en    { top: 45.4%; }
+.bm-spd   { top: 58.2%; }
+.bm-cargo { top: 71.0%; font-size: 0.86cqw; }
 
 /* Chest Action Bar below the Open Salvage Crate */
 .chest-action-bar {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.9cqw;
+  gap: 1.0cqw;
 }
 
 .chest-take-all-btn,
 .chest-close-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.45cqw;
-  padding: 0.45cqw 1.05cqw;
-  font: 700 0.74cqw/1 'Silkscreen', ui-monospace, monospace;
+  gap: 0.55cqw;
+  padding: 0.55cqw 1.25cqw;
+  font: 700 0.94cqw/1 'Silkscreen', ui-monospace, monospace;
   cursor: pointer;
   border: 0.14cqw solid var(--brass);
-  box-shadow: 0 0.2cqw 0 rgba(0, 0, 0, 0.55), inset 0 0 0 0.08cqw rgba(107, 227, 235, 0.2);
+  box-shadow: 0 0.22cqw 0 rgba(0, 0, 0, 0.58), inset 0 0 0 0.08cqw rgba(107, 227, 235, 0.22);
 }
 
 .chest-take-all-btn {
@@ -1108,12 +1108,12 @@ button.armor-btn:hover {
 
 .chest-take-all-btn kbd,
 .chest-close-btn kbd {
-  padding: 0.12cqw 0.34cqw;
-  border-radius: 0.18cqw;
-  background: rgba(12, 18, 26, 0.88);
-  border: 0.07cqw solid rgba(107, 227, 235, 0.45);
-  color: #d8f8ff;
-  font: 700 0.64cqw/1 inherit;
+  padding: 0.16cqw 0.42cqw;
+  border-radius: 0.2cqw;
+  background: rgba(12, 18, 26, 0.92);
+  border: 0.08cqw solid rgba(107, 227, 235, 0.52);
+  color: #e4fbff;
+  font: 700 0.82cqw/1 inherit;
 }
 
 /* Bottom Floating Gunmetal/Brass Sci-Fi Nameplate & Keycap Legend */
@@ -1121,40 +1121,42 @@ button.armor-btn:hover {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.48cqw;
+  gap: 0.62cqw;
 }
 
 .inv-nameplate {
-  min-width: 26cqw;
-  max-width: 72cqw;
-  padding: 0.44cqw 1.4cqw;
-  background: #1b2330;
-  border: 0.14cqw solid var(--brass);
-  box-shadow: 0 0.24cqw 0 rgba(0, 0, 0, 0.58), inset 0 0 0 0.08cqw rgba(107, 227, 235, 0.28);
-  color: #e6f4fa;
-  font-size: 0.74cqw;
+  min-width: 30cqw;
+  max-width: 78cqw;
+  padding: 0.56cqw 1.65cqw;
+  background: #19222f;
+  border: 0.15cqw solid var(--brass);
+  box-shadow: 0 0.26cqw 0 rgba(0, 0, 0, 0.62), inset 0 0 0 0.09cqw rgba(107, 227, 235, 0.32);
+  color: #eef9ff;
+  font-size: 1.0cqw;
   font-weight: 700;
   text-align: center;
 }
 
 .inv-key-hints {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1.1cqw;
-  font-size: 0.68cqw;
-  color: #cfe6f2;
-  text-shadow: 0.12cqw 0.12cqw 0 #000;
+  justify-content: center;
+  gap: 1.25cqw;
+  font-size: 0.92cqw;
+  color: #dcf2ff;
+  text-shadow: 0.13cqw 0.13cqw 0 #000;
 }
 
 .inv-key-hints kbd,
 .map-bottom-hint kbd {
-  padding: 0.14cqw 0.38cqw;
-  border-radius: 0.2cqw;
-  background: #243140;
-  border: 0.1cqw solid rgba(107, 227, 235, 0.55);
-  color: #e2f9ff;
-  font: 700 0.64cqw/1 inherit;
-  margin-right: 0.2cqw;
+  padding: 0.18cqw 0.46cqw;
+  border-radius: 0.22cqw;
+  background: #243344;
+  border: 0.11cqw solid rgba(107, 227, 235, 0.64);
+  color: #eafcff;
+  font: 700 0.84cqw/1 inherit;
+  margin-right: 0.24cqw;
 }
 
 /* ============================================================================

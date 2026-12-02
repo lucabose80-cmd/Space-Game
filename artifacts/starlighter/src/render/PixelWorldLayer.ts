@@ -203,7 +203,11 @@ export class PixelWorldLayer {
   private prodBgLoaded = false;
   private openDeckImg: HTMLImageElement | null = null;
   private subDeckImg: HTMLImageElement | null = null;
-  private pit9Img: HTMLImageElement | null = null;
+  private healDeckImg: HTMLImageElement | null = null;
+  private campDeckImg: HTMLImageElement | null = null;
+  private bossDeckImg: HTMLImageElement | null = null;
+  private abyssDepthData: ImageData | null = null;
+  private pitRibData: ImageData | null = null;
   private readonly wallPlugImgs: Partial<Record<'north' | 'south' | 'west' | 'east', HTMLImageElement>> = {};
   private readonly propTextures = new Map<string, Texture>();
   private lastComposedRoomKey = '';
@@ -298,12 +302,60 @@ export class PixelWorldLayer {
     });
   }
 
+  private extractImageData(img: HTMLImageElement): ImageData | null {
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    const ctx = c.getContext('2d');
+    if (!ctx) return null;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, 0, 0);
+    return ctx.getImageData(0, 0, img.width, img.height);
+  }
+
   private async loadDungeonRoomAssets(): Promise<void> {
-    const [openImg, subImg, fallbackImg, pit9, plugN, plugS, plugW, plugE] = await Promise.all([
+    const propList: Array<[string, string]> = [
+      ['heal_chamber_spent', '/assets/prod/props/heal_chamber_spent.png'],
+      ['heal_chamber_canopy', '/assets/prod/props/heal_chamber_canopy.png'],
+      ['boss_hatch_open', '/assets/prod/props/boss_hatch_open.png'],
+      ['return_grapple', '/assets/prod/props/return_grapple.png'],
+      ['door_arch_n_closed', '/assets/prod/props/door_arch_n_closed.png'],
+      ['door_arch_n_half', '/assets/prod/props/door_arch_n_half.png'],
+      ['door_arch_s_closed', '/assets/prod/props/door_arch_s_closed.png'],
+      ['door_arch_s_half', '/assets/prod/props/door_arch_s_half.png'],
+      ['door_arch_w_closed', '/assets/prod/props/door_arch_w_closed.png'],
+      ['door_arch_w_half', '/assets/prod/props/door_arch_w_half.png'],
+      ['door_arch_e_closed', '/assets/prod/props/door_arch_e_closed.png'],
+      ['door_arch_e_half', '/assets/prod/props/door_arch_e_half.png'],
+      ['door_boss_n', '/assets/prod/props/door_boss_n.png'],
+      ['door_boss_s', '/assets/prod/props/door_boss_s.png'],
+      ['door_boss_w', '/assets/prod/props/door_boss_w.png'],
+      ['door_boss_e', '/assets/prod/props/door_boss_e.png'],
+      ['pit_sparkle', '/assets/prod/props/pit_sparkle.png'],
+      ['debris_pipes', '/assets/prod/props/debris_pipes.png'],
+      ['debris_thruster', '/assets/prod/props/debris_thruster.png'],
+      ['debris_scrap', '/assets/prod/props/debris_scrap.png'],
+      ['debris_barrel', '/assets/prod/props/debris_barrel.png'],
+    ];
+
+    const propsPromise = Promise.all(
+      propList.map(async ([key, url]) => {
+        const img = await this.loadImage(url);
+        if (img) {
+          this.propTextures.set(key, Texture.from({ resource: img, scaleMode: 'nearest' }));
+        }
+      }),
+    );
+
+    const [openImg, subImg, healImg, campImg, bossImg, fallbackImg, pit9, abyssImg, plugN, plugS, plugW, plugE] = await Promise.all([
       this.loadImage('/assets/prod/sector1_open_deck_bg.png'),
       this.loadImage('/assets/prod/sector1_subdeck_bg.png'),
+      this.loadImage('/assets/prod/sector1_heal_bg.png'),
+      this.loadImage('/assets/prod/sector1_camp_bg.png'),
+      this.loadImage('/assets/prod/sector1_boss_bg.png'),
       this.loadImage('/assets/prod/sector1_cargo_deck_bg.png'),
       this.loadImage('/assets/prod/props/pit_9slice.png'),
+      this.loadImage('/assets/prod/props/abyss_depth_tile.png'),
       this.loadImage('/assets/prod/props/wall_plug_n.png'),
       this.loadImage('/assets/prod/props/wall_plug_s.png'),
       this.loadImage('/assets/prod/props/wall_plug_w.png'),
@@ -311,7 +363,11 @@ export class PixelWorldLayer {
     ]);
     this.openDeckImg = openImg ?? fallbackImg;
     this.subDeckImg = subImg;
-    this.pit9Img = pit9;
+    this.healDeckImg = healImg;
+    this.campDeckImg = campImg;
+    this.bossDeckImg = bossImg;
+    if (abyssImg) this.abyssDepthData = this.extractImageData(abyssImg);
+    if (pit9) this.pitRibData = this.extractImageData(pit9);
     if (plugN) this.wallPlugImgs.north = plugN;
     if (plugS) this.wallPlugImgs.south = plugS;
     if (plugW) this.wallPlugImgs.west = plugW;
@@ -320,88 +376,200 @@ export class PixelWorldLayer {
       this.prodBgLoaded = true;
       this.lastComposedRoomKey = '';
     }
-
-    const propList: Array<[string, string]> = [
-      ['cryo_pod_ready', '/assets/prod/props/cryo_pod_ready.png'],
-      ['cryo_pod_active', '/assets/prod/props/cryo_pod_active.png'],
-      ['cryo_pod_used', '/assets/prod/props/cryo_pod_used.png'],
-      ['wreck_terminal', '/assets/prod/props/wreck_terminal.png'],
-      ['floor_hatch_closed', '/assets/prod/props/floor_hatch_closed.png'],
-      ['floor_hatch_open', '/assets/prod/props/floor_hatch_open.png'],
-      ['return_grapple', '/assets/prod/props/return_grapple.png'],
-      ['door_blast_h_closed', '/assets/prod/props/door_blast_h_closed.png'],
-      ['door_blast_h_half', '/assets/prod/props/door_blast_h_half.png'],
-      ['door_blast_v_closed', '/assets/prod/props/door_blast_v_closed.png'],
-      ['door_blast_v_half', '/assets/prod/props/door_blast_v_half.png'],
-      ['door_boss_h', '/assets/prod/props/door_boss_h.png'],
-      ['door_boss_v', '/assets/prod/props/door_boss_v.png'],
-      ['pit_sparkle', '/assets/prod/props/pit_sparkle.png'],
-    ];
-    await Promise.all(
-      propList.map(async ([key, url]) => {
-        const img = await this.loadImage(url);
-        if (img) {
-          this.propTextures.set(key, Texture.from({ resource: img, scaleMode: 'nearest' }));
-        }
-      }),
-    );
+    await propsPromise;
   }
 
-  private drawModularPitOnRoomCanvas(pit: { x: number; y: number; w: number; h: number }): void {
+  /**
+   * Connected Union Chasm Compositor:
+   * Fuses overlapping/adjacent pit rects seamlessly into ONE continuous dramatic starship chasm
+   * (half-map island rings, L-shaped hull ruptures, stepped canyons, twin catwalks) with:
+   *   1) Chamfered dark-slate armored deck bezel
+   *   2) Deep lower-deck steel cross-girder haze (abyss_depth_tile.png — zero flat black hole!)
+   *   3) Real 3/4 vertical ribbed bulkhead drop-walls along every upper ledge fading smoothly into the abyss!
+   */
+  private drawRoomChasmsOnCanvas(pits: Array<{ x: number; y: number; w: number; h: number }>): void {
+    if (pits.length === 0) return;
+    const W = WORLD_WIDTH;
+    const H = WORLD_HEIGHT;
     const ctx = this.roomCtx;
-    const p9 = this.pit9Img;
-    const ox = Math.round(pit.x - 8);
-    const oy = Math.round(pit.y - 8);
-    const ow = Math.round(pit.w + 16);
-    const oh = Math.round(pit.h + 16);
 
-    if (!p9) {
-      ctx.fillStyle = '#111521';
-      ctx.fillRect(pit.x, pit.y, pit.w, pit.h);
-      return;
-    }
-
-    // Deep 3/4 vertical bulkhead drop-wall atlas (48x88):
-    //   sy=0..56  (56px): 16px chamfered top rim + 40px ribbed vertical steel drop-wall fading smoothly into abyss!
-    //   sy=56..72 (16px): pure deep abyssal void (#101422) + left/right armored rims
-    //   sy=72..88 (16px): 16px chamfered bottom armored rim
-    // Cap topBandH to ~54% of pit interior so even compact pits clearly show BOTH vertical wall AND deep dark abyss!
-    const topBandH = Math.min(56, Math.max(24, Math.round((oh - 16) * 0.56)));
-    const voidStartY = oy + topBandH;
-    const bottomY = oy + oh - 16;
-
-    // 1) Top beveled rim + 3/4 ribbed steel bulkhead drop-wall (tiled horizontally at 1x1!)
-    ctx.drawImage(p9, 0, 0, 16, topBandH, ox, oy, 16, topBandH);
-    for (let x = ox + 16; x < ox + ow - 16; x += 16) {
-      const sw = Math.min(16, ox + ow - 16 - x);
-      ctx.drawImage(p9, 16, 0, sw, topBandH, x, oy, sw, topBandH);
-    }
-    ctx.drawImage(p9, 32, 0, 16, topBandH, ox + ow - 16, oy, 16, topBandH);
-
-    // 2) Deep abyssal void + left/right armored rims below the vertical drop-wall
-    for (let y = voidStartY; y < bottomY; y += 16) {
-      const sh = Math.min(16, bottomY - y);
-      ctx.drawImage(p9, 0, 56, 16, sh, ox, y, 16, sh);
-      for (let x = ox + 16; x < ox + ow - 16; x += 16) {
-        const sw = Math.min(16, ox + ow - 16 - x);
-        ctx.drawImage(p9, 16, 56, sw, sh, x, y, sw, sh);
+    // Build exact union mask of all pits in room
+    const mask = new Uint8Array(W * H);
+    let minX = W;
+    let maxX = 0;
+    let minY = H;
+    let maxY = 0;
+    for (const pit of pits) {
+      const x0 = Math.max(8, Math.round(pit.x));
+      const y0 = Math.max(8, Math.round(pit.y));
+      const x1 = Math.min(W - 8, Math.round(pit.x + pit.w));
+      const y1 = Math.min(H - 8, Math.round(pit.y + pit.h));
+      minX = Math.min(minX, x0);
+      maxX = Math.max(maxX, x1);
+      minY = Math.min(minY, y0);
+      maxY = Math.max(maxY, y1);
+      for (let y = y0; y < y1; y++) {
+        const rowOff = y * W;
+        for (let x = x0; x < x1; x++) {
+          mask[rowOff + x] = 1;
+        }
       }
-      ctx.drawImage(p9, 32, 56, 16, sh, ox + ow - 16, y, 16, sh);
     }
 
-    // 3) Bottom chamfered armored rim
-    ctx.drawImage(p9, 0, 72, 16, 16, ox, bottomY, 16, 16);
-    for (let x = ox + 16; x < ox + ow - 16; x += 16) {
-      const sw = Math.min(16, ox + ow - 16 - x);
-      ctx.drawImage(p9, 16, 72, sw, 16, x, bottomY, sw, 16);
+    const bx0 = Math.max(0, minX - 8);
+    const by0 = Math.max(0, minY - 8);
+    const bx1 = Math.min(W, maxX + 8);
+    const by1 = Math.min(H, maxY + 8);
+    const bw = bx1 - bx0;
+    const bh = by1 - by0;
+    if (bw <= 0 || bh <= 0) return;
+
+    const frame = ctx.getImageData(bx0, by0, bw, bh);
+    const dst = frame.data;
+    const ab = this.abyssDepthData;
+    const rib = this.pitRibData;
+
+    const RIM = 6;
+    for (let y = by0; y < by1; y++) {
+      const rowOff = y * W;
+      const ly = y - by0;
+      for (let x = bx0; x < bx1; x++) {
+        const di = (ly * bw + (x - bx0)) * 4;
+        if (mask[rowOff + x] === 1) {
+          // 1) Base deep lower-deck industrial girder haze (abyss_depth_tile.png tiled 1x1!)
+          let r = 18;
+          let g = 24;
+          let b = 40;
+          if (ab) {
+            const ax = x % ab.width;
+            const ay = y % ab.height;
+            const ai = (ay * ab.width + ax) * 4;
+            // Atmospheric depth lift so distant lower-deck steel cross-girders clearly read as deep starship shaft!
+            r = Math.min(255, Math.round(ab.data[ai]! * 1.38 + 6));
+            g = Math.min(255, Math.round(ab.data[ai + 1]! * 1.40 + 9));
+            b = Math.min(255, Math.round(ab.data[ai + 2]! * 1.44 + 14));
+          }
+
+          // 2) Measure exact vertical distance from upper solid deck ledge (up to 26px)
+          let dTop = 27;
+          for (let k = 1; k <= 26; k++) {
+            if (y - k < 0 || mask[(y - k) * W + x] === 0) {
+              dTop = k;
+              break;
+            }
+          }
+
+          // Stamp real 3/4 vertical ribbed steel drop-wall along every top chasm edge, fading smoothly into misty lower-deck girders!
+          if (dTop <= 26) {
+            let wr = 46;
+            let wg = 43;
+            let wb = 54;
+            if (rib) {
+              // Sample ribbed vertical bulkhead strip (sx=16..31, sy=16..42)
+              const rx = 16 + (x % 16);
+              const ry = Math.min(54, 15 + dTop);
+              const ri = (ry * rib.width + rx) * 4;
+              wr = rib.data[ri]!;
+              wg = rib.data[ri + 1]!;
+              wb = rib.data[ri + 2]!;
+            }
+            if (dTop <= 3) {
+              // Crisp overhang ledge shadow right under the top steel bevel
+              wr = Math.round(wr * 0.55);
+              wg = Math.round(wg * 0.55);
+              wb = Math.round(wb * 0.62);
+            }
+            const wallAlpha = dTop <= 14 ? 0.94 : Math.max(0, 0.94 * (1 - (dTop - 14) / 12));
+            r = Math.round(wr * wallAlpha + r * (1 - wallAlpha));
+            g = Math.round(wg * wallAlpha + g * (1 - wallAlpha));
+            b = Math.round(wb * wallAlpha + b * (1 - wallAlpha));
+          }
+
+          // 3) Subtle side-wall cast drop shadow on left/right ledges
+          const nearL = x >= 4 && mask[rowOff + x - 3] === 0;
+          const nearR = x + 4 < W && mask[rowOff + x + 3] === 0;
+          if (nearL || nearR) {
+            r = Math.round(r * 0.72);
+            g = Math.round(g * 0.72);
+            b = Math.round(b * 0.78);
+          }
+
+          dst[di] = r;
+          dst[di + 1] = g;
+          dst[di + 2] = b;
+          dst[di + 3] = 255;
+        } else {
+          // Outer chamfered armored steel bezel (matches Sector-1 deck rim!)
+          let bestCheb = 99;
+          let bestMan = 99;
+          let pitAbove = false;
+          let pitBelow = false;
+          for (let dy = -RIM; dy <= RIM; dy++) {
+            const ny = y + dy;
+            if (ny < 0 || ny >= H) continue;
+            const nOff = ny * W;
+            for (let dx = -RIM; dx <= RIM; dx++) {
+              const nx = x + dx;
+              if (nx < 0 || nx >= W) continue;
+              if (mask[nOff + nx] === 1) {
+                const ch = Math.max(Math.abs(dx), Math.abs(dy));
+                const mn = Math.abs(dx) + Math.abs(dy);
+                if (ch < bestCheb || (ch === bestCheb && mn < bestMan)) {
+                  bestCheb = ch;
+                  bestMan = mn;
+                }
+                if (dy < 0 && Math.abs(dx) <= 2) pitAbove = true;
+                if (dy > 0 && Math.abs(dx) <= 2) pitBelow = true;
+              }
+            }
+          }
+          // Chamfered 45-degree corners via Manhattan cut (mn <= RIM + 3)
+          if (bestCheb <= RIM && bestMan <= RIM + 3) {
+            let rr = 66;
+            let rg = 58;
+            let rb = 62;
+            if (bestCheb === 1) {
+              // Dark inner metallic lip bordering the drop-off
+              rr = 28;
+              rg = 26;
+              rb = 36;
+            } else if (bestCheb === RIM || bestMan === RIM + 3) {
+              // Crisp dark-plum outer bolted rim seam
+              rr = 26;
+              rg = 22;
+              rb = 30;
+            } else if (pitAbove && !pitBelow) {
+              // Bottom edge catches warm overhead ship light!
+              rr = bestCheb === 2 ? 92 : 76;
+              rg = bestCheb === 2 ? 78 : 66;
+              rb = bestCheb === 2 ? 74 : 66;
+            } else if (pitBelow && !pitAbove) {
+              // Top rim bevel plate
+              rr = bestCheb === 2 ? 78 : 64;
+              rg = bestCheb === 2 ? 68 : 56;
+              rb = bestCheb === 2 ? 70 : 60;
+            } else {
+              // Side beveled armor plate
+              rr = bestCheb === 2 ? 80 : 64;
+              rg = bestCheb === 2 ? 68 : 56;
+              rb = bestCheb === 2 ? 68 : 60;
+            }
+            dst[di] = rr;
+            dst[di + 1] = rg;
+            dst[di + 2] = rb;
+            dst[di + 3] = 255;
+          }
+        }
+      }
     }
-    ctx.drawImage(p9, 32, 72, 16, 16, ox + ow - 16, bottomY, 16, 16);
+    ctx.putImageData(frame, bx0, by0);
   }
 
   private ensureRoomBackgroundComposed(snapshot: GoldenRoomSnapshot): void {
     const node = snapshot.floor.rooms[snapshot.floor.currentRoomId];
     if (!node) return;
-    const key = `${snapshot.floor.seed}:${snapshot.floor.floor}:${node.id}:${this.prodBgLoaded ? 1 : 0}:${this.subDeckImg ? 1 : 0}`;
+    const loadedFlags = `${this.prodBgLoaded ? 1 : 0}${this.subDeckImg ? 1 : 0}${this.healDeckImg ? 1 : 0}${this.campDeckImg ? 1 : 0}${this.bossDeckImg ? 1 : 0}${this.abyssDepthData ? 1 : 0}`;
+    const key = `${snapshot.floor.seed}:${snapshot.floor.floor}:${node.id}:${loadedFlags}`;
     if (key === this.lastComposedRoomKey) return;
     this.lastComposedRoomKey = key;
 
@@ -409,7 +577,15 @@ export class PixelWorldLayer {
     if (node.kind === 'secret_subdeck' && this.subDeckImg) {
       this.roomCtx.drawImage(this.subDeckImg, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
     } else if (this.openDeckImg) {
-      this.roomCtx.drawImage(this.openDeckImg, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+      const baseRoomImg =
+        node.kind === 'heal' && this.healDeckImg
+          ? this.healDeckImg
+          : node.kind === 'camp' && this.campDeckImg
+            ? this.campDeckImg
+            : node.kind === 'boss' && this.bossDeckImg
+              ? this.bossDeckImg
+              : this.openDeckImg;
+      this.roomCtx.drawImage(baseRoomImg, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
       // Seal inactive doorways seamlessly with solid Sector-1 ship hull wall segments!
       if (!node.doors.north && this.wallPlugImgs.north) {
         this.roomCtx.drawImage(this.wallPlugImgs.north, 282, 12);
@@ -423,9 +599,9 @@ export class PixelWorldLayer {
       if (!node.doors.east && this.wallPlugImgs.east) {
         this.roomCtx.drawImage(this.wallPlugImgs.east, 574, 136);
       }
-      // Stamp every modular pit for this room template at exact 1x1 pixel resolution!
-      for (const pit of snapshot.room.pits) {
-        this.drawModularPitOnRoomCanvas(pit);
+      // Stamp connected dynamic Moonlighter chasms with real deep lower-deck girder depth!
+      if (snapshot.room.pits.length > 0) {
+        this.drawRoomChasmsOnCanvas(snapshot.room.pits);
       }
     } else {
       const fb = generateGoldenRoomBackground(snapshot.room);
@@ -471,107 +647,144 @@ export class PixelWorldLayer {
       }
     }
 
-    // 1b) Flush Integrated Metal Blast Doors (Slam-Shut / Jammed Hydraulic Shudder / Retract-Open) & Boss Warning Seals
+    // 1b) Architecturally Cavity-Clipped Blast Doors (sit physically BEHIND room doorway arches!) & Boss Warning Seals
     if (currNode) {
-      const doorCenters: Record<'north' | 'south' | 'west' | 'east', { x: number; y: number; horiz: boolean; z: number }> = {
-        north: { x: 320, y: 56, horiz: true, z: 72 },
-        south: { x: 320, y: 327, horiz: true, z: WORLD_HEIGHT + 4 },
-        west: { x: 46, y: 185, horiz: false, z: 192 },
-        east: { x: 594, y: 185, horiz: false, z: 192 },
-      };
       const doorMode = snapshot.floor.doorAnimMode;
       const doorTicks = snapshot.floor.doorAnimTicks;
       const showBlastDoor = snapshot.floor.doorsLocked || (doorMode === 'opening' && doorTicks > 0);
       const isHalfOpen =
         (doorMode === 'closing' && doorTicks > 6) ||
         (doorMode === 'opening' && doorTicks > 0);
-      // Rusty hydraulic jammed shudder: every ~96 ticks, closed blast doors briefly twitch by 1px!
-      const jamCycle = snapshot.tick % 96;
-      const jammedTwitch = snapshot.floor.doorsLocked && !isHalfOpen && jamCycle >= 90 && jamCycle <= 93
-        ? (jamCycle % 2 === 0 ? 1 : -1)
-        : 0;
+      const jamBlink = snapshot.floor.doorsLocked && !isHalfOpen && (snapshot.tick % 96) >= 88;
+
+      const cavityDoors: Record<
+        'north' | 'south' | 'west' | 'east',
+        {
+          code: 'n' | 's' | 'w' | 'e';
+          x: number;
+          y: number;
+          z: number;
+          bossX: number;
+          bossY: number;
+          horiz: boolean;
+          jamX: number;
+          jamY: number;
+        }
+      > = {
+        north: { code: 'n', x: 290, y: 32, z: 68, bossX: 320, bossY: 56, horiz: true, jamX: 319, jamY: 55 },
+        south: { code: 's', x: 290, y: 308, z: WORLD_HEIGHT + 4, bossX: 320, bossY: 327, horiz: true, jamX: 319, jamY: 322 },
+        west: { code: 'w', x: 22, y: 142, z: 12, bossX: 46, bossY: 185, horiz: false, jamX: 41, jamY: 183 },
+        east: { code: 'e', x: 576, y: 142, z: 12, bossX: 594, bossY: 185, horiz: false, jamX: 598, jamY: 183 },
+      };
 
       for (const dir of ['north', 'south', 'west', 'east'] as const) {
         if (!currNode.doors[dir]) continue;
-        const pos = doorCenters[dir];
+        const cfg = cavityDoors[dir];
         const isBossDoor = currNode.isBossRoomDoor[dir];
         if (showBlastDoor) {
-          const key = pos.horiz
-            ? isHalfOpen
-              ? 'door_blast_h_half'
-              : 'door_blast_h_closed'
-            : isHalfOpen
-              ? 'door_blast_v_half'
-              : 'door_blast_v_closed';
+          const key = `door_arch_${cfg.code}_${isHalfOpen ? 'half' : 'closed'}`;
           const blastTex = this.propTextures.get(key);
           if (blastTex) {
             const sp = new Sprite(blastTex);
-            sp.anchor.set(0.5, 0.5);
-            const jx = pos.horiz ? jammedTwitch : 0;
-            const jy = pos.horiz ? 0 : jammedTwitch;
-            sp.position.set(pos.x + jx, pos.y + jy);
-            sp.zIndex = pos.z;
+            sp.anchor.set(0, 0);
+            sp.position.set(cfg.x, cfg.y);
+            sp.zIndex = cfg.z;
             this.ySortLayer.addChild(sp);
           }
+          // Subtle locked bulkhead status LED pulse right on the inner door seam
+          if (jamBlink) {
+            this.vfxPixelGraphics.rect(cfg.jamX, cfg.jamY, 2, 2).fill({ color: 0xf46a4e, alpha: 0.85 });
+          }
         } else if (isBossDoor) {
-          const bossTex = this.propTextures.get(pos.horiz ? 'door_boss_h' : 'door_boss_v');
+          const bossTex = this.propTextures.get(`door_boss_${cfg.code}`);
           if (bossTex) {
             const sp = new Sprite(bossTex);
-            sp.anchor.set(0.5, 0.5);
-            sp.position.set(pos.x, pos.y);
-            sp.alpha = 0.94;
-            sp.zIndex = pos.z;
+            sp.anchor.set(0, 0);
+            sp.position.set(cfg.x, cfg.y);
+            sp.alpha = 0.86 + Math.sin(snapshot.tick * 0.08) * 0.12;
+            sp.zIndex = cfg.z;
             this.ySortLayer.addChild(sp);
           }
         }
       }
 
-      // 1c) Subtle Secret Chasm Micro-Glint (deliberately quiet & easy to miss if rushing!)
-      if (currNode.secretPitIndex !== null && currNode.secretShimmerTicks > 0) {
+      // 1c) Goldilocks Secret Chasm Indicator (noticeable 2.0 s staggered 3-sparkle cascade on entry + quiet nearby reminder!)
+      if (currNode.secretPitIndex !== null) {
         const sPit = snapshot.room.pits[currNode.secretPitIndex];
         const sparkTex = this.propTextures.get('pit_sparkle');
         if (sPit && sparkTex) {
-          const progress = 1 - currNode.secretShimmerTicks / 80;
-          const bell = Math.sin(Math.max(0, Math.min(1, progress)) * Math.PI);
-          const sp = new Sprite(sparkTex);
-          sp.anchor.set(0.5, 0.5);
-          sp.position.set(Math.round(sPit.x + sPit.w * 0.56), Math.round(sPit.y + Math.min(26, sPit.h * 0.35)));
-          sp.alpha = bell * 0.42;
-          sp.zIndex = 60;
-          this.ySortLayer.addChild(sp);
+          if (currNode.secretShimmerTicks > 0) {
+            const elapsed = 120 - currNode.secretShimmerTicks;
+            const sparkles = [
+              { offset: 0, dur: 64, fx: 0.48, fy: 0.34 },
+              { offset: 26, dur: 64, fx: 0.64, fy: 0.54 },
+              { offset: 52, dur: 64, fx: 0.36, fy: 0.62 },
+            ];
+            for (const sk of sparkles) {
+              const local = elapsed - sk.offset;
+              if (local >= 0 && local <= sk.dur) {
+                const bell = Math.sin((local / sk.dur) * Math.PI);
+                const sp = new Sprite(sparkTex);
+                sp.anchor.set(0.5, 0.5);
+                sp.position.set(
+                  Math.round(sPit.x + Math.max(12, Math.min(sPit.w - 12, sPit.w * sk.fx))),
+                  Math.round(sPit.y + Math.max(16, Math.min(sPit.h - 12, sPit.h * sk.fy))),
+                );
+                sp.alpha = bell * 0.80;
+                sp.zIndex = 60;
+                this.ySortLayer.addChild(sp);
+              }
+            }
+          } else if (!currNode.secretDiscovered) {
+            const cx = sPit.x + sPit.w * 0.5;
+            const cy = sPit.y + sPit.h * 0.5;
+            const dist = Math.hypot(snapshot.captain.x - cx, snapshot.captain.y - cy);
+            const remPhase = snapshot.tick % 300;
+            if (dist <= 86 && remPhase < 32) {
+              const bell = Math.sin((remPhase / 32) * Math.PI);
+              const sp = new Sprite(sparkTex);
+              sp.anchor.set(0.5, 0.5);
+              sp.position.set(Math.round(sPit.x + sPit.w * 0.52), Math.round(sPit.y + Math.min(36, sPit.h * 0.42)));
+              sp.alpha = bell * 0.56;
+              sp.zIndex = 60;
+              this.ySortLayer.addChild(sp);
+            }
+          }
         }
       }
     }
 
-    // 1d) Interactive Sector-1 Room Props (Cryo-Med Pod, Orthogonal Terminal, Sector-1 Hatch, Ceiling-Hanging Cable)
+    // 1d) Integrated Special Room Set-Piece Overlays (Cryo-Med Bay Canopy/Spent, Open Boss Elevator Hatch, Camp CRT Blink, Ceiling Grapple Cable)
     const cryoSeq = snapshot.floor.cryoSequence;
     const grappleSeq = snapshot.floor.grappleSequence;
     for (const prop of snapshot.props) {
       if (prop.kind === 'heal_spring') {
         const isHealingInside = cryoSeq?.propId === prop.id && cryoSeq.phase === 'heal';
-        const podKey = isHealingInside ? 'cryo_pod_active' : prop.used ? 'cryo_pod_used' : 'cryo_pod_ready';
-        const tex = this.propTextures.get(podKey);
-        if (!tex) continue;
-
-        const podShadow = new Sprite(this.crateShadowTex);
-        podShadow.anchor.set(0.5, 0.5);
-        podShadow.alpha = 0.48;
-        podShadow.position.set(Math.round(prop.x), Math.round(prop.y + 1));
-        podShadow.zIndex = Math.round(prop.y - 2);
-        this.ySortLayer.addChild(podShadow);
-
-        const sp = new Sprite(tex);
-        sp.anchor.set(0.5, 0.88);
-        sp.position.set(Math.round(prop.x), Math.round(prop.y + 4));
-        sp.zIndex = Math.round(prop.y);
-        this.ySortLayer.addChild(sp);
-
-        // Sweeping 1px bio-mint cryo scan beam across glass canopy while healing inside!
-        if (isHealingInside && cryoSeq) {
-          const sweepT = (snapshot.tick % 36) / 36;
-          const scanY = Math.round(prop.y - 40 + Math.sin(sweepT * Math.PI * 2) * 14 + 14);
-          this.vfxPixelGraphics.rect(Math.round(prop.x - 12), scanY, 24, 1).fill({ color: 0x9cfef0, alpha: 0.85 });
-          this.vfxPixelGraphics.rect(Math.round(prop.x - 11), scanY + 1, 22, 1).fill({ color: 0x4de6d4, alpha: 0.35 });
+        if (prop.used) {
+          // Permanently spent darkened glass chamber aligned pixel-exact over sector1_heal_bg.png!
+          const spentTex = this.propTextures.get('heal_chamber_spent');
+          if (spentTex) {
+            const sp = new Sprite(spentTex);
+            sp.anchor.set(0, 0);
+            sp.position.set(270, 97);
+            sp.zIndex = 12;
+            this.ySortLayer.addChild(sp);
+          }
+        } else if (isHealingInside) {
+          // Translucent glowing bio-mint glass dome rendered OVER our full-size 34px Captain standing inside!
+          const canopyTex = this.propTextures.get('heal_chamber_canopy');
+          if (canopyTex) {
+            const sp = new Sprite(canopyTex);
+            sp.anchor.set(0, 0);
+            sp.position.set(270, 97);
+            sp.zIndex = Math.round(snapshot.captain.y + 8);
+            this.ySortLayer.addChild(sp);
+          }
+          // Sweeping 1px bio-mint medical cryo scan beam across the glass cylinder!
+          const sweepT = (snapshot.tick % 40) / 40;
+          const scanY = Math.round(148 + (0.5 - 0.5 * Math.cos(sweepT * Math.PI * 2)) * 58);
+          this.vfxPixelGraphics.rect(295, scanY, 50, 1).fill({ color: 0xb2fff4, alpha: 0.85 });
+          this.vfxPixelGraphics.rect(296, scanY + 1, 48, 1).fill({ color: 0x4de6d4, alpha: 0.36 });
         }
         continue;
       }
@@ -605,39 +818,54 @@ export class PixelWorldLayer {
       }
 
       if (prop.kind === 'wreck_terminal') {
-        const tex = this.propTextures.get('wreck_terminal');
-        if (!tex) continue;
-        const tShadow = new Sprite(this.crateShadowTex);
-        tShadow.anchor.set(0.5, 0.5);
-        tShadow.alpha = 0.46;
-        tShadow.position.set(Math.round(prop.x), Math.round(prop.y + 2));
-        tShadow.zIndex = Math.round(prop.y - 2);
-        this.ySortLayer.addChild(tShadow);
-
-        const sp = new Sprite(tex);
-        sp.anchor.set(0.5, 0.86);
-        sp.position.set(Math.round(prop.x), Math.round(prop.y + 4));
-        sp.zIndex = Math.round(prop.y);
-        this.ySortLayer.addChild(sp);
+        // Floor-bolted Blackbox Terminal is baked seamlessly into sector1_camp_bg.png!
+        // Add subtle live blinking amber CRT cursor dot on screen so it feels powered & interactive.
+        if (snapshot.tick % 48 < 26) {
+          this.vfxPixelGraphics.rect(188, 174, 2, 2).fill({ color: 0xffc864, alpha: 0.8 });
+        }
         continue;
       }
 
-      const texKey =
-        prop.kind === 'floor_hatch'
-          ? prop.unlocked
-            ? 'floor_hatch_open'
-            : 'floor_hatch_closed'
-          : prop.kind;
-      const tex = this.propTextures.get(texKey);
+      if (prop.kind === 'floor_hatch') {
+        // Closed monumental transfer hatch is baked seamlessly into sector1_boss_bg.png!
+        // When Boss Chamber is cleared, overlay the epic open split-door lower-deck stairwell pixel-exact at (227, 100)!
+        if (prop.unlocked) {
+          const openTex = this.propTextures.get('boss_hatch_open');
+          if (openTex) {
+            const sp = new Sprite(openTex);
+            sp.anchor.set(0, 0);
+            sp.position.set(227, 100);
+            sp.zIndex = 12;
+            this.ySortLayer.addChild(sp);
+          }
+        }
+        continue;
+      }
+    }
+
+    // 1e) Environmental Derelict Ship Scrap & Broken Tech Debris (Solid Cover + Smashable Rubble)
+    for (const deb of snapshot.debris) {
+      if (deb.broken) continue;
+      const tex = this.propTextures.get(`debris_${deb.kind}`);
       if (!tex) continue;
+
+      const isLarge = deb.kind === 'pipes' || deb.kind === 'thruster';
+      const dShadow = new Sprite(isLarge ? this.crateShadowTex : this.relicShadowTex);
+      dShadow.anchor.set(0.5, 0.5);
+      dShadow.alpha = isLarge ? 0.42 : 0.36;
+      dShadow.position.set(Math.round(deb.x), Math.round(deb.y - 1));
+      dShadow.zIndex = Math.round(deb.y - 2);
+      this.ySortLayer.addChild(dShadow);
+
       const sp = new Sprite(tex);
-      sp.anchor.set(0.5, 0.5);
-      sp.position.set(Math.round(prop.x), Math.round(prop.y));
-      sp.zIndex = 12;
+      sp.anchor.set(0.5, 0.88);
+      sp.position.set(Math.round(deb.x), Math.round(deb.y + 2));
+      sp.zIndex = Math.round(deb.y);
+      if (deb.hitFlashTicks > 0) sp.filters = [this.whiteFlashFilter];
       this.ySortLayer.addChild(sp);
     }
 
-    // 2) Openable Moonlighter Salvage Chests (locked during combat -> unlock when enemies defeated!)
+    // 2) Openable Sector-1 Salvage Chests (locked during combat -> unlock when enemies defeated!)
     const hasLiveEnemies = snapshot.enemies.some((e) => e.phase !== 'dead');
     for (const crate of snapshot.crates) {
       const shadow = new Sprite(this.crateShadowTex);
@@ -682,7 +910,7 @@ export class PixelWorldLayer {
       }
     }
 
-    // 4) Captain (V7.1 Retro Ceramic Salvage Robot · hidden externally while visibly healing inside Cryo-Med Pod!)
+    // 4) Captain (V7.1 Retro Ceramic Salvage Robot · ALWAYS full 1:1 34px scale — including inside the monumental Cryo-Med Bay!)
     const cap = snapshot.captain;
     const isFalling = cap.action === 'fall' && cap.fallTicks > 0;
     const isInsideCryoPod = cryoSeq?.phase === 'heal';
@@ -697,10 +925,10 @@ export class PixelWorldLayer {
       this.ySortLayer.addChild(behindGlow);
     }
 
-    if (!isFalling && !isInsideCryoPod && !isRidingCable) {
+    if (!isFalling && !isRidingCable) {
       const capShadow = new Sprite(this.captainShadowTex);
       capShadow.anchor.set(0.5, 0.5);
-      capShadow.alpha = cap.action === 'dash' ? 0.26 : 0.44;
+      capShadow.alpha = isInsideCryoPod ? 0.24 : cap.action === 'dash' ? 0.26 : 0.44;
       capShadow.position.set(Math.round(cap.x), Math.round(cap.y - 1));
       capShadow.zIndex = Math.round(cap.y - 1);
       this.ySortLayer.addChild(capShadow);
@@ -782,7 +1010,7 @@ export class PixelWorldLayer {
       capSample = this.animator.sample('captain', capStateKey, this.captainAnimElapsed);
     }
 
-    if (capSample && !isInsideCryoPod) {
+    if (capSample) {
       const s = new Sprite(capSample.texture);
       s.anchor.set(capSample.clip.anchor[0], capSample.clip.anchor[1]);
       if (isFalling) {
@@ -802,12 +1030,12 @@ export class PixelWorldLayer {
             : 0;
         s.position.set(Math.round(cap.x + windupBackX), Math.round(cap.y));
         s.scale.set(capSample.clip.flipX ? -1 : 1, 1);
-        s.zIndex = isRidingCable ? 260 : cryoSeq ? Math.round(cryoSeq.podY + 4) : Math.round(cap.y);
+        s.zIndex = isRidingCable ? 260 : Math.round(cap.y);
         if (cap.hitFlashTicks > 0) {
           s.filters = [this.redFlashFilter];
         } else if (cap.parryFlashTicks > 6) {
           s.filters = [this.whiteFlashFilter];
-        } else if (cap.iFrameTicks > 0 && cap.action !== 'dash' && Math.floor(cap.iFrameTicks / 3) % 2 === 0) {
+        } else if (cap.iFrameTicks > 0 && cap.action !== 'dash' && !isInsideCryoPod && Math.floor(cap.iFrameTicks / 3) % 2 === 0) {
           s.alpha = 0.55;
         }
       }

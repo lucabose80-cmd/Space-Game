@@ -1,5 +1,5 @@
 import roomTemplatesData from '../../data/room_templates.json';
-import type { DoorDir, FloorMapState, FloorRoomNode, Rect, RoomKind } from './types.ts';
+import type { DebrisKind, DoorDir, FloorMapState, FloorRoomNode, Rect, RoomKind } from './types.ts';
 
 export interface RoomTemplateDef {
   id: string;
@@ -7,6 +7,7 @@ export interface RoomTemplateDef {
   pits: Rect[];
   enemySpawns: Array<{ x: number; y: number }>;
   crateSpawns: Array<{ x: number; y: number }>;
+  debrisSpawns: Array<{ x: number; y: number; kind: DebrisKind }>;
 }
 
 const GRID_SIZE = 7;
@@ -32,20 +33,21 @@ export const DOOR_ENTRY_POINTS: Record<DoorDir, { x: number; y: number }> = {
 };
 
 const COMBAT_TEMPLATE_IDS = [
-  'dual_chasm',
-  'center_pit',
-  'four_corners',
-  'staggered_trenches',
-  'twin_bridge',
-  'open_bay',
+  'island_abyss',
+  'grand_canyon',
+  'l_chasm_wing',
+  'twin_catwalks',
+  'staggered_gorges',
+  'scrapyard_bay',
 ];
 
 const PIT_TEMPLATE_IDS = [
-  'dual_chasm',
-  'center_pit',
-  'four_corners',
-  'staggered_trenches',
-  'twin_bridge',
+  'island_abyss',
+  'grand_canyon',
+  'l_chasm_wing',
+  'twin_catwalks',
+  'staggered_gorges',
+  'scrapyard_bay',
 ];
 
 export const SECTOR1_ECHO_LOGS: Array<{ title: string; body: string }> = [
@@ -407,6 +409,7 @@ export function generateSectorFloor(sector: number, floor: number, seed: number)
         floorTheme: kind === 'teaser' ? 'sector2_teaser' : 'sector1',
         persistedCrates: null,
         persistedProps: null,
+        persistedDebris: null,
         hasLiveEnemies: kind === 'combat' || kind === 'teaser' || kind === 'boss',
         hasLootCrates: kind === 'combat' || kind === 'teaser' || kind === 'camp',
       };
@@ -463,6 +466,7 @@ export function generateSectorFloor(sector: number, floor: number, seed: number)
         floorTheme: 'subdeck',
         persistedCrates: null,
         persistedProps: null,
+        persistedDebris: null,
         hasLiveEnemies: false,
         hasLootCrates: true,
       };
