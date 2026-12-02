@@ -12,6 +12,6 @@ if (s.floor.floor !== 2) errs.push('floor != 2');
 if (node.kind !== 'start') errs.push('not start room: ' + node.kind);
 if (s.props.length !== 0) errs.push('props leaked: ' + s.props.map((p) => p.kind));
 if (s.crates.length !== 1) errs.push('crates=' + s.crates.length);
-if (s.debris.map((d) => d.kind).sort().join() !== 'barrel,scrap') errs.push('debris=' + s.debris.map((d) => d.kind));
+if (s.debris.map((d) => d.kind).sort().join() !== 'barrel,rubble_s') errs.push('debris=' + s.debris.map((d) => d.kind));
 if (errs.length) { console.error('FAIL', errs); process.exit(1); }
 console.log('OK descend: start room clean');

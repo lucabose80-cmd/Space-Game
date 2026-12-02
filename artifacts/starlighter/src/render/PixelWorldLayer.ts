@@ -357,9 +357,7 @@ export class PixelWorldLayer {
       ['door_boss_w', '/assets/prod/props/door_boss_w.png'],
       ['door_boss_e', '/assets/prod/props/door_boss_e.png'],
       ['pit_sparkle', '/assets/prod/props/pit_sparkle.png'],
-      ['debris_pipes', '/assets/prod/props/debris_pipes.png'],
-      ['debris_thruster', '/assets/prod/props/debris_thruster.png'],
-      ['debris_scrap', '/assets/prod/props/debris_scrap.png'],
+      ...(['s', 'm', 'l'] as const).flatMap((sz) => [1, 2, 3].map((v) => [`rubble_${sz}${v}`, `/assets/prod/props/rubble_${sz}${v}.png`] as [string, string])),
       ['debris_barrel', '/assets/prod/props/debris_barrel.png'],
     ];
 
@@ -1013,16 +1011,19 @@ export class PixelWorldLayer {
     // 1e) Environmental Derelict Ship Scrap & Broken Tech Debris (Solid Cover + Smashable Rubble)
     for (const deb of snapshot.debris) {
       if (deb.broken) continue;
-      const tex = this.propTextures.get(`debris_${deb.kind}`);
+      const isRubble = deb.kind !== 'barrel';
+      // 2.1.5-B: rubble piles = 3 variants per size (stable by id), contact shadow is baked into the sprite
+      const tex = this.propTextures.get(isRubble ? `${deb.kind}${(deb.id % 3) + 1}` : 'debris_barrel');
       if (!tex) continue;
 
-      const isLarge = deb.kind === 'pipes' || deb.kind === 'thruster';
-      const dShadow = new Sprite(isLarge ? this.crateShadowTex : this.relicShadowTex);
-      dShadow.anchor.set(0.5, 0.5);
-      dShadow.alpha = isLarge ? 0.3 : 0.26;
-      dShadow.position.set(Math.round(deb.x), Math.round(deb.y - 1));
-      dShadow.zIndex = Math.round(deb.y - 2);
-      this.ySortLayer.addChild(dShadow);
+      if (!isRubble) {
+        const dShadow = new Sprite(this.relicShadowTex);
+        dShadow.anchor.set(0.5, 0.5);
+        dShadow.alpha = 0.26;
+        dShadow.position.set(Math.round(deb.x), Math.round(deb.y - 1));
+        dShadow.zIndex = Math.round(deb.y - 2);
+        this.ySortLayer.addChild(dShadow);
+      }
 
       const sp = new Sprite(tex);
       sp.anchor.set(0.5, 0.88);

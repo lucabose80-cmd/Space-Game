@@ -25,6 +25,7 @@ import type {
   CargoEntry,
   ContainerSlotRef,
   CrateState,
+  DebrisKind,
   Direction4,
   DoorDir,
   EnemyState,
@@ -145,6 +146,14 @@ export const LIFT_TRAVEL_PX = 90;
 const HATCH_SINK_TICKS = LIFT_UP_TICKS;
 const HATCH_CLOSE_SPEED = 2; // openTicks per tick while closing (128 -> 0 in 64 ticks)
 export const DOOR_OPEN_TICKS = 22;
+
+/** 2.1.5-B: collision footprint per debris kind (anchor = bottom centre). m/l are solid cover, s/barrel can be smashed. */
+export const DEBRIS_SIZES: Record<DebrisKind, { w: number; h: number; destructible: boolean }> = {
+  rubble_s: { w: 18, h: 10, destructible: true },
+  rubble_m: { w: 26, h: 14, destructible: false },
+  rubble_l: { w: 36, h: 18, destructible: false },
+  barrel: { w: 18, h: 12, destructible: true },
+};
 
 export class GoldenRoomSim {
   readonly bus: EventBus;
@@ -550,19 +559,20 @@ export class GoldenRoomSim {
     } else if (node.kind === 'start') {
       this.state.debris = [
         { id: this.nextId++, kind: 'barrel', x: 486, y: 128, w: 18, h: 12, destructible: true, broken: false, hitFlashTicks: 0 },
-        { id: this.nextId++, kind: 'scrap', x: 142, y: 262, w: 24, h: 12, destructible: true, broken: false, hitFlashTicks: 0 },
+        { id: this.nextId++, kind: 'rubble_s', x: 142, y: 262, w: 18, h: 10, destructible: true, broken: false, hitFlashTicks: 0 },
       ];
     } else if (node.kind === 'combat' || node.kind === 'teaser') {
       this.state.debris = (template.debrisSpawns ?? []).map((ds) => {
-        const isSolid = ds.kind === 'pipes' || ds.kind === 'thruster';
+        // 2.1.5-B: Trümmer aus Deckmaterial. s = zerbrechlich, m/l = feste Deckung (Reihen/Cluster)
+        const size = DEBRIS_SIZES[ds.kind];
         return {
           id: this.nextId++,
           kind: ds.kind,
           x: ds.x,
           y: ds.y,
-          w: isSolid ? 28 : ds.kind === 'scrap' ? 22 : 18,
-          h: isSolid ? 16 : 12,
-          destructible: !isSolid,
+          w: size.w,
+          h: size.h,
+          destructible: size.destructible,
           broken: false,
           hitFlashTicks: 0,
         };

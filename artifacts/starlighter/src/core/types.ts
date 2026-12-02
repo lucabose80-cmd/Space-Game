@@ -299,7 +299,7 @@ export interface RoomPropState {
   echoText?: string;
 }
 
-export type DebrisKind = 'pipes' | 'thruster' | 'scrap' | 'barrel';
+export type DebrisKind = 'rubble_s' | 'rubble_m' | 'rubble_l' | 'barrel';
 
 export interface RoomDebrisState {
   id: number;

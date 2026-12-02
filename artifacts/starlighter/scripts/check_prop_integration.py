@@ -25,7 +25,7 @@ def islands(a):
     return sum(1 for i in range(1, n + 1) if (lab == i).sum() < 2)
 
 # 1) Props & Truhe: Palette, Inseln, schwarze Konturpixel an Ober-/Linkskante
-for name in ["props/debris_pipes", "props/debris_thruster", "props/debris_scrap", "props/debris_barrel", "v7_crate_sector1"]:
+for name in [*[f"props/rubble_{a}{b}" for a in "sml" for b in "123"], "props/debris_barrel", "v7_crate_sector1"]:
     a = px(P / f"{name}.png")
     solid = a[a[..., 3] == 255][:, :3]
     shadow_ok = {C.PLUM}
