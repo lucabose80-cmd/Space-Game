@@ -919,19 +919,39 @@ export class PixelWorldLayer {
           for (const ch of snapshot.floor.currentRoomId) roomHash = (roomHash * 31 + ch.charCodeAt(0)) >>> 0;
           const MOTE_PERIOD = 150;
           const MOTE_LIFE = 84;
-          if (dist <= 56 + Math.min(sPit.w, sPit.h) * 0.5) {
-            for (let k = 0; k < 2; k++) {
-              const cycle = Math.floor((snapshot.tick + k * 75) / MOTE_PERIOD);
-              const local = (snapshot.tick + k * 75) % MOTE_PERIOD;
-              if (local > MOTE_LIFE) continue;
-              const hash = ((cycle * 2654435761 + k * 97 + roomHash * 31) >>> 0) % 1000;
-              const fx = 0.2 + (hash / 1000) * 0.6;
-              const bell = Math.sin((local / MOTE_LIFE) * Math.PI);
-              const px = Math.round(sPit.x + sPit.w * fx + (sPit.w * 0.5 - sPit.w * fx) * (local / MOTE_LIFE) * 0.35);
-              const py = Math.round(sPit.y + 3 + local * 0.1);
-              this.vfxPixelGraphics.rect(px, py, 1, 1).fill({ color: 0xa8754f, alpha: bell * 0.3 });
-              if (local > 18) this.vfxPixelGraphics.rect(px - 1, py - 1, 1, 1).fill({ color: 0x897461, alpha: bell * 0.14 });
+          const g = this.vfxPixelGraphics;
+          // 2.1.4-J: faint warm/bio-mint pulse from the depth (period ~4 s, alpha 0.10–0.20), stepped rings — no blur, no star.
+          const pulse = 0.15 + 0.05 * Math.sin((snapshot.tick / 240) * Math.PI * 2);
+          const near = dist <= 80 + Math.min(sPit.w, sPit.h) * 0.5;
+          g.rect(sPit.x + 2, sPit.y + 2, sPit.w - 4, sPit.h - 4).fill({ color: 0x6fae8c, alpha: pulse * 0.55 });
+          g.rect(sPit.x + 6, sPit.y + 6, sPit.w - 12, sPit.h - 12).fill({ color: 0xc89a5e, alpha: pulse * 0.6 });
+          // torn warning-band remnants: dashed rust/ochre pixels on the rim + a few scratches (static, deterministic)
+          for (let x = sPit.x - 2; x < sPit.x + sPit.w + 2; x += 1) {
+            const h = (x * 2654435761 + roomHash) >>> 0;
+            if (h % 7 < 3) {
+              g.rect(x, sPit.y - 2, 1, 1).fill({ color: (x >> 2) % 2 ? 0xb07a3c : 0x3a2c28, alpha: 0.85 });
             }
+            if (h % 11 < 3) g.rect(x, sPit.y + sPit.h + 1, 1, 1).fill({ color: 0x3a2c28, alpha: 0.7 });
+          }
+          for (let y = sPit.y - 2; y < sPit.y + sPit.h + 2; y += 1) {
+            const h = (y * 2246822519 + roomHash) >>> 0;
+            if (h % 6 < 2) g.rect(sPit.x - 2, y, 1, 1).fill({ color: (y >> 2) % 2 ? 0xb07a3c : 0x3a2c28, alpha: 0.8 });
+            if (h % 9 < 2) g.rect(sPit.x + sPit.w + 1, y, 1, 1).fill({ color: 0x3a2c28, alpha: 0.7 });
+          }
+          // draft-dust motes: always 2, doubled when the captain is near (<= 80 px)
+          const moteCount = near ? 4 : 2;
+          for (let k = 0; k < moteCount; k++) {
+            const off = k * (MOTE_PERIOD / moteCount);
+            const cycle = Math.floor((snapshot.tick + off) / MOTE_PERIOD);
+            const local = (snapshot.tick + off) % MOTE_PERIOD;
+            if (local > MOTE_LIFE) continue;
+            const hash = ((cycle * 2654435761 + k * 97 + roomHash * 31) >>> 0) % 1000;
+            const fx = 0.2 + (hash / 1000) * 0.6;
+            const bell = Math.sin((local / MOTE_LIFE) * Math.PI);
+            const px = Math.round(sPit.x + sPit.w * fx + (sPit.w * 0.5 - sPit.w * fx) * (local / MOTE_LIFE) * 0.35);
+            const py = Math.round(sPit.y + 3 + local * 0.1);
+            g.rect(px, py, 1, 1).fill({ color: 0xa8754f, alpha: bell * 0.4 });
+            if (local > 18) g.rect(px - 1, py - 1, 1, 1).fill({ color: 0x897461, alpha: bell * 0.2 });
           }
         }
       }
