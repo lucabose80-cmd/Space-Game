@@ -126,6 +126,9 @@ export const CRYO_HEAL_TICKS = 180;
 export const CRYO_HEAL_STEP_TICKS = 36;
 // 2.1.3: boss hatch opening sequence (unlock blink 0-24 -> pressure steam 24-36 -> slide 36-120 -> settle 120-128)
 export const HATCH_OPEN_TICKS = 128;
+// 2.1.3: bulkhead leaf slide — close 12 ticks, open = 4 unlock + 18 slide
+export const DOOR_CLOSE_TICKS = 12;
+export const DOOR_OPEN_TICKS = 22;
 
 export class GoldenRoomSim {
   readonly bus: EventBus;
@@ -560,7 +563,7 @@ export class GoldenRoomSim {
       node.hasLiveEnemies = this.state.enemies.length > 0;
       if (!isInitial && floor.doorsLocked) {
         floor.doorAnimMode = 'closing';
-        floor.doorAnimTicks = 12;
+        floor.doorAnimTicks = DOOR_CLOSE_TICKS;
         this.triggerShake(1.8);
         this.bus.sound('sfx:door_lock');
       }
@@ -962,6 +965,11 @@ export class GoldenRoomSim {
     if (this.state.floor.doorAnimTicks > 0) {
       this.state.floor.doorAnimTicks -= 1;
       if (this.state.floor.doorAnimTicks === 0) {
+        if (this.state.floor.doorAnimMode === 'closing') {
+          // heavy bulkhead thud when the leaf seats
+          this.triggerShake(1.2);
+          this.bus.sound('sfx:door_unlock');
+        }
         this.state.floor.doorAnimMode = 'none';
       }
     }
@@ -1040,7 +1048,7 @@ export class GoldenRoomSim {
       } else {
         this.state.floor.doorsLocked = false;
         this.state.floor.doorAnimMode = 'opening';
-        this.state.floor.doorAnimTicks = 14;
+        this.state.floor.doorAnimTicks = DOOR_OPEN_TICKS;
         currNode.cleared = true;
         this.bus.sound('sfx:door_unlock');
         if (currNode.kind === 'boss') {

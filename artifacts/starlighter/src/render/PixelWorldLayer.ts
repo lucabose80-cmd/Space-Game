@@ -333,6 +333,10 @@ export class PixelWorldLayer {
       ['boss_hatch_leaf_l', '/assets/prod/props/boss_hatch_leaf_l.png'],
       ['boss_hatch_leaf_r', '/assets/prod/props/boss_hatch_leaf_r.png'],
       ['return_grapple', '/assets/prod/props/return_grapple.png'],
+      ['door_leaf_n', '/assets/prod/props/door_leaf_n.png'],
+      ['door_leaf_s', '/assets/prod/props/door_leaf_s.png'],
+      ['door_leaf_w', '/assets/prod/props/door_leaf_w.png'],
+      ['door_leaf_e', '/assets/prod/props/door_leaf_e.png'],
       ['door_arch_n_closed', '/assets/prod/props/door_arch_n_closed.png'],
       ['door_arch_n_half', '/assets/prod/props/door_arch_n_half.png'],
       ['door_arch_s_closed', '/assets/prod/props/door_arch_s_closed.png'],
@@ -615,6 +619,20 @@ export class PixelWorldLayer {
     hSpan(Y1 - 3, 3, 0.2, doors.south);
   }
 
+  private readonly doorLeafCache = new Map<string, Texture>();
+
+  /** Door leaf rising into the lintel: bottom rows [d, h) are visible at the cavity top. */
+  private doorLeafTex(code: string, base: Texture, d: number): Texture | null {
+    const f = base.frame;
+    if (d >= f.height) return null;
+    const key = `${code}:${d}`;
+    const hit = this.doorLeafCache.get(key);
+    if (hit) return hit;
+    const t = new Texture({ source: base.source, frame: new Rectangle(f.x, f.y + d, f.width, f.height - d) });
+    this.doorLeafCache.set(key, t);
+    return t;
+  }
+
   private readonly hatchLeafCache = new Map<string, Texture>();
 
   /** Sub-rect texture of a hatch leaf: left leaf shows columns [0, w-d) sliding left (anchored at HX), right leaf shows [d, w). */
@@ -747,11 +765,20 @@ export class PixelWorldLayer {
         const cfg = cavityDoors[dir];
         const isBossDoor = currNode.isBossRoomDoor[dir];
         if (showBlastDoor) {
-          const key = `door_arch_${cfg.code}_${isHalfOpen ? 'half' : 'closed'}`;
-          const blastTex = this.propTextures.get(key);
+          // 2.1.3: wall-material bulkhead leaf that rises into the lintel (sub-rect texture, no mask)
+          const leafBase = this.propTextures.get(`door_leaf_${cfg.code}`);
+          let openP = 0;
+          if (doorMode === 'opening' && doorTicks > 0) {
+            openP = Math.max(0, (22 - doorTicks - 4) / 18);
+          } else if (doorMode === 'closing' && doorTicks > 0) {
+            openP = doorTicks / 12;
+          }
+          const easedP = 0.5 - 0.5 * Math.cos(Math.min(1, openP) * Math.PI);
+          const blastTex = leafBase ? this.doorLeafTex(cfg.code, leafBase, Math.round(easedP * leafBase.frame.height)) : null;
           if (blastTex) {
             const sp = new Sprite(blastTex);
             sp.anchor.set(0, 0);
+            sp.tint = envTint;
             sp.position.set(cfg.x, cfg.y);
             sp.tint = envTint;
             sp.zIndex = cfg.z;
