@@ -1191,11 +1191,15 @@ button.armor-btn:hover {
 .arrow-e { right: 2.2cqw; top: 50%; transform: translateY(-50%) rotate(90deg); }
 
 .ml-sprite-map-grid {
+  --map-cols: 3;
+  --map-rows: 3;
+  --cell-w: min(8.6cqw, calc(66cqw / var(--map-cols)));
+  --cell-h: calc(var(--cell-w) * 0.76);
   display: grid;
-  grid-template-columns: repeat(3, 9.6cqw);
-  grid-template-rows: repeat(3, 7.2cqw);
-  column-gap: 1.9cqw;
-  row-gap: 1.8cqw;
+  grid-template-columns: repeat(var(--map-cols), var(--cell-w));
+  grid-template-rows: repeat(var(--map-rows), var(--cell-h));
+  column-gap: calc(var(--cell-w) * 0.22);
+  row-gap: calc(var(--cell-h) * 0.24);
 }
 
 .smap-empty {
@@ -1222,34 +1226,44 @@ button.armor-btn:hover {
 }
 
 .smap-adj .smap-frame {
-  opacity: 0.88;
+  opacity: 0.72;
+}
+
+.smap-visited .smap-frame {
+  opacity: 0.96;
+}
+
+.smap-boss-room {
+  filter: drop-shadow(0 0 0.65cqw rgba(244, 79, 58, 0.45));
 }
 
 .smap-current {
-  filter: drop-shadow(0 0 0.9cqw rgba(108, 236, 255, 0.38));
+  filter: drop-shadow(0 0 0.9cqw rgba(108, 236, 255, 0.42));
 }
 
 .smap-conn-e {
   position: absolute;
-  right: -2.05cqw;
+  right: calc(var(--cell-w) * -0.25);
   top: 50%;
   transform: translateY(-50%);
-  width: 2.2cqw;
-  height: 1.25cqw;
+  width: calc(var(--cell-w) * 0.28);
+  height: calc(var(--cell-h) * 0.22);
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+  filter: brightness(1.38) drop-shadow(0 0 0.25cqw rgba(108, 236, 255, 0.45));
   pointer-events: none;
 }
 
 .smap-conn-s {
   position: absolute;
-  bottom: -1.95cqw;
+  bottom: calc(var(--cell-h) * -0.27);
   left: 50%;
   transform: translateX(-50%);
-  width: 1.25cqw;
-  height: 2.1cqw;
+  width: calc(var(--cell-w) * 0.16);
+  height: calc(var(--cell-h) * 0.30);
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+  filter: brightness(1.38) drop-shadow(0 0 0.25cqw rgba(108, 236, 255, 0.45));
   pointer-events: none;
 }
 
@@ -1259,12 +1273,12 @@ button.armor-btn:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45cqw;
+  gap: 0.3cqw;
 }
 
 .smap-marker {
-  width: 2.2cqw;
-  height: 2.2cqw;
+  width: calc(var(--cell-w) * 0.24);
+  height: calc(var(--cell-w) * 0.24);
   object-fit: contain;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
@@ -1278,7 +1292,7 @@ button.armor-btn:hover {
 .smap-q {
   position: relative;
   z-index: 2;
-  font-size: 1.25cqw;
+  font-size: calc(var(--cell-w) * 0.15);
   font-weight: 700;
   color: rgba(116, 224, 248, 0.72);
   text-shadow: 0 0 0.35cqw rgba(60, 190, 235, 0.35);
@@ -1286,7 +1300,7 @@ button.armor-btn:hover {
 
 .map-bottom-hint {
   position: absolute;
-  bottom: 5.5cqw;
+  bottom: 4.8cqw;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -1296,6 +1310,67 @@ button.armor-btn:hover {
   color: #d6f4ff;
   text-shadow: 0.12cqw 0.12cqw 0 #000;
   white-space: nowrap;
+}
+
+/* [E] Abandoned Wreck Camp Echo-Log Modal */
+.echo-log-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 24;
+  pointer-events: auto;
+  background: rgba(6, 10, 18, 0.72);
+  display: grid;
+  place-items: center;
+}
+
+.echo-log-overlay[hidden] {
+  display: none;
+}
+
+.echo-log-card {
+  width: 44cqw;
+  max-width: 82%;
+  padding: 1.4cqw 1.8cqw;
+  background: #17202c;
+  border: 0.18cqw solid var(--brass);
+  box-shadow: 0 0.7cqw 1.8cqw rgba(0, 0, 0, 0.72), inset 0 0 0 0.1cqw rgba(107, 227, 235, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9cqw;
+}
+
+.echo-log-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6cqw;
+  font-size: 0.84cqw;
+  color: #8cf2ff;
+  letter-spacing: 0.05em;
+  border-bottom: 0.1cqw solid rgba(107, 227, 235, 0.28);
+  padding-bottom: 0.55cqw;
+}
+
+.echo-log-dot {
+  width: 0.55cqw;
+  height: 0.55cqw;
+  border-radius: 50%;
+  background: #5ce8f8;
+  box-shadow: 0 0 0.45cqw #5ce8f8;
+  flex-shrink: 0;
+}
+
+.echo-log-body {
+  margin: 0;
+  font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+  font-size: 0.92cqw;
+  line-height: 1.55;
+  color: #e4f2fa;
+}
+
+.echo-log-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.25cqw;
 }
 
 /* F9 Debug Panel */

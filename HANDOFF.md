@@ -3,11 +3,12 @@
 ## Status
 
 **Stufe 0 (Fundament)** und **Stufe 1 (Golden Room V7.5 · Retro-Keramik-Roboter Variante C)** sind
-vollständig implementiert, um 2-stufiges Schritt→Sprint-Laufen (`112–136 px/s` Tappen → `166 px/s` Sprint)
-und die 5-Frame-Art-Gen-Plasma-Zersetzer-Lösch-Animation erweitert, grün gebaut
-(`pnpm --filter @workspace/starlighter run build` → `tsc --noEmit && vite build`, 0 Fehler),
-per 60-Hz-Sim-Test & Live-Chromium-Screenshot geprüft und auf ausdrücklichen Nutzerauftrag auf `main`
-für den Vercel-Live-Test gepusht.
+abgenommen und auf `main`.
+**Stufe 2 — Paket 2.1 (Prozeduraler Sektor 1: Generator, Raum-Templates, Luftschleusen-Übergänge,
+Heilquelle, Wrack-Lager, Geheimabgründe & dynamische `7×7`-Radar-Map)** ist lokal vollständig
+implementiert, grün gebaut (`pnpm --filter @workspace/starlighter run build` → `tsc --noEmit && vite build`,
+0 Fehler), über `300/300` generierte Ebenen, Headless-60-Hz-Durchlauf & Live-Chromium-Screenshots
+verifiziert und wartet auf Push-Freigabe durch den Nutzer.
 `V1/` blieb komplett unberührt (Referenz & Rollback).
 
 ---
@@ -21,8 +22,8 @@ für den Vercel-Live-Test gepusht.
   - `artifacts/starlighter/docs/STARLIGHTER_SYSTEMS_BLUEPRINT.md` (Deep-Research-Architektur: 9-Layer, Weapon-Swap, 4 Kollisions-Fixes, BFS-Dungeon-Invarianten, Festkomma-5-Stufen-Preis-Engine, Fracht-Anomalien, Dual-Input)
   - `artifacts/starlighter/docs/ENEMY_DESIGN_AI_GUIDELINE.md` (9 Archetypen, 4-Phasen-KI `POSITION → TELEGRAPH → EXECUTE → RECOVER`, `sfx:hit_blocked`)
   - `artifacts/starlighter/docs/VISUAL_REFERENCE_ANALYSIS.md` (exakte `640×360`-Pixelmessungen & Bewegungsgesetze aus 80 Referenzen / 54 animierten Clips)
-- **Daten-Manifeste:** `artifacts/starlighter/data/{animations.json,armors.json,enemies.json,items.json,weapons.json}` & `data/palettes/{captain.json,sector1_corvette.json}`
-- **Core (60 Hz, renderfrei):** `artifacts/starlighter/src/core/{EventBus.ts,FixedStepLoop.ts,types.ts,combat.ts,GoldenRoomSim.ts}`
+- **Daten-Manifeste:** `artifacts/starlighter/data/{animations.json,armors.json,enemies.json,items.json,weapons.json,room_templates.json}` & `data/palettes/{captain.json,sector1_corvette.json}`
+- **Core (60 Hz, renderfrei):** `artifacts/starlighter/src/core/{EventBus.ts,FixedStepLoop.ts,types.ts,combat.ts,SectorGenerator.ts,GoldenRoomSim.ts}`
 - **Renderer & Audio:** `artifacts/starlighter/src/render/{PixiApp.ts,PixelWorldLayer.ts,LightLayer.ts,SpriteAnimator.ts,PlaceholderAtlas.ts,AudioEngine.ts}`
 - **4-Ecken-HUD, Art-Gen Modals & Input:** `artifacts/starlighter/index.html`, `src/ui/{styles.css,HudController.ts,InputController.ts}`
 - **Szene & Einstieg:** `artifacts/starlighter/src/scenes/GoldenRoomScene.ts`, `src/main.ts`
@@ -34,7 +35,7 @@ für den Vercel-Live-Test gepusht.
   - Wiederverwendbarer `1×1`-Extraktor: `artifacts/starlighter/scripts/extract_v7_prod.py`
   - Rohbilder-Staging (gitignored außer `.gitkeep`): `artifacts/starlighter/assets/staging/`
   - Freigegebene Produktions-Sprites (werden beim Build nach `dist/public/assets/prod/` kopiert):
-    `artifacts/starlighter/assets/prod/{armors/,vfx/,ui/,ui/icons/,ui/map/}`
+    `artifacts/starlighter/assets/prod/{armors/,props/,vfx/,ui/,ui/icons/,ui/map/}`
 - **Art-Referenzen (nur Stil-/Qualitätsreferenz, nie kopieren oder bundlen):**
   - Repo: `references/moonlighter-art/{avif,gif,webp,mp4}/`
   - Alle 80 unkomprimierten Originale (inkl. 51 animierter GIF/WebP + 3 nativer `640×360` MP4s):
@@ -89,17 +90,22 @@ Damit Folge-Sprites (MK-II..IV-Rüstungen, neue Gegner, Bosse, Shop-NPCs) exakt 
 
 ---
 
-## Vercel-Live-Test-Checkliste (Golden Room V7)
+## Neu in Stufe 2 — Paket 2.1 (Prozeduraler Sektor 1 · lokal geprüft)
 
-- **Bewegung & Skalierung:** `WASD`/Pfeile (8-Wege, 8f-Lauf, `walk_down`/`walk_up`), `SPACE` Thruster-Dash über Gruben (`0,20 s` i-Frames), `F11` oder HUD-Button Vollbild (16:9 Sharp Bilinear ohne Flimmern).
-- **Kampf & Impact-Juice:** `J`/`LMB` 3-Hit-Plasma-Klinge (matte Flat-Pixel-Sichel, Signalrot-Flash, weiße Impact-Wolke, `1 px`-Schockwellenring, orange Schadenszahlen), `Q` Waffenwechsel auf 180°-Großklinge (`I | II`-Pill + schwerer 6f-Hit-Stop + 5-Wölkchen-Rauch-Tod), `K`/`RMB` Energieschild + Perfekt-Parade (goldener Stern + Projektil-Reflexion / Gegner-Stun), `R` Stim-Injektor.
-- **Props & Loot:** Kisten zerschlagen (`4` Rauchwölkchen), Relikte im Bogen droppen & magnetisch in `[I]` Fracht (`0/24` unten rechts) einsammeln.
-- **Debug (`F9`):** `RÜSTUNG MK-I ↔ MK-II` (echte Titan-Silhouette im Idle!), `HITBOXEN`, `32PX-GRID`, `LICHT-LAYER`, `RESPAWN`, `Rot 0 · Mixels 0`.
+- **Seeded `7×7`-Generator (`src/core/SectorGenerator.ts`, `data/room_templates.json`):**
+  - Mulberry32-deterministischer Generator für `3 Ebenen × 10–14 Räume` über `6` Raum-Templates (`open_bay`, `dual_chasm`, `center_pit`, `four_corners`, `staggered_trenches`, `twin_bridge`).
+  - Alle **6 Blueprint-Topologie-Invarianten** erzwungen und über `300/300` Ebenen mit `0` Fehlern geprüft: sicherer Start, Sackgassen-Wrack-Lager + Echo-Log-Modal, Kryo-Med-Heilquelle `1–2` Räume vor Boss, `~25 %` Sektor-2-Teaser-Raum, `1–2` Geheimabgründe mit `1,5 s`-Schimmer → Unterdeck + Rückholseil, `40×22`-BFS-Erreichbarkeits-Validator.
+- **Multi-Room-Engine & `1×1`-Raum-Kompositor (`GoldenRoomSim.ts`, `PixelWorldLayer.ts`, `AudioEngine.ts`):**
+  - Offscreen `640×360`-Kompositor setzt `sector1_open_deck_bg.png` + nahtlose Wandblenden (`wall_plug_{n,s,w,e}.png`) + gekachelte `1×1` 9-Slice-Gruben (`pit_9slice.png`) mit **0 Mixels / 0 Rotation** zusammen.
+  - Luftschleusen-Übergänge mit `14`-Tick-Wipe, Kampfsperren (`door_seal_{h,v}.png`), bündige Boss-Warnsiegel (`door_boss_{h,v}.png`), Kryo-Heilquelle (`heal_spring.png`), Echo-Log-Terminal (`wreck_terminal.png`), Ebenen-Transferluke (`floor_hatch_{closed,open}.png`, `Ebene 1 → 2 → 3`) & Rückholseil (`return_grapple.png`).
+- **Live-Minimap, `7×7`-`[M]`-Radar-Map & F9-Debug (`HudController.ts`, `styles.css`, `index.html`):**
+  - Zentrierte `3×3`-HUD-Minimap, auto-skalierende `7×7`-Taktik-Radar-Map mit vorab dekodierten Icons (`marker_{heal,camp,boss,secret}.png`) und leuchtenden Doppelrail-Schleusen (`door_h`/`door_v`), Retro-Sci-Fi-Echo-Log-Modal (`[E]`) sowie 4 neue F9-Buttons (`NEUER SEED`, `MAP ZEIGEN`, `HEILQUELLE`, `EBENE +1`).
 
 ---
 
-## Offene Punkte / Nächste Schritte für den nächsten Chat
+## Offene Punkte / Nächste Schritte
 
-1. **Nutzer-Feedback aus dem Vercel-Live-Test** einarbeiten (falls Feinschliff an Retro-Bot-Tempo, Hitboxen, VFX oder HUD gewünscht).
-2. **Optionale Rüstungs-Komplettierung (Stufe 1+):** Volle Walk-/Attack-Sheets für `captain_mk2_titan` sowie physische Designs für `captain_mk3_crystal` und `captain_mk4_elder` (bisher greifen fehlende States sauber auf `captain_mk1` zurück).
-3. **Start Stufe 2 (Prozeduraler Sektor 1):** `7×7`-Raumgrid, 3 Ebenen × 10–14 Räume mit BFS-Validator & 6 Topologie-Invarianten (`STARLIGHTER_SYSTEMS_BLUEPRINT.md`), weitere Sektor-1-Gegner (`ENEMY_DESIGN_AI_GUIDELINE.md`), 24-Slot-Frachtraum-UI (`[I]`) mit räumlichen Relikt-Anomalien, Miniboss & Sektor-1-Hauptboss.
+1. **Nutzer-Push-Freigabe & Vercel-Playtest für Paket 2.1** (danach ggf. Feinschliff aus dem Live-Test).
+2. **Paket 2.2 (Sektor-1-Gegnerroster, Fracht-Anomalien & Rückkehr-Gadgets):** Neue Sektor-1-Gegnerarchetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), räumliche Relikt-Anomalien im `[I]`-Frachtraum, Notfall-Teleporter & 2-Wege-Sprung-Bake.
+3. **Paket 2.3 (Mina-Rettung, Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss).**
+4. **Optionale Rüstungs-Komplettierung:** Volle Walk-/Attack-Sheets für `captain_mk2_titan` sowie physische Designs für `captain_mk3_crystal` und `captain_mk4_elder`.

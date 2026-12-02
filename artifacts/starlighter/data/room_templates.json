@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "walkableBounds": { "x": 76, "y": 80, "w": 488, "h": 232 },
+  "templates": {
+    "open_bay": {
+      "id": "open_bay",
+      "label": "Offenes Frachtdeck",
+      "pits": [],
+      "enemySpawns": [
+        { "x": 454, "y": 144 },
+        { "x": 486, "y": 248 },
+        { "x": 220, "y": 248 },
+        { "x": 388, "y": 196 }
+      ],
+      "crateSpawns": [
+        { "x": 168, "y": 122 },
+        { "x": 472, "y": 274 }
+      ]
+    },
+    "dual_chasm": {
+      "id": "dual_chasm",
+      "label": "Zwillings-Schacht",
+      "pits": [
+        { "x": 146, "y": 126, "w": 80, "h": 134 },
+        { "x": 414, "y": 126, "w": 80, "h": 134 }
+      ],
+      "enemySpawns": [
+        { "x": 462, "y": 110 },
+        { "x": 526, "y": 252 },
+        { "x": 320, "y": 196 },
+        { "x": 278, "y": 268 }
+      ],
+      "crateSpawns": [
+        { "x": 278, "y": 120 },
+        { "x": 362, "y": 274 }
+      ]
+    },
+    "center_pit": {
+      "id": "center_pit",
+      "label": "Zentralschacht",
+      "pits": [
+        { "x": 252, "y": 160, "w": 136, "h": 72 }
+      ],
+      "enemySpawns": [
+        { "x": 220, "y": 126 },
+        { "x": 420, "y": 126 },
+        { "x": 436, "y": 268 },
+        { "x": 204, "y": 268 }
+      ],
+      "crateSpawns": [
+        { "x": 162, "y": 120 },
+        { "x": 478, "y": 274 }
+      ]
+    },
+    "four_corners": {
+      "id": "four_corners",
+      "label": "Kreuz-Deck",
+      "pits": [
+        { "x": 142, "y": 118, "w": 64, "h": 54 },
+        { "x": 434, "y": 118, "w": 64, "h": 54 },
+        { "x": 142, "y": 224, "w": 64, "h": 54 },
+        { "x": 434, "y": 224, "w": 64, "h": 54 }
+      ],
+      "enemySpawns": [
+        { "x": 320, "y": 144 },
+        { "x": 320, "y": 256 },
+        { "x": 244, "y": 196 },
+        { "x": 396, "y": 196 }
+      ],
+      "crateSpawns": [
+        { "x": 252, "y": 120 },
+        { "x": 388, "y": 274 }
+      ]
+    },
+    "staggered_trenches": {
+      "id": "staggered_trenches",
+      "label": "Versetzte Wartungsgräben",
+      "pits": [
+        { "x": 148, "y": 124, "w": 124, "h": 56 },
+        { "x": 368, "y": 212, "w": 124, "h": 56 }
+      ],
+      "enemySpawns": [
+        { "x": 444, "y": 134 },
+        { "x": 206, "y": 258 },
+        { "x": 320, "y": 196 },
+        { "x": 512, "y": 182 }
+      ],
+      "crateSpawns": [
+        { "x": 474, "y": 118 },
+        { "x": 166, "y": 278 }
+      ]
+    },
+    "twin_bridge": {
+      "id": "twin_bridge",
+      "label": "Brücken-Korridor",
+      "pits": [
+        { "x": 148, "y": 162, "w": 108, "h": 66 },
+        { "x": 384, "y": 162, "w": 108, "h": 66 }
+      ],
+      "enemySpawns": [
+        { "x": 320, "y": 134 },
+        { "x": 320, "y": 258 },
+        { "x": 202, "y": 124 },
+        { "x": 438, "y": 268 }
+      ],
+      "crateSpawns": [
+        { "x": 198, "y": 274 },
+        { "x": 442, "y": 118 }
+      ]
+    }
+  }
+}

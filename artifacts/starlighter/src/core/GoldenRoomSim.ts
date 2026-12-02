@@ -11,6 +11,12 @@ import {
 } from './combat.ts';
 import { EventBus } from './EventBus.ts';
 import { FIXED_STEP_SECONDS } from './FixedStepLoop.ts';
+import {
+  DOOR_ENTRY_POINTS,
+  SECTOR1_ECHO_LOGS,
+  generateSectorFloor,
+  getRoomTemplate,
+} from './SectorGenerator.ts';
 import type {
   ActiveModal,
   ArmorId,
@@ -19,11 +25,14 @@ import type {
   ContainerSlotRef,
   CrateState,
   Direction4,
+  DoorDir,
   EnemyState,
+  FloorRoomNode,
   GoldenRoomSnapshot,
   InputSnapshot,
   Rect,
   RoomGeometry,
+  RoomPropState,
   WeaponId,
 } from './types.ts';
 
@@ -51,7 +60,15 @@ const STIM_ANIM_TICKS = 24; // 0.40 s stim canister animation + happy ^ ^ eyes
 const PIT_FALL_TICKS = 40; // 0.67 s visible drop into chasm before safe respawn
 const PIT_FALL_DAMAGE = 15;
 const PIT_EDGE_GRACE_PX = 5; // forgiving ledge rim before tipping into chasm
-const CHEST_INTERACT_RADIUS = 38;
+const CHEST_INTERACT_RADIUS = 42;
+const HEAL_SPRING_DWELL_TICKS = 24; // ~0.4 s standing in Cryo-Med Pool heals smoothly to full HP!
+
+const OPPOSITE_DIR: Record<DoorDir, DoorDir> = {
+  north: 'south',
+  south: 'north',
+  west: 'east',
+  east: 'west',
+};
 
 // Hurtbox is intentionally ~18% smaller than the 22x34 V7 Retro-Bot body for fair Moonlighter combat feel
 export const CAPTAIN_FOOT_BOX = { w: 14, h: 10 };
@@ -110,13 +127,18 @@ export class GoldenRoomSim {
   readonly state: GoldenRoomSnapshot;
   private nextId = 1;
   private rngSeed = 0x51a716;
+  private runSeed = 202601;
+  private healSpringDwellTicks = 0;
+  private roomEntryGraceTicks = 0;
   private readonly navDist = new Int16Array(NAV_COLS * NAV_ROWS);
   private readonly navQueue = new Int16Array(NAV_COLS * NAV_ROWS);
   private navTargetCell = -1;
 
-  constructor(bus: EventBus) {
+  constructor(bus: EventBus, initialSeed = 202601) {
     this.bus = bus;
-    const room = this.createRoomGeometry();
+    this.runSeed = initialSeed >>> 0;
+    const floor = generateSectorFloor(1, 1, this.runSeed);
+    const room = this.createRoomGeometry([]);
     this.state = {
       tick: 0,
       hitStopTicks: 0,
@@ -124,6 +146,8 @@ export class GoldenRoomSim {
       shakeOffsetX: 0,
       shakeOffsetY: 0,
       room,
+      floor,
+      props: [],
       captain: this.createCaptain('plasma_blade', 'salvage_mk1'),
       enemies: [],
       projectiles: [],
@@ -137,7 +161,7 @@ export class GoldenRoomSim {
       interactPrompt: null,
       activeModal: 'none',
       activeChestId: null,
-      noticeText: 'Frachtdeck · Signal stabil',
+      noticeText: 'Sektor 1 · Ebene 1 · Signal stabil',
       noticeTicks: 0,
       roomBannerTicks: 90,
       debug: {
@@ -148,10 +172,10 @@ export class GoldenRoomSim {
         showControlHint: false,
         sealLevel: 1,
         chapter: 1,
-        sceneName: 'GOLDEN ROOM',
+        sceneName: 'SEKTOR 1 · EBENE 1',
       },
     };
-    this.populateEntities();
+    this.enterRoom(floor.currentRoomId, null, true);
   }
 
   private nextRand(): number {
@@ -159,13 +183,10 @@ export class GoldenRoomSim {
     return this.rngSeed / 0xffffffff;
   }
 
-  private createRoomGeometry(): RoomGeometry {
+  private createRoomGeometry(pits: Rect[]): RoomGeometry {
     return {
       walkBounds: { x: 64, y: 76, w: 512, h: 232 },
-      pits: [
-        { x: 148, y: 132, w: 80, h: 118 },
-        { x: 412, y: 132, w: 80, h: 118 },
-      ],
+      pits: pits.map((p) => ({ ...p })),
       doors: [
         { id: 'north', x: 288, y: 20, w: 64, h: 52, orientation: 'horizontal' },
         { id: 'south', x: 288, y: 304, w: 64, h: 44, orientation: 'horizontal' },
@@ -191,11 +212,11 @@ export class GoldenRoomSim {
     const maxHp = BASE_CAPTAIN_HP + armor.bonusHp;
     const maxEn = BASE_CAPTAIN_EN + armor.bonusEn;
     return {
-      x: 104,
+      x: 320,
       y: 196,
       vx: 0,
       vy: 0,
-      facing: 'right',
+      facing: 'down',
       action: 'idle',
       hp: maxHp,
       maxHp,
@@ -263,38 +284,228 @@ export class GoldenRoomSim {
     return slots;
   }
 
-  private populateEntities(): void {
-    this.state.enemies = [
-      this.spawnEnemy('corvette_crawler', 462, 112),
-      this.spawnEnemy('corvette_crawler', 526, 252),
-    ];
-    // Moonlighter-style OPENABLE Salvage Chests (interactive via [E] -> opens split-screen chest loot menu!)
-    this.state.crates = [
-      {
-        id: this.nextId++,
-        x: 278,
-        y: 120,
-        opened: false,
-        openingTicks: 0,
-        slots: this.createChestSlots([
-          { slot: 1, itemId: 'corvette_cell', count: 2 },
-          { slot: 3, itemId: 'bio_spore_vial', count: 1 },
-          { slot: 5, itemId: 'brass_gyro', count: 1 },
-        ]),
-      },
-      {
-        id: this.nextId++,
-        x: 362,
-        y: 274,
-        opened: false,
-        openingTicks: 0,
-        slots: this.createChestSlots([
-          { slot: 0, itemId: 'brass_gyro', count: 2 },
-          { slot: 2, itemId: 'corvette_cell', count: 1 },
-          { slot: 4, itemId: 'bio_spore_vial', count: 2 },
-        ]),
-      },
-    ];
+  private getCurrentNode(): FloorRoomNode {
+    return this.state.floor.rooms[this.state.floor.currentRoomId]!;
+  }
+
+  private persistCurrentRoomState(): void {
+    const node = this.state.floor.rooms[this.state.floor.currentRoomId];
+    if (!node) return;
+    node.persistedCrates = this.state.crates.map((cr) => ({
+      ...cr,
+      slots: cr.slots.map((s) => (s ? { ...s } : null)),
+    }));
+    node.persistedProps = this.state.props.map((p) => ({ ...p }));
+    node.hasLootCrates = this.state.crates.some((cr) => cr.slots.some((s) => s !== null));
+    node.hasLiveEnemies = !node.cleared && this.state.enemies.some((e) => e.phase !== 'dead');
+  }
+
+  private createCrateAt(x: number, y: number, tier: 'starter' | 'normal' | 'rich'): CrateState {
+    const roll = this.nextRand();
+    const entries: Array<{ slot: number; itemId: keyof typeof itemsData.items; count: number }> =
+      tier === 'rich'
+        ? [
+            { slot: 1, itemId: 'brass_gyro', count: 2 },
+            { slot: 3, itemId: 'bio_spore_vial', count: 2 },
+            { slot: 5, itemId: 'corvette_cell', count: 2 },
+          ]
+        : tier === 'starter'
+          ? [
+              { slot: 1, itemId: 'corvette_cell', count: 2 },
+              { slot: 3, itemId: 'bio_spore_vial', count: 1 },
+            ]
+          : roll < 0.5
+            ? [
+                { slot: 1, itemId: 'corvette_cell', count: 2 },
+                { slot: 3, itemId: 'bio_spore_vial', count: 1 },
+                { slot: 5, itemId: 'brass_gyro', count: 1 },
+              ]
+            : [
+                { slot: 0, itemId: 'brass_gyro', count: 2 },
+                { slot: 2, itemId: 'corvette_cell', count: 1 },
+                { slot: 4, itemId: 'bio_spore_vial', count: 2 },
+              ];
+    return {
+      id: this.nextId++,
+      x,
+      y,
+      opened: false,
+      openingTicks: 0,
+      slots: this.createChestSlots(entries),
+    };
+  }
+
+  enterRoom(
+    targetRoomId: string,
+    travelDir: DoorDir | 'down' | 'up' | null,
+    isInitial = false,
+    customPos?: { x: number; y: number },
+  ): void {
+    if (!isInitial) {
+      this.persistCurrentRoomState();
+    }
+
+    const floor = this.state.floor;
+    const node = floor.rooms[targetRoomId];
+    if (!node) return;
+
+    const firstVisit = !node.visited;
+    floor.currentRoomId = node.id;
+    node.visited = true;
+    node.revealed = true;
+    floor.roomTitle = node.label;
+    floor.echoLog = null;
+
+    // Reveal adjacent main-grid rooms on tactical radar map
+    for (const dir of ['north', 'south', 'west', 'east'] as DoorDir[]) {
+      const nbId = node.doors[dir];
+      if (nbId && floor.rooms[nbId]) {
+        floor.rooms[nbId]!.revealed = true;
+      }
+    }
+
+    const template = getRoomTemplate(node.templateId);
+    this.state.room = this.createRoomGeometry(template.pits);
+
+    // Position Captain safely at the matching entry airlock or sub-deck anchor
+    const c = this.state.captain;
+    if (customPos) {
+      c.x = customPos.x;
+      c.y = customPos.y;
+    } else if (travelDir === 'north' || travelDir === 'south' || travelDir === 'west' || travelDir === 'east') {
+      const entryDoor = OPPOSITE_DIR[travelDir];
+      const pt = DOOR_ENTRY_POINTS[entryDoor];
+      c.x = pt.x;
+      c.y = pt.y;
+      c.facing = travelDir === 'north' ? 'up' : travelDir === 'south' ? 'down' : travelDir === 'west' ? 'left' : 'right';
+    } else if (travelDir === 'down') {
+      c.x = 320;
+      c.y = 232;
+      c.facing = 'down';
+    } else {
+      c.x = 320;
+      c.y = 196;
+      c.facing = 'down';
+    }
+    c.vx = 0;
+    c.vy = 0;
+    c.knockVx = 0;
+    c.knockVy = 0;
+    c.fallTicks = 0;
+    c.dashTicks = 0;
+    c.attackTicks = 0;
+    c.attackSubPhase = 'none';
+    c.activeAttackHitbox = null;
+    c.shieldHeld = false;
+    c.moveHoldTicks = 0;
+    c.action = 'idle';
+    c.lastSafeX = c.x;
+    c.lastSafeY = c.y;
+
+    // Restore or create crates & interactive room props
+    if (node.persistedCrates) {
+      this.state.crates = node.persistedCrates.map((cr) => ({
+        ...cr,
+        slots: cr.slots.map((s) => (s ? { ...s } : null)),
+      }));
+    } else if (node.kind === 'start') {
+      this.state.crates = [this.createCrateAt(208, 126, 'starter')];
+    } else if (node.kind === 'camp') {
+      this.state.crates = [this.createCrateAt(374, 198, 'rich')];
+    } else if (node.kind === 'secret_subdeck') {
+      this.state.crates = [this.createCrateAt(382, 196, 'rich')];
+    } else if (node.kind === 'combat' || node.kind === 'teaser') {
+      const tier = node.kind === 'teaser' ? 'rich' : 'normal';
+      const maxCrates = node.kind === 'teaser' ? 2 : 1 + (this.nextRand() < 0.45 ? 1 : 0);
+      this.state.crates = template.crateSpawns
+        .slice(0, maxCrates)
+        .map((pt) => this.createCrateAt(pt.x, pt.y, tier));
+    } else {
+      this.state.crates = [];
+    }
+    node.hasLootCrates = this.state.crates.some((cr) => cr.slots.some((s) => s !== null));
+
+    if (node.persistedProps) {
+      this.state.props = node.persistedProps.map((p) => ({ ...p }));
+    } else if (node.kind === 'heal') {
+      this.state.props = [
+        { id: `heal_${node.id}`, kind: 'heal_spring', x: 320, y: 196, w: 50, h: 46, used: false, unlocked: true },
+      ];
+    } else if (node.kind === 'camp') {
+      const log = SECTOR1_ECHO_LOGS[(floor.floor + floor.seed) % SECTOR1_ECHO_LOGS.length]!;
+      this.state.props = [
+        {
+          id: `camp_${node.id}`,
+          kind: 'wreck_terminal',
+          x: 282,
+          y: 196,
+          w: 32,
+          h: 24,
+          used: false,
+          unlocked: true,
+          echoTitle: log.title,
+          echoText: log.body,
+        },
+      ];
+    } else if (node.kind === 'boss') {
+      this.state.props = [
+        {
+          id: `hatch_${node.id}`,
+          kind: 'floor_hatch',
+          x: 320,
+          y: 138,
+          w: 46,
+          h: 46,
+          used: false,
+          unlocked: node.cleared,
+        },
+      ];
+    } else if (node.kind === 'secret_subdeck') {
+      this.state.props = [
+        { id: `grapple_${node.id}`, kind: 'return_grapple', x: 256, y: 196, w: 40, h: 36, used: false, unlocked: true },
+      ];
+    } else {
+      this.state.props = [];
+    }
+
+    // Spawn enemies if room is an uncleared combat / teaser / boss deck!
+    this.state.enemies = [];
+    if (!node.cleared && (node.kind === 'combat' || node.kind === 'teaser' || node.kind === 'boss')) {
+      const desiredCount =
+        node.kind === 'boss'
+          ? Math.min(4, 2 + floor.floor)
+          : Math.min(template.enemySpawns.length, floor.floor === 1 ? 2 : 3);
+      const safeSpawns = template.enemySpawns
+        .filter((pt) => Math.hypot(pt.x - c.x, pt.y - c.y) >= 88)
+        .concat(template.enemySpawns.filter((pt) => Math.hypot(pt.x - c.x, pt.y - c.y) < 88));
+      for (let i = 0; i < desiredCount && i < safeSpawns.length; i++) {
+        const sp = safeSpawns[i]!;
+        const e = this.spawnEnemy('corvette_crawler', sp.x, sp.y);
+        if (node.kind === 'boss') {
+          e.maxHp = Math.round(e.maxHp * (1.25 + floor.floor * 0.15));
+          e.hp = e.maxHp;
+          e.displayHp = e.maxHp;
+        }
+        this.state.enemies.push(e);
+      }
+      floor.doorsLocked = this.state.enemies.length > 0;
+      node.hasLiveEnemies = this.state.enemies.length > 0;
+      if (!isInitial && floor.doorsLocked) {
+        this.bus.sound('sfx:door_lock');
+      }
+    } else {
+      floor.doorsLocked = false;
+      node.hasLiveEnemies = false;
+    }
+
+    // Invariant 5: First entry into a room with a Secret Chasm glints for 1.5 s (90 ticks)!
+    if (firstVisit && node.secretPitIndex !== null && !node.secretDiscovered) {
+      node.secretShimmerTicks = 90;
+      if (!isInitial) {
+        this.bus.sound('sfx:secret_shimmer');
+      }
+    }
+
     this.state.projectiles = [];
     this.state.loots = [];
     this.state.vfx = [];
@@ -303,7 +514,32 @@ export class GoldenRoomSim {
     this.state.damageNumbers = [];
     this.state.healParticles = [];
     this.state.interactPrompt = null;
+    this.state.roomBannerTicks = 90;
+    this.healSpringDwellTicks = 0;
+    this.roomEntryGraceTicks = 24; // 0.4 s spawn-in poise before enemies engage
     this.navTargetCell = -1;
+
+    if (!isInitial) {
+      floor.transitionTicks = floor.transitionTotalTicks;
+      floor.transitionDir = travelDir;
+      this.bus.sound(travelDir === 'down' || travelDir === 'up' ? 'sfx:secret_drop' : 'sfx:door_enter');
+    }
+  }
+
+  descendToNextFloor(): void {
+    const nextFloor = this.state.floor.floor + 1;
+    if (nextFloor > 3) {
+      this.runSeed = (this.runSeed + 7919) >>> 0;
+      this.state.floor = generateSectorFloor(1, 1, this.runSeed);
+      this.state.debug.sceneName = 'SEKTOR 1 · EBENE 1';
+      this.enterRoom(this.state.floor.currentRoomId, 'down');
+      this.setNotice('SEKTOR 1 ABGESCHLOSSEN · Neuer Sektor-Seed gestartet!', 180);
+      return;
+    }
+    this.state.floor = generateSectorFloor(1, nextFloor, this.runSeed);
+    this.state.debug.sceneName = `SEKTOR 1 · EBENE ${nextFloor}`;
+    this.enterRoom(this.state.floor.currentRoomId, 'down');
+    this.setNotice(`Abstieg auf Sektor 1 · Ebene ${nextFloor}/3`, 150);
   }
 
   private spawnEnemy(typeId: 'corvette_crawler' | 'phase_stalker', x: number, y: number): EnemyState {
@@ -341,14 +577,16 @@ export class GoldenRoomSim {
     };
   }
 
-  // Modal API ([I] Cargo Inventory, [M] Sector Map, [E] Chest Split-Screen Menu)
-  toggleModal(modal: Exclude<ActiveModal, 'none' | 'chest'>): void {
+  // Modal API ([I] Cargo Inventory, [M] Sector Map, [E] Chest Split-Screen Menu & Echo-Log)
+  toggleModal(modal: Exclude<ActiveModal, 'none' | 'chest' | 'echo_log'>): void {
     if (this.state.activeModal === modal) {
       this.state.activeModal = 'none';
       this.state.activeChestId = null;
+      this.state.floor.echoLog = null;
     } else {
       this.state.activeModal = modal;
       this.state.activeChestId = null;
+      this.state.floor.echoLog = null;
     }
     this.bus.sound('sfx:ui_toggle');
   }
@@ -357,6 +595,7 @@ export class GoldenRoomSim {
     if (this.state.activeModal !== 'none') {
       this.state.activeModal = 'none';
       this.state.activeChestId = null;
+      this.state.floor.echoLog = null;
       this.bus.sound('sfx:ui_toggle');
     }
   }
@@ -525,40 +764,44 @@ export class GoldenRoomSim {
 
   // Debug API (F9)
   respawnEnemies(): void {
-    this.state.enemies = [
-      this.spawnEnemy('corvette_crawler', 462, 112),
-      this.spawnEnemy('corvette_crawler', 526, 252),
-    ];
-    this.state.projectiles = [];
-    if (this.state.crates.every((c) => c.opened && c.slots.every((s) => s === null))) {
-      this.state.crates = [
-        {
-          id: this.nextId++,
-          x: 278,
-          y: 120,
-          opened: false,
-          openingTicks: 0,
-          slots: this.createChestSlots([
-            { slot: 1, itemId: 'corvette_cell', count: 2 },
-            { slot: 3, itemId: 'bio_spore_vial', count: 1 },
-            { slot: 5, itemId: 'brass_gyro', count: 1 },
-          ]),
-        },
-        {
-          id: this.nextId++,
-          x: 362,
-          y: 274,
-          opened: false,
-          openingTicks: 0,
-          slots: this.createChestSlots([
-            { slot: 0, itemId: 'brass_gyro', count: 2 },
-            { slot: 2, itemId: 'corvette_cell', count: 1 },
-            { slot: 4, itemId: 'bio_spore_vial', count: 2 },
-          ]),
-        },
-      ];
+    const node = this.getCurrentNode();
+    node.cleared = false;
+    node.persistedCrates = null;
+    this.enterRoom(node.id, null, true, { x: this.state.captain.x, y: this.state.captain.y });
+    this.setNotice('Raum-Drohnen & Truhen neu geladen', 120);
+  }
+
+  newSeedFloor(): void {
+    this.runSeed = ((this.runSeed + 104729 + this.state.tick) >>> 0) || 1337;
+    this.state.floor = generateSectorFloor(1, 1, this.runSeed);
+    this.state.debug.sceneName = 'SEKTOR 1 · EBENE 1';
+    this.state.activeModal = 'none';
+    this.state.activeChestId = null;
+    this.enterRoom(this.state.floor.currentRoomId, null, true);
+    this.setNotice(`Neuer Sektor-Seed #${this.state.floor.seed % 10000}`, 130);
+  }
+
+  revealEntireFloor(): void {
+    for (const node of Object.values(this.state.floor.rooms)) {
+      if (node.kind !== 'secret_subdeck') {
+        node.revealed = true;
+      }
     }
-    this.setNotice('Bio-Kern Drohnen & Truhen neu geladen', 120);
+    this.bus.sound('sfx:ui_toggle');
+    this.setNotice('Gesamte Ebene auf Radar aufgedeckt [M]', 120);
+  }
+
+  advanceFloorDebug(): void {
+    this.descendToNextFloor();
+  }
+
+  teleportNearBossDebug(): void {
+    const healNode = Object.values(this.state.floor.rooms).find((r) => r.kind === 'heal');
+    if (healNode) {
+      this.state.activeModal = 'none';
+      this.enterRoom(healNode.id, null);
+      this.setNotice('Sprung zur Kryo-Heilquelle vor der Boss-Kammer', 120);
+    }
   }
 
   debugDamageCaptain(amount = 35): void {
@@ -589,11 +832,12 @@ export class GoldenRoomSim {
     const prevWeapon = this.state.captain.weaponId;
     const prevArmor = this.state.captain.armorId;
     this.state.captain = this.createCaptain(prevWeapon, prevArmor);
-    this.populateEntities();
+    this.state.floor = generateSectorFloor(1, 1, this.runSeed);
+    this.state.debug.sceneName = 'SEKTOR 1 · EBENE 1';
     this.state.activeModal = 'none';
     this.state.activeChestId = null;
-    this.state.roomBannerTicks = 90;
-    this.setNotice('Golden Room zurückgesetzt', 120);
+    this.enterRoom(this.state.floor.currentRoomId, null, true);
+    this.setNotice('Sektor 1 · Ebene 1 zurückgesetzt', 120);
   }
 
   private setNotice(text: string, ticks = 140): void {
@@ -613,7 +857,7 @@ export class GoldenRoomSim {
   }
 
   step(input: InputSnapshot): void {
-    // Pause live combat simulation cleanly while [I] Inventory or [M] Sector Map overlay is open
+    // Pause live combat simulation cleanly while any UI modal is open
     if (this.state.activeModal !== 'none') {
       return;
     }
@@ -622,6 +866,21 @@ export class GoldenRoomSim {
 
     if (this.state.roomBannerTicks > 0) {
       this.state.roomBannerTicks -= 1;
+    }
+
+    if (this.state.floor.transitionTicks > 0) {
+      this.state.floor.transitionTicks -= 1;
+      if (this.state.floor.transitionTicks === 0) {
+        this.state.floor.transitionDir = null;
+      }
+    }
+
+    const currNode = this.getCurrentNode();
+    if (currNode.secretShimmerTicks > 0) {
+      currNode.secretShimmerTicks -= 1;
+    }
+    if (this.roomEntryGraceTicks > 0) {
+      this.roomEntryGraceTicks -= 1;
     }
 
     if (this.state.shakeIntensity > 0.15) {
@@ -637,7 +896,7 @@ export class GoldenRoomSim {
     if (this.state.noticeTicks > 0) {
       this.state.noticeTicks -= 1;
       if (this.state.noticeTicks === 0) {
-        this.state.noticeText = 'Frachtdeck · Signal stabil';
+        this.state.noticeText = `${this.state.floor.roomTitle} · Signal stabil`;
       }
     }
 
@@ -646,12 +905,38 @@ export class GoldenRoomSim {
       return;
     }
 
+    // Pause briefly during the first half of an airlock room transition wipe
+    if (this.state.floor.transitionTicks > 8) {
+      return;
+    }
+
     this.updateCaptain(input);
-    this.updateEnemies();
+    if (this.roomEntryGraceTicks === 0) {
+      this.updateEnemies();
+    }
     this.updateProjectiles();
     this.updateCrates(input);
     this.updateLoots();
     this.updateVfx();
+
+    // Check room combat clear -> retract airlock blast seals & unlock Boss deck-transfer hatch!
+    const liveEnemies = this.state.enemies.some((e) => e.phase !== 'dead');
+    currNode.hasLiveEnemies = liveEnemies;
+    currNode.hasLootCrates = this.state.crates.some((cr) => cr.slots.some((s) => s !== null));
+    if (this.state.floor.doorsLocked && !liveEnemies) {
+      this.state.floor.doorsLocked = false;
+      currNode.cleared = true;
+      this.bus.sound('sfx:door_unlock');
+      if (currNode.kind === 'boss') {
+        for (const p of this.state.props) {
+          if (p.kind === 'floor_hatch') p.unlocked = true;
+        }
+        const nextLabel = this.state.floor.floor < 3 ? `Luke zu Ebene ${this.state.floor.floor + 1}` : 'Rückkehr-Luke';
+        this.setNotice(`WÄCHTER BESIEGT · ${nextLabel} geöffnet!`, 160);
+      } else {
+        this.setNotice('Schleusen entriegelt', 100);
+      }
+    }
   }
 
   private triggerShieldBreak(c: CaptainState): void {
@@ -712,6 +997,17 @@ export class GoldenRoomSim {
   }
 
   private startPitFall(c: CaptainState, pit: Rect): void {
+    const node = this.getCurrentNode();
+    const pitIdx = this.state.room.pits.indexOf(pit);
+    if (node.secretPitIndex !== null && pitIdx === node.secretPitIndex && node.secretSubDeckId) {
+      node.secretDiscovered = true;
+      node.secretShimmerTicks = 0;
+      const subNode = this.state.floor.rooms[node.secretSubDeckId];
+      if (subNode) subNode.revealed = true;
+      this.setNotice('GEHEIMES UNTERDECK ENTDECKT!', 150);
+      this.enterRoom(node.secretSubDeckId, 'down');
+      return;
+    }
     c.action = 'fall';
     c.fallTicks = PIT_FALL_TICKS;
     c.fallTotalTicks = PIT_FALL_TICKS;
@@ -1066,8 +1362,37 @@ export class GoldenRoomSim {
       return;
     }
 
+    if (this.checkDoorTransition(c, mx, my)) {
+      return;
+    }
+
     c.action = isMoving ? (isSprinting ? 'run' : 'walk') : 'idle';
     c.attackSubPhase = 'none';
+  }
+
+  private checkDoorTransition(c: CaptainState, mx: number, my: number): boolean {
+    if (this.state.floor.doorsLocked || this.state.floor.transitionTicks > 0 || c.fallTicks > 0) {
+      return false;
+    }
+    const node = this.getCurrentNode();
+    const b = this.state.room.walkBounds;
+    if (node.doors.north && my < -0.15 && c.x >= 286 && c.x <= 354 && c.y <= b.y + CAPTAIN_FOOT_BOX.h + 4) {
+      this.enterRoom(node.doors.north, 'north');
+      return true;
+    }
+    if (node.doors.south && my > 0.15 && c.x >= 286 && c.x <= 354 && c.y >= b.y + b.h - 4) {
+      this.enterRoom(node.doors.south, 'south');
+      return true;
+    }
+    if (node.doors.west && mx < -0.15 && c.y >= 166 && c.y <= 228 && c.x <= b.x + CAPTAIN_FOOT_BOX.w * 0.5 + 4) {
+      this.enterRoom(node.doors.west, 'west');
+      return true;
+    }
+    if (node.doors.east && mx > 0.15 && c.y >= 166 && c.y <= 228 && c.x >= b.x + b.w - CAPTAIN_FOOT_BOX.w * 0.5 - 4) {
+      this.enterRoom(node.doors.east, 'east');
+      return true;
+    }
+    return false;
   }
 
   private startCaptainAttack(c: CaptainState, step: 1 | 2 | 3): void {
@@ -1561,17 +1886,30 @@ export class GoldenRoomSim {
     if (c.hp <= 0) {
       c.hp = c.maxHp;
       c.en = c.maxEn;
-      c.x = 104;
-      c.y = 196;
-      c.lastSafeX = 104;
-      c.lastSafeY = 196;
-      this.setNotice('Notfall-Wiederherstellung im Golden Room', 140);
+      const startRoom = Object.values(this.state.floor.rooms).find((r) => r.kind === 'start');
+      if (startRoom) {
+        this.enterRoom(startRoom.id, null);
+      }
+      this.setNotice('Notfall-Rückholung zum Einstiegsdeck', 140);
     }
+  }
+
+  private triggerHealSpring(prop: RoomPropState): void {
+    const cap = this.state.captain;
+    const healAmt = Math.max(0, Math.round(cap.maxHp - cap.hp));
+    cap.hp = cap.maxHp;
+    cap.en = cap.maxEn;
+    prop.used = true;
+    this.healSpringDwellTicks = 0;
+    this.spawnHealBurst(cap.x, cap.y - 14, healAmt > 0 ? healAmt : cap.maxHp);
+    this.bus.sound('sfx:heal_spring');
+    this.setNotice('Kryo-Heilquelle: Vitalwerte 100 % wiederhergestellt', 130);
   }
 
   private updateCrates(input: InputSnapshot): void {
     const cap = this.state.captain;
     let nearestChest: CrateState | null = null;
+    let nearestProp: RoomPropState | null = null;
     let nearestDist = CHEST_INTERACT_RADIUS;
 
     for (const crate of this.state.crates) {
@@ -1581,6 +1919,70 @@ export class GoldenRoomSim {
         nearestDist = dist;
         nearestChest = crate;
       }
+    }
+
+    // Passive dwell healing inside Cryo-Med Pool + closest interactive prop check
+    let inHealSpring = false;
+    for (const prop of this.state.props) {
+      const dist = Math.hypot(cap.x - prop.x, cap.y - prop.y);
+      if (prop.kind === 'heal_spring' && dist <= 28 && cap.hp < cap.maxHp) {
+        inHealSpring = true;
+        this.healSpringDwellTicks += 1;
+        if (this.healSpringDwellTicks >= HEAL_SPRING_DWELL_TICKS) {
+          this.triggerHealSpring(prop);
+        }
+      }
+      if (dist <= Math.max(nearestDist, 44) && dist < nearestDist + 4) {
+        if (prop.kind === 'floor_hatch' && !prop.unlocked) continue;
+        if (prop.kind === 'heal_spring' && cap.hp >= cap.maxHp) continue;
+        nearestDist = dist;
+        nearestProp = prop;
+        nearestChest = null;
+      }
+    }
+    if (!inHealSpring) {
+      this.healSpringDwellTicks = 0;
+    }
+
+    if (nearestProp && cap.fallTicks === 0) {
+      const label =
+        nearestProp.kind === 'heal_spring'
+          ? 'HEILEN'
+          : nearestProp.kind === 'wreck_terminal'
+            ? 'ECHO-LOG'
+            : nearestProp.kind === 'floor_hatch'
+              ? this.state.floor.floor < 3
+                ? `EBENE ${this.state.floor.floor + 1}`
+                : 'ABSCHLIESSEN'
+              : 'AUFSTIEG';
+      this.state.interactPrompt = {
+        x: nearestProp.x,
+        y: nearestProp.y - 30,
+        key: 'E',
+        label,
+      };
+      if (input.interactPressed) {
+        if (nearestProp.kind === 'heal_spring') {
+          this.triggerHealSpring(nearestProp);
+        } else if (nearestProp.kind === 'wreck_terminal') {
+          nearestProp.used = true;
+          this.state.floor.echoLog = {
+            title: nearestProp.echoTitle ?? 'ECHO-LOG · SEKTOR 1',
+            body: nearestProp.echoText ?? 'Signal aufgezeichnet.',
+          };
+          this.state.activeModal = 'echo_log';
+          this.bus.sound('sfx:chest_open');
+        } else if (nearestProp.kind === 'floor_hatch' && nearestProp.unlocked) {
+          this.descendToNextFloor();
+        } else if (nearestProp.kind === 'return_grapple') {
+          const node = this.getCurrentNode();
+          if (node.parentRoomId) {
+            this.enterRoom(node.parentRoomId, 'up', false, { x: node.returnX, y: node.returnY });
+          }
+        }
+        this.state.interactPrompt = null;
+      }
+      return;
     }
 
     if (nearestChest && cap.fallTicks === 0) {
@@ -1962,6 +2364,12 @@ export class GoldenRoomSim {
     }
     for (const crate of this.state.crates) {
       if (rectsOverlap(rect, getCrateRect(crate))) return true;
+    }
+    for (const prop of this.state.props) {
+      if (prop.kind === 'wreck_terminal') {
+        const pRect: Rect = { x: prop.x - prop.w * 0.5, y: prop.y - prop.h, w: prop.w, h: prop.h };
+        if (rectsOverlap(rect, pRect)) return true;
+      }
     }
     return false;
   }

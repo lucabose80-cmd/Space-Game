@@ -138,6 +138,31 @@ export class AudioEngine {
         this.sweep('sawtooth', 720, 110, 0.18, 0.14, now + 0.08);
         this.sweep('triangle', 980, 1480, 0.09, 0.08, now + 0.17);
         break;
+      case 'sfx:door_lock':
+        this.sweep('square', 240, 95, 0.14, 0.12, now);
+        this.noise(0.08, 0.1, now);
+        break;
+      case 'sfx:door_unlock':
+        this.sweep('triangle', 320, 580, 0.1, 0.11, now);
+        this.sweep('sine', 580, 880, 0.14, 0.11, now + 0.08);
+        break;
+      case 'sfx:door_enter':
+        this.noise(0.08, 0.07, now);
+        this.sweep('sine', 240, 380, 0.1, 0.08, now);
+        break;
+      case 'sfx:heal_spring':
+        this.sweep('sine', 420, 840, 0.22, 0.12, now);
+        this.sweep('triangle', 630, 1260, 0.24, 0.1, now + 0.09);
+        this.sweep('sine', 840, 1520, 0.2, 0.08, now + 0.18);
+        break;
+      case 'sfx:secret_shimmer':
+        this.sweep('sine', 960, 1480, 0.18, 0.07, now);
+        this.sweep('sine', 1240, 1860, 0.2, 0.06, now + 0.09);
+        break;
+      case 'sfx:secret_drop':
+        this.sweep('sine', 640, 260, 0.22, 0.12, now);
+        this.sweep('triangle', 480, 880, 0.18, 0.1, now + 0.12);
+        break;
       case 'sfx:player_hit':
         this.sweep('sawtooth', 160, 48, 0.15, 0.18, now);
         this.noise(0.1, 0.14, now);

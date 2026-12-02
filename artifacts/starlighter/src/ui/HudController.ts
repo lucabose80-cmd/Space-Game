@@ -22,6 +22,10 @@ export interface HudActions {
   onResetScene: () => void;
   onAddCredits: () => void;
   onDebugDamage: () => void;
+  onNewSeed: () => void;
+  onRevealMap: () => void;
+  onNextFloor: () => void;
+  onWarpToHeal: () => void;
 }
 
 interface ItemMeta {
@@ -71,8 +75,9 @@ export class HudController {
   private readonly fullscreenToggle = document.getElementById('fullscreen-toggle') as HTMLButtonElement;
   private readonly hudCargoBtn = document.getElementById('hud-cargo-btn')!;
   private readonly hudMinimapBtn = document.getElementById('hud-minimap-btn')!;
+  private readonly minimapGrid = document.getElementById('minimap-sprite-grid')!;
 
-  // [I] & [E] Art-Gen Parchment Logbook + Open Salvage Chest Menu elements
+  // [I] & [E] Art-Gen Retro-Sci-Fi Cargo Datapad + Open Salvage Chest Menu elements
   private readonly invModal = document.getElementById('inventory-modal')!;
   private readonly invBeltGrid = document.getElementById('inv-belt-grid')!;
   private readonly invGrid = document.getElementById('inv-grid')!;
@@ -98,11 +103,16 @@ export class HudController {
   private readonly statSpd = document.getElementById('stat-spd')!;
   private readonly statCargo = document.getElementById('stat-cargo')!;
 
-  // [M] Art-Gen Sci-Fi Tactical Radar Map elements
+  // [M] Dynamic Art-Gen Sci-Fi Tactical Radar Map elements
   private readonly mapModal = document.getElementById('map-modal')!;
-  private readonly wfMobPip = document.getElementById('wf-mob-pip')!;
-  private readonly wfChestPip = document.getElementById('wf-chest-pip')!;
+  private readonly mapSpriteGrid = document.getElementById('map-sprite-grid')!;
   private readonly mapLiveSummary = document.getElementById('map-live-summary')!;
+
+  // [E] Echo-Log Modal elements
+  private readonly echoLogModal = document.getElementById('echo-log-modal')!;
+  private readonly echoLogTitle = document.getElementById('echo-log-title')!;
+  private readonly echoLogBody = document.getElementById('echo-log-body')!;
+  private readonly echoLogClose = document.getElementById('echo-log-close') as HTMLButtonElement;
 
   // F9 Debug Panel elements
   private readonly debugPanel = document.getElementById('debug-panel')!;
@@ -118,6 +128,10 @@ export class HudController {
   private readonly debugRespawn = document.getElementById('debug-respawn') as HTMLButtonElement;
   private readonly debugDamage = document.getElementById('debug-damage') as HTMLButtonElement;
   private readonly debugScene = document.getElementById('debug-scene') as HTMLButtonElement;
+  private readonly debugNewSeed = document.getElementById('debug-new-seed') as HTMLButtonElement;
+  private readonly debugRevealMap = document.getElementById('debug-reveal-map') as HTMLButtonElement;
+  private readonly debugWarpHeal = document.getElementById('debug-warp-heal') as HTMLButtonElement;
+  private readonly debugNextFloor = document.getElementById('debug-next-floor') as HTMLButtonElement;
   private readonly debugCredits = document.getElementById('debug-credits') as HTMLButtonElement;
   private readonly debugNote = document.getElementById('debug-note')!;
 
@@ -127,9 +141,13 @@ export class HudController {
   private draggingSlot: ContainerSlotRef | null = null;
   private lastSnapshot: GoldenRoomSnapshot | null = null;
   private lastModalRenderHash = '';
+  private lastMinimapHash = '';
+  private lastFullMapHash = '';
+  private lastRoomTitle = '';
   private lastWeaponHeavy: boolean | null = null;
   private lastHeroPreviewArmor: ArmorId | null = null;
   private readonly heroPreviewImages = new Map<string, HTMLImageElement>();
+  private readonly preloadedMapImages: HTMLImageElement[] = [];
   private disintegratorSprite: HTMLImageElement | null = null;
   private disintegratorRafId = 0;
   private disintegratorNotice: string | null = null;
@@ -147,6 +165,27 @@ export class HudController {
       this.disintegratorSprite = vfxImg;
     };
     vfxImg.src = '/assets/prod/ui/vfx_disintegrator.png';
+
+    // Preload and keep decoded Tactical Radar Map sprites pinned so [M] paints every bridge & icon on frame 1!
+    for (const file of [
+      'room_current.png',
+      'room_adj.png',
+      'door_h.png',
+      'door_v.png',
+      'marker_bot.png',
+      'marker_skull.png',
+      'marker_chest.png',
+      'marker_stairs.png',
+      'marker_heal.png',
+      'marker_camp.png',
+      'marker_boss.png',
+      'marker_secret.png',
+    ]) {
+      const preload = new Image();
+      preload.src = `/assets/prod/ui/map/${file}`;
+      void preload.decode().catch(() => {});
+      this.preloadedMapImages.push(preload);
+    }
 
     this.audioToggle.addEventListener('click', () => {
       const muted = actions.onToggleAudio();
@@ -222,6 +261,11 @@ export class HudController {
       }
     });
 
+    this.echoLogModal.addEventListener('click', (e) => {
+      if (e.target === this.echoLogModal) actions.onCloseModal();
+    });
+    this.echoLogClose.addEventListener('click', () => actions.onCloseModal());
+
     this.debugClose.addEventListener('click', () => {
       this.debugPanel.hidden = true;
     });
@@ -234,6 +278,10 @@ export class HudController {
     this.debugRespawn.addEventListener('click', () => actions.onRespawnEnemies());
     this.debugDamage.addEventListener('click', () => actions.onDebugDamage());
     this.debugScene.addEventListener('click', () => actions.onResetScene());
+    this.debugNewSeed.addEventListener('click', () => actions.onNewSeed());
+    this.debugRevealMap.addEventListener('click', () => actions.onRevealMap());
+    this.debugWarpHeal.addEventListener('click', () => actions.onWarpToHeal());
+    this.debugNextFloor.addEventListener('click', () => actions.onNextFloor());
     this.debugCredits.addEventListener('click', () => actions.onAddCredits());
   }
 
@@ -631,27 +679,35 @@ export class HudController {
         : '/assets/prod/ui/icons/plasma_saber.png';
     }
 
+    if (this.lastRoomTitle !== snapshot.floor.roomTitle) {
+      this.lastRoomTitle = snapshot.floor.roomTitle;
+      this.roomBanner.textContent = snapshot.floor.roomTitle;
+    }
+
     const ticks = snapshot.roomBannerTicks;
     const anyModal = snapshot.activeModal !== 'none';
     this.roomBanner.classList.toggle('is-fading', !anyModal && ticks > 0 && ticks <= 24);
     this.roomBanner.classList.toggle('is-hidden', anyModal || ticks <= 0);
 
+    this.renderLiveMinimap(snapshot);
+
     const logbookOrChestOpen = snapshot.activeModal === 'inventory' || snapshot.activeModal === 'chest';
     const mapOpen = snapshot.activeModal === 'map';
+    const echoOpen = snapshot.activeModal === 'echo_log' && snapshot.floor.echoLog !== null;
     if (!logbookOrChestOpen && this.pickedSlot) {
       this.pickedSlot = null;
     }
     this.invModal.hidden = !logbookOrChestOpen;
     this.mapModal.hidden = !mapOpen;
+    this.echoLogModal.hidden = !echoOpen;
 
     if (logbookOrChestOpen) {
       this.renderLogbookOrChestModal(snapshot);
     } else if (mapOpen) {
-      const chestsWithLoot = snapshot.crates.filter((ch) => ch.slots.some((s) => s !== null)).length;
-      const aliveMobs = snapshot.enemies.filter((e) => e.phase !== 'dead').length;
-      this.wfMobPip.classList.toggle('is-cleared', aliveMobs === 0);
-      this.wfChestPip.classList.toggle('is-cleared', chestsWithLoot === 0);
-      this.mapLiveSummary.textContent = `SEKTOR 1 · FRACHTDECK · ${aliveMobs} DROHNEN · ${chestsWithLoot} TRUHEN`;
+      this.renderDynamicRadarMap(snapshot);
+    } else if (echoOpen && snapshot.floor.echoLog) {
+      this.echoLogTitle.textContent = snapshot.floor.echoLog.title;
+      this.echoLogBody.textContent = snapshot.floor.echoLog.body;
     }
 
     const d = snapshot.debug;
@@ -665,7 +721,241 @@ export class HudController {
       this.debugControls.setAttribute('aria-pressed', String(d.showControlHint));
       this.debugArmor.textContent = `RÜSTUNG ${c.armorShortName}`;
       this.debugWeapon.textContent = `WAFFE · ${c.weaponShortLabel}`;
-      this.debugNote.textContent = `640×360 · Sharp Bilinear · Rot ${audit.rotatedSprites} · Mixels ${audit.mixels}`;
+      this.debugNote.textContent = `E${snapshot.floor.floor} #${snapshot.floor.seed % 10000} · Rot ${audit.rotatedSprites} · Mixels ${audit.mixels}`;
+    }
+  }
+
+  private renderLiveMinimap(snapshot: GoldenRoomSnapshot): void {
+    const floor = snapshot.floor;
+    const curr = floor.rooms[floor.currentRoomId];
+    if (!curr) return;
+
+    // Anchor 3x3 HUD minimap cleanly on current room's (gx, gy) coordinates!
+    const byCoord = new Map<string, typeof curr>();
+    for (const r of Object.values(floor.rooms)) {
+      if (r.kind !== 'secret_subdeck' && r.revealed) {
+        byCoord.set(`${r.gx}_${r.gy}`, r);
+      }
+    }
+
+    const hashParts: string[] = [floor.seed.toString(), floor.floor.toString(), curr.id];
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const nb = byCoord.get(`${curr.gx + dx}_${curr.gy + dy}`);
+        hashParts.push(nb ? `${nb.id}:${nb.visited ? 1 : 0}:${nb.kind}` : '_');
+      }
+    }
+    const hash = hashParts.join('|');
+    if (hash === this.lastMinimapHash) return;
+    this.lastMinimapHash = hash;
+
+    this.minimapGrid.innerHTML = '';
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const gx = curr.gx + dx;
+        const gy = curr.gy + dy;
+        const node = byCoord.get(`${gx}_${gy}`);
+        if (!node) {
+          const empty = document.createElement('span');
+          empty.className = 'mm-sp-empty';
+          this.minimapGrid.appendChild(empty);
+          continue;
+        }
+        const isCurrent = dx === 0 && dy === 0;
+        const wrap = document.createElement('span');
+        wrap.className = 'mm-sp-current';
+        wrap.title = node.visited ? node.label : 'Unentdecktes Deck';
+
+        const frame = document.createElement('img');
+        frame.className = isCurrent ? 'mm-sp-room' : 'mm-sp-room mm-sp-adj';
+        frame.src = isCurrent ? '/assets/prod/ui/map/room_current.png' : '/assets/prod/ui/map/room_adj.png';
+        frame.alt = '';
+        frame.draggable = false;
+        wrap.appendChild(frame);
+
+        let iconUrl: string | null = null;
+        if (isCurrent) {
+          iconUrl = '/assets/prod/ui/map/marker_bot.png';
+        } else if (node.kind === 'boss') {
+          iconUrl = '/assets/prod/ui/map/marker_boss.png';
+        } else if (node.visited && node.kind === 'heal') {
+          iconUrl = '/assets/prod/ui/map/marker_heal.png';
+        } else if (node.visited && node.kind === 'camp') {
+          iconUrl = '/assets/prod/ui/map/marker_camp.png';
+        } else if (node.visited && node.kind === 'start') {
+          iconUrl = '/assets/prod/ui/map/marker_stairs.png';
+        }
+        if (iconUrl) {
+          const ic = document.createElement('img');
+          ic.className = 'mm-sp-bot';
+          ic.src = iconUrl;
+          ic.alt = '';
+          ic.draggable = false;
+          wrap.appendChild(ic);
+        }
+        this.minimapGrid.appendChild(wrap);
+      }
+    }
+  }
+
+  private renderDynamicRadarMap(snapshot: GoldenRoomSnapshot): void {
+    const floor = snapshot.floor;
+    const curr = floor.rooms[floor.currentRoomId];
+    if (!curr) return;
+
+    const mainRooms = Object.values(floor.rooms).filter((r) => r.kind !== 'secret_subdeck');
+    const revealedRooms = mainRooms.filter((r) => r.revealed);
+    const visitedCount = mainRooms.filter((r) => r.visited).length;
+
+    const hash = [
+      floor.seed,
+      floor.floor,
+      curr.id,
+      ...revealedRooms.map(
+        (r) =>
+          `${r.id}:${r.visited ? 1 : 0}:${r.cleared ? 1 : 0}:${r.hasLiveEnemies ? 1 : 0}:${r.hasLootCrates ? 1 : 0}:${r.secretDiscovered ? 1 : 0}`,
+      ),
+    ].join('|');
+
+    const subTag = curr.kind === 'secret_subdeck' ? ' · UNTERDECK' : '';
+    this.mapLiveSummary.textContent = `SEKTOR ${floor.sector} · EBENE ${floor.floor}/3 · RÄUME ${visitedCount}/${mainRooms.length}${subTag} · SEED #${floor.seed % 10000}`;
+
+    if (hash === this.lastFullMapHash) return;
+    this.lastFullMapHash = hash;
+
+    // Trim 7x7 grid cleanly to revealed bounding box (min 3x3 so small early map looks spacious!)
+    let minX = 6;
+    let maxX = 0;
+    let minY = 6;
+    let maxY = 0;
+    for (const r of revealedRooms) {
+      minX = Math.min(minX, r.gx);
+      maxX = Math.max(maxX, r.gx);
+      minY = Math.min(minY, r.gy);
+      maxY = Math.max(maxY, r.gy);
+    }
+    const cols = Math.max(3, maxX - minX + 1);
+    const rows = Math.max(3, maxY - minY + 1);
+
+    this.mapSpriteGrid.style.setProperty('--map-cols', String(cols));
+    this.mapSpriteGrid.style.setProperty('--map-rows', String(rows));
+    this.mapSpriteGrid.innerHTML = '';
+
+    const byCoord = new Map<string, (typeof mainRooms)[number]>();
+    for (const r of revealedRooms) {
+      byCoord.set(`${r.gx}_${r.gy}`, r);
+    }
+
+    const activeMainGx = curr.gx;
+    const activeMainGy = curr.gy;
+
+    for (let gy = minY; gy < minY + rows; gy++) {
+      for (let gx = minX; gx < minX + cols; gx++) {
+        const node = byCoord.get(`${gx}_${gy}`);
+        if (!node) {
+          const empty = document.createElement('div');
+          empty.className = 'smap-empty';
+          this.mapSpriteGrid.appendChild(empty);
+          continue;
+        }
+
+        const isCurrent = node.gx === activeMainGx && node.gy === activeMainGy;
+        const cell = document.createElement('div');
+        cell.className = 'smap-room';
+        if (isCurrent) {
+          cell.classList.add('smap-current');
+        } else if (node.visited) {
+          cell.classList.add('smap-visited');
+        } else {
+          cell.classList.add('smap-adj');
+        }
+        if (node.kind === 'boss') {
+          cell.classList.add('smap-boss-room');
+        }
+        cell.title = node.visited ? node.label : 'Unentdeckter Sektor-Raum';
+
+        const frame = document.createElement('img');
+        frame.className = 'smap-frame';
+        frame.src = isCurrent ? '/assets/prod/ui/map/room_current.png' : '/assets/prod/ui/map/room_adj.png';
+        frame.alt = '';
+        frame.draggable = false;
+        cell.appendChild(frame);
+
+        // Render twin-rail airlock bridges to revealed East & South neighbors
+        if (node.doors.east && byCoord.has(`${gx + 1}_${gy}`)) {
+          const connE = document.createElement('img');
+          connE.className = 'smap-conn-e';
+          connE.src = '/assets/prod/ui/map/door_h.png';
+          connE.alt = '';
+          connE.draggable = false;
+          cell.appendChild(connE);
+        }
+        if (node.doors.south && byCoord.has(`${gx}_${gy + 1}`)) {
+          const connS = document.createElement('img');
+          connS.className = 'smap-conn-s';
+          connS.src = '/assets/prod/ui/map/door_v.png';
+          connS.alt = '';
+          connS.draggable = false;
+          cell.appendChild(connS);
+        }
+
+        // Room markers
+        if (!node.visited) {
+          if (node.kind === 'boss') {
+            const m = document.createElement('img');
+            m.className = 'smap-marker';
+            m.src = '/assets/prod/ui/map/marker_boss.png';
+            m.alt = 'Wächter';
+            m.draggable = false;
+            cell.appendChild(m);
+          } else {
+            const q = document.createElement('span');
+            q.className = 'smap-q';
+            q.textContent = '?';
+            cell.appendChild(q);
+          }
+        } else {
+          const markers = document.createElement('div');
+          markers.className = 'smap-markers';
+          const addMarker = (src: string, alt: string): void => {
+            const img = document.createElement('img');
+            img.className = 'smap-marker';
+            img.src = src;
+            img.alt = alt;
+            img.draggable = false;
+            markers.appendChild(img);
+          };
+
+          if (isCurrent) addMarker('/assets/prod/ui/map/marker_bot.png', 'Kapitän');
+          if (node.kind === 'boss') {
+            addMarker(
+              node.cleared ? '/assets/prod/ui/map/marker_stairs.png' : '/assets/prod/ui/map/marker_boss.png',
+              node.cleared ? 'Nächste Ebene' : 'Wächter',
+            );
+          } else if (node.kind === 'heal') {
+            addMarker('/assets/prod/ui/map/marker_heal.png', 'Heilquelle');
+          } else if (node.kind === 'camp') {
+            addMarker('/assets/prod/ui/map/marker_camp.png', 'Wrack-Lager');
+          } else if (node.kind === 'start' && !isCurrent) {
+            addMarker('/assets/prod/ui/map/marker_stairs.png', 'Einstieg');
+          }
+          if (node.hasLiveEnemies && node.kind !== 'boss') {
+            addMarker('/assets/prod/ui/map/marker_skull.png', 'Drohnen');
+          }
+          if (node.hasLootCrates) {
+            addMarker('/assets/prod/ui/map/marker_chest.png', 'Truhe');
+          }
+          if (node.secretDiscovered) {
+            addMarker('/assets/prod/ui/map/marker_secret.png', 'Unterdeck');
+          }
+
+          if (markers.childElementCount > 0) {
+            cell.appendChild(markers);
+          }
+        }
+
+        this.mapSpriteGrid.appendChild(cell);
+      }
     }
   }
 }

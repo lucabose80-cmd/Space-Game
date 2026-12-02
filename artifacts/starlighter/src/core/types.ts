@@ -269,13 +269,71 @@ export interface InteractPromptState {
   label: string;
 }
 
+export type DoorDir = 'north' | 'south' | 'west' | 'east';
+
 export interface DoorFrameDef {
-  id: 'north' | 'south' | 'west' | 'east';
+  id: DoorDir;
   x: number;
   y: number;
   w: number;
   h: number;
   orientation: 'horizontal' | 'vertical';
+}
+
+export type RoomKind = 'start' | 'combat' | 'heal' | 'camp' | 'teaser' | 'boss' | 'secret_subdeck';
+
+export interface RoomPropState {
+  id: string;
+  kind: 'heal_spring' | 'wreck_terminal' | 'floor_hatch' | 'return_grapple';
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  used: boolean;
+  unlocked: boolean;
+  echoTitle?: string;
+  echoText?: string;
+}
+
+export interface FloorRoomNode {
+  id: string;
+  gx: number;
+  gy: number;
+  kind: RoomKind;
+  templateId: string;
+  label: string;
+  doors: Record<DoorDir, string | null>;
+  visited: boolean;
+  revealed: boolean;
+  cleared: boolean;
+  isBossRoomDoor: Record<DoorDir, boolean>;
+  secretPitIndex: number | null;
+  secretSubDeckId: string | null;
+  secretDiscovered: boolean;
+  secretShimmerTicks: number;
+  parentRoomId: string | null;
+  returnX: number;
+  returnY: number;
+  floorTheme: 'sector1' | 'sector2_teaser' | 'subdeck';
+  persistedCrates: CrateState[] | null;
+  persistedProps: RoomPropState[] | null;
+  hasLiveEnemies: boolean;
+  hasLootCrates: boolean;
+}
+
+export interface FloorMapState {
+  sector: number;
+  floor: number;
+  seed: number;
+  gridSize: number;
+  currentRoomId: string;
+  rooms: Record<string, FloorRoomNode>;
+  transitionTicks: number;
+  transitionTotalTicks: number;
+  transitionDir: DoorDir | 'down' | 'up' | null;
+  doorsLocked: boolean;
+  roomTitle: string;
+  echoLog: { title: string; body: string } | null;
 }
 
 export interface RoomGeometry {
@@ -296,7 +354,7 @@ export interface DebugState {
   sceneName: string;
 }
 
-export type ActiveModal = 'none' | 'inventory' | 'map' | 'chest';
+export type ActiveModal = 'none' | 'inventory' | 'map' | 'chest' | 'echo_log';
 
 export interface GoldenRoomSnapshot {
   tick: number;
@@ -305,6 +363,8 @@ export interface GoldenRoomSnapshot {
   shakeOffsetX: number;
   shakeOffsetY: number;
   room: RoomGeometry;
+  floor: FloorMapState;
+  props: RoomPropState[];
   captain: CaptainState;
   enemies: EnemyState[];
   projectiles: ProjectileState[];

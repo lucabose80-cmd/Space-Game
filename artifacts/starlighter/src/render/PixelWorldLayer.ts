@@ -186,6 +186,8 @@ export class PixelWorldLayer {
 
   private readonly animator: SpriteAnimatorRegistry;
   private readonly bgSprite: Sprite;
+  private readonly roomCanvas: HTMLCanvasElement;
+  private readonly roomCtx: CanvasRenderingContext2D;
   private readonly captainShadowTex: Texture;
   private readonly mobShadowTex: Texture;
   private readonly crateShadowTex: Texture;
@@ -199,6 +201,11 @@ export class PixelWorldLayer {
   private readonly redFlashFilter: ColorMatrixFilter;
 
   private prodBgLoaded = false;
+  private openDeckImg: HTMLImageElement | null = null;
+  private pit9Img: HTMLImageElement | null = null;
+  private readonly wallPlugImgs: Partial<Record<'north' | 'south' | 'west' | 'east', HTMLImageElement>> = {};
+  private readonly propTextures = new Map<string, Texture>();
+  private lastComposedRoomKey = '';
   private captainAnimKey = '';
   private captainAnimElapsed = 0;
   private readonly enemyAnimState = new Map<string, { key: string; elapsed: number }>();
@@ -238,13 +245,20 @@ export class PixelWorldLayer {
       this.debugGraphics,
     );
 
-    const bgCanvas = generateGoldenRoomBackground(roomSnapshot.room);
-    const bgTex = Texture.from({ resource: bgCanvas, scaleMode: 'nearest' });
+    this.roomCanvas = document.createElement('canvas');
+    this.roomCanvas.width = WORLD_WIDTH;
+    this.roomCanvas.height = WORLD_HEIGHT;
+    this.roomCtx = this.roomCanvas.getContext('2d')!;
+    this.roomCtx.imageSmoothingEnabled = false;
+    const fallbackCanvas = generateGoldenRoomBackground(roomSnapshot.room);
+    this.roomCtx.drawImage(fallbackCanvas, 0, 0);
+
+    const bgTex = Texture.from({ resource: this.roomCanvas, scaleMode: 'nearest' });
     this.bgSprite = new Sprite(bgTex);
     this.bgSprite.position.set(0, 0);
     this.bgSprite.tint = V7_ROOM_FLOOR_TINT;
     this.bgLayer.addChild(this.bgSprite);
-    void this.tryLoadProdBackground('/assets/prod/sector1_cargo_deck_bg.png');
+    void this.loadDungeonRoomAssets();
 
     this.captainShadowTex = Texture.from({ resource: generateOvalShadowCanvas(18, 7), scaleMode: 'nearest' });
     this.mobShadowTex = Texture.from({ resource: generateOvalShadowCanvas(18, 6), scaleMode: 'nearest' });
@@ -273,25 +287,146 @@ export class PixelWorldLayer {
     ];
   }
 
-  private async tryLoadProdBackground(url: string): Promise<void> {
-    const img = await new Promise<HTMLImageElement | null>((resolve) => {
+  private loadImage(url: string): Promise<HTMLImageElement | null> {
+    return new Promise((resolve) => {
       const el = new Image();
       el.crossOrigin = 'anonymous';
       el.onload = () => resolve(el);
       el.onerror = () => resolve(null);
       el.src = url;
     });
-    if (img && img.naturalWidth === WORLD_WIDTH && img.naturalHeight === WORLD_HEIGHT) {
-      this.bgSprite.texture = Texture.from({ resource: img, scaleMode: 'nearest' });
-      this.bgSprite.tint = V7_ROOM_FLOOR_TINT;
+  }
+
+  private async loadDungeonRoomAssets(): Promise<void> {
+    const [openImg, fallbackImg, pit9, plugN, plugS, plugW, plugE] = await Promise.all([
+      this.loadImage('/assets/prod/sector1_open_deck_bg.png'),
+      this.loadImage('/assets/prod/sector1_cargo_deck_bg.png'),
+      this.loadImage('/assets/prod/props/pit_9slice.png'),
+      this.loadImage('/assets/prod/props/wall_plug_n.png'),
+      this.loadImage('/assets/prod/props/wall_plug_s.png'),
+      this.loadImage('/assets/prod/props/wall_plug_w.png'),
+      this.loadImage('/assets/prod/props/wall_plug_e.png'),
+    ]);
+    this.openDeckImg = openImg ?? fallbackImg;
+    this.pit9Img = pit9;
+    if (plugN) this.wallPlugImgs.north = plugN;
+    if (plugS) this.wallPlugImgs.south = plugS;
+    if (plugW) this.wallPlugImgs.west = plugW;
+    if (plugE) this.wallPlugImgs.east = plugE;
+    if (this.openDeckImg) {
       this.prodBgLoaded = true;
+      this.lastComposedRoomKey = '';
     }
+
+    const propList: Array<[string, string]> = [
+      ['heal_spring', '/assets/prod/props/heal_spring.png'],
+      ['wreck_terminal', '/assets/prod/props/wreck_terminal.png'],
+      ['floor_hatch_closed', '/assets/prod/props/floor_hatch_closed.png'],
+      ['floor_hatch_open', '/assets/prod/props/floor_hatch_open.png'],
+      ['return_grapple', '/assets/prod/props/return_grapple.png'],
+      ['door_seal_h', '/assets/prod/props/door_seal_h.png'],
+      ['door_seal_v', '/assets/prod/props/door_seal_v.png'],
+      ['door_boss_h', '/assets/prod/props/door_boss_h.png'],
+      ['door_boss_v', '/assets/prod/props/door_boss_v.png'],
+      ['pit_sparkle', '/assets/prod/props/pit_sparkle.png'],
+    ];
+    await Promise.all(
+      propList.map(async ([key, url]) => {
+        const img = await this.loadImage(url);
+        if (img) {
+          this.propTextures.set(key, Texture.from({ resource: img, scaleMode: 'nearest' }));
+        }
+      }),
+    );
+  }
+
+  private drawModularPitOnRoomCanvas(pit: { x: number; y: number; w: number; h: number }): void {
+    const ctx = this.roomCtx;
+    const p9 = this.pit9Img;
+    const ox = Math.round(pit.x - 8);
+    const oy = Math.round(pit.y - 8);
+    const ow = Math.round(pit.w + 16);
+    const oh = Math.round(pit.h + 16);
+
+    if (!p9) {
+      ctx.fillStyle = '#111622';
+      ctx.fillRect(pit.x, pit.y, pit.w, pit.h);
+      return;
+    }
+
+    // Fill abyss interior at crisp 1x1 tile steps (zero stretching!)
+    for (let y = oy + 16; y < oy + oh - 16; y += 16) {
+      const sh = Math.min(16, oy + oh - 16 - y);
+      for (let x = ox + 16; x < ox + ow - 16; x += 16) {
+        const sw = Math.min(16, ox + ow - 16 - x);
+        ctx.drawImage(p9, 16, 16, sw, sh, x, y, sw, sh);
+      }
+    }
+    // Top & bottom beveled rims
+    for (let x = ox + 16; x < ox + ow - 16; x += 16) {
+      const sw = Math.min(16, ox + ow - 16 - x);
+      ctx.drawImage(p9, 16, 0, sw, 16, x, oy, sw, 16);
+      ctx.drawImage(p9, 16, 32, sw, 16, x, oy + oh - 16, sw, 16);
+    }
+    // Left & right beveled rims
+    for (let y = oy + 16; y < oy + oh - 16; y += 16) {
+      const sh = Math.min(16, oy + oh - 16 - y);
+      ctx.drawImage(p9, 0, 16, 16, sh, ox, y, 16, sh);
+      ctx.drawImage(p9, 32, 16, 16, sh, ox + ow - 16, y, 16, sh);
+    }
+    // 4 chamfered armored corners
+    ctx.drawImage(p9, 0, 0, 16, 16, ox, oy, 16, 16);
+    ctx.drawImage(p9, 32, 0, 16, 16, ox + ow - 16, oy, 16, 16);
+    ctx.drawImage(p9, 0, 32, 16, 16, ox, oy + oh - 16, 16, 16);
+    ctx.drawImage(p9, 32, 32, 16, 16, ox + ow - 16, oy + oh - 16, 16, 16);
+  }
+
+  private ensureRoomBackgroundComposed(snapshot: GoldenRoomSnapshot): void {
+    const node = snapshot.floor.rooms[snapshot.floor.currentRoomId];
+    if (!node) return;
+    const key = `${snapshot.floor.seed}:${snapshot.floor.floor}:${node.id}:${this.prodBgLoaded ? 1 : 0}`;
+    if (key === this.lastComposedRoomKey) return;
+    this.lastComposedRoomKey = key;
+
+    this.roomCtx.imageSmoothingEnabled = false;
+    if (this.openDeckImg) {
+      this.roomCtx.drawImage(this.openDeckImg, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+      // Seal inactive doorways seamlessly with solid Sector-1 ship hull wall segments!
+      if (!node.doors.north && this.wallPlugImgs.north) {
+        this.roomCtx.drawImage(this.wallPlugImgs.north, 282, 12);
+      }
+      if (!node.doors.south && this.wallPlugImgs.south) {
+        this.roomCtx.drawImage(this.wallPlugImgs.south, 282, 308);
+      }
+      if (!node.doors.west && this.wallPlugImgs.west) {
+        this.roomCtx.drawImage(this.wallPlugImgs.west, 12, 136);
+      }
+      if (!node.doors.east && this.wallPlugImgs.east) {
+        this.roomCtx.drawImage(this.wallPlugImgs.east, 574, 136);
+      }
+      // Stamp every modular pit for this room template at exact 1x1 pixel resolution!
+      for (const pit of snapshot.room.pits) {
+        this.drawModularPitOnRoomCanvas(pit);
+      }
+    } else {
+      const fb = generateGoldenRoomBackground(snapshot.room);
+      this.roomCtx.drawImage(fb, 0, 0);
+    }
+
+    this.bgSprite.texture.source.update();
+    this.bgSprite.tint =
+      node.floorTheme === 'sector2_teaser'
+        ? 0x9aa2cc
+        : node.floorTheme === 'subdeck'
+          ? 0x7e8ea8
+          : V7_ROOM_FLOOR_TINT;
   }
 
   render(renderer: Renderer, snapshot: GoldenRoomSnapshot, dtSeconds: number): PixelAuditReport {
     const animDt = snapshot.hitStopTicks > 0 || snapshot.activeModal !== 'none' ? 0 : dtSeconds;
 
     this.animator.setCaptainArmor(snapshot.captain.armorId);
+    this.ensureRoomBackgroundComposed(snapshot);
 
     this.floorFxGraphics.clear();
     this.ySortLayer.removeChildren();
@@ -304,14 +439,94 @@ export class PixelWorldLayer {
       Math.round(snapshot.shakeOffsetY),
     );
 
+    const currNode = snapshot.floor.rooms[snapshot.floor.currentRoomId];
+
     // 1) Fallback door frames only when prod room background isn't loaded
     if (!this.prodBgLoaded) {
       for (const door of snapshot.room.doors) {
+        if (currNode && !currNode.doors[door.id]) continue;
         const sprite = new Sprite(door.orientation === 'horizontal' ? this.doorHorizTex : this.doorVertTex);
         sprite.position.set(Math.round(door.x), Math.round(door.y));
         sprite.zIndex = door.id === 'south' ? WORLD_HEIGHT + 5 : Math.round(door.y + door.h);
         this.ySortLayer.addChild(sprite);
       }
+    }
+
+    // 1b) Active Airlock Combat Seals & Boss-Chamber Warning Seals
+    if (currNode) {
+      const doorCenters: Record<'north' | 'south' | 'west' | 'east', { x: number; y: number; horiz: boolean; z: number }> = {
+        north: { x: 320, y: 69, horiz: true, z: 72 },
+        south: { x: 320, y: 314, horiz: true, z: WORLD_HEIGHT + 4 },
+        west: { x: 64, y: 188, horiz: false, z: 192 },
+        east: { x: 576, y: 188, horiz: false, z: 192 },
+      };
+      for (const dir of ['north', 'south', 'west', 'east'] as const) {
+        if (!currNode.doors[dir]) continue;
+        const pos = doorCenters[dir];
+        const isBossDoor = currNode.isBossRoomDoor[dir];
+        if (snapshot.floor.doorsLocked) {
+          const sealTex = this.propTextures.get(pos.horiz ? 'door_seal_h' : 'door_seal_v');
+          if (sealTex) {
+            const sp = new Sprite(sealTex);
+            sp.anchor.set(0.5, 0.5);
+            sp.position.set(pos.x, pos.y);
+            sp.alpha = 0.86 + Math.sin(snapshot.tick * 0.22) * 0.14;
+            sp.zIndex = pos.z;
+            this.ySortLayer.addChild(sp);
+          }
+        } else if (isBossDoor) {
+          const bossTex = this.propTextures.get(pos.horiz ? 'door_boss_h' : 'door_boss_v');
+          if (bossTex) {
+            const sp = new Sprite(bossTex);
+            sp.anchor.set(0.5, 0.5);
+            const ox = dir === 'west' ? -18 : dir === 'east' ? 18 : 0;
+            const oy = dir === 'north' ? -10 : dir === 'south' ? 10 : 0;
+            sp.position.set(pos.x + ox, pos.y + oy);
+            sp.alpha = 0.94;
+            sp.zIndex = pos.z;
+            this.ySortLayer.addChild(sp);
+          }
+        }
+      }
+
+      // 1c) Secret Chasm 1.5 s Shimmer Sparkles (Invariant 5!)
+      if (currNode.secretPitIndex !== null && currNode.secretShimmerTicks > 0) {
+        const sPit = snapshot.room.pits[currNode.secretPitIndex];
+        const sparkTex = this.propTextures.get('pit_sparkle');
+        if (sPit && sparkTex) {
+          const sp = new Sprite(sparkTex);
+          sp.anchor.set(0.5, 0.5);
+          const bobY = Math.round(Math.sin(snapshot.tick * 0.28) * 2);
+          sp.position.set(Math.round(sPit.x + sPit.w * 0.5), Math.round(sPit.y + sPit.h * 0.5 + bobY));
+          sp.alpha = Math.min(1, currNode.secretShimmerTicks / 24) * (0.72 + Math.sin(snapshot.tick * 0.45) * 0.28);
+          sp.zIndex = 60;
+          this.ySortLayer.addChild(sp);
+        }
+      }
+    }
+
+    // 1d) Interactive Sector-1 Room Props (Healing Spring, Echo-Log Terminal, Deck Hatch, Return Grapple)
+    for (const prop of snapshot.props) {
+      const texKey =
+        prop.kind === 'floor_hatch'
+          ? prop.unlocked
+            ? 'floor_hatch_open'
+            : 'floor_hatch_closed'
+          : prop.kind;
+      const tex = this.propTextures.get(texKey);
+      if (!tex) continue;
+      const sp = new Sprite(tex);
+      if (prop.kind === 'wreck_terminal' || prop.kind === 'return_grapple') {
+        sp.anchor.set(0.5, 0.85);
+        sp.position.set(Math.round(prop.x), Math.round(prop.y));
+        sp.zIndex = Math.round(prop.y);
+      } else {
+        // Floor pads (heal_spring, floor_hatch) sit cleanly under Captain feet!
+        sp.anchor.set(0.5, 0.5);
+        sp.position.set(Math.round(prop.x), Math.round(prop.y));
+        sp.zIndex = 12;
+      }
+      this.ySortLayer.addChild(sp);
     }
 
     // 2) Openable Moonlighter Salvage Chests (closed -> [E] -> open!)
@@ -709,6 +924,13 @@ export class PixelWorldLayer {
         Math.round(snapshot.interactPrompt.y + bob),
         snapshot.interactPrompt.key,
       );
+    }
+
+    // Snappy airlock room-to-room transition fade (0.23 s)
+    if (snapshot.floor.transitionTicks > 0) {
+      const t = snapshot.floor.transitionTicks / Math.max(1, snapshot.floor.transitionTotalTicks);
+      const fadeAlpha = t > 0.55 ? 0.88 : (t / 0.55) * 0.88;
+      this.vfxPixelGraphics.rect(0, 0, WORLD_WIDTH, WORLD_HEIGHT).fill({ color: 0x090c14, alpha: fadeAlpha });
     }
 
     this.ySortLayer.sortChildren();

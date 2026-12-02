@@ -53,6 +53,10 @@ export class GoldenRoomScene {
       onResetScene: () => this.sim.resetRoom(),
       onAddCredits: () => this.sim.addDebugCredits(10000),
       onDebugDamage: () => this.sim.debugDamageCaptain(35),
+      onNewSeed: () => this.sim.newSeedFloor(),
+      onRevealMap: () => this.sim.revealEntireFloor(),
+      onNextFloor: () => this.sim.advanceFloorDebug(),
+      onWarpToHeal: () => this.sim.teleportNearBossDebug(),
     });
 
     this.hud.syncViewport(this.pixi.viewport);
@@ -65,7 +69,7 @@ export class GoldenRoomScene {
         void this.hud.toggleFullscreen();
       },
       onToggleInventory: () => {
-        if (this.sim.state.activeModal === 'chest') {
+        if (this.sim.state.activeModal === 'chest' || this.sim.state.activeModal === 'echo_log') {
           this.sim.closeModal();
         } else {
           this.sim.toggleModal('inventory');
@@ -82,6 +86,10 @@ export class GoldenRoomScene {
         }
       },
       onTakeAllChest: () => {
+        if (this.sim.state.activeModal === 'echo_log') {
+          this.sim.closeModal();
+          return true;
+        }
         if (this.sim.state.activeModal === 'chest') {
           const moved = this.sim.takeAllFromActiveChest();
           if (moved === 0) {

@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <title>STARLIGHTER · Golden Room V7.5</title>
+    <title>STARLIGHTER · Sektor 1 (Paket 2.1)</title>
   </head>
   <body>
     <main id="game-root" aria-label="STARLIGHTER">
@@ -86,22 +86,7 @@
           <div id="hud-minimap-btn" class="ml-minimap" role="button" tabindex="0" aria-label="Sektorkarte öffnen [M]" title="Sektorkarte [M]">
             <div class="minimap-art-box">
               <img class="minimap-frame-img" src="/assets/prod/ui/map/minimap_frame.png" alt="" draggable="false" />
-              <div class="minimap-sprite-grid">
-                <span class="mm-sp-empty"></span>
-                <img class="mm-sp-room mm-sp-adj" src="/assets/prod/ui/map/room_adj.png" alt="" draggable="false" />
-                <span class="mm-sp-empty"></span>
-
-                <img class="mm-sp-room mm-sp-adj" src="/assets/prod/ui/map/room_adj.png" alt="" draggable="false" />
-                <span class="mm-sp-current" title="Frachtdeck">
-                  <img class="mm-sp-room" src="/assets/prod/ui/map/room_current.png" alt="" draggable="false" />
-                  <img class="mm-sp-bot" src="/assets/prod/ui/map/marker_bot.png" alt="" draggable="false" />
-                </span>
-                <img class="mm-sp-room mm-sp-adj" src="/assets/prod/ui/map/room_adj.png" alt="" draggable="false" />
-
-                <span class="mm-sp-empty"></span>
-                <img class="mm-sp-room mm-sp-adj" src="/assets/prod/ui/map/room_adj.png" alt="" draggable="false" />
-                <span class="mm-sp-empty"></span>
-              </div>
+              <div id="minimap-sprite-grid" class="minimap-sprite-grid"></div>
             </div>
             <span class="mm-label"><kbd>M</kbd> Radar</span>
           </div>
@@ -112,7 +97,7 @@
             <span><kbd>J/LMB</kbd> HIEB</span>
             <span><kbd>K/RMB</kbd> SCHILD</span>
             <span><kbd>Q</kbd> WAFFE</span>
-            <span><kbd>E</kbd> TRUHE</span>
+            <span><kbd>E</kbd> INTERAGIEREN</span>
             <span><kbd>R</kbd> STIM</span>
             <span><kbd>I</kbd> FRACHT</span>
             <span><kbd>M</kbd> RADAR</span>
@@ -144,11 +129,11 @@
               </button>
 
               <!-- Art-Gen Beacons positioned cleanly over the 2 glowing cyan circular beacon docks -->
-              <div class="art-beacon beacon-left" title="Notfall-Teleporter (Stufe 2)">
+              <div class="art-beacon beacon-left" title="Notfall-Teleporter (Paket 2.5)">
                 <img class="beacon-sprite" src="/assets/prod/ui/icons/beacon_return.png" alt="" draggable="false" />
                 <span class="beacon-pill">50<i class="mini-coin"></i></span>
               </div>
-              <div class="art-beacon beacon-right" title="2-Wege-Sprungbake (Stufe 2)">
+              <div class="art-beacon beacon-right" title="2-Wege-Sprungbake (Paket 2.5)">
                 <img class="beacon-sprite" src="/assets/prod/ui/icons/beacon_portal.png" alt="" draggable="false" />
                 <span class="beacon-pill">2000<i class="mini-coin"></i></span>
               </div>
@@ -222,58 +207,32 @@
           </div>
         </div>
 
-        <!-- [M] AUTHENTIC ART-GEN PIXEL-SPRITE FLOATING WIREFRAME DUNGEON MAP (ZERO MODAL BOX!) -->
+        <!-- [M] DYNAMIC ART-GEN SCI-FI TACTICAL STARSHIP RADAR MAP (7x7 PROCEDURAL FLOOR) -->
         <div id="map-modal" class="ml-map-overlay" hidden role="dialog" aria-modal="true" aria-label="Sektorkarte">
           <img class="map-arrow-sprite arrow-n" src="/assets/prod/ui/map/arrow_up.png" alt="" draggable="false" />
           <img class="map-arrow-sprite arrow-s" src="/assets/prod/ui/map/arrow_up.png" alt="" draggable="false" />
           <img class="map-arrow-sprite arrow-w" src="/assets/prod/ui/map/arrow_up.png" alt="" draggable="false" />
           <img class="map-arrow-sprite arrow-e" src="/assets/prod/ui/map/arrow_up.png" alt="" draggable="false" />
 
-          <div class="ml-sprite-map-grid">
-            <!-- Row 1: North Room -->
-            <div class="smap-empty"></div>
-            <div class="smap-room smap-adj" title="Nord-Sektor (Stufe 2)">
-              <img class="smap-frame" src="/assets/prod/ui/map/room_adj.png" alt="" draggable="false" />
-              <span class="smap-q">?</span>
-              <img class="smap-conn-s" src="/assets/prod/ui/map/door_v.png" alt="" draggable="false" />
-            </div>
-            <div class="smap-empty"></div>
-
-            <!-- Row 2: West - CURRENT - East -->
-            <div class="smap-room smap-adj" title="West-Sektor (Stufe 2)">
-              <img class="smap-frame" src="/assets/prod/ui/map/room_adj.png" alt="" draggable="false" />
-              <span class="smap-q">?</span>
-              <img class="smap-conn-e" src="/assets/prod/ui/map/door_h.png" alt="" draggable="false" />
-            </div>
-
-            <div class="smap-room smap-current" title="Sektor 1 · Frachtdeck">
-              <img class="smap-frame" src="/assets/prod/ui/map/room_current.png" alt="" draggable="false" />
-              <div class="smap-markers">
-                <img class="smap-marker m-bot" src="/assets/prod/ui/map/marker_bot.png" alt="Kapitän" draggable="false" />
-                <img id="wf-mob-pip" class="smap-marker m-skull" src="/assets/prod/ui/map/marker_skull.png" alt="Drohnen" draggable="false" />
-                <img id="wf-chest-pip" class="smap-marker m-chest" src="/assets/prod/ui/map/marker_chest.png" alt="Truhen" draggable="false" />
-              </div>
-              <img class="smap-conn-e" src="/assets/prod/ui/map/door_h.png" alt="" draggable="false" />
-              <img class="smap-conn-s" src="/assets/prod/ui/map/door_v.png" alt="" draggable="false" />
-            </div>
-
-            <div class="smap-room smap-adj" title="Ost-Sektor (Stufe 2)">
-              <img class="smap-frame" src="/assets/prod/ui/map/room_adj.png" alt="" draggable="false" />
-              <span class="smap-q">?</span>
-            </div>
-
-            <!-- Row 3: South Entrance -->
-            <div class="smap-empty"></div>
-            <div class="smap-room smap-adj" title="Süd-Schleuse">
-              <img class="smap-frame" src="/assets/prod/ui/map/room_adj.png" alt="" draggable="false" />
-              <img class="smap-marker m-stairs" src="/assets/prod/ui/map/marker_stairs.png" alt="Eingang" draggable="false" />
-            </div>
-            <div class="smap-empty"></div>
-          </div>
+          <div id="map-sprite-grid" class="ml-sprite-map-grid"></div>
 
           <div class="map-bottom-hint">
-            <span id="map-live-summary">SEKTOR 1 · FRACHTDECK · 2 DROHNEN · 2 TRUHEN</span>
+            <span id="map-live-summary">SEKTOR 1 · EBENE 1/3</span>
             <span><kbd>M</kbd> / <kbd>ESC</kbd> Schließen</span>
+          </div>
+        </div>
+
+        <!-- [E] ECHO-LOG TRANSMISSION MODAL (ABANDONED WRECK CAMP LORE TERMINAL) -->
+        <div id="echo-log-modal" class="echo-log-overlay" hidden role="dialog" aria-modal="true" aria-label="Echo-Log Übertragung">
+          <div class="echo-log-card">
+            <div class="echo-log-head">
+              <span class="echo-log-dot"></span>
+              <strong id="echo-log-title">ECHO-LOG</strong>
+            </div>
+            <p id="echo-log-body" class="echo-log-body"></p>
+            <div class="echo-log-foot">
+              <button id="echo-log-close" class="chest-close-btn" type="button"><kbd>E</kbd> / <kbd>ESC</kbd> SCHLIESSEN</button>
+            </div>
           </div>
         </div>
 
@@ -297,7 +256,11 @@
             <button id="debug-controls" type="button" aria-pressed="false">STEUERUNG</button>
             <button id="debug-respawn" type="button">RESPAWN</button>
             <button id="debug-damage" type="button">-35 HP</button>
-            <button id="debug-scene" type="button">RESET RAUM</button>
+            <button id="debug-scene" type="button">RESET EBENE</button>
+            <button id="debug-new-seed" type="button">NEUER SEED</button>
+            <button id="debug-reveal-map" type="button">MAP ZEIGEN</button>
+            <button id="debug-warp-heal" type="button">HEILQUELLE</button>
+            <button id="debug-next-floor" type="button">EBENE +1</button>
             <button id="debug-credits" type="button">+10K CR</button>
           </div>
           <div id="debug-note" class="debug-note">640×360 · Sharp Bilinear · Rot 0 · Mixels 0</div>

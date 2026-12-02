@@ -1,7 +1,7 @@
 # STARLIGHTER — Aufgabenliste (Clean Reset)
 
-> **Status:** **Stufe 0 (Fundament)** und **Stufe 1 (Golden Room V7.5 · Retro-Keramik-Roboter Variante C)** sind komplett implementiert, grün gebaut (`tsc --noEmit && vite build`, 0 Fehler), per 60-Hz-Sim-Test & Live-Chromium-Screenshot geprüft und auf `main` für den Vercel-Live-Test gepusht.
-> **Aktueller Schritt:** Finaler Stufe-1-Abnahme-Test auf Vercel → danach Start **Stufe 2 (Prozeduraler Sektor 1)**.
+> **Status:** **Stufe 0 (Fundament)** und **Stufe 1 (Golden Room V7.5 · Retro-Keramik-Roboter Variante C)** sind abgenommen und auf `main`. **Stufe 2 — Paket 2.1 (Prozeduraler Sektor 1: Generator, Raum-Templates, Luftschleusen-Übergänge, Heilquelle, Wrack-Lager, Geheimabgründe & dynamische `7×7`-Radar-Map)** ist lokal komplett implementiert, grün gebaut (`tsc --noEmit && vite build`, 0 Fehler), per 300-Floor-Generator-Test, Headless-60-Hz-Test & Live-Chromium-Screenshots geprüft und wartet auf Nutzer-Push-Freigabe.
+> **Aktueller Schritt:** Push-Freigabe & Vercel-Playtest für **Paket 2.1** → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
 
 ---
 
@@ -21,24 +21,26 @@
 
 ---
 
-## Stufe 1 — Golden Room (Sektor 1: Frachtdeck)
+## Stufe 1 — Golden Room (Sektor 1: Frachtdeck) · ABGENOMMEN
 
-- [x] **1.1 Raum-Geometrie, Kollisionen & 3/4-Top-Down-Bühne** (`640x360`, 2 kompakte Bodengruben, 4 Türrahmen, Y-Sortierung, Bodenschatten, beruhigter Raum-Hintergrund `0xa6b0be`)
-- [x] **1.2 Kapitän-Steuerung & Kampf-Core** (`src/core/GoldenRoomSim.ts`, `src/core/combat.ts`: 2-stufiges Schritt→Sprint-Laufen, Purzelbaum-Rolle 0,20 s i-Frames, `[Q]`-Waffenwechsel Plasma-Klinge + Energieschild vs. Sci-Fi-Laser-Großklinge, ~18 % kleinere Hurtbox)
-- [x] **1.3 Standard-Gegner, Kisten & Magnet-Loot** (2× `20 px` reine Nahkampf-Bio-Kern Krabbeldrohnen mit 40×22 BFS-Flow-Field um Gruben, 2 öffenbare Frachttruhen mit Split-Screen-Menü, Relikt-Drops & keine direkten Credits)
-- [x] **1.4 Game Feel, Licht-Layer & Audio-Hooks** (3–6 Frames Hit-Stop, 2-stufiger Signalrot/Weiß-Impact-Punch + `1 px`-Schockwellenring + Pixel-Schadenszahlen + 5-Wölkchen-Rauch-Tod, Screenshake bis 0 %, gezähmte additive Pylon-Lichter, WebAudio-SFX)
-- [x] **1.5 Golden-Room V7 Art- & 4-Ecken-HUD-Umsetzung** (komplettes `1×1`-Retro-Bot-Set MK-I + MK-II Titan, Bio-Kern-Drohne, orthogonale Truhe, matte Flat-Pixel-VFX, wiederverwendbare Pipeline `scripts/extract_v7_prod.py` + `assets/refs/` & 4-Ecken-Moonlighter-HUD auf `main` gepusht)
-- [x] **1.6 Golden-Room V7.1 Playtest-Feinschliff (11 Fixes):** öffenbare `[E]`-Truhen, 4-Wege-Schilde ohne Clipping, `idle_down`/`idle_up`, echter Schildbruch-Cooldown, sichtbarer Plasmasäbel, phasen-gelockte Kombo (`attackId`) + versetzte VFX, Purzelbaum-Rolle, Gruben-Absturzphysik, Stim-Animation & `[I]`/`[M]`-Overlays. (Auf `main` gepusht.)
-- [x] **1.7 Golden-Room V7.2 Playtest-Feinschliff (7 Fixes):** reine Sci-Fi-Hartlicht-Laser-Großklinge, beruhigte Idles, Pergament-Logbuch, Floating-Map, verlängerte `~84 px`-Rolle, nicht-roter Schildbruch am Kapitän & schlanke Gegner-HP-Leisten. (Auf `main` gepusht.)
-- [x] **1.8 Golden-Room V7.3 Art-Gen UI-, KI- & Animations-Feinschliff (9 Fixes):** wuchtiger 5f-Überkopf-Slam + dedizierte `attack_heavy_{down,up}`-Sheets, interaktives Moonlighter-Truhenmenü (`[E]`, Drag & Drop + „Alles nehmen"), 100 % Art-Gen Pixel-Art-Sprites für Inventar, Truhe, 13 Icons, Minimap & Map, `40×22` BFS-Flow-Field, reine Nahkampf-Drohnen, zarte Rollstaubwölkchen & lebendige `16f @ 7 FPS` 4-Wege-Idles. (Auf `main` gepusht.)
-- [x] **1.9 Golden-Room V7.4 Space-Game-UI-, Sprint- & Rüstungs-Feinschliff (5 Fixes):** dynamische 4-Wege-Sprint-Sheets (`walk_{right,down,up}.png`), 100 % Retro-Sci-Fi-Inventar-Konsolen (`ui_console_left/right.png`), 4 standardmäßig leere Rüstungs-Slots, Sci-Fi-Radar-Map-&-Minimap-Kit & sauberer `SpriteAnimator`-Fallback beim Rüstungswechsel. (Auf `main` gepusht.)
-- [x] **1.10 Golden-Room V7.5 Schritt→Sprint-Pacing, Plasma-Zersetzer-VFX & ruhige Schild-Haltung:** 2-stufiges Laufen (`step_{right,down,up}.png` für kurze Schritte/Tappen `112→136 px/s` → nahtloser Übergang in schnellen `166 px/s`-Sprint mit `walk_*.png @ 15 FPS` + Kickoff-Staubwolke), 5-Frame-Art-Gen-Plasma-Zersetzer-Explosion (`vfx_disintegrator.png`, rotierender Item-Einzug, `sfx:disintegrate` & Nameplate-Feedback) sowie `block_{right,left}` auf `loop: false` (hebt Schild einmalig an und hält feste Schutzpose ohne Dauer-Schlagen/Stampfen).
+- [x] **1.1–1.5 Golden Room V7 Basis:** 3/4-Top-Down-Bühne, Retro-Keramik-Roboter Variante C (`MK-I` + `MK-II Titan`), 2-Waffen-System (`[Q]`), 4-Ecken-HUD, 40×22 BFS-Nahkampf-Drohnen, Art-Gen-Pipeline (`scripts/extract_v7_prod.py` + `assets/refs/`).
+- [x] **1.6–1.10 Playtest-Runden V7.1–V7.5:** 2-stufiges Schritt→Sprint-Laufen (`step_*.png` → `walk_*.png @ 166 px/s`), 100 % Retro-Sci-Fi-Konsolen (`ui_console_left/right.png`), Plasma-Zersetzer-VFX (`vfx_disintegrator.png`), leere Standard-Rüstungs-Slots, Sci-Fi-Radar-Map-Kit & ruhige Schild-Haltung (`block_*` `loop: false`). (Auf `main` gepusht & abgenommen.)
 
 ---
 
-## Spätere Stufen (Detailplanung erst nach Abnahme von Stufe 1)
+## Stufe 2 — Prozeduraler Sektor 1 (Korvette)
 
-- [ ] **Stufe 2:** Prozeduraler Sektor 1 komplett (`7×7`-Grid, 3 Ebenen × 10–14 Räume mit BFS-Erreichbarkeits-Validator, 6 Topologie-Invarianten inkl. Heilquelle `1–2` Räume vor Boss & Geheimabgründen, Crew-Rettung Mina, Miniboss + Corrupted-Ebene-2, Sektor-1-Hauptboss, 24-Slot-Frachtraum mit räumlichen Relikt-Anomalien, Notfall-Teleporter & 2-Wege-Sprung-Bake).
+- [x] **2.1 Prozeduraler Sektor-1-Generator, Raum-Übergänge & dynamische `7×7`-Radar-Map:**
+  - Deterministischer Mulberry32-Generator (`src/core/SectorGenerator.ts`) für `3 Ebenen × 10–14 Räume` im `7×7`-Raster mit allen **6 Blueprint-Topologie-Invarianten** (sicherer Start, Sackgassen-Wrack-Lager + Echo-Log-Modal, Kryo-Med-Heilquelle `1–2` Räume vor Boss, `~25 %` Sektor-2-Teaser-Raum, `1–2` Geheimabgründe mit `1,5 s`-Schimmer → Unterdeck + Rückholseil, `40×22`-BFS-Erreichbarkeits-Validator über `6` Raum-Templates in `data/room_templates.json`; verifiziert über `300/300` Ebenen mit 0 Fehlern).
+  - 100 % Art-Gen-Assets: grubenfreies Deck (`sector1_open_deck_bg.png`), `1×1` 9-Slice-Grubenkanten (`props/pit_9slice.png`), nahtlose Wandblenden (`props/wall_plug_{n,s,w,e}.png`), Kampf-/Boss-Schleusensiegel, Heilquelle, Echo-Log-Terminal, Ebenen-Transferluke, Rückholseil, Schimmer-VFX & 4 Radar-Icons (`ui/map/marker_{heal,camp,boss,secret}.png`).
+  - Offscreen `640×360` `1×1`-Raum-Kompositor (`PixelWorldLayer.ts`, `Rot 0 · Mixels 0`), Luftschleusen-Übergänge & Kampfsperren, Ebenen-Aufstieg (`Ebene 1 → 2 → 3`), Live-`3×3`-Minimap, auto-skalierende `7×7`-`[M]`-Radar-Map & F9-Debug-Buttons (`NEUER SEED`, `MAP ZEIGEN`, `HEILQUELLE`, `EBENE +1`).
+- [ ] **2.2 Sektor-1-Gegnerroster, räumliche Fracht-Anomalien & Rückkehr-Gadgets:** Neue Sektor-1-Archetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), 24-Slot-Frachtraum-Anomalien (Zerbrechlich, Richtungsgebunden, Korrosiv, Magnetisch, Verflucht), Notfall-Teleporter & 2-Wege-Sprung-Bake.
+- [ ] **2.3 Crew-Rettung (Mina), Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss:** Story-Raum, mehrphasige Boss-KI mit Telegraphs, Boss-Bar & echter Sektor-1-Run-Abschluss.
+
+---
+
+## Spätere Stufen
+
 - [ ] **Stufe 3:** Astro-Barter Shop (3/4-Top-Down, 4–16 Tische + 4 Sicherheits-Vitrinen, deterministische Festkomma-5-Stufen-Preis-Engine, Split-Screen-Codex mit Dual-Input Maus+Gamepad, Marktereignisse, 9 Deko-Multiplikatoren, Kasse inkl. Timeout-Regel, Dieb-Abfangen, reaktiver Wishlist-Container-Sync).
 - [ ] **Stufe 4:** Port Solaris Promenade (Kael mit Normal-/Elementarpfad, Lyra, Vex, Nyx, Kapitäns-Tafel), Kapitänsquartier (Kojen-Overheal & Schild-Ladungen), diskreter `TAG ↔ NACHT`-Automat, Raumhafen (Docks I–IV + Top-Down-Schiff + 5. Tor) & deterministisches Auto-Save.
 - [ ] **Stufe 5:** Sektoren 2–4 (inkl. Gefahrenpfützen & Multi-Segment-/Node-Bossen), Omega-Anomalie (2-Phasen-Endboss), Dimensionsspirale, Cutscenes & finales Balancing.
