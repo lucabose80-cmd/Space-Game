@@ -1,7 +1,7 @@
 # STARLIGHTER — Aufgabenliste (Clean Reset)
 
 > **Status:** **Stufe 0**, **Stufe 1 (Golden Room V7.5)** und **Stufe 2 — Paket 2.1, 2.1.1 & 2.1.2 (`e2ed49d`)** sind auf `main` gepusht und grün gebaut (`tsc --noEmit && vite build`, 0 Fehler).
-> **Aktueller Schritt:** **Paket 2.1.5** (Integrations-Fixes nach Playtest 2.1.4, Plan: `artifacts/starlighter/docs/PAKET_2_1_5_INTEGRATION_FIXES.md`, Teilpakete A–G) → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
+> **Aktueller Schritt:** **Playtest Paket 2.1.5** (Integrations-Fixes A–G umgesetzt, Plan: `artifacts/starlighter/docs/PAKET_2_1_5_INTEGRATION_FIXES.md`) → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
 
 ---
 
@@ -57,14 +57,14 @@
   - [x] H Boss-Schacht als begehbare Liftplattform
   - [x] I Wandvarianten Kryo/Boss (Rohre ohne Überlappung, keine offenen Enden)
   - [x] J Geheimschlucht erkennbar (Kanten-Detail + Licht aus der Tiefe + Staub)
-- [ ] **2.1.5 Integrations-Fixes nach Playtest 2.1.4 (VOR 2.2):** Plan mit Befund, Ursachen, Dateien und Abnahme in [`artifacts/starlighter/docs/PAKET_2_1_5_INTEGRATION_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_5_INTEGRATION_FIXES.md), Session-Schnitt 1–6. Grundregel: lieber weglassen als Sticker.
+- [x] **2.1.5 Integrations-Fixes nach Playtest 2.1.4 (VOR 2.2):** Plan mit Befund, Ursachen, Dateien und Abnahme in [`artifacts/starlighter/docs/PAKET_2_1_5_INTEGRATION_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_5_INTEGRATION_FIXES.md), Session-Schnitt 1–6. Grundregel: lieber weglassen als Sticker.
   - [x] A Boden-Decals + Laufzeit-Rand der Geheimschlucht entfernen
   - [x] F Rohr-Enden in Kryo/Boss/Camp: Bodengitter, Flansch oder defekt; Kryo-Rohr anschließen
   - [x] C Kiste: 2.1.3-Silhouette + Rost-Titan-Farbe + 10 Öffnungs-Frames mit Innenraum
   - [x] D Türen als Wandsegment-Sprites je Richtung, 12 Frames, Naht-Test = 0
   - [x] E Boss-Lift: Plattform fährt hoch, dann mit Roboter runter (Maske statt Crop)
   - [x] B Trümmer aus Deck-Material in Reihen/Clustern (Tonne bleibt, scrap/pipes/thruster raus)
-  - [ ] G Geheimschlucht mit eigenen Bruchkanten-Sprites + gemaltem Schein
+  - [x] G Geheimschlucht mit eigenen Bruchkanten-Sprites + gemaltem Schein
 - [ ] **2.2 Sektor-1-Gegnerroster, räumliche Fracht-Anomalien & Rückkehr-Gadgets:** Neue Sektor-1-Archetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), 24-Slot-Frachtraum-Anomalien (Zerbrechlich, Richtungsgebunden, Korrosiv, Magnetisch, Verflucht), Notfall-Teleporter & 2-Wege-Sprung-Bake.
 - [ ] **2.3 Crew-Rettung (Mina), Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss:** Story-Raum, mehrphasige Boss-KI mit Telegraphs, Boss-Bar & echter Sektor-1-Run-Abschluss.
 

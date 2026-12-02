@@ -226,6 +226,8 @@ export class PixelWorldLayer {
   private bossDeckImg: HTMLImageElement | null = null;
   private abyssDepthData: ImageData | null = null;
   private pitRibData: ImageData | null = null;
+  /** 2.1.5-G: hand-drawn broken-floor detail sprites (shards, cables, cracks) for the secret chasm */
+  private readonly pitBitImgs: Record<string, HTMLImageElement> = {};
   private readonly wallPlugImgs: Partial<Record<'north' | 'south' | 'west' | 'east', HTMLImageElement>> = {};
   private readonly propTextures = new Map<string, Texture>();
   private lastComposedRoomKey = '';
@@ -337,6 +339,7 @@ export class PixelWorldLayer {
       ['heal_chamber_canopy', '/assets/prod/props/heal_chamber_canopy.png'],
       ['boss_hatch_shaft', '/assets/prod/props/boss_hatch_shaft.png'],
       ['boss_lift_platform', '/assets/prod/props/boss_lift_platform.png'],
+      ['pit_broken_glow', '/assets/prod/props/pit_broken_glow.png'],
       ['boss_hatch_leaf_l', '/assets/prod/props/boss_hatch_leaf_l.png'],
       ['boss_hatch_leaf_r', '/assets/prod/props/boss_hatch_leaf_r.png'],
       ['return_grapple', '/assets/prod/props/return_grapple.png'],
@@ -391,6 +394,14 @@ export class PixelWorldLayer {
     this.bossDeckImg = bossImg;
     if (abyssImg) this.abyssDepthData = this.extractImageData(abyssImg);
     if (pit9) this.pitRibData = this.extractImageData(pit9);
+    await Promise.all(
+      (['shard', 'cable', 'crack'] as const).flatMap((k) =>
+        [1, 2, 3, 4].map(async (i) => {
+          const img = await this.loadImage(`/assets/prod/props/pit_broken_${k}${i}.png`);
+          if (img) this.pitBitImgs[`${k}${i}`] = img;
+        }),
+      ),
+    );
     if (plugN) this.wallPlugImgs.north = plugN;
     if (plugS) this.wallPlugImgs.south = plugS;
     if (plugW) this.wallPlugImgs.west = plugW;
@@ -410,7 +421,7 @@ export class PixelWorldLayer {
    *   2) Deep lower-deck steel cross-girder haze (abyss_depth_tile.png — zero flat black hole!)
    *   3) Real 3/4 vertical ribbed bulkhead drop-walls along every upper ledge fading smoothly into the abyss!
    */
-  private drawRoomChasmsOnCanvas(pits: Array<{ x: number; y: number; w: number; h: number }>): void {
+  private drawRoomChasmsOnCanvas(pits: Array<{ x: number; y: number; w: number; h: number }>, brokenIdx: number | null = null): void {
     if (pits.length === 0) return;
     const W = WORLD_WIDTH;
     const H = WORLD_HEIGHT;
@@ -422,7 +433,8 @@ export class PixelWorldLayer {
     let maxX = 0;
     let minY = H;
     let maxY = 0;
-    for (const pit of pits) {
+    for (let pi = 0; pi < pits.length; pi++) {
+      const pit = pits[pi]!;
       const x0 = Math.max(8, Math.round(pit.x));
       const y0 = Math.max(8, Math.round(pit.y));
       const x1 = Math.min(W - 8, Math.round(pit.x + pit.w));
@@ -437,6 +449,7 @@ export class PixelWorldLayer {
           mask[rowOff + x] = 1;
         }
       }
+      if (pi === brokenIdx) this.carveBrokenEdges(mask, x0, y0, x1, y1);
     }
 
     const bx0 = Math.max(0, minX - 8);
@@ -589,6 +602,59 @@ export class PixelWorldLayer {
   }
 
 
+  /** 2.1.5-G: torn pit edge – deterministic bites (max 3 px deep) along all four sides + cut corners, so the rim bezel follows a broken outline. */
+  private carveBrokenEdges(mask: Uint8Array, x0: number, y0: number, x1: number, y1: number): void {
+    const W = WORLD_WIDTH;
+    let h = (x0 * 73856093) ^ (y0 * 19349663) ^ (x1 * 83492791) >>> 0;
+    const rnd = (): number => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return h / 4294967296; };
+    const clear = (x: number, y: number, w: number, hh: number): void => {
+      for (let yy = y; yy < y + hh; yy++) for (let xx = x; xx < x + w; xx++) if (xx >= x0 && xx < x1 && yy >= y0 && yy < y1) mask[yy * W + xx] = 0;
+    };
+    const along = (len: number, fn: (pos: number, w: number, d: number) => void): void => {
+      let p = 6 + Math.floor(rnd() * 6);
+      while (p < len - 14) {
+        const w = 5 + Math.floor(rnd() * 7), d = 2 + Math.floor(rnd() * 2);
+        fn(p, w, d);
+        p += w + 8 + Math.floor(rnd() * 12);
+      }
+    };
+    along(x1 - x0, (p, w, d) => { clear(x0 + p, y0, w, d); });
+    along(x1 - x0, (p, w, d) => { clear(x0 + p, y1 - d, w, d); });
+    along(y1 - y0, (p, w, d) => { clear(x0, y0 + p, d, w); });
+    along(y1 - y0, (p, w, d) => { clear(x1 - d, y0 + p, d, w); });
+    for (let k = 0; k < 5; k++) { // stepped corner cuts
+      clear(x0, y0 + k, 5 - k, 1);
+      clear(x1 - (5 - k), y0 + k, 5 - k, 1);
+      clear(x0, y1 - 1 - k, 5 - k, 1);
+      clear(x1 - (5 - k), y1 - 1 - k, 5 - k, 1);
+    }
+  }
+
+  /** 2.1.5-G: stamp the hand-drawn shard/cable/crack sprites around the secret pit rim (deterministic, baked into the room canvas). */
+  private stampBrokenPitDetails(pit: { x: number; y: number; w: number; h: number }): void {
+    const ctx = this.roomCtx;
+    const im = this.pitBitImgs;
+    if (!im.shard1 || !im.cable1 || !im.crack1) return;
+    let h = ((pit.x * 2654435761) ^ (pit.y * 40503) ^ (pit.w * 97)) >>> 0;
+    const rnd = (): number => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return h / 4294967296; };
+    const pick = (k: string): HTMLImageElement => im[`${k}${1 + Math.floor(rnd() * 4)}`]!;
+    const clampX = (x: number, w: number): number => Math.max(70, Math.min(570 - w, x));
+    const clampY = (y: number, hh: number): number => Math.max(82, Math.min(302 - hh, y));
+    // cracks on the floor around the rim (outside, low contrast)
+    for (const [fx, fy] of [[0.22, -0.9], [0.8, 1.9], [-0.7, 0.35], [1.6, 0.6]] as const) {
+      const c = pick('crack');
+      ctx.drawImage(c, Math.round(clampX(pit.x + pit.w * fx - c.width / 2 + (fx < 0 || fx > 1 ? 0 : 0), c.width)), Math.round(clampY(pit.y + pit.h * (fy > 1 ? 1 : fy < 0 ? 0 : fy) + (fy > 1 ? 12 : fy < 0 ? -22 : -c.height / 2), c.height)));
+    }
+    // cables snapped off the top rim, hanging into the abyss
+    for (const fx of [0.24, 0.66]) {
+      const c = pick('cable');
+      ctx.drawImage(c, Math.round(pit.x + pit.w * fx + rnd() * 6), pit.y - 1);
+    }
+    // shards of torn plating lying on the rim (two on top, one at the bottom, one at a side)
+    const spots: Array<[number, number]> = [[pit.x + pit.w * 0.42, pit.y - 9], [pit.x + pit.w * 0.82, pit.y - 8], [pit.x + pit.w * 0.3, pit.y + pit.h - 4], [pit.x - 10, pit.y + pit.h * 0.55]];
+    for (const [sx, sy] of spots) { const sh = pick('shard'); ctx.drawImage(sh, Math.round(clampX(sx, sh.width)), Math.round(clampY(sy, sh.height))); }
+  }
+
   /** Stepped (no gradient/blur) warm-plum AO bands along the inner wall edges; door openings stay bright. */
   private stampWallOcclusion(doorLinks: Record<"north" | "south" | "west" | "east", string | null>): void {
     const doors = { north: !!doorLinks.north, south: !!doorLinks.south, west: !!doorLinks.west, east: !!doorLinks.east };
@@ -671,7 +737,7 @@ export class PixelWorldLayer {
   private ensureRoomBackgroundComposed(snapshot: GoldenRoomSnapshot): void {
     const node = snapshot.floor.rooms[snapshot.floor.currentRoomId];
     if (!node) return;
-    const loadedFlags = `${this.prodBgLoaded ? 1 : 0}${this.subDeckImg ? 1 : 0}${this.healDeckImg ? 1 : 0}${this.campDeckImg ? 1 : 0}${this.bossDeckImg ? 1 : 0}${this.abyssDepthData ? 1 : 0}`;
+    const loadedFlags = `${this.prodBgLoaded ? 1 : 0}${this.subDeckImg ? 1 : 0}${this.healDeckImg ? 1 : 0}${this.campDeckImg ? 1 : 0}${this.bossDeckImg ? 1 : 0}${this.abyssDepthData ? 1 : 0}${this.pitBitImgs.shard1 ? 1 : 0}`;
     const key = `${snapshot.floor.seed}:${snapshot.floor.floor}:${node.id}:${loadedFlags}`;
     if (key === this.lastComposedRoomKey) return;
     this.lastComposedRoomKey = key;
@@ -706,7 +772,10 @@ export class PixelWorldLayer {
       this.stampWallOcclusion(node.doors);
       // Stamp connected dynamic Moonlighter chasms with real deep lower-deck girder depth!
       if (snapshot.room.pits.length > 0) {
-        this.drawRoomChasmsOnCanvas(snapshot.room.pits);
+        this.drawRoomChasmsOnCanvas(snapshot.room.pits, node.secretPitIndex);
+        if (node.secretPitIndex !== null && snapshot.room.pits[node.secretPitIndex]) {
+          this.stampBrokenPitDetails(snapshot.room.pits[node.secretPitIndex]!);
+        }
       }
     } else {
       const fb = generateGoldenRoomBackground(snapshot.room);
@@ -838,6 +907,22 @@ export class PixelWorldLayer {
           for (const ch of snapshot.floor.currentRoomId) roomHash = (roomHash * 31 + ch.charCodeAt(0)) >>> 0;
           const MOTE_PERIOD = 150;
           const MOTE_LIFE = 84;
+          // 2.1.5-G: painted glow sprite (stepped, dithered) from the depth, alpha pulse 0.10-0.20 over ~4 s, cropped to the pit
+          const glowTex = this.propTextures.get('pit_broken_glow');
+          if (glowTex) {
+            const gf = glowTex.frame;
+            const gx = Math.round(sPit.x + sPit.w / 2 - gf.width / 2), gy = Math.round(sPit.y + sPit.h / 2 - gf.height / 2);
+            const ix0 = Math.max(gx, Math.round(sPit.x) + 3), iy0 = Math.max(gy, Math.round(sPit.y) + 3);
+            const ix1 = Math.min(gx + gf.width, Math.round(sPit.x + sPit.w) - 3), iy1 = Math.min(gy + gf.height, Math.round(sPit.y + sPit.h) - 3);
+            if (ix1 > ix0 && iy1 > iy0) {
+              const sub = new Texture({ source: glowTex.source, frame: new Rectangle(gf.x + (ix0 - gx), gf.y + (iy0 - gy), ix1 - ix0, iy1 - iy0) });
+              const gs = new Sprite(sub);
+              gs.position.set(ix0, iy0);
+              gs.alpha = 0.15 + 0.05 * Math.sin((snapshot.tick / 240) * Math.PI * 2);
+              gs.zIndex = 3;
+              this.ySortLayer.addChild(gs);
+            }
+          }
           const g = this.vfxPixelGraphics;
           const near = dist <= 80 + Math.min(sPit.w, sPit.h) * 0.5;
           // draft-dust motes: always 2, doubled when the captain is near (<= 80 px)
