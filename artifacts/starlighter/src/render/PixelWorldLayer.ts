@@ -1,4 +1,5 @@
 import decalsData from '../../data/decals.json';
+const DOOR_WALL_FRAMES = 7; // data/door_wall.json
 import { ColorMatrixFilter, Container, Graphics, Rectangle, RenderTexture, Sprite, Texture, type Renderer } from 'pixi.js';
 import {
   getCaptainFootRect,
@@ -335,10 +336,10 @@ export class PixelWorldLayer {
       ['boss_hatch_leaf_l', '/assets/prod/props/boss_hatch_leaf_l.png'],
       ['boss_hatch_leaf_r', '/assets/prod/props/boss_hatch_leaf_r.png'],
       ['return_grapple', '/assets/prod/props/return_grapple.png'],
-      ['door_leaf_n', '/assets/prod/props/door_leaf_n.png'],
-      ['door_leaf_s', '/assets/prod/props/door_leaf_s.png'],
-      ['door_leaf_w', '/assets/prod/props/door_leaf_w.png'],
-      ['door_leaf_e', '/assets/prod/props/door_leaf_e.png'],
+      ['door_wall_n', '/assets/prod/props/door_wall_n.png'],
+      ['door_wall_s', '/assets/prod/props/door_wall_s.png'],
+      ['door_wall_w', '/assets/prod/props/door_wall_w.png'],
+      ['door_wall_e', '/assets/prod/props/door_wall_e.png'],
       ['door_arch_n_closed', '/assets/prod/props/door_arch_n_closed.png'],
       ['door_arch_n_half', '/assets/prod/props/door_arch_n_half.png'],
       ['door_arch_s_closed', '/assets/prod/props/door_arch_s_closed.png'],
@@ -718,14 +719,14 @@ export class PixelWorldLayer {
 
   private readonly doorLeafCache = new Map<string, Texture>();
 
-  /** Door leaf rising into the lintel: bottom rows [d, h) are visible at the cavity top. */
-  private doorLeafTex(code: string, base: Texture, d: number): Texture | null {
-    const f = base.frame;
-    if (d >= f.height) return null;
-    const key = `${code}:${d}`;
+  /** 2.1.4-F: wall-variant door sheet (DOOR_WALL_FRAMES frames side by side, 0 = closed ... last = open). */
+  private doorFrameTex(code: string, sheet: Texture, idx: number): Texture {
+    const key = `${code}:${idx}`;
     const hit = this.doorLeafCache.get(key);
     if (hit) return hit;
-    const t = new Texture({ source: base.source, frame: new Rectangle(f.x, f.y + d, f.width, f.height - d) });
+    const f = sheet.frame;
+    const fw = Math.round(f.width / DOOR_WALL_FRAMES);
+    const t = new Texture({ source: sheet.source, frame: new Rectangle(f.x + idx * fw, f.y, fw, f.height) });
     this.doorLeafCache.set(key, t);
     return t;
   }
@@ -865,19 +866,19 @@ export class PixelWorldLayer {
         const isBossDoor = currNode.isBossRoomDoor[dir];
         if (showBlastDoor) {
           // 2.1.3: wall-material bulkhead leaf that rises into the lintel (sub-rect texture, no mask)
-          const leafBase = this.propTextures.get(`door_leaf_${cfg.code}`);
+          const leafBase = this.propTextures.get(`door_wall_${cfg.code}`);
           let openP = 0;
           if (doorMode === 'opening' && doorTicks > 0) {
             openP = Math.max(0, (22 - doorTicks - 4) / 18);
           } else if (doorMode === 'closing' && doorTicks > 0) {
             openP = doorTicks / 12;
           }
-          const easedP = 0.5 - 0.5 * Math.cos(Math.min(1, openP) * Math.PI);
-          const blastTex = leafBase ? this.doorLeafTex(cfg.code, leafBase, Math.round(easedP * leafBase.frame.height)) : null;
+          // frames are pre-eased in the sheet -> linear mapping; open-most frame hides the leaves completely
+          const frameIdx = Math.max(0, Math.min(DOOR_WALL_FRAMES - 1, Math.round(Math.min(1, openP) * (DOOR_WALL_FRAMES - 1))));
+          const blastTex = leafBase ? this.doorFrameTex(cfg.code, leafBase, frameIdx) : null;
           if (blastTex) {
             const sp = new Sprite(blastTex);
             sp.anchor.set(0, 0);
-            sp.tint = envTint;
             sp.position.set(cfg.x, cfg.y);
             sp.tint = envTint;
             sp.zIndex = cfg.z;
