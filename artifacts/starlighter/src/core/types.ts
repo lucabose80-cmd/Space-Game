@@ -361,11 +361,11 @@ export interface GrappleSequenceState {
 
 /** 2.1.4-G: scripted room exit (door closes behind the captain / captain sinks into the hatch) and the matching arrival walk-in. */
 export interface ExitSequenceState {
-  /** 2.1.11: 'lift_arrive' = lift crash/arrival hinted by black screen + rumble + shake (phase 'rise'), then phase 'sink' = the captain drops into the start deck */
+  /** 2.1.11: 'lift_arrive' = lift crash/arrival hinted by black screen + rumble + shake (phase 'rise'), then phase 'sink' = the captain falls into the start deck, phase 'getup' = he lies there and gets up */
   kind: 'door' | 'hatch' | 'arrive' | 'lift_arrive';
   dir: DoorDir | null;
   targetRoomId: string;
-  phase: 'walk' | 'sink' | 'close' | 'rise';
+  phase: 'walk' | 'sink' | 'close' | 'rise' | 'getup';
   ticks: number;
   totalTicks: number;
   startX: number;

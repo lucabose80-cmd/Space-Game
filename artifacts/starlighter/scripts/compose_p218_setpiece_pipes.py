@@ -65,32 +65,17 @@ def build(room, n):
     gen = tone_correct(aligned(ST / f"{room}_gen_{n}.png"))
     cur = np.array(Image.open(ROOT / f"assets/staging/p217/{room}_bg_base.png").convert("RGBA"))   # Stand 2.1.6 (Maschine)
     machine = np.load(ST / f"{room}_machine.npy")
-    d = np.abs(gen[..., :3].astype(int) - DECK[..., :3].astype(int)).sum(2) > THR[room]
-    d[:Y0 + 2] = False; d[Y1 - 2:] = False; d[:, :X0 + 2] = False; d[:, X1 - 2:] = False
-    m = ndi.binary_closing(d, iterations=2)
-    m = ndi.binary_fill_holes(m)
-    m = ndi.binary_opening(m, iterations=1)
-    cx0, cy0, cx1, cy1 = CORE[room]
-    m[Y1 - 14:] = False                      # 2.1.10: Schattenkante am Unterrand (Art-Gen-Wand-AO) -> Doppellinie; Deck-Pixel behalten
-    m[cy0:cy1, cx0:cx1] = False
-    lab, k = ndi.label(m)
-    sizes = ndi.sum(m, lab, range(1, k + 1))
-    m = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= MIN_COMP])
-    m = ndi.binary_dilation(m, iterations=1) & d | m
-    m[:Y0] = False; m[Y1:] = False; m[:, :X0] = False; m[:, X1:] = False
-    # Palette: Projektpalette + häufigste Farben des bisherigen Raums (Rohre/Roste) -> gleiche Materialfarben
+    # 2.1.12: KEINE Objektmaske mehr (Art-Gen-Bodenplatten wurden an der Maske hart abgeschnitten = „abgeschnittene Kanten“).
+    # Stattdessen übernimmt der Raum den GANZEN Art-Gen-Boden (tonkorrigiert, Palette = Projekt + Raumfarben); Wände/Rand = Basisdeck.
     cols, cnt = np.unique(cur[Y0:Y1, X0:X1, :3].reshape(-1, 3), axis=0, return_counts=True)
-    room_cols = cols[np.argsort(-cnt)][:40]
+    room_cols = cols[np.argsort(-cnt)][:48]
     pal = np.concatenate([np.array(C.load_palette()).reshape(-1, 3)[:, :3], room_cols]).astype(float)
-    obj = gen.copy(); obj[..., 3] = np.where(m, 255, 0)
-    mapped = C.map_to_palette(obj, pal)
-    mapped = C.despeckle(mapped)
+    full = gen.copy(); full[..., 3] = 255
+    mapped = C.despeckle(C.map_to_palette(full, pal))
     out = DECK.copy()
-    sel = mapped[..., 3] > 0
-    out[sel] = mapped[sel]
-    sh = ndi.binary_dilation(sel, structure=np.array([[0, 0, 0], [0, 1, 1], [0, 1, 1]]), iterations=2) & ~sel
-    sh[:Y0] = False; sh[Y1:] = False; sh[:, :X0] = False; sh[:, X1:] = False
-    out[sh, :3] = (out[sh, :3] * 0.62 + np.array(C.PLUM) * 0.38).astype(np.uint8)
+    IN = 6                                              # Innenrand: Wand-AO/Kante bleibt Basisdeck
+    out[Y0 + IN:Y1 - IN, X0 + IN:X1 - IN] = mapped[Y0 + IN:Y1 - IN, X0 + IN:X1 - IN]
+    cx0, cy0, cx1, cy1 = CORE[room]
     # Maschine pixelgleich obenauf (nur ihre Objektpixel, Boden darunter bleibt Basisdeck)
     out[cy0:cy1, cx0:cx1] = cur[cy0:cy1, cx0:cx1]
     return out

@@ -995,7 +995,7 @@ export class PixelWorldLayer {
             sp.anchor.set(0, 0);
             sp.position.set(cfg.x, cfg.y);
             sp.tint = envTint;
-            sp.zIndex = cfg.z;
+            sp.zIndex = 6;   // 2.1.12: Boss-Siegel = Bodenmarkierung im Durchgang, nie über dem Captain
             this.ySortLayer.addChild(sp);
           }
         }
@@ -1410,6 +1410,17 @@ export class PixelWorldLayer {
       capSample = this.animator.sample('captain', capStateKey, this.captainAnimElapsed);
     }
 
+    // 2.1.12: crash arrival – tumbling while falling (frame 0), then lying and getting up (Art-Gen sheet armors/<set>/getup.png)
+    const lift = snapshot.floor.exitSequence?.kind === 'lift_arrive' ? snapshot.floor.exitSequence : null;
+    if (lift && (lift.phase === 'sink' || lift.phase === 'getup')) {
+      let gi = 0;
+      if (lift.phase === 'getup') {
+        const t = lift.totalTicks - lift.ticks;
+        gi = t < 22 ? 0 : t < 36 ? 1 : t < 48 ? 2 : t < 60 ? 3 : t < 72 ? 4 : 5;
+      }
+      const gs = this.animator.sampleFrame('captain', 'getup', gi);
+      if (gs) capSample = gs;
+    }
     if (capSample) {
       let capTex = capSample.texture;
       if (hatchRide && hatchRide.k > 0) {

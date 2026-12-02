@@ -1,7 +1,7 @@
 # STARLIGHTER — Aufgabenliste (Clean Reset)
 
 > **Status:** **Stufe 0**, **Stufe 1 (Golden Room V7.5)** und **Stufe 2 — Paket 2.1, 2.1.1 & 2.1.2 (`e2ed49d`)** sind auf `main` gepusht und grün gebaut (`tsc --noEmit && vite build`, 0 Fehler).
-> **Aktueller Schritt:** **Playtest Paket 2.1.11** (Ankunftsgang, Unterkante Kryo/Boss, Lift-Plattform; 2.1.10: Schott-Layouts; 2.1.9: Ankunft auf Landeplattform, Schnittkanten, neue Abgrund-Layouts; Plan: `artifacts/starlighter/docs/PAKET_2_1_9_PLAYTEST_FIXES.md`) → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
+> **Aktueller Schritt:** **Playtest Paket 2.1.12** (Fall-/Aufsteh-Animation, ganzer Art-Gen-Boden Kryo/Boss, Boss-Siegel unter Captain; vorher 2.1.11: (Ankunftsgang, Unterkante Kryo/Boss, Lift-Plattform; 2.1.10: Schott-Layouts; 2.1.9: Ankunft auf Landeplattform, Schnittkanten, neue Abgrund-Layouts; Plan: `artifacts/starlighter/docs/PAKET_2_1_9_PLAYTEST_FIXES.md`) → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
 
 ---
 
@@ -74,6 +74,7 @@
   - [x] A Lift: Roboter bis Lukenschluss sichtbar; Ankunft Ebene ≥2 auf Lift-Ankunftsdeck (Plattform fährt mit Roboter hoch, Luke schließt)
   - [x] B Türen: Roboter geclippt (kein Durchschauen), W/E mit Hazard-Mittelplatte
   - [x] C Rohrnetz Kryo + Boss als ein Art-Gen-Bild (Rohre enden mit Kragen im Boden, freie Bodengitter dampfen), Hängekabel/Funken entfernt
+- [x] **2.1.12 Playtest-Fixes nach 2.1.11:** Fall-/Aufsteh-Animation (Art Gen), Kryo/Boss ohne Objektmaske, Boss-Siegel z=6; Details `HANDOFF.md` → „2.1.12“.
 - [x] **2.1.11 Playtest-Fixes nach 2.1.10:** Ankunft nur angedeutet (Schwarzbild/Rumpeln, dann Absturz ins Startdeck; ersetzt Landeplattform), Doppellinie am Unterrand Kryo/Boss, Lift-Plattform mit Rand + Raumpalette; Details `HANDOFF.md` → „2.1.11“.
 - [x] **2.1.10 Schott-Layouts:** Wandsegmente im Raum (Templates `schott_halls`, `schott_lanes`), per Art-Gen auf dem echten Deck, Kollision + BFS; Details `HANDOFF.md` → „2.1.10“.
 - [x] **2.1.9 Playtest-Fixes nach 2.1.8:** [`artifacts/starlighter/docs/PAKET_2_1_9_PLAYTEST_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_9_PLAYTEST_FIXES.md).

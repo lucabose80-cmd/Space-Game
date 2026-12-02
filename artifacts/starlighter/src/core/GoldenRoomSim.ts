@@ -143,6 +143,7 @@ const HATCH_PLATFORM_POINT = { x: 320, y: 190 };
 /** 2.1.11: arrival on floor >= 2 = lift crash hinted only (black screen, rumble, shakes, creaks), then the captain drops into the start deck. */
 const LIFT_ARRIVE_TICKS = 150;
 const LIFT_DROP_TICKS = 20;
+const LIFT_GETUP_TICKS = 84;
 const LIFT_LAND_POINT = { x: 320, y: 208 };
 const DOOR_OUT_VEC: Record<DoorDir, { x: number; y: number }> = {
   north: { x: 0, y: -1 }, south: { x: 0, y: 1 }, west: { x: -1, y: 0 }, east: { x: 1, y: 0 },
@@ -751,6 +752,14 @@ export class GoldenRoomSim {
       this.triggerShake(2.2);
       this.bus.sound('sfx:door_lock');
       cap.lastSafeX = cap.x; cap.lastSafeY = cap.y;
+      seq.phase = 'getup'; seq.totalTicks = LIFT_GETUP_TICKS; seq.ticks = LIFT_GETUP_TICKS;
+      return;
+    }
+
+    if (seq.phase === 'getup') {
+      cap.action = 'idle';
+      if (seq.totalTicks - seq.ticks === 44) this.bus.sound('sfx:door_unlock');
+      if (seq.ticks > 0) return;
       floor.exitSequence = null;
       return;
     }
@@ -805,7 +814,7 @@ export class GoldenRoomSim {
       kind: 'lift_arrive', dir: null, targetRoomId: node.id, phase: 'rise', ticks: LIFT_ARRIVE_TICKS, totalTicks: LIFT_ARRIVE_TICKS,
       startX: cap.x, startY: cap.y, goalX: cap.x, goalY: cap.y, lockAfter: false,
     };
-    this.roomEntryGraceTicks = LIFT_ARRIVE_TICKS + LIFT_DROP_TICKS + 60;
+    this.roomEntryGraceTicks = LIFT_ARRIVE_TICKS + LIFT_DROP_TICKS + LIFT_GETUP_TICKS + 40;
   }
 
   descendToNextFloor(): void {
