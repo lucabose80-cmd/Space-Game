@@ -147,3 +147,15 @@ def quantize(sm, pal):
     d = ((px[:, None, :] - pal[None]) ** 2).sum(-1)
     out[op, :3] = pal[d.argmin(1)].astype(np.uint8)
     return out
+
+
+def punch_palette(pal, contrast=1.35, sat=1.25, pivot=None):
+    """2.2-A2e: Mittelwert-Downsampling spült Schatten/Glanz weg -> Palette wirkt gedämpft (Krabbler: Helligkeit
+    0.11–0.72, Spinne vorher 0.21–0.73). Helligkeit um den Mittelwert spreizen und Sättigung anheben (HSV)."""
+    import colorsys
+    p = np.asarray(pal, float) / 255
+    hsv = np.array([colorsys.rgb_to_hsv(*c) for c in p])
+    piv = hsv[:, 2].mean() if pivot is None else pivot
+    hsv[:, 2] = np.clip(piv + (hsv[:, 2] - piv) * contrast, 0, 1)
+    hsv[:, 1] = np.clip(hsv[:, 1] * sat, 0, 1)
+    return np.round(np.array([colorsys.hsv_to_rgb(*c) for c in hsv]) * 255)
