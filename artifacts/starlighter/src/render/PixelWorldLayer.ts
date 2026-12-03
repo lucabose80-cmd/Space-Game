@@ -681,7 +681,7 @@ export class PixelWorldLayer {
     const doors = { north: !!doorLinks.north, south: !!doorLinks.south, west: !!doorLinks.west, east: !!doorLinks.east };
     const ctx = this.roomCtx;
     const X0 = 64, X1 = 576, Y0 = 76, Y1 = 304;
-    const DN = [290, 350], DW = [142, 226]; // door opening spans (x for N/S, y for W/E)
+    const DN = [282, 360], DW = [142, 226]; // door opening spans (x for N/S, y for W/E)
     const band = (x: number, y: number, w: number, h: number, a: number): void => {
       ctx.fillStyle = `rgba(40,30,34,${a})`;
       ctx.fillRect(x, y, w, h);
@@ -891,16 +891,16 @@ export class PixelWorldLayer {
       this.roomCtx.drawImage(baseRoomImg, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
       // Seal inactive doorways seamlessly with solid Sector-1 ship hull wall segments!
       if (!node.doors.north && this.wallPlugImgs.north) {
-        this.roomCtx.drawImage(this.wallPlugImgs.north, 282, 12);
+        this.roomCtx.drawImage(this.wallPlugImgs.north, doorWallData.n.plug.x, doorWallData.n.plug.y);
       }
       if (!node.doors.south && this.wallPlugImgs.south) {
-        this.roomCtx.drawImage(this.wallPlugImgs.south, 282, 308);
+        this.roomCtx.drawImage(this.wallPlugImgs.south, doorWallData.s.plug.x, doorWallData.s.plug.y);
       }
       if (!node.doors.west && this.wallPlugImgs.west) {
-        this.roomCtx.drawImage(this.wallPlugImgs.west, 12, 136);
+        this.roomCtx.drawImage(this.wallPlugImgs.west, doorWallData.w.plug.x, doorWallData.w.plug.y);
       }
       if (!node.doors.east && this.wallPlugImgs.east) {
-        this.roomCtx.drawImage(this.wallPlugImgs.east, 574, 136);
+        this.roomCtx.drawImage(this.wallPlugImgs.east, doorWallData.e.plug.x, doorWallData.e.plug.y);
       }
       // 2.1.3: stepped wall ambient-occlusion so the floor sits INSIDE the walls (no 'floor sticker' edge)
       this.stampWallOcclusion(node.doors);
@@ -981,14 +981,12 @@ export class PixelWorldLayer {
           bossX: number;
           bossY: number;
           horiz: boolean;
-          jamX: number;
-          jamY: number;
         }
       > = {
-        north: { code: 'n', x: 290, y: 32, z: 68, bossX: 320, bossY: 56, horiz: true, jamX: 319, jamY: 55 },
-        south: { code: 's', x: 290, y: 308, z: WORLD_HEIGHT + 4, bossX: 320, bossY: 327, horiz: true, jamX: 319, jamY: 322 },
-        west: { code: 'w', x: 22, y: 142, z: 12, bossX: 46, bossY: 185, horiz: false, jamX: 41, jamY: 183 },
-        east: { code: 'e', x: 576, y: 142, z: 12, bossX: 594, bossY: 185, horiz: false, jamX: 598, jamY: 183 },
+        north: { code: 'n', x: 290, y: 32, z: 68, bossX: 320, bossY: 56, horiz: true },
+        south: { code: 's', x: 290, y: 308, z: WORLD_HEIGHT + 4, bossX: 320, bossY: 327, horiz: true },
+        west: { code: 'w', x: 22, y: 142, z: 12, bossX: 46, bossY: 185, horiz: false },
+        east: { code: 'e', x: 576, y: 142, z: 12, bossX: 594, bossY: 185, horiz: false },
       };
 
       for (const dir of ['north', 'south', 'west', 'east'] as const) {
@@ -1022,7 +1020,8 @@ export class PixelWorldLayer {
           }
           // Subtle locked bulkhead status LED pulse right on the inner door seam
           if (jamBlink) {
-            this.vfxPixelGraphics.rect(cfg.jamX, cfg.jamY, 2, 2).fill({ color: 0xf46a4e, alpha: 0.85 });
+            const jm = doorWallData[cfg.code].jam; // 2.2-T1: LED sitzt auf der Gelb-Schwarz-Fuge des Schotts
+            this.vfxPixelGraphics.rect(jm.x, jm.y, 2, 2).fill({ color: 0xf46a4e, alpha: 0.85 });
           }
         } else if (isBossDoor) {
           const bossTex = this.propTextures.get(`door_boss_${cfg.code}`);
