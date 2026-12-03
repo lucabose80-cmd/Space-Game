@@ -61,7 +61,8 @@
   - [x] **A2e** Spinne Farben kräftiger: Palette nach dem Mitteln in Kontrast (×1,45 um Helligkeit 0,22) und Sättigung (×1,3) gestreckt (`punch_palette`) – Mitteln hatte Schatten/Glanz weggespült
   - [x] **A2f** Spinne Farbwelt wie Krabbler: `match_house_palette` (Körper Blaugrau s≈0,24–0,34 statt Grau, Auge gedecktes Mint statt Neon, Gold s≤0,5, Schatten Richtung Pflaume)
   - [x] **T1** Türen: Konzept B verworfen (Sticker-Look, zurückgenommen); alte Türen gezielt nachgebessert (N Blatt-/Wandfuß, S Stufe bündig, E = gespiegelte W) – `scripts/fix_p22_door_pixels.py`
-  - [ ] **A3–A4** Sensor-Schienenläufer, Lade-Mech (Sprites + Einbau)
+  - [ ] **A3** Sensor-Schienenläufer (Sprites + Einbau)
+  - [~] **A4** Lade-Mech: Sprites (idle/move/telegraph/attack/recover/hurt), Animationen, `spriteReady`, Debug-Button `+ LADE-MECH` fertig → **Nutzer-Abnahme**, Schildrichtung hoch/runter offen
   - [ ] **A5** Raum-Komposition (2–3 Archetypen je Raum, Ebenen-Skalierung)
   - [ ] **B** Fracht-Anomalien im `[I]`-Frachtraum (Rand-Bindung, Stabilisator, Fragil, Instabil, Unbekanntes Signal)
   - [ ] **C** Notfall-Teleporter (1-Weg, `[E]` halten) & 2-Wege-Sprung-Bake

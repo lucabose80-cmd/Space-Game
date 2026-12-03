@@ -160,3 +160,10 @@ Umgesetzt wie oben beschrieben, abweichend vom Plan: statt einer generischen Bau
 - **Größen-Regel (Nutzer):** Gegner müssen nicht kleiner als der Spieler sein – wie bei der Referenz ist der Schütze etwa gleich groß und die Schildwache etwas größer. Damit liegen Schienenläufer/Spinne in der Taktik-Spanne, der Lade-Mech bewusst darüber (~118 %, zwischen Taktik und Elite). Vorschau: `docs/preview/p22a_sizes.png`. Die Achsen-Schütze-Zeile der Tabelle oben („Standard 18–22 px“) und die Huscher-Zeile („16–20 px“) sind damit überholt.
 - B Korrosiv/Magnetisch/Verflucht: _offen_
 - B Anomalien in der Sicherheitsreihe aktiv? _offen_ (Empfehlung: ja)
+
+### A4 – Lade-Mech (Sprites & Einbau, wartet auf Nutzer-Abnahme)
+- **Was:** `assets/prod/enemies/loader_mech/{idle,move,telegraph,attack,recover,hurt}_right.png` (64×64-Zellen, ~40 px hoch, Anker 0.5/0.9375); Animationsblock `sector1_loader_mech` in `data/animations.json` (links per flipX); `enemies.json` `spriteReady: true`; Debug-Button `+ LADE-MECH`.
+- **Wie:** Art Gen (Streifen je Animation) → `scripts/extract_p22a_mech.py`: Weiß-Freistellung, gleiche Zellen mit Schnitt an der dünnsten Spalte, Skalierung über Visier, 14-Farben-Palette, `punch_palette` + `match_house_palette`, 3×3-Median je Farbkanal (nimmt Moos/Rost-Rauschen), Quantisierung, doppeltes `clean_sprite`, Pflaume statt Schwarz.
+- **Warum:** gleiche Farbfamilie wie Krabbler/Spinne (Blaugrau, Mint-Visier), ruhige Flächen statt Rauschen.
+- **Prüfung:** 6 Tests + Build grün; Phasenfolge im Spiel stalk→plant_telegraph→lunge→recover. Vorschau `docs/preview/p22a_mech_ingame.gif`.
+- **Offen:** Abnahme; Schild bei Zielrichtung hoch/runter (Sprite kennt nur links/rechts) → ggf. Varianten.

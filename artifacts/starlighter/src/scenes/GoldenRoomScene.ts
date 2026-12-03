@@ -52,6 +52,7 @@ export class GoldenRoomScene {
       },
       onRespawnEnemies: () => this.sim.respawnEnemies(),
       onSpawnSpider: () => this.sim.spawnEnemyDebug('sector1_scrap_spider'),
+      onSpawnMech: () => this.sim.spawnEnemyDebug('sector1_loader_mech'),
       onResetScene: () => this.sim.resetRoom(),
       onAddCredits: () => this.sim.addDebugCredits(10000),
       onDebugDamage: () => this.sim.debugDamageCaptain(35),

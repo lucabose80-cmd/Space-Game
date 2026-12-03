@@ -30,6 +30,11 @@
 - Was: Der Captain verliert auf der kippenden Plattform den Halt und stürzt sichtbar in den Schacht (vorher nur seitlich verschobenes `lift_ride`-Frame, dann weg). Wie: Art-Gen-Streifen mit 5 Posen (erschrocken · Gleichgewicht weg · rutscht · rollt über die Kante · fällt) → `scripts/extract_p228_lift_slide.py captain_mk1 2` → `armors/captain_mk1/lift_slide.png` (5×64×64, Rohbilder `assets/staging/p228/`; Maßstab = Kuppelbreite des `lift_ride`-Frames bei `TILT_K`, damit der Robo nicht „springt“). State `lift_slide` in `animations.json`; `PixelWorldLayer.liftSlide()` wählt Pose, Versatz und Abdunklung nach dem Tick der Phase `tilt` (0–9 normal · 10–15 erschrocken · 16–23 Halt weg · 24–31 rutscht · 32–39 rollt · 40–53 fällt, wird dunkler/tiefer · ab 54 weg). Warum: Nutzerwunsch, der Absturz soll nachvollziehbar sein. Vorschau: `docs/preview/lift_absturz.gif`.
 - Achten auf: Pose-Timing hängt am Kipp-Timing (`liftTiltFrame`, Plattform sackt ab t 30); wird `HATCH_TILT_TICKS` oder `LIFT_TILT_Z` geändert, Zeiten in `liftSlide()` mitziehen. Titan-Rüstung hat kein `lift_slide` → bleibt beim verschobenen `lift_ride`-Frame (kein Absturz-Frame).
 
+### 2.2-A4 Lade-Mech (Sprites + Einbau, wartet auf Abnahme)
+- **Was:** `assets/prod/enemies/loader_mech/*_right.png`, Block `sector1_loader_mech` in `animations.json`, `spriteReady: true`, Debug-Button `+ LADE-MECH`.
+- **Wie:** `scripts/extract_p22a_mech.py` (Streifen → gleiche Zellen, Visier-Skalierung, 14-Farben-Palette, `match_house_palette`, 3×3-Median, `clean_sprite`).
+- **Offen:** Nutzer-Abnahme; Schild hoch/runter (nur links/rechts-Sprites). Vorschau `docs/preview/p22a_mech_ingame.gif`.
+
 ### 2.2-T1c Türen: gezielte Pixelfixes an den alten Türen
 - **Was/Warum:** Der Nutzer wollte die alten Türen behalten und nur die damals genannten Fehler beheben: oben „durch den Boden“, rechts „verzerrt“, unten „tiefer“.
 - **Gemessen und behoben** (`scripts/fix_p22_door_pixels.py`, wiederholbar, Originale in `assets/refs/p22fix/`):

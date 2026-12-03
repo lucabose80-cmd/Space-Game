@@ -192,7 +192,7 @@
       "sizeTier": "tactical",
       "targetHeightPx": 40,
       "sector": 1,
-      "spriteReady": false,
+      "spriteReady": true,
       "maxHp": 150,
       "speed": 30,
       "preferredRange": 50,
