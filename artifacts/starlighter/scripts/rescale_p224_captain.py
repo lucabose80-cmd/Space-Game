@@ -78,7 +78,13 @@ def frames(name):
     cw, ch, n = sheet_info(name)
     src = STG / "backup" / f"{name}.png"          # Wiederholung: immer vom Original ausgehen
     im = np.array(Image.open(src if src.exists() else ARM / f"{name}.png").convert("RGBA"))
+    ch = im.shape[0]                               # Originalhöhe (64); Ausgabe ggf. höher (PAD_BOTTOM)
     return [im[:, i * cw:(i + 1) * cw] for i in range(n)], cw, ch
+
+
+# Freiraum unter der Fußlinie (px): Schwertspitze ragt nach der Vergrößerung unter die alte Zellkante.
+# Renderer: State-Feld "anchor" = [0.5, 64 / (64 + PAD)], damit die Füße an derselben Bildschirmstelle bleiben.
+PAD_BOTTOM = {"attack_heavy_right": 8, "attack_heavy_down": 8}
 
 
 def prep(name):
@@ -159,9 +165,12 @@ def extract(name, n):
             ocx = (xs.min() + xs.max() + 1) / 2
             x0 = round(ocx - w / 2)
             y0 = round(base - f * (base - (ys.max() + 1))) - h
-        cell = np.zeros((ch, cw, 4), np.uint8)
+        oh = ch + PAD_BOTTOM.get(name, 0)
+        cell = np.zeros((oh, cw, 4), np.uint8)
         xs0, ys0 = max(0, x0), max(0, y0)
-        xe, ye = min(cw, x0 + w), min(ch, y0 + h)
+        xe, ye = min(cw, x0 + w), min(oh, y0 + h)
+        if y0 + h > oh or x0 < 0 or x0 + w > cw:
+            print(f"  Frame {i}: angeschnitten (x {x0}..{x0 + w}, y bis {y0 + h}, Zelle {cw}x{oh})")
         cell[ys0:ye, xs0:xe] = sm[ys0 - y0:ye - y0, xs0 - x0:xe - x0]
         out.append(cell)
     bk = STG / "backup"; bk.mkdir(parents=True, exist_ok=True)

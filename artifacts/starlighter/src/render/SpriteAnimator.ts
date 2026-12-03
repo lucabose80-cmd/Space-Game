@@ -16,6 +16,8 @@ export interface AnimationStateDef {
   flipX?: boolean;
   cellWidth?: number;
   cellHeight?: number;
+  /** Optionaler Anker je State (z. B. Sheets mit Freiraum unter der Fußlinie); sonst Entity-Anker. */
+  anchor?: [number, number];
 }
 
 export interface EntityAnimationDef {
@@ -191,7 +193,7 @@ export class SpriteAnimatorRegistry {
       fps: stateDef.fps,
       loop: stateDef.loop,
       flipX: Boolean(stateDef.flipX),
-      anchor: entityDef.anchor,
+      anchor: stateDef.anchor ?? entityDef.anchor,
       cellWidth: cellW,
       cellHeight: cellH,
       isRealPng,
