@@ -120,6 +120,9 @@ Grundlage: Blueprint §4 „Relikt-Anomalien“. In der alten Aufgabenliste stan
 6. **C** Gadgets + Animationen.
 7. Playtest 2.2 → Fix-Runde 2.2.x.
 
+## A0 Ergebnis
+12 Konzepte erzeugt (`assets/staging/p22a/concepts/{shooter,shield,skitter}_{1..4}.png`, gitignored; Prompts in Session-Skript, Stil-Anker Krabbe + Captain). Vergleichstafel: `docs/preview/p22a_concepts.png` (oben groß, darunter grob auf Spielgröße neben dem Captain – nur Größen-/Lesbarkeits-Eindruck, noch kein fertiges Pixel-Sheet). Auffällig: Bio-Assel wird bei 32 px Höhe ~60 px breit (zu wuchtig für Taktik-Mob → bei Wahl auf ~26 px Höhe setzen); Energie-Wachposten-Schild ist ein Leuchteffekt (müsste matt/flach bleiben).
+
 ## Entscheidungen (vom Nutzer)
 - A0 Achsen-Schütze: _offen_
 - A0 Schildträger: _offen_

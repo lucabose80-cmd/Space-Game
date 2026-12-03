@@ -52,7 +52,7 @@
 
 ### Offen
 - [ ] **2.2 Gegner-Roster, Fracht-Anomalien & Rückkehr-Gadgets** – Plan: [`PAKET_2_2_GEGNER_ANOMALIEN_GADGETS.md`](artifacts/starlighter/docs/PAKET_2_2_GEGNER_ANOMALIEN_GADGETS.md)
-  - [ ] **A0** Konzeptbilder: 4 unterschiedliche Entwürfe je Gegner (Achsen-Schütze, Schildträger, Huscher) → **Nutzer wählt**
+  - [ ] **A0** Konzeptbilder: 4 unterschiedliche Entwürfe je Gegner (Achsen-Schütze, Schildträger, Huscher) → **Nutzer wählt** (12 Konzepte erzeugt: `docs/preview/p22a_concepts.png`, Wahl offen)
   - [ ] **A1** Gemeinsame Gegner-KI (4-Phasen-FSM datengetrieben, Projektile, Front-Schild, Hit-Feedback `sfx:hit_blocked`)
   - [ ] **A2–A4** Sprite-Sheets + Einbau je gewähltem Gegner (erst nach A0-Freigabe)
   - [ ] **A5** Raum-Komposition (2–3 Archetypen je Raum, Ebenen-Skalierung)
