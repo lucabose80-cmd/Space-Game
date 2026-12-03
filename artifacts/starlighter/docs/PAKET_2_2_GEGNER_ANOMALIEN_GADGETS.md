@@ -135,6 +135,9 @@ Grundlage: Blueprint §4 „Relikt-Anomalien“. In der alten Aufgabenliste stan
 - Gepanzerter Rücken: Schaden nur im Recover/Stun, sonst Block-Feedback.
 - Vorschau: `docs/preview/p22a_spider_stuck.gif`.
 
+## A2c Spinne – Playtest-Fixes
+- Entrauschen (`clean_sprite`), Bohrer endet an der Hindernis-/Wandkante, Vorstoß ~103 px (doppelt).
+
 ## A1 Ergebnis
 Umgesetzt wie oben beschrieben, abweichend vom Plan: statt einer generischen Baustein-FSM ein **eigenes Verhaltensmodul je Archetyp** (Nutzerwunsch „eigene passende KI je Gegnertyp wie in der Vorlage“), gemeinsam sind nur Telegraph/aimLock, Vorstoß-Treffer und Recover. Details: `artifacts/starlighter/HANDOFF.md` → „2.2-A1/A2“.
 

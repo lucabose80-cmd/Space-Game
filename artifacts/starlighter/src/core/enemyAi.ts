@@ -32,6 +32,8 @@ export interface EnemyAiHost {
   spawnProjectile(p: Omit<ProjectileState, 'id'>): void;
   /** Festes Hindernis (Wand, Raumrand, Trennwand, Truhe, Trümmer) an Fußposition x/y – Abgründe zählen NICHT. */
   solidAt(x: number, y: number): boolean;
+  /** nur Raumgrenze (Wand), ohne Hindernisse */
+  wallAt(x: number, y: number): boolean;
   dust(x: number, y: number): void;
   /** Aufprall-Effekt (Funken + Bröckel) an x/y. */
   impact(x: number, y: number): void;
@@ -199,8 +201,13 @@ export function updateSkitterCharger(e: EnemyState, def: EnemyAiDef, h: EnemyAiH
       if (h.solidAt(probeX, probeY)) {
         e.lungeBlocked = true;
         e.stuckDir = Math.abs(e.lungeDirX) >= Math.abs(e.lungeDirY) ? (e.lungeDirX >= 0 ? 'right' : 'left') : e.lungeDirY >= 0 ? 'down' : 'up';
-        const ix = e.x + e.lungeDirX * 14;
-        const iy = e.y - 8 + (e.stuckDir === 'up' ? -10 : e.stuckDir === 'down' ? 6 : 0);
+        // bündig an die Kante (Fußbox berührt das Hindernis) -> Renderer kann den Bohrer exakt an der Kante enden lassen
+        const sx = e.stuckDir === 'right' ? 1 : e.stuckDir === 'left' ? -1 : 0;
+        const sy = e.stuckDir === 'down' ? 1 : e.stuckDir === 'up' ? -1 : 0;
+        for (let i = 0; i < 8 && !h.solidAt(e.x + sx, e.y + sy); i++) { e.x += sx; e.y += sy; }
+        e.stuckOnWall = h.wallAt(e.x + sx, e.y + sy);
+        const ix = e.x + sx * 10;
+        const iy = e.stuckDir === 'up' ? e.y - 26 : e.stuckDir === 'down' ? e.y : e.y - 10;
         h.impact(ix, iy);
         h.shake(2.2);
         h.sound('sfx:hit_blocked');
@@ -212,7 +219,15 @@ export function updateSkitterCharger(e: EnemyState, def: EnemyAiDef, h: EnemyAiH
   } else if (e.phase === 'recover') {
     e.phaseTicks -= 1;
     // festgerammt: Rückstoß schiebt sie nicht aus der Wand
-    if (e.lungeBlocked) { e.knockVx = 0; e.knockVy = 0; }
+    if (e.lungeBlocked) {
+      e.knockVx = 0; e.knockVy = 0;
+      // Bohrer mahlt im Hindernis: alle 24 Ticks kleine Bröckel an der Eintrittsstelle (große Funken nur beim Aufprall)
+      if (e.stuckDir && e.phaseTicks > 12 && e.phaseTicks % 24 === 0) {
+        const tx = e.stuckDir === 'right' ? 10 : e.stuckDir === 'left' ? -10 : 0;
+        const ty = e.stuckDir === 'up' ? -22 : e.stuckDir === 'down' ? 0 : -6;
+        h.dust(e.x + tx, e.y + ty);
+      }
+    }
     else h.move(e, e.knockVx * DT, e.knockVy * DT);
     if (e.phaseTicks <= 0) {
       // Rückzugs-Etappe vom Spieler weg + Abklingzeit → klarer Rhythmus statt Dauer-Vorstoß auf Kontaktdistanz

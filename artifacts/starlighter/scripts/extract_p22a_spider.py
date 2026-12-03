@@ -16,16 +16,17 @@ from scipy import ndimage as ndi
 sys.path.insert(0, str(Path(__file__).parent))
 from extract_v7_prod import flood_remove_white_bg
 import p213_common as C
-from p22a_small_sprite import build_palette, to_idx, mode_downsample
+from p22a_small_sprite import build_palette, to_idx, mode_downsample, clean_sprite
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "assets/staging/p22a/spider"
 OUT = ROOT / "assets/prod/enemies/scrap_spider"
 TARGET_H, CELL, FOOT = 26, 48, 46
+STUCK_UP_CUT = 19  # Zeile: darüber ist der Bohrer „in“ der Wand (Stummel 3–5 px sichtbar)
 # Zustand -> (Rohbild, Frames). move/attack/recover in Runde 2 neu erzeugt (ohne schwarze Konturen, Recover/Hurt lesbar).
 STRIPS = {"idle": ("idle", 4), "move": ("move2_a", 6), "telegraph": ("telegraph", 3), "attack": ("attack2_b", 3), "recover": ("recover2_a", 3),
           # Festgerammt in eine Wand (nicht Abgrund): Seite (links = gespiegelt), Rückenansicht (oben), Frontansicht (unten)
-          "stuck_right": ("stuck_side_a", 4), "stuck_up": ("stuck_up_a", 4), "stuck_down": ("stuck_down_b", 4)}
+          "stuck_right": ("stuck_side_b", 4), "stuck_up": ("stuck_up_a", 4), "stuck_down": ("stuck_down_b", 4)}
 
 
 def strip_ground_line(rgba):
@@ -124,7 +125,7 @@ def main():
             w, h = max(2, round(f.shape[1] * sc)), max(2, round(f.shape[0] * sc))
             sm = mode_downsample(to_idx(f, pal), pal, w, h)
             ys, xs = np.nonzero(sm[..., 3] > 0)
-            sm = C.lineless_top(sm[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
+            sm = clean_sprite(C.lineless_top(sm[ys.min():ys.max() + 1, xs.min():xs.max() + 1]))  # 2.2-A2c: entrauschen
             lum = sm[..., :3].astype(float) @ [0.3, 0.59, 0.11]
             sm[(sm[..., 3] > 0) & (lum < 38), :3] = (40, 30, 34)  # nie Schwarz: warmes Pflaume #281e22
             h, w = sm.shape[:2]
@@ -132,6 +133,8 @@ def main():
             x0, y0 = CELL // 2 - w // 2, FOOT - h
             cy0, cx0 = max(0, y0), max(0, x0)
             cell[cy0:min(CELL, y0 + h), cx0:min(CELL, x0 + w)] = sm[cy0 - y0:min(CELL, y0 + h) - y0, cx0 - x0:min(CELL, x0 + w) - x0]
+            if k == "stuck_up":
+                cell[:STUCK_UP_CUT] = 0  # Bohrerspitze steckt in der Wand dahinter -> nur ein Stummel bleibt sichtbar
             cells.append(cell)
             if h > CELL - 2 or w > CELL:
                 print("  WARN Frame zu groß", k, w, h)

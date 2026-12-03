@@ -1672,7 +1672,12 @@ export class PixelWorldLayer {
           // Ruckeln beim Freizerren: entlang der Bohr-Achse, die ersten Ticks nach dem Aufprall stärker
           const amp = tracker.elapsed < 0.22 ? 2 : 1;
           const pull = Math.floor(snapshot.tick / 3) % 2 === 0 ? -amp : 0;
-          if (enemy.stuckDir === 'left' || enemy.stuckDir === 'right') jitterX = enemy.stuckDir === 'right' ? pull : -pull;
+          // Bohrer-Ende im Sheet = Zellspalte 38 (vom Art-Gen an der Wandlinie abgeschnitten, extract_p22a_spider.py),
+          // Fußbox-Vorderkante = x+10 (ENEMY_FOOT_HALF_W, Sim schiebt sie bündig an die Kante).
+          // Hindernis (Kiste/Trümmer): 3 px zurück -> Bohrer endet genau an der Objektkante statt darüber.
+          // Raumwand: die gemalte Wandfläche beginnt ~5 px hinter der Laufgrenze -> 5 px vor, sonst klafft eine Lücke.
+          const embed = enemy.stuckOnWall ? -5 : 3;
+          if (enemy.stuckDir === 'left' || enemy.stuckDir === 'right') jitterX = enemy.stuckDir === 'right' ? pull - embed : embed - pull;
           else plantY = enemy.stuckDir === 'down' ? pull : -pull;
         }
         s.position.set(Math.round(enemy.x + jitterX), Math.round(enemy.y + plantY));

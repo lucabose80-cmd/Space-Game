@@ -69,3 +69,42 @@ def still(path, h, n=12):
     pal = build_palette(raw, n)
     w = max(2, round(raw.shape[1] * h / raw.shape[0]))
     return mode_downsample(to_idx(raw, pal), pal, w, h), pal
+
+
+def clean_sprite(sm, passes=2, keep_accent=True):
+    """2.2-A2c Entrauschen (Krabbler/Kapitän-Look = ruhige Farbflächen statt Einzelpixel-Rauschen):
+    (1) Einzelpixel im Inneren, deren Farbe keiner der 8 Nachbarn teilt, nehmen die Mehrheitsfarbe an (Akzente wie
+        das Auge bleiben), (2) Farbe nur 1x in der Nachbarschaft bei klarer Mehrheit (>=5) -> ebenfalls Mehrheit,
+    (3) einzelne Streupixel ohne Nachbarn fallen weg, (4) 1-px-Löcher/Kerben in der Silhouette (>=3 von 4 Nachbarn
+        deckend) werden mit der Mehrheitsfarbe gefüllt."""
+    out = sm.copy()
+    H, W = out.shape[:2]
+    for _ in range(passes):
+        src = out.copy()
+        op = src[..., 3] > 0
+        key = (src[..., 0].astype(np.int64) << 16) | (src[..., 1].astype(np.int64) << 8) | src[..., 2]
+        s, v = sat_val(src[..., :3].reshape(-1, 3).astype(float))
+        acc = ((s > 0.45) & (v > 150)).reshape(H, W) if keep_accent else np.zeros((H, W), bool)
+        for y in range(H):
+            for x in range(W):
+                nb = [(y + dy, x + dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if (dy or dx) and 0 <= y + dy < H and 0 <= x + dx < W]
+                onb = [(yy, xx) for yy, xx in nb if op[yy, xx]]
+                orth = sum(1 for yy, xx in nb if abs(yy - y) + abs(xx - x) == 1 and op[yy, xx])
+                if op[y, x]:
+                    if not onb:
+                        out[y, x] = 0
+                        continue
+                    if acc[y, x] or orth < 4:
+                        continue
+                    ks = [key[p] for p in onb]
+                    same = ks.count(key[y, x])
+                    best = max(set(ks), key=ks.count)
+                    if same == 0 or (same == 1 and ks.count(best) >= 5):
+                        yy, xx = onb[ks.index(best)]
+                        out[y, x] = src[yy, xx]
+                elif orth >= 3:
+                    ks = [key[p] for p in onb]
+                    best = max(set(ks), key=ks.count)
+                    yy, xx = onb[ks.index(best)]
+                    out[y, x] = src[yy, xx]
+    return out

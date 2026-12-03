@@ -912,6 +912,7 @@ export class GoldenRoomSim {
       blockFlashTicks: 0,
       attackCooldownTicks: 0,
       stuckDir: null,
+      stuckOnWall: false,
     };
   }
 
@@ -942,6 +943,10 @@ export class GoldenRoomSim {
       captainHurtbox: () => getCaptainHurtboxRect(this.state.captain),
       spawnProjectile: (p) => { this.state.projectiles.push({ id: this.nextId++, ...p }); },
       dust: (x, y) => this.spawnVfx('foot_dust_overlay', x, y, 0.22),
+      wallAt: (x, y) => {
+        const b = this.state.room.walkBounds;
+        return x - ENEMY_FOOT_HALF_W < b.x || x + ENEMY_FOOT_HALF_W > b.x + b.w || y - ENEMY_FOOT_H < b.y || y > b.y + b.h;
+      },
       solidAt: (x, y) => {
         const b = this.state.room.walkBounds;
         if (x - ENEMY_FOOT_HALF_W < b.x || x + ENEMY_FOOT_HALF_W > b.x + b.w || y - ENEMY_FOOT_H < b.y || y > b.y + b.h) return true;

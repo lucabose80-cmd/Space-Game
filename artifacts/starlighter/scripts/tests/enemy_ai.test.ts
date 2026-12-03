@@ -80,6 +80,7 @@ function lungeOnce(sim: GoldenRoomSim, e: EnemyState): { stuck: boolean; dir: st
   e.lungeDirX = 1; e.lungeDirY = 0; e.aimX = 1; e.aimY = 0;
   let r = lungeOnce(sim, e);
   if (!r.stuck || r.dir !== 'right' || r.recover < 80) errs.push(`spider right wall: ${JSON.stringify(r)}`);
+  if (Math.abs(e.x + 10 - (b.x + b.w)) > 1) errs.push(`spider not flush with wall: ${e.x}`);
   // obere Wand
   sim.state.enemies = [];
   c.x = b.x + 200; c.y = b.y + 22;
@@ -97,6 +98,14 @@ function lungeOnce(sim: GoldenRoomSim, e: EnemyState): { stuck: boolean; dir: st
   r = lungeOnce(sim, e);
   if (r.stuck || r.recover > 60) errs.push(`spider pit edge got stuck: ${JSON.stringify(r)}`);
   if (inPit(sim, e)) errs.push('spider fell into pit');
+  // Vorstoß-Reichweite im Freien (Nutzerwunsch: doppelt so weit wie zuvor ~52 px)
+  sim.state.enemies = []; sim.state.room.pits = [];
+  c.x = b.x + 200; c.y = b.y + 120;
+  e = place(sim, 'sector1_scrap_spider', b.x + 150, b.y + 120);
+  e.lungeDirX = 1; e.lungeDirY = 0; e.aimX = 1; e.aimY = 0;
+  const x0 = e.x;
+  r = lungeOnce(sim, e);
+  if (r.stuck || e.x - x0 < 90) errs.push(`spider lunge reach ${Math.round(e.x - x0)} px (want >= 90)`);
   // Panzer: außerhalb Recover 0 Schaden, im Recover Schaden
   sim.state.enemies = []; sim.state.room.pits = [];
   e = place(sim, 'sector1_scrap_spider', 320, 200);

@@ -56,6 +56,7 @@
   - [x] **A1** Gegner-KI je Archetyp (`src/core/enemyAi.ts`): Spinne Stop-and-Go-Vorstoß, Schienenläufer Achsen-Salve, Lade-Mech Front-Schild + Schildstoß, `sfx:hit_blocked`, Spawn-Pool nur mit fertigen Sprites; Test `enemy_ai`
   - [ ] **A2** Schrott-Spinne: Sprites nachgebessert + im Spiel (Raum-Pool, F9 `+ SPINNE`), Clip `docs/preview/p22a_spider_ingame.gif` → **Nutzer-Abnahme**
   - [x] **A2b** Spinne „Bohrer steckt fest“: eigene Art-Gen-Animation rechts/links/oben/unten (`stuck_*`), Funken/Bröckel-VFX `vfx_drill_sparks`, Ruckel-Zittern, Festhängen **nur an Wand/Hindernis** (Abgrundkante = normales Abbremsen), gepanzerter Rücken (Schaden nur im Recover), Clip `docs/preview/p22a_spider_stuck.gif`
+  - [x] **A2c** Playtest-Fixes Spinne: Sprites entrauscht (`clean_sprite`: Einzelpixel/Kerben → ruhige Farbflächen), Bohrer endet sichtbar **an** der Hindernis-/Wandkante statt darüber (bündig schieben + Wand/Hindernis-Versatz, `stuck_up` Spitze abgeschnitten, Seite = `stuck_side_b`), Mahl-Bröckel statt Dauerfunken, Vorstoß doppelt so weit (~52 → ~103 px)
   - [ ] **A3–A4** Sensor-Schienenläufer, Lade-Mech (Sprites + Einbau)
   - [ ] **A5** Raum-Komposition (2–3 Archetypen je Raum, Ebenen-Skalierung)
   - [ ] **B** Fracht-Anomalien im `[I]`-Frachtraum (Rand-Bindung, Stabilisator, Fragil, Instabil, Unbekanntes Signal)

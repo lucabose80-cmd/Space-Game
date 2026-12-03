@@ -216,6 +216,8 @@ export interface EnemyState {
   lungeBlocked: boolean;
   /** Richtung, in der der Bohrer feststeckt (Renderer: stuck_<dir>), sonst null. */
   stuckDir: Direction4 | null;
+  /** festgerammt in die Raumwand (true) oder in ein Hindernis wie Kiste/Trümmer (false) – Renderer richtet den Bohrer daran aus */
+  stuckOnWall: boolean;
   /** Bewegt sich gerade (Renderer: move statt idle). */
   moving: boolean;
   /** Abklingzeit bis zum nächsten Angriff (Spinne: kein Dauer-Vorstoß direkt neben dem Spieler). */
