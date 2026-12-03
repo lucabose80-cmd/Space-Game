@@ -1,4 +1,4 @@
-# Finding: Captain wirkt in Angriffs-Animationen kleiner (Analyse, noch nicht behoben)
+# Finding: Captain wirkt in Angriffs-Animationen kleiner — ✅ umgesetzt (2.2.0)
 
 **Befund:** Der Renderer skaliert nie (nur Spiegeln, Maßstab 1). Die Unterschiede stecken in den Sprite-Sheets (`assets/prod/armors/captain_mk1/*.png`).
 Maß: Fläche der größten cremefarbenen Komponente (Helm-Kuppel, Schwert ausgeschlossen), Breite×Höhe:
@@ -38,3 +38,20 @@ Zusätzlich: `walk_right` ist größer als `idle_right` (162 vs 126) – eigene 
 - Kuppel-Messung (gleiches Skript wie oben) in allen Sheets 17×15 ±1 px bzw. 126 ±10 px.
 - Im Spiel: Wechsel idle → walk → angriff leicht/schwer → block → dash ohne sichtbares „Pumpen“ der Figur; Füße springen nicht.
 - `pnpm --filter @workspace/starlighter run build` grün.
+
+## Umsetzung (2.2.0) ✅
+
+**Nachmessung mit korrekten Zellbreiten** (`attack_heavy_down/up` haben 80er-Zellen) und Kuppelbreite statt Fläche:
+zu klein waren `attack_heavy_right/down/up` (14,5–15,5 statt 17–18 px), `attack_light_right` und `stim_right` (16 statt 18 px).
+walk/step/dash/block/getup lagen innerhalb ±1 px und bleiben unverändert.
+
+**Skript:** `scripts/rescale_p224_captain.py` (`prep` / `extract <sheet> <rohbild>` / `measure`), Rohbilder in `assets/staging/p224/` (gitignored), Originale in `assets/staging/p224/backup/`.
+1. `prep`: Original-Frames ×8 als Raster auf Weiß, dann **weichgezeichnet** (Gauß 5) → `<sheet>_soft.png`.
+   *Warum weich:* Mit der scharfen Pixelvorlage hat Art Gen nur das grobe Raster abgemalt (Herunterrechnen wäre verstecktes Hochskalieren); mit dem ersten Prompt inkl. Idle-Anker hat es zusätzlich Schlag-Effekte erfunden.
+2. Art Gen (`gemini-3-pro-image-preview`, nur die weiche Vorlage als Referenz): „Bildbearbeitung, als scharfe hochaufgelöste Sprite-Illustration (keine Pixel-Art) neu zeichnen, alles identisch: Raster, Pose, Füße, Schwertwinkel, Bögen nur wo vorhanden, Mimik“. Je Sheet 2 Varianten, die posentreueste gewählt (light 5, stim s2, heavy_right s2, heavy_down s2, heavy_up s1).
+3. `extract`: freistellen, Komponenten der Rasterzelle zuordnen, **ein** Maßstab pro Sheet = Idle-Kuppelbreite / Median-Rohbild-Kuppelbreite (nur Frames mit freier Kuppel, Seitenverhältnis ≤ 1,35), Median-Downsample, Palette = Idle + altes Sheet, Despeckle. Lage je Frame = Original-Kuppelmitte, vertikal um die Idle-Fußlinie mit dem Vergrößerungsfaktor gestreckt (Hüpfer/Ducken bleiben erhalten).
+
+**Ergebnis:** Kuppel jetzt 18×16 (rechts) bzw. 17×15 (unten/oben) wie Idle; Vergrößerung light/stim ×1,125, heavy_right ×1,24, heavy_down ×1,13, heavy_up ×1,10. Frame-Anzahl, Zellgrößen, FPS, Timings und Code unverändert. Build grün.
+**Grenze:** Bei `attack_heavy_down` Frames 2/3 und `attack_heavy_right` Frames 2–4 berührt die Schwertspitze die Zellunterkante und wird um 1–3 px angeschnitten (war im Original schon an der Kante).
+
+**Prompt-Kern (Art Gen):** „Image editing task. The image is a <Raster> grid of blurry low-resolution animation frames of a small cute robot on white. Redraw it as a sharp, clean, high-resolution 2D game sprite illustration (flat cel-shaded 2–3 tones, NOT pixel art). Keep EVERYTHING exactly as in the input: same layout, identical pose, limb and foot positions, facial expression, proportions and size. <Waffe/Effekt: bleibt im selben Winkel, Bögen nur wo vorhanden>. Character: cream ivory dome helmet with brass antenna, dark display face with mint eyes, terracotta poncho, leather backpack, short dark legs. No black outline, pure white background, no shadow, no text.“
