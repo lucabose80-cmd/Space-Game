@@ -163,7 +163,8 @@ Umgesetzt wie oben beschrieben, abweichend vom Plan: statt einer generischen Bau
 
 ### A4 – Lade-Mech (Sprites & Einbau, wartet auf Nutzer-Abnahme)
 - **Was:** `assets/prod/enemies/loader_mech/{idle,move,telegraph,attack,recover,hurt}_right.png` (64×64-Zellen, ~40 px hoch, Anker 0.5/0.9375); Animationsblock `sector1_loader_mech` in `data/animations.json` (links per flipX); `enemies.json` `spriteReady: true`; Debug-Button `+ LADE-MECH`.
-- **Wie:** Art Gen (Streifen je Animation) → `scripts/extract_p22a_mech.py`: Weiß-Freistellung, gleiche Zellen mit Schnitt an der dünnsten Spalte, Skalierung über Visier, 14-Farben-Palette, `punch_palette` + `match_house_palette`, 3×3-Median je Farbkanal (nimmt Moos/Rost-Rauschen), Quantisierung, doppeltes `clean_sprite`, Pflaume statt Schwarz.
-- **Warum:** gleiche Farbfamilie wie Krabbler/Spinne (Blaugrau, Mint-Visier), ruhige Flächen statt Rauschen.
+- **Wie:** Art Gen (Streifen je Animation) → `scripts/extract_p22a_mech.py`: Weiß-Freistellung, gleiche Zellen mit Schnitt an der dünnsten Spalte, Skalierung über Visier, Modus-Downsampling (siehe A4b), `clean_sprite`, Silhouetten-Umriss, Pflaume statt Schwarz.
+- **Warum:** scharfe Pixel wie Kapitän/Krabbler; Grundton Blaugrau + Mint-Visier passt zur Familie, Akzente dürfen abweichen.
 - **Prüfung:** 6 Tests + Build grün; Phasenfolge im Spiel stalk→plant_telegraph→lunge→recover. Vorschau `docs/preview/p22a_mech_ingame.gif`.
+- **A4b Schärfe:** Nutzer-Befund „unscharf, nicht wie der Rest“ → Mitteln/Median/`match_house_palette` raus; Modus-Downsampling (16 Farben aus dem Rohbild, dunkle Linien nur bei Mehrheit), `clean_sprite`, 1-px-Silhouetten-Umriss. Farben dürfen abweichen (Messing/Moos/Rost = Abwechslung, Nutzer-OK). Vergleich `docs/preview/p22a_mech_vs_team.png`.
 - **Offen:** Abnahme; Schild bei Zielrichtung hoch/runter (Sprite kennt nur links/rechts) → ggf. Varianten.

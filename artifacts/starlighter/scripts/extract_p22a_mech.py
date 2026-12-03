@@ -1,8 +1,8 @@
 """2.2-A4: Lade-Mech (`sector1_loader_mech`) -> assets/prod/enemies/loader_mech/<state>_right.png (Zellen 64x64, Fußlinie y=60).
 Rohbilder (gitignored): assets/staging/p22a/mech/{idle_b,move_a,telegraph_a,attack_a,recover_a}.png = Art-Gen-Posen-Streifen auf Weiß,
 Referenz = simple_1.png (vereinfachte Neuzeichnung des gewählten Konzepts `assets/refs/mob_sector1_loader_mech_master.png`, Blick nach rechts).
-Verfahren wie Spinne (2.2-A2d/A2e/A2f): Maßstab über den Visier-Durchmesser (türkis), Mittelwert-Downsampling, gemeinsame 14-Farben-Palette,
-punch_palette + match_house_palette, clean_sprite, Pflaume statt Schwarz. Schild-Teile, die in Angriffsposen vom Körper getrennt sind, bleiben
+Verfahren (2.2-A4b, scharf): Maßstab über den Visier-Durchmesser (türkis), Modus-Downsampling auf eine 16-Farben-Palette aus dem Rohbild
+(dunkle Linien nur bei Mehrheit), clean_sprite, 1-px-Silhouetten-Umriss, Pflaume statt Schwarz. Kein Mitteln/Median/Hausfarben (machte unscharf). Schild-Teile, die in Angriffsposen vom Körper getrennt sind, bleiben
 im selben Frame (Spaltenlücke 28 px). recover.png: Frames 1-2 = recover, Frame 3 = hurt.
 Aufruf: python3 scripts/extract_p22a_mech.py"""
 import sys
@@ -13,7 +13,7 @@ from scipy import ndimage as ndi
 sys.path.insert(0, str(Path(__file__).parent))
 from extract_v7_prod import flood_remove_white_bg
 import p213_common as C
-from p22a_small_sprite import build_palette, avg_downsample, quantize, clean_sprite, punch_palette, match_house_palette
+from p22a_small_sprite import build_palette, to_idx, clean_sprite
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "assets/staging/p22a/mech"
@@ -22,14 +22,37 @@ TARGET_H, CELL, FOOT = 40, 64, 60
 STRIPS = {"idle": ("idle_b", 4), "move": ("move_a", 6), "telegraph": ("telegraph_a", 3), "attack": ("attack_a", 3), "recover": ("recover_a", 3)}
 
 
-def smooth_rgb(c):
-    """3x3-Median je Farbkanal nur innerhalb der Silhouette (Moos-/Rost-/Nietenrauschen -> ruhige Flächen; Visier bleibt, weil groß)."""
-    out = c.copy()
-    a = c[..., 3] > 0
-    for ch in range(3):
-        m = ndi.median_filter(c[..., ch], size=3)
-        out[..., ch] = np.where(a, m, c[..., ch])
+def mode_down(f, w, h, pal, dark_lum=70, dark_share=0.6):
+    """2.2-A4b (scharf statt weich): je Zielpixel die häufigste Palettenfarbe des Rohbilds. Dunkle Linienfarben gewinnen
+    nur, wenn sie >= 60 % der Zelle füllen -> innere Konturen verschwinden nicht in Schwarz, Flächen bleiben klar.
+    Kein Mitteln/Median: das machte den Mech unscharf (Nutzer-Befund)."""
+    idx = to_idx(f, pal)
+    H, W = idx.shape
+    dark = (pal @ [0.3, 0.59, 0.11]) < dark_lum
+    out = np.zeros((h, w, 4), np.uint8)
+    for dy in range(h):
+        y0 = int(dy * H / h); y1 = max(y0 + 1, int((dy + 1) * H / h))
+        for dx in range(w):
+            x0 = int(dx * W / w); x1 = max(x0 + 1, int((dx + 1) * W / w))
+            c = idx[y0:y1, x0:x1].ravel(); op = c[c >= 0]
+            if len(op) < 0.4 * len(c):
+                continue
+            cnt = np.bincount(op, minlength=len(pal)).astype(float)
+            light = cnt * ~dark
+            use_light = (cnt * dark).sum() < dark_share * len(op) and light.sum() > 0
+            best = int(light.argmax()) if use_light else int(cnt.argmax())
+            out[dy, dx, :3] = pal[best]; out[dy, dx, 3] = 255
     return out
+
+
+def outline(c, col=(38, 32, 48)):
+    """Dunkler 1-px-Umriss nur an der äußeren Silhouette (gemischt 55 %, wie die Konturen im Rohbild)."""
+    a = c[..., 3] > 0
+    edge = a & ~ndi.binary_erosion(a)
+    o = c.copy()
+    m = edge & ((o[..., :3].astype(float) @ [0.3, 0.59, 0.11]) > 60)
+    o[m, :3] = (o[m, :3].astype(float) * 0.45 + np.array(col) * 0.55).astype(np.uint8)
+    return o
 
 
 def strip_ground_line(rgba):
@@ -113,7 +136,7 @@ def main():
     for k, fr in raw.items():
         print(k, [f.shape[:2] for f in fr])
     sample = np.concatenate([f.reshape(-1, 4) for fr in raw.values() for f in fr])
-    pal = build_palette(sample[None], n=14, n_accent=3)
+    pal = build_palette(sample[None], n=16, n_accent=4)  # 2.2-A4b: Messing/Moos/Rost bleiben (Abwechslung erwünscht)
     idle0 = raw["idle"][0]
     sc_idle = TARGET_H / idle0.shape[0]
     eye_tgt = eye_diam(idle0) * sc_idle
@@ -131,9 +154,9 @@ def main():
         cells = []
         for f in fr:
             w, h = max(2, round(f.shape[1] * sc)), max(2, round(f.shape[0] * sc))
-            sm = avg_downsample(f, w, h)  # 2.2-A2d: Mittelwert -> weiche Verläufe (Krabbler-Look) statt Modus-Flecken
+            sm = mode_down(f, w, h, pal)
             ys, xs = np.nonzero(sm[..., 3] > 0)
-            sm = C.lineless_top(sm[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
+            sm = sm[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
             lum = sm[..., :3].astype(float) @ [0.3, 0.59, 0.11]
             sm[(sm[..., 3] > 0) & (lum < 38), :3] = (40, 30, 34)  # nie Schwarz: warmes Pflaume #281e22
             h, w = sm.shape[:2]
@@ -146,13 +169,8 @@ def main():
                 print("  WARN Frame zu groß", k, w, h)
         print(f"{k}: Maßstab {sc:.4f}, Frames {[c.shape for c in cells][0]}, Größen", [tuple(int(np.ptp(np.nonzero(c[..., 3])[i])) + 1 for i in (1, 0)) for c in cells])
         results[k] = cells
-    # gemeinsame Palette (14 Farben, 3 Akzente) über alle gemittelten Frames -> quantisieren -> entrauschen
-    allpx = np.concatenate([c.reshape(-1, 4) for cells in results.values() for c in cells])
-    qpal = build_palette(allpx[None], n=14, n_accent=2)
-    qpal = punch_palette(qpal, contrast=1.45, sat=1.3, pivot=0.22)  # 2.2-A2e: Mitteln dämpft -> Kontrast/Sättigung wie Krabbler
-    qpal = match_house_palette(qpal)  # 2.2-A2f: Farbwelt wie Krabbler/Kapitän (Körper blau statt grau, Akzente gedeckt)
     for k, cells in results.items():
-        cells = [clean_sprite(clean_sprite(quantize(smooth_rgb(c), qpal)), passes=3, keep_accent=False) for c in cells]  # 2.2-A4: Moos-/Rostflecken -> ruhige Flächen
+        cells = [outline(clean_sprite(c, passes=2)) for c in cells]
         for c in cells:
             lum = c[..., :3].astype(float) @ [0.3, 0.59, 0.11]
             c[(c[..., 3] > 0) & (lum < 38), :3] = (40, 30, 34)  # nie Schwarz: warmes Pflaume #281e22

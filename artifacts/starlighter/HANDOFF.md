@@ -32,7 +32,9 @@
 
 ### 2.2-A4 Lade-Mech (Sprites + Einbau, wartet auf Abnahme)
 - **Was:** `assets/prod/enemies/loader_mech/*_right.png`, Block `sector1_loader_mech` in `animations.json`, `spriteReady: true`, Debug-Button `+ LADE-MECH`.
-- **Wie:** `scripts/extract_p22a_mech.py` (Streifen → gleiche Zellen, Visier-Skalierung, 14-Farben-Palette, `match_house_palette`, 3×3-Median, `clean_sprite`).
+- **Wie:** `scripts/extract_p22a_mech.py` (Streifen → gleiche Zellen, Visier-Skalierung, Modus-Downsampling, `clean_sprite`, Silhouetten-Umriss).
+- **A4b (Nutzer: „unscharf, nicht wie der Rest; gleiche Farbe nicht nötig“):** Mitteln + 3×3-Median + Hausfarben-Umfärbung machten den Mech matschig. Jetzt Modus-Downsampling auf 16-Farben-Palette aus dem Rohbild (dunkle Linienfarben nur bei ≥60 % Zellanteil), `clean_sprite`, 1-px-Umriss nur an der Silhouette. Messing/Moos/Rost bleiben als Abwechslung. Vergleich `docs/preview/p22a_mech_vs_team.png`.
+- **Regel:** Für detailreiche Art-Gen-Gegner Modus statt Mittelwert; kein Median-Glätten.
 - **Offen:** Nutzer-Abnahme; Schild hoch/runter (nur links/rechts-Sprites). Vorschau `docs/preview/p22a_mech_ingame.gif`.
 
 ### 2.2-T1c Türen: gezielte Pixelfixes an den alten Türen
