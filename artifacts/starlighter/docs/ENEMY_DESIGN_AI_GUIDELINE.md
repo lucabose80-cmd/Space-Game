@@ -18,6 +18,8 @@ Alle Gegner laufen auf dem `640×360`-Pixel-Raster im **Soft-Lineless `1×1`-Pix
 | **Elite / Miniboss** | `135–165 %` (`44–56 px`) | Raum-Wächter, schwere Konstrukte mit Corrupted-Ebene-2-Variante |
 | **Sektor-Hauptboss** | `350–480 %` (`115–165 px`) | Sektor-Endgegner mit eigenem Intro und Arena-Mechaniken |
 
+> **Nutzer-Entscheid (Paket 2.2):** Die Tabelle ist eine Orientierung, keine Obergrenze. Gegner müssen nicht kleiner als der Kapitän sein – Fernkämpfer dürfen etwa gleich groß sein, Schildwachen etwas größer (Sektor 1: Schienenläufer ~32 px, Lade-Mech ~40 px, Schrott-Spinne ~24 px). Entscheidend sind Rolle und Lesbarkeit.
+
 ### Integrations-Regeln
 - **Sektor-Zugehörigkeit:** Jeder Gegner wirkt wie ein logischer Bewohner seines Sektors (z. B. überwucherte Wartungsbots und Bio-Käfer in Sektor 1, schwebende Prisma-Konstrukte in Sektor 2, Schmelz-Automaten in Sektor 3, Astral-Wächter in Sektor 4).
 - **Farb-Trennung zum Boden:** Gegner-Körper setzen sich farblich immer klar von der entsättigten Bodenpalette ab (z. B. kühles Schiefer-Violett oder Stahlblau auf warmen Bronze-Platten).

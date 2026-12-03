@@ -22,9 +22,9 @@
 
 | Arbeitsname | Archetyp (Leitlinie §3) | Größe | Rolle im Raum | Lösung für den Spieler |
 |---|---|---|---|---|
-| **Achsen-Schütze** | `axis_patrol_shooter` (A) | Standard 18–22 px | Fernkampf-Druck an Rändern, zwingt zum Seitwärts-Bewegen | aus der Linie treten · Schuss perfekt parieren (reflektiert) · in der Schusspause seitlich angreifen |
-| **Schildträger** | `directional_shield_bearer` (C) | Taktik 28–34 px | langsamer Frontblock, Raumanker | umrollen in den Rücken · Schlag provozieren, ausweichen, Fenster 0,8–1,0 s nutzen |
-| **Huscher** | `skitter_charger` (D) | Standard 16–20 px | schneller Nahkampf-Druck in kleiner Zahl | rechtwinklig zur gesperrten Vorstoßlinie ausweichen, seitlich kontern |
+| **Achsen-Schütze** → Sensor-Schienenläufer | `axis_patrol_shooter` (A) | ~32 px (Nutzer-Entscheid) | Fernkampf-Druck an Rändern, zwingt zum Seitwärts-Bewegen | aus der Linie treten · Schuss perfekt parieren (reflektiert) · in der Schusspause seitlich angreifen |
+| **Schildträger** → Lade-Mech | `directional_shield_bearer` (C) | ~40 px (Nutzer-Entscheid) | langsamer Frontblock, Raumanker | umrollen in den Rücken · Schlag provozieren, ausweichen, Fenster 0,8–1,0 s nutzen |
+| **Huscher** → Schrott-Spinne | `skitter_charger` (D) | ~24 px (Nutzer-Entscheid) | schneller Nahkampf-Druck in kleiner Zahl | rechtwinklig zur gesperrten Vorstoßlinie ausweichen, seitlich kontern |
 
 Bestehende Gegner bleiben (Krabbeldrohne = Basis-Nahkampf, Phasen-Stalker ≈ Archetyp E). Später (nicht 2.2): Kern-Gegner (B), Wand-Roller (G), Mimic (H).
 
@@ -124,8 +124,12 @@ Grundlage: Blueprint §4 „Relikt-Anomalien“. In der alten Aufgabenliste stan
 12 Konzepte erzeugt (`assets/staging/p22a/concepts/{shooter,shield,skitter}_{1..4}.png`, gitignored; Prompts in Session-Skript, Stil-Anker Krabbe + Captain). Vergleichstafel: `docs/preview/p22a_concepts.png` (oben groß, darunter grob auf Spielgröße neben dem Captain – nur Größen-/Lesbarkeits-Eindruck, noch kein fertiges Pixel-Sheet). Auffällig: Bio-Assel wird bei 32 px Höhe ~60 px breit (zu wuchtig für Taktik-Mob → bei Wahl auf ~26 px Höhe setzen); Energie-Wachposten-Schild ist ein Leuchteffekt (müsste matt/flach bleiben).
 
 ## Entscheidungen (vom Nutzer)
-- A0 Achsen-Schütze: _offen_
-- A0 Schildträger: _offen_
-- A0 Huscher: _offen_
+- **A0 gewählt** (Stil-Anker unter `assets/refs/`):
+  | Rolle | Entwurf | ID | Ziel-Höhe | Stil-Anker |
+  |---|---|---|---|---|
+  | Achsen-Schütze | shooter_4 Sensor-Schienenläufer | `sector1_rail_runner` | **~32 px** (≈ Captain) | `mob_sector1_rail_runner_master.png` |
+  | Schildträger | shield_2 Lade-Mech mit Containerdeckel | `sector1_loader_mech` | **~40 px** (etwas größer als Captain) | `mob_sector1_loader_mech_master.png` |
+  | Huscher | skitter_3 Schrott-Spinne | `sector1_scrap_spider` | **~24 px** (kleiner als Captain) | `mob_sector1_scrap_spider_master.png` |
+- **Größen-Regel (Nutzer):** Gegner müssen nicht kleiner als der Spieler sein – wie bei der Referenz ist der Schütze etwa gleich groß und die Schildwache etwas größer. Damit liegen Schienenläufer/Spinne in der Taktik-Spanne, der Lade-Mech bewusst darüber (~118 %, zwischen Taktik und Elite). Vorschau: `docs/preview/p22a_sizes.png`. Die Achsen-Schütze-Zeile der Tabelle oben („Standard 18–22 px“) und die Huscher-Zeile („16–20 px“) sind damit überholt.
 - B Korrosiv/Magnetisch/Verflucht: _offen_
-- B Anomalien in der Sicherheitsreihe aktiv? _offen_
+- B Anomalien in der Sicherheitsreihe aktiv? _offen_ (Empfehlung: ja)
