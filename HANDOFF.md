@@ -1,11 +1,10 @@
 # STARLIGHTER — aktuelle Übergabe (Einstieg für neue Chats)
 
-> **Neuere Pakete (2.1.13 ff., 2.2.0, 2.2.1) stehen in `artifacts/starlighter/HANDOFF.md` – dort zuerst weiterlesen.** Wiederkehrende Fallstricke: Abschnitt „Worauf man achten soll“ am Ende dieser Datei.
+> **Neuere Pakete (2.1.13, 2.1.14a–c) stehen in `artifacts/starlighter/HANDOFF.md` – dort zuerst weiterlesen.** Nächstes Paket: **2.2** (Plan: `artifacts/starlighter/docs/PAKET_2_2_GEGNER_ANOMALIEN_GADGETS.md`). Wiederkehrende Fallstricke: Abschnitt „Worauf man achten soll“ am Ende dieser Datei.
 
 ## Status
 
-**Stufe 0 (Fundament)**, **Stufe 1 (Golden Room V7.5 · Retro-Keramik-Roboter Variante C)** sowie **Stufe 2 — Paket 2.1, 2.1.1, 2.1.2 und 2.1.3 (`743a99f`, Raum-Integration)** sind auf `main`. **Playtest 2.1.3 ist erfolgt → nächster Schritt: Paket 2.1.4** (Plan: `artifacts/starlighter/docs/PAKET_2_1_4_PLAYTEST_FIXES.md`, Teilpakete A–J in 6 Sessions) **→ danach Paket 2.2.**
-**Paket 2.1.2 (2. Playtest-Architektur-Feinschliff: 10 Punkte)** ist grün gebaut (`pnpm --filter @workspace/starlighter run build` → `tsc --noEmit && vite build`, 0 Fehler), über `150/150` generierte Ebenen + 4-Tür-BFS auf allen 6 neuen Schlucht-Templates, 5 Headless-60-Hz-Simulationstests & Live-Chromium-Screenshots (`Rot 0 · Mixels 0`, 0 Page-Errors) verifiziert.
+**Stufe 0**, **Stufe 1 (Golden Room V7.5)** und **Stufe 2 — Pakete 2.1 bis 2.1.14** (prozeduraler Sektor 1 inkl. aller Playtest-Runden zu Räumen, Türen, Kryo/Boss, Lift, Ankunft und Captain-Größe) sind umgesetzt und grün gebaut. **Nächster Schritt: Paket 2.2** (Gegner-Roster, Fracht-Anomalien, Rückkehr-Gadgets) nach Plan `artifacts/starlighter/docs/PAKET_2_2_GEGNER_ANOMALIEN_GADGETS.md` – beginnend mit **Konzeptbildern (4 je Gegner) zur Auswahl durch den Nutzer**, erst danach Sprite-Sheets.
 `V1/` blieb komplett unberührt (Referenz & Rollback).
 
 ---
@@ -210,17 +209,14 @@ Damit Folge-Sprites (MK-II..IV-Rüstungen, neue Gegner, Bosse, Shop-NPCs) exakt 
 
 ## Offene Punkte / Nächste Schritte
 
-0. **Paket 2.1.4 (Playtest-Fixes 2.1.3)** — vollständiger Plan inkl. gemessener Ursachen in `artifacts/starlighter/docs/PAKET_2_1_4_PLAYTEST_FIXES.md`; Teilpaket A (Ebenenwechsel-Bug in `descendToNextFloor()`) zuerst.
-
-1. **Vercel-Playtest-Abnahme für Paket 2.1.3 (`743a99f`)** — siehe „Bekannte Grenzen / Prüfpunkte“ oben; Rückmeldungen des Nutzers einarbeiten.
-2. **Paket 2.2 (Sektor-1-Gegnerroster, Fracht-Anomalien & Rückkehr-Gadgets):** Neue Sektor-1-Gegnerarchetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), räumliche Relikt-Anomalien im `[I]`-Frachtraum, Notfall-Teleporter & 2-Wege-Sprung-Bake.
-3. **Paket 2.3 (Mina-Rettung, Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss).**
-4. **Optionale Rüstungs-Komplettierung:** Volle Walk-/Attack-Sheets für `captain_mk2_titan` sowie physische Designs für `captain_mk3_crystal` und `captain_mk4_elder`.
-
+1. **Paket 2.2** nach `artifacts/starlighter/docs/PAKET_2_2_GEGNER_ANOMALIEN_GADGETS.md`: A Gegner (erst Konzeptauswahl), B Fracht-Anomalien, C Notfall-Teleporter & Sprung-Bake.
+2. **Paket 2.3** (Mina-Rettung, Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss).
+3. **Optionale Rüstungs-Komplettierung:** Volle Sheets für `captain_mk2_titan`, Designs für `captain_mk3_crystal`/`captain_mk4_elder`.
+4. Klein/offen: `block_up`-Pose, Tür-Glitch unten/seitlich (nicht reproduziert), `wall_plug_*` nicht an Tür-Wandvariante angepasst.
 
 ---
 
-## Worauf man achten soll (Lehren aus 2.1.13 – 2.2.1, gilt für alle neuen Sprites & Sequenzen)
+## Worauf man achten soll (Lehren aus 2.1.13 – 2.1.14c, gilt für alle neuen Sprites & Sequenzen)
 
 1. **Captain-Größe:** Jedes neue/geänderte Captain-Sheet muss die Kuppelbreite des Idle derselben Blickrichtung haben (rechts 18 px, unten/oben 17 px, ±1). Nie per Nearest-Neighbor hochskalieren. Messen mit `python3 scripts/rescale_p224_captain.py measure`. Bekannte, bewusst belassene Abweichungen: `step_right`/`block_right` 19 px, `walk_up` 15–17 px; `attack_heavy_up` Frame 0/1 messen wegen Klinge/Bogen zu breit (Messartefakt).
 2. **Animationen per Art Gen NIE „neu erfinden“ lassen:** Vorlage = Original-Frames ×8 **weichgezeichnet** (`prep` in `rescale_p224_captain.py`), Prompt = „Bildbearbeitung, alles identisch, nur schärfer/hochaufgelöst, KEINE neuen Effekte“. Mit der scharfen Pixelvorlage malt Art Gen nur das grobe Raster ab; mit Idle-Anker im Bild erfindet es Schlag-Effekte. Pro Sheet 2 Varianten erzeugen und die posentreueste wählen (Kontaktbogen alt/neu ansehen).
@@ -237,4 +233,4 @@ Damit Folge-Sprites (MK-II..IV-Rüstungen, neue Gegner, Bosse, Shop-NPCs) exakt 
 - `block_up` (Schild nach oben) ist noch das Idle-Sheet mit Kuppel über dem Kopf; `block_down` hat die neue Pose. Bei Bedarf mit `extract_p225_block_down.py` analog für oben bauen.
 - Rüstung `captain_mk2_titan` hat nur `idle_right`, `getup`, `lift_ride`; neue Posen (`heal`, `block_down`, Angriffe) fallen auf `captain_mk1`/Idle zurück.
 - Schwertspitze `attack_heavy_*`: bei 80×72-Zellen nichts mehr angeschnitten; wird die Klinge nochmal größer, `PAD_BOTTOM` in `rescale_p224_captain.py` und Zellhöhe in `animations.json` anpassen.
-- Lift-Kippen: der Captain hat seit 2.2.2 eigene Rutsch-/Fall-Posen (`lift_slide.png`, nur `captain_mk1`); Titan fällt auf das verschobene `lift_ride`-Frame zurück.
+- Lift-Kippen: der Captain hat seit 2.1.14c eigene Rutsch-/Fall-Posen (`lift_slide.png`, nur `captain_mk1`); Titan fällt auf das verschobene `lift_ride`-Frame zurück.

@@ -1,0 +1,128 @@
+# Paket 2.2 – Gegner-Roster, Fracht-Anomalien & Rückkehr-Gadgets (Sektor 1)
+
+> **STATUS: GEPLANT.** Reihenfolge A → B → C. **Bei A zuerst die Gestaltung festlegen:** keine Sprite-Sheets, bevor der Nutzer je Gegner einen Entwurf gewählt hat.
+> Verbindliche Grundlagen: `ENEMY_DESIGN_AI_GUIDELINE.md` (Archetypen, 4-Phasen-KI, Größen, JSON-Schema), `STARLIGHTER_SYSTEMS_BLUEPRINT.md` §3–4 (Extraktion, Anomalien), `AGENTS.md` (kein Programmer Art, Soft-Lineless, 1×1-Raster), Root-`HANDOFF.md` → „Worauf man achten soll“.
+
+## Ausgangslage (Stand nach 2.1.14c)
+
+| Bereich | Ist | Problem für 2.2 |
+|---|---|---|
+| Gegner | 2 Typen (`corvette_crawler`, `phase_stalker`) in `data/enemies.json` | KI ist in `GoldenRoomSim.ts` je Typ fest verdrahtet (`spawnEnemy(typeId: 'corvette_crawler' \| 'phase_stalker')`, Sonderzweige je Archetyp, Feldnamen ≠ Schema der Leitlinie §7) → jeder neue Gegner bräuchte neue Sonderfälle |
+| Projektile | `state.projectiles` vorhanden (Phasen-Stalker) | nur ein Projektiltyp, kein Parieren/Reflektieren |
+| Verteidigung | — | kein `front_shield` / `armored_until_recover`, kein `sfx:hit_blocked`-Pfad |
+| Fracht | 24 Slots (`cargoSlots`, 0..3 Sicherheitsreihe), Drag & Drop, Zersetzer | Items haben keine Anomalie-Felder |
+| Gadgets | Icons `beacon_return.png` / `beacon_portal.png` mit Preis-Pill im `[I]`-Menü (`index.html`) | keine Funktion |
+| Hub | Port Solaris / Astro-Barter-Lager existieren noch nicht (Stufe 3/4) | Ziel für Teleporter/Auto-Beam fehlt → Platzhalter nötig (siehe C) |
+
+---
+
+## Teil A – Gegner-Roster Sektor 1
+
+### Vorgeschlagene neue Gegner
+
+| Arbeitsname | Archetyp (Leitlinie §3) | Größe | Rolle im Raum | Lösung für den Spieler |
+|---|---|---|---|---|
+| **Achsen-Schütze** | `axis_patrol_shooter` (A) | Standard 18–22 px | Fernkampf-Druck an Rändern, zwingt zum Seitwärts-Bewegen | aus der Linie treten · Schuss perfekt parieren (reflektiert) · in der Schusspause seitlich angreifen |
+| **Schildträger** | `directional_shield_bearer` (C) | Taktik 28–34 px | langsamer Frontblock, Raumanker | umrollen in den Rücken · Schlag provozieren, ausweichen, Fenster 0,8–1,0 s nutzen |
+| **Huscher** | `skitter_charger` (D) | Standard 16–20 px | schneller Nahkampf-Druck in kleiner Zahl | rechtwinklig zur gesperrten Vorstoßlinie ausweichen, seitlich kontern |
+
+Bestehende Gegner bleiben (Krabbeldrohne = Basis-Nahkampf, Phasen-Stalker ≈ Archetyp E). Später (nicht 2.2): Kern-Gegner (B), Wand-Roller (G), Mimic (H).
+
+### A0 – Konzeptbilder & Auswahl (VOR jeder Sprite-Arbeit) ⟵ erster Schritt
+
+**Ziel:** Je Gegner **4 deutlich unterschiedliche Gestaltungsrichtungen** als hochaufgelöste Pixel-Art-Konzeptbilder, der Nutzer wählt eine Richtung (oder kombiniert sie). Erst danach entstehen Sheets.
+
+- **Erzeugung:** `scripts/gen_asset.py --model gemini-3-pro-image-preview`, Stil-Anker `--ref assets/refs/mob_sector1_crab_master.png` (+ `hero_mk1_robot_master.png` für Proportion/Lineless-Stil), einzelne Figur, 3/4-Top-Down, Blick nach rechts unten, reiner `#FFFFFF`-Hintergrund, Soft-Lineless, Sektor-1-Palette (entsättigter Dunkelstahl, Bio-Türkis, Reaktor-Orange; klar vom Boden abgesetzt, **kein Neon-Orange wie beim Captain-Poncho**).
+- **Je Richtung ein eigener Prompt** (nicht 4× derselbe), damit sich die Entwürfe wirklich unterscheiden: Maschine vs. Bio-Wesen vs. Mischform, unterschiedliche Silhouetten.
+- **Ablage:** Rohbilder `assets/staging/p22a/concepts/<gegner>_<1..4>.png` (gitignored).
+- **Vorschau für die Wahl:** `docs/preview/p22a_concepts.png` – je Gegner eine Zeile: 4 Konzepte groß **und** jeweils grob in Spielgröße (Median-Downsample auf Zielhöhe, ×4 nearest) neben dem Captain-Idle auf einem echten Deck-Ausschnitt → zeigt sofort Lesbarkeit und Größenverhältnis.
+- **Ausgabe an den Nutzer:** Vorschau-Bild + kurze Beschreibung je Entwurf. **Nutzer-Entscheid** wird hier unter „Entscheidungen“ festgehalten; gewählte Bilder werden neue Stil-Anker `assets/refs/mob_sector1_<id>_master.png`.
+
+**Entwurfsrichtungen (Vorschlag):**
+
+| Gegner | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Achsen-Schütze | Ketten-Wartungsgeschütz (kleines Raupenfahrwerk, ein Lauf) | Bio-Spucker (überwucherte Sporenkapsel auf Stummelbeinen, spuckt Türkis) | Nietpistolen-Bot (Bauroboter mit Nietpistolen-Arm) | Sensor-Schienenläufer (Kameralinse auf Magnet-Rollen) |
+| Schildträger | Sicherheits-Bot mit herausgerissener Schott-Platte als Schild | Lade-Mech mit Containerdeckel-Schild | Wachposten mit Hex-Energieschild-Emitter | Bio-Assel mit dickem Frontpanzer |
+| Huscher | Ramm-Käfer (Horn, Bio-Türkis-Rücken) | Wartungs-Saugbot mit Greifzangen | Schrott-Spinne mit Bohrnase | Sporen-Zecke mit leuchtendem Rückensack |
+
+### A1 – Gemeinsame Gegner-KI (parallel zu A0 möglich, ohne Grafik)
+
+- `data/enemies.json` auf das Schema der Leitlinie §7 heben (`movementMode`, `defenseMode`, `shieldArcDeg`, `attackPattern`, `timings{telegraphMs,executeMs,vulnerableMs,cooldownMs}`, `canFlyOverPits`, `animKey`, `lootTable`) – die zwei vorhandenen Gegner werden migriert, das Verhalten bleibt gleich (Test).
+- Neues Modul `src/core/enemyAi.ts`: **eine** FSM `POSITION → TELEGRAPH (aimLock) → EXECUTE → RECOVER`, Bewegungs- und Angriffsbausteine je Enum (`axis_smart`, `stop_and_go`, `shield_advance`; `axis_shot`, `melee_lunge`, `shield_bash`) – kein Code pro Monster.
+- Verteidigung in `combat.ts`: `front_shield` (Winkeltest gegen `facing`, offen in RECOVER) → 0 Schaden, graue/blaue Funken, kleiner Rückstoß für den Spieler, `sfx:hit_blocked`.
+- Projektile: Typ-Feld, **perfekte Parade reflektiert** (Besitzerwechsel, Gegner wird getroffen).
+- `spawnEnemy` nimmt beliebige IDs aus den Daten.
+- **Tests:** `scripts/tests/enemy_ai.test.ts` (Phasen-Reihenfolge, aimLock ohne Richtungswechsel, Schild blockt vorne/hinten nicht, Reflexion, Gruben werden respektiert).
+
+### A2–A4 – Sprites & Einbau je gewähltem Gegner (erst nach A0)
+
+Je Gegner, nach V7-Rezept (`HANDOFF.md`) und den Lehren aus 2.1.14:
+1. Referenz = gewähltes Konzept; Posen-Streifen per Art Gen (Bildbearbeitung „alles identisch, nur Pose“), **ein** Maßstab pro Gegner (Zielhöhe), Median-Downsample, gemeinsame Palette, Fußlinie fix, Soft-Lineless, `check_prop_integration.py`-ähnliche Prüfung.
+2. Minimal-Sheets (rechts; links gespiegelt): `idle` (4f), `move` (6f), `telegraph` (2–4f), `attack` (2–4f), `recover` (2f), `hurt` (1f) + bei Schildträger `block` (1–2f). Hoch/Runter nur, wenn die Seitenansicht in der Achse nicht lesbar ist (Entscheid nach erstem Test).
+3. Effekte: Projektil (Achsen-Schütze), Schild-Funken, Vorstoß-Staub – matte Flat-Pixel-PNGs in `assets/prod/vfx/`.
+4. Kontaktbogen (3×) + Vorschau-GIF in `docs/preview/`, **Nutzer-Abnahme vor dem Einbau in den Raum-Pool**.
+5. Einträge in `enemies.json` / `animations.json`, F9 „Gegner spawnen“ je Typ.
+
+### A5 – Raum-Komposition & Ebenen-Skalierung
+
+- Begegnungs-Tabellen in `room_templates.json`: 2–3 Archetypen je Raum (z. B. Schildträger + 2 Huscher; 2 Achsen-Schützen an den Seiten + 1 Krabbeldrohne), ≥ 40 % freie Fläche, Spawns nicht auf Gruben/Blockern (bestehender `reach`-Test erweitert).
+- Ebenen-Skalierung (HP/Schaden ×1.0/1.25/1.5) + Stufen-Pips über dem HP-Balken.
+- **Abnahme A:** Build grün, `enemy_ai`/`reach`/`blockers`-Tests grün, Playwright-Clip je Gegner (Telegraph → Angriff → Konter), Nutzer-Playtest.
+
+---
+
+## Teil B – Fracht-Anomalien im `[I]`-Frachtraum
+
+Grundlage: Blueprint §4 „Relikt-Anomalien“. In der alten Aufgabenliste standen außerdem *Korrosiv, Magnetisch, Verflucht* – diese sind im Blueprint nicht beschrieben → **Nutzer-Entscheid**, ob sie dazukommen (Vorschlag unten).
+
+| Anomalie | Zeitpunkt | Regel | Sektor 1? |
+|---|---|---|---|
+| **Rand-Bindung** (richtungsgebunden) | `OnDropValidate` | nur am linken/rechten bzw. oberen/unteren Rand ablegbar | ja |
+| **Fragil** (zerbrechlich) | `OnPlayerDamage` | zerbricht, wenn ein einzelner Treffer ≥ Schwelle (z. B. 20 HP) | ja |
+| **Stabilisator** | `OnPlaceImmediate` | neutralisiert die Anomalie des Slots in Pfeilrichtung | ja |
+| **Instabil** | `OnDungeonExit` | löscht den Slot in Pfeilrichtung (Konter: Pfeil an den Rand/leeren Slot) | ja |
+| **Unbekanntes Signal** | `OnDungeonExit` | wird zu einem zufälligen Sektor-Relikt (deterministischer Seed) | ja |
+| Transmutieren/Kopieren | `OnDungeonExit` | Ziel-Slot wird Kopie (bis `maxStackSize`) | später (Wert-Balancing mit Shop) |
+| Auto-Beam | `OnPlaceImmediate` | sendet Ziel ins Lager | später (Lager existiert noch nicht) |
+| *Vorschlag Korrosiv* | Raumwechsel | beschädigt nach N Räumen den Nachbarn darunter | Nutzer-Entscheid |
+| *Vorschlag Magnetisch* | `OnPlaceImmediate` | zieht ein Relikt aus dem Nachbarslot an sich | Nutzer-Entscheid |
+| *Vorschlag Verflucht* | dauerhaft | nicht in Sicherheitsreihe ablegbar, −x % Wert | Nutzer-Entscheid |
+
+- **Daten:** `items.json` → `anomaly: { kind, dir? , threshold? }`; Zuweisung beim Drop (Chance je Ebene, z. B. 10/18/25 %), Seed aus Raum + Drop-Index.
+- **Kern:** `src/core/cargoAnomalies.ts` (renderfrei, deterministisch): `validateDrop`, `onPlace`, `onPlayerDamage`, `resolveExit` (feste Reihenfolge Signal → Kopie → Instabil → neutralisieren). In Lager-/Sicherheits-Kontext inaktiv laut Blueprint (Sicherheitsreihe: Vorschlag aktiv lassen, sonst wird das Rätsel trivial – Entscheid).
+- **UI:** Anomalie-Rahmen + Richtungspfeil am Slot (Art-Gen-Icons 8–10 px, Pixel-Raster wie `digits_4x6.png`), Tooltip, rote Markierung ungültiger Drop-Ziele, Bruch-/Lösch-Animation (Art-Gen-Frames), Ebenen-Timer pausiert im Frachtraum (vorbereitet, Timer kommt mit Echo-Jäger).
+- **Tests:** `scripts/tests/cargo_anomaly.test.ts` (jede Regel, Exit-Reihenfolge, Determinismus).
+- **Abnahme B:** Build/Tests grün, Playwright-Screenshots aller Anomalie-Zustände, Nutzer-Playtest.
+
+---
+
+## Teil C – Notfall-Teleporter & Sprung-Bake
+
+| Gadget | Verhalten (Blueprint §3) | Umsetzung jetzt (ohne Port Solaris) |
+|---|---|---|
+| **Notfall-Teleporter** (1-Weg) | `[E]` halten (~1,2 s, Ladering), Kosten ×1,0/1,5/2,0 je Ebene; Fracht bleibt erhalten | Kauf/Benutzung über das Icon im `[I]`-Menü + Halten von `[E]` außerhalb des Kampfs; Ziel vorerst **„Extraktions-Bilanz“-Bildschirm** (gesicherte Fracht, Wert) → Neustart Sektor 1 Ebene 1. Später Port Solaris. |
+| **Sprung-Bake** (2-Wege, ab Ebene 3) | Kosten ~3–5× Teleporter; Rückkehr genau in denselben Raum, deckt Minimap auf, setzt Ebenen-Timer zurück; verfällt bei Kollaps/Teleporter/Neustart | Bake wird im aktuellen Raum gesetzt (Art-Gen-Prop am Boden), Rücksprung als Zustand im Run gespeichert; „Rückkehr“ führt vorerst direkt aus der Bilanz zurück in den Raum. Timer-Reset als Haken, sobald Echo-Jäger existiert. |
+
+- **Animation:** Ein-/Ausstieg per Art-Gen-Frames (Captain in Spielgröße, Größen-Lock beachten) + Licht-Layer-Puls, nach Vorbild Beam-Ankunft (2.1.9) – Scanline, ganzzahlige Crops, keine Skalierung.
+- **Code:** neue `exitSequence.kind` `teleport_out` / `beacon_return` (Regel 6 in „Worauf man achten soll“: `types.ts`, `updateExitSequence`, Renderer, `exit.test.ts`), Credits-Abzug, `[E]`-Prompt während Sequenz leer.
+- **Abnahme C:** Build/Tests grün (`exit`, neuer `gadgets.test.ts`), Vorschau-GIF, Nutzer-Playtest.
+
+---
+
+## Reihenfolge der Sessions
+
+1. **A0** Konzeptbilder → Nutzerwahl. Parallel: **A1** KI-Fundament (ohne Grafik, alte Gegner migriert).
+2. **A2** erster gewählter Gegner (Sprites → Abnahme → Einbau).
+3. **A3/A4** die beiden anderen Gegner.
+4. **A5** Raum-Komposition + Playtest.
+5. **B** Anomalien (Kern + Tests, dann UI/Grafik).
+6. **C** Gadgets + Animationen.
+7. Playtest 2.2 → Fix-Runde 2.2.x.
+
+## Entscheidungen (vom Nutzer)
+- A0 Achsen-Schütze: _offen_
+- A0 Schildträger: _offen_
+- A0 Huscher: _offen_
+- B Korrosiv/Magnetisch/Verflucht: _offen_
+- B Anomalien in der Sicherheitsreihe aktiv? _offen_

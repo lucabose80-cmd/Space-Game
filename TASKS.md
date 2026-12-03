@@ -1,8 +1,8 @@
 # STARLIGHTER — Aufgabenliste (Clean Reset)
 
-> **Status:** **Stufe 0**, **Stufe 1 (Golden Room V7.5)** und **Stufe 2 — Paket 2.1, 2.1.1 & 2.1.2 (`e2ed49d`)** sind auf `main` gepusht und grün gebaut (`tsc --noEmit && vite build`, 0 Fehler).
-> **Zuletzt:** 2.2.1 Lift-Führungsschienen + Kippen vor Lukenschluss, Sturz in Geheimschlucht, Schild-Pose nach unten; davor 2.2.0 Captain-Größe in Angriffs-/Stim-Sheets (`artifacts/starlighter/HANDOFF.md`).
-> **Aktueller Schritt:** **Playtest Paket 2.1.12** (Fall-/Aufsteh-Animation, ganzer Art-Gen-Boden Kryo/Boss, Boss-Siegel unter Captain; vorher 2.1.11: (Ankunftsgang, Unterkante Kryo/Boss, Lift-Plattform; 2.1.10: Schott-Layouts; 2.1.9: Ankunft auf Landeplattform, Schnittkanten, neue Abgrund-Layouts; Plan: `artifacts/starlighter/docs/PAKET_2_1_9_PLAYTEST_FIXES.md`) → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
+> **Status:** Stufe 0, Stufe 1 (Golden Room V7.5) und Stufe 2 bis einschließlich **2.1.14** sind umgesetzt, Build grün (`tsc --noEmit && vite build`).
+> **Aktueller Schritt:** **Paket 2.2** – Plan: [`artifacts/starlighter/docs/PAKET_2_2_GEGNER_ANOMALIEN_GADGETS.md`](artifacts/starlighter/docs/PAKET_2_2_GEGNER_ANOMALIEN_GADGETS.md). Start mit **2.2-A0: 4 Konzeptbilder je Gegner → Nutzer wählt**, erst dann Sprite-Sheets.
+> Details zu allen erledigten Paketen (Was/Wie/Warum): Root-`HANDOFF.md` bis 2.1.12, `artifacts/starlighter/HANDOFF.md` ab 2.1.13.
 
 ---
 
@@ -31,56 +31,33 @@
 
 ## Stufe 2 — Prozeduraler Sektor 1 (Korvette)
 
-- [x] **2.1 Prozeduraler Sektor-1-Generator, Raum-Übergänge & dynamische `7×7`-Radar-Map:** Mulberry32-Generator (`3 Ebenen × 10–14 Räume`), 6 Topologie-Invarianten + `40×22`-BFS-Validator, Multi-Room-Persistenz, Live-`3×3`-Minimap & `7×7`-`[M]`-Radar-Map. (Auf `main` gepusht.)
-- [x] **2.1.1 Sektor-1 Playtest-Feinschliff (9 Fixes):** Kampf-Truhenregel (Truhen erst nach Gegner-Clear, Türen erst nach Truhen-Öffnung), Widescreen-Echo-Log (`72cqw`), kompakter Geheimraum (`sector1_subdeck_bg.png`) + Decken-Bergungsseil (`return_grapple.png`), Retro-Sci-Fi-Gadget-Icons (`beacon_return.png`, `beacon_portal.png`). (Auf `main` gepusht.)
-- [x] **2.1.2 Sektor-1 Architektur-Feinschliff (10 Playtest-Fixes):**
-  - Kavität-geclippte Schotts (`door_arch_{n,s,w,e}_{closed,half}.png`) & Boss-Warndurchgänge (`door_boss_{n,s,w,e}.png`) direkt **hinter** den Raum-Türbögen (0 aufgesetzte Sprites/Plaketten).
-  - Verwitterte Sektor-1-Schrott-/Rost-Bergungstruhe (`v7_crate_sector1.png`).
-  - Größere, klar lesbare Schrift/Tasten/Preise/LCD-Werte im `[I]`-Inventar & `[E]`-Truhenmenü (`src/ui/styles.css`).
-  - Monumentale fest im Raum verbaute **Kryo-Med-Kammer** (`sector1_heal_bg.png` + `heal_chamber_{canopy,spent}.png`) mit echtem **1:1-Vollgrößen-Kapitän** (`34 px`, kein Schrumpfen!) + Scan-Strahl, danach dauerhaft erloschen.
-  - Umwelt-Schrott & defekte Technik (`debris_{pipes,thruster,scrap,barrel}.png` als Deckung + zerschlagbare Trümmer).
-  - Belebtes integriertes **Wrack-Lager** (`sector1_camp_bg.png` mit bodenverschraubtem Terminal, Generator, Arbeitslampe, Kabeln & Schrott).
-  - Epische integrierte **Boss-Bodenluke** (`sector1_boss_bg.png` + `boss_hatch_open.png`, `186×165` mit beleuchtetem Unterdeck-Treppenhaus).
-  - Tiefe Unterdeck-Stahlträger (`abyss_depth_tile.png`) + nahtloser Union-Masken-Compositor für **6 dynamische Moonlighter-Schlucht-Templates** (`island_abyss`, `grand_canyon`, `l_chasm_wing`, `twin_catwalks`, `staggered_gorges`, `scrapyard_bay`).
-  - Ausgewogener Geheimabgrund-Indikator (`2,0 s` gestaffelte 3-Funken-Kaskade `pit_sparkle.png`, Peak `alpha 0.80` + Nahbereichs-Glint + leiser Ton).
-- [ ] **2.1.3 Raum-Integration statt „Sticker“ (Playtest 2.1.2, VOR 2.2):** Vollständige Ursachen-/Lösungs-Spezifikation in [`artifacts/starlighter/docs/PAKET_2_1_3_RAUM_INTEGRATION.md`](artifacts/starlighter/docs/PAKET_2_1_3_RAUM_INTEGRATION.md). Kurz: (A) gemeinsame Raum-Tönung für alle Umgebungs-Sprites, (B) gestufte Wand-AO im Compositor, (C) Spezialdecks als Objekt-Splice auf Original-Basisboden + Rohre an Wände anschließen, (D) Props neu nach Palette/Despeckle/Größe/Kontaktschatten/Gruppen-Platzierung + Truhen-Öffnungsanimation; Einzelpunkte: Geheimgruben-Sparkle → Luftzug-Staub, Türblätter im Wandmaterial + Gleit-Animation, Boss-Luke (Rahmen aus BG, Flügel-Sequenz ~2 s, einfacher Schacht), Kryo (3 s Heilung, ruhiger Scan, Schweben −4 px), Camp-Kante, Bio-Ampulle zentrieren/vergrößern, Gadget-Icons 32 px + Hover.
-  - **2.1.3 Fortschritt (Stand `3d50ddb`, Build grün, im Browser geprüft):** ✅ A Raum-Tönung (`envTintFor`/`multiplyTint`), ✅ B Wand-AO (`stampWallOcclusion`), ✅ Sparkle → Luftzug-Staub, ✅ Kryo 3 s + ruhiger Scan + Schweben, ✅ Gadget-Icons 32 px + Hover, ✅ Relikte zentriert, ✅ D Trümmer (`debris_*.png`) + Truhe (`v7_crate_sector1.png` 4 Frames `32×40`, Squash→Überschwinger→offen, `animations.json` `opening`) neu per Art-Gen → Palette/Despeckle/lineless/Kontaktschatten (`scripts/p213_common.py`, `extract_p213_{debris,crate}.py`; Rohbilder in `assets/staging/p213/`, gitignored), ✅ Gruppen-Platzierung in `room_templates.json`, ✅ `gen_asset.py` läuft in Cloud-Sessions ohne lokalen Key (Proxy injiziert, kein `?key=`).
-  - **2.1.3 Teil 3 (Stand siehe `git log`):** ✅ Spezialdecks Heil/Boss/Lager sind jetzt **Original-Basisdeck + nur das Objekt** (`scripts/compose_setpiece_deck.py`: Differenz-Maske mit Closing/Fill-Holes, Palette-Mapping, Kontaktschatten, kleine angeschnittene Boden-Objekte entfernt, schmale Rohre laufen mit Flansch-Kappe in die Wand) → identischer Boden & Wände wie in Normalräumen, ✅ Boss-Luke: Rahmen aus BG, Torflügel (`boss_hatch_leaf_{l,r}.png`) gleiten ~2 s (`HATCH_OPEN_TICKS=128`, `prop.openTicks`, LEDs rot→grün, Dampf, Shake, `[E]` erst nach Ende) über einfachem Schacht (`boss_hatch_shaft.png`, Art-Gen → Palette), ✅ Türen: Wandmaterial-Türblätter (`door_leaf_{n,s,w,e}.png`, `extract_p213_doors.py`) fahren per Sub-Rect-Textur in den Sturz (Schließen 12 Ticks + Schlag/Shake, Öffnen 4 Entriegeln + 18 Gleiten), Boss-Tür ohne Alpha-Flackern, ✅ F9: `BOSS-LUKE` / `WRACK-LAGER`-Sprung.
-  - **2.1.3 abgeschlossen (Teil 5):** ✅ `sfx:ui_hover` (HUD-Delegation auf `.art-beacon`/`.inv-slot.has-item`), ✅ Schleusen-Kollision erst bei ≥70 % offen (`doorAnimTicks > 5` blockiert), ✅ `scripts/check_prop_integration.py` (Palette/Inseln/dunkle Ober-Linkskante/Relikt-Zentrierung/Deck-Farbzahl → `ALLES OK`), `p213_common.finalize()` snappt Props exakt auf Palette. Rohbilder in `assets/staging/p213/` (gitignored) – bei Neuextraktion neu generieren (`gen_asset.py` läuft in Cloud-Sessions ohne Key). **Nächster Schritt: Vercel-Playtest 2.1.3 → dann Paket 2.2.**
-- [x] **2.1.4 Playtest-Fixes 2.1.3 (VOR 2.2):** Plan mit Ursachen, Dateien und Abnahmekriterien in [`artifacts/starlighter/docs/PAKET_2_1_4_PLAYTEST_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_4_PLAYTEST_FIXES.md), Session-Schnitt 1–6.
-  - [x] A Ebenenwechsel-Überlappung (Boss-Raum-Zustand wird in Startraum der neuen Ebene persistiert)
-  - [x] B Bio-Ampullen-Icon neu (8×15 oben links + Streupixel) & Mengen-Zahlen pixelgenau
-  - [x] C Truhe als verrostete Metalltruhe (Designsprache der UI) + gealtertes Truhen-UI
-  - [x] D Kollision für gebackene Set-Piece-Objekte (`data/setpiece_blockers.json`)
-  - [x] E Trümmer-Integration nach Moonlighter-Prinzip (Boden-Dekor, Pfützen, Krümel, Wand-/Grubennähe)
-  - [x] F Türen als Wand-Variante mit Frame-Sheet (seitlich öffnend)
-  - [x] G Ausgangs-Sequenz: Tür/Luke schließt hinter Kapitän, dann Raumwechsel
-  - [x] H Boss-Schacht als begehbare Liftplattform
-  - [x] I Wandvarianten Kryo/Boss (Rohre ohne Überlappung, keine offenen Enden)
-  - [x] J Geheimschlucht erkennbar (Kanten-Detail + Licht aus der Tiefe + Staub)
-- [x] **2.1.5 Integrations-Fixes nach Playtest 2.1.4 (VOR 2.2):** Plan mit Befund, Ursachen, Dateien und Abnahme in [`artifacts/starlighter/docs/PAKET_2_1_5_INTEGRATION_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_5_INTEGRATION_FIXES.md), Session-Schnitt 1–6. Grundregel: lieber weglassen als Sticker.
-  - [x] A Boden-Decals + Laufzeit-Rand der Geheimschlucht entfernen
-  - [x] F Rohr-Enden in Kryo/Boss/Camp: Bodengitter, Flansch oder defekt; Kryo-Rohr anschließen
-  - [x] C Kiste: 2.1.3-Silhouette + Rost-Titan-Farbe + 10 Öffnungs-Frames mit Innenraum
-  - [x] D Türen als Wandsegment-Sprites je Richtung, 12 Frames, Naht-Test = 0
-  - [x] E Boss-Lift: Plattform fährt hoch, dann mit Roboter runter (Maske statt Crop)
-  - [x] B Trümmer aus Deck-Material in Reihen/Clustern (Tonne bleibt, scrap/pipes/thruster raus)
-  - [x] G Geheimschlucht mit eigenen Bruchkanten-Sprites + gemaltem Schein
-- [x] **2.1.6 Playtest-Fixes nach 2.1.5:** Plan/Befund in [`artifacts/starlighter/docs/PAKET_2_1_6_PLAYTEST_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_6_PLAYTEST_FIXES.md).
-  - [x] A Truhe neu nach Moonlighter-Bauweise (Art-Gen, offen = Deckel hinten + dunkler Innenraum)
-  - [x] B Rohrenden in echten Bodenrosten, Kryo-Rohr an Plattform angeschlossen, Schadensanzeigen (Dampf, Funken, Kabel, Lampenflackern)
-  - [x] C Boss-Lift als Tiefen-Frames (füllt Öffnung bündig, Roboter fährt im Maßstab mit)
-  - [x] D Türen per Art-Gen auf dem echten Deck-Ausschnitt, Seiten ohne Scherung
-- [x] **2.1.7 Playtest-Fixes nach 2.1.6:** [`artifacts/starlighter/docs/PAKET_2_1_7_PLAYTEST_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_7_PLAYTEST_FIXES.md).
-  - [x] A Lift: Roboter bis Lukenschluss sichtbar; Ankunft Ebene ≥2 auf Lift-Ankunftsdeck (Plattform fährt mit Roboter hoch, Luke schließt)
-  - [x] B Türen: Roboter geclippt (kein Durchschauen), W/E mit Hazard-Mittelplatte
-  - [x] C Rohrnetz Kryo + Boss als ein Art-Gen-Bild (Rohre enden mit Kragen im Boden, freie Bodengitter dampfen), Hängekabel/Funken entfernt
-- [x] **2.1.12 Playtest-Fixes nach 2.1.11:** Fall-/Aufsteh-Animation (Art Gen), Kryo/Boss ohne Objektmaske, Boss-Siegel z=6; Details `HANDOFF.md` → „2.1.12“.
-- [x] **2.1.11 Playtest-Fixes nach 2.1.10:** Ankunft nur angedeutet (Schwarzbild/Rumpeln, dann Absturz ins Startdeck; ersetzt Landeplattform), Doppellinie am Unterrand Kryo/Boss, Lift-Plattform mit Rand + Raumpalette; Details `HANDOFF.md` → „2.1.11“.
-- [x] **2.1.10 Schott-Layouts:** Wandsegmente im Raum (Templates `schott_halls`, `schott_lanes`), per Art-Gen auf dem echten Deck, Kollision + BFS; Details `HANDOFF.md` → „2.1.10“.
-- [x] **2.1.9 Playtest-Fixes nach 2.1.8:** [`artifacts/starlighter/docs/PAKET_2_1_9_PLAYTEST_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_9_PLAYTEST_FIXES.md).
-  - [x] A Schnittkanten Boss/Kryo, B Plattform dunkler, C Ankunftsraum Landeplattform + Beam-Animation, D drei neue Abgrund-Layouts
-- [ ] **2.2 Sektor-1-Gegnerroster, räumliche Fracht-Anomalien & Rückkehr-Gadgets:** Neue Sektor-1-Archetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), 24-Slot-Frachtraum-Anomalien (Zerbrechlich, Richtungsgebunden, Korrosiv, Magnetisch, Verflucht), Notfall-Teleporter & 2-Wege-Sprung-Bake.
+### Erledigt
+- [x] **2.1** Prozeduraler Sektor-1-Generator (Mulberry32, `3 Ebenen × 10–14 Räume`, BFS-Validator), Raum-Übergänge, `3×3`-Minimap & `7×7`-`[M]`-Radar-Map.
+- [x] **2.1.1** Playtest-Feinschliff (Kampf-Truhenregel, Echo-Log, Geheimraum + Bergungsseil, Gadget-Icons).
+- [x] **2.1.2** Architektur-Feinschliff (Schotts, Kryo-Kammer 1:1, Wrack-Lager, Boss-Luke, 6 Schlucht-Templates, Debris).
+- [x] **2.1.3** Raum-Integration statt „Sticker“ – [`PAKET_2_1_3_RAUM_INTEGRATION.md`](artifacts/starlighter/docs/PAKET_2_1_3_RAUM_INTEGRATION.md) (Raum-Tönung, Wand-AO, Spezialdecks als Objekt-Splice, Props/Truhe neu, Türblätter, `check_prop_integration.py`).
+- [x] **2.1.4** Playtest-Fixes A–J – [`PAKET_2_1_4_PLAYTEST_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_4_PLAYTEST_FIXES.md).
+- [x] **2.1.5** Integrations-Fixes A–G – [`PAKET_2_1_5_INTEGRATION_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_5_INTEGRATION_FIXES.md).
+- [x] **2.1.6** Truhe (Moonlighter-Bauweise), Rohrenden in Rosten, Boss-Lift-Tiefenframes, Art-Gen-Türen – [`PAKET_2_1_6_PLAYTEST_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_6_PLAYTEST_FIXES.md).
+- [x] **2.1.7** Roboter-Clip in Türen, Rohrnetz als ein Art-Gen-Bild, Lift bis Lukenschluss – [`PAKET_2_1_7_PLAYTEST_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_7_PLAYTEST_FIXES.md).
+- [x] **2.1.8** Rohre enden im Boden (Kragen), Dampf aus freien Gittern (`HANDOFF.md` → „2.1.8“).
+- [x] **2.1.9** Schnittkanten, Plattform dunkler, Landeplattform + Beam, 3 neue Abgrund-Layouts – [`PAKET_2_1_9_PLAYTEST_FIXES.md`](artifacts/starlighter/docs/PAKET_2_1_9_PLAYTEST_FIXES.md).
+- [x] **2.1.10** Schott-Layouts (`schott_halls`, `schott_lanes`).
+- [x] **2.1.11** Ankunft per Absturz ins Startdeck, Unterkante Kryo/Boss, Lift-Plattform bündig.
+- [x] **2.1.12** Fall-/Aufsteh-Animation, ganzer Art-Gen-Boden Kryo/Boss, Boss-Siegel z=6.
+- [x] **2.1.13 / b–d** Kryo/Boss-Unterkante, Kryo-Schweben + Heil-Pose, Seiten-/Südtüren weich ausgeblendet.
+- [x] **2.1.14a** Captain-Größe in Angriffs-/Stim-Sheets (Commits „2.2.0“) – [`FINDING_SPRITE_GROESSE_ANGRIFFE.md`](artifacts/starlighter/docs/FINDING_SPRITE_GROESSE_ANGRIFFE.md).
+- [x] **2.1.14b** Lift-Führungsschienen, Kippen vor Lukenschluss, Sturz in Geheimschlucht, `block_down` (Commit „2.2.1“).
+- [x] **2.1.14c** Rutsch-/Absturz-Posen auf dem kippenden Lift (Commit „2.2.2“).
+
+### Offen
+- [ ] **2.2 Gegner-Roster, Fracht-Anomalien & Rückkehr-Gadgets** – Plan: [`PAKET_2_2_GEGNER_ANOMALIEN_GADGETS.md`](artifacts/starlighter/docs/PAKET_2_2_GEGNER_ANOMALIEN_GADGETS.md)
+  - [ ] **A0** Konzeptbilder: 4 unterschiedliche Entwürfe je Gegner (Achsen-Schütze, Schildträger, Huscher) → **Nutzer wählt**
+  - [ ] **A1** Gemeinsame Gegner-KI (4-Phasen-FSM datengetrieben, Projektile, Front-Schild, Hit-Feedback `sfx:hit_blocked`)
+  - [ ] **A2–A4** Sprite-Sheets + Einbau je gewähltem Gegner (erst nach A0-Freigabe)
+  - [ ] **A5** Raum-Komposition (2–3 Archetypen je Raum, Ebenen-Skalierung)
+  - [ ] **B** Fracht-Anomalien im `[I]`-Frachtraum (Rand-Bindung, Stabilisator, Fragil, Instabil, Unbekanntes Signal)
+  - [ ] **C** Notfall-Teleporter (1-Weg, `[E]` halten) & 2-Wege-Sprung-Bake
 - [ ] **2.3 Crew-Rettung (Mina), Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss:** Story-Raum, mehrphasige Boss-KI mit Telegraphs, Boss-Bar & echter Sektor-1-Run-Abschluss.
 
 ---
@@ -91,4 +68,3 @@
 - [ ] **Stufe 4:** Port Solaris Promenade (Kael mit Normal-/Elementarpfad, Lyra, Vex, Nyx, Kapitäns-Tafel), Kapitänsquartier (Kojen-Overheal & Schild-Ladungen), diskreter `TAG ↔ NACHT`-Automat, Raumhafen (Docks I–IV + Top-Down-Schiff + 5. Tor) & deterministisches Auto-Save.
 - [ ] **Stufe 5:** Sektoren 2–4 (inkl. Gefahrenpfützen & Multi-Segment-/Node-Bossen), Omega-Anomalie (2-Phasen-Endboss), Dimensionsspirale, Cutscenes & finales Balancing.
 - [ ] Offen (klein): `block_up` Schild-Pose (analog `block_down`), Titan-Rüstung Posen, `walk_up`/`step_right` Kuppelgröße ±2 px – Details `HANDOFF.md` → „Worauf man achten soll“.
-- [x] 2.2.2 Rutsch-/Absturz-Frames auf dem kippenden Lift (`artifacts/starlighter/HANDOFF.md` → „2.2.2“).

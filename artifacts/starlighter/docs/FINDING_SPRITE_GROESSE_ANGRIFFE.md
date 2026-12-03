@@ -1,4 +1,4 @@
-# Finding: Captain wirkt in Angriffs-Animationen kleiner — ✅ umgesetzt (2.2.0)
+# Finding: Captain wirkt in Angriffs-Animationen kleiner — ✅ umgesetzt (2.1.14a, Commit „2.2.0“)
 
 **Befund:** Der Renderer skaliert nie (nur Spiegeln, Maßstab 1). Die Unterschiede stecken in den Sprite-Sheets (`assets/prod/armors/captain_mk1/*.png`).
 Maß: Fläche der größten cremefarbenen Komponente (Helm-Kuppel, Schwert ausgeschlossen), Breite×Höhe:
@@ -39,7 +39,7 @@ Zusätzlich: `walk_right` ist größer als `idle_right` (162 vs 126) – eigene 
 - Im Spiel: Wechsel idle → walk → angriff leicht/schwer → block → dash ohne sichtbares „Pumpen“ der Figur; Füße springen nicht.
 - `pnpm --filter @workspace/starlighter run build` grün.
 
-## Umsetzung (2.2.0) ✅
+## Umsetzung (2.1.14a) ✅
 
 **Nachmessung mit korrekten Zellbreiten** (`attack_heavy_down/up` haben 80er-Zellen) und Kuppelbreite statt Fläche:
 zu klein waren `attack_heavy_right/down/up` (14,5–15,5 statt 17–18 px), `attack_light_right` und `stim_right` (16 statt 18 px).

@@ -1,4 +1,0 @@
-- [x] 2.1.13 Kryo/Boss-Unterkante: Band-Angleichung der unteren 28 Zeilen (siehe HANDOFF).
-- [x] 2.1.13b–d Kryo höher/länger schweben + Art-Gen-Pose (Arme breit, Augen zu); Seiten-/Südtüren ohne Schnittkanten.
-- [x] 2.2.0 Captain-Größe in Angriffs-/Lauf-/Dash-Sheets angleichen – Animationen bleiben 1:1, nur Maßstab (Plan: docs/FINDING_SPRITE_GROESSE_ANGRIFFE.md).
-- [x] 2.2.1 Playtest-Kleinigkeiten: Lift-Führungsschienen, Plattform kippt vor Lukenschluss, Sturz in Geheimschlucht, Schild-Pose nach unten (`HANDOFF.md` → „2.2.1“).
