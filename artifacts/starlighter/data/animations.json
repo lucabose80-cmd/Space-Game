@@ -41,7 +41,7 @@
         "attack_heavy_up": { "sheet": "assets/prod/armors/captain_mk1/attack_heavy_up.png", "armorFile": "attack_heavy_up.png", "fallbackState": "attack_heavy_right", "frames": 4, "fps": 14, "loop": false, "cellWidth": 80, "cellHeight": 64 },
         "block_right": { "sheet": "assets/prod/armors/captain_mk1/block_right.png", "armorFile": "block_right.png", "fallbackState": "idle_right", "frames": 2, "fps": 12, "loop": false },
         "block_left": { "sheet": "assets/prod/armors/captain_mk1/block_right.png", "armorFile": "block_right.png", "fallbackState": "idle_left", "frames": 2, "fps": 12, "loop": false, "flipX": true },
-        "block_down": { "sheet": "assets/prod/armors/captain_mk1/idle_down.png", "armorFile": "idle_down.png", "fallbackState": "idle_right", "frames": 1, "fps": 6, "loop": false },
+        "block_down": { "sheet": "assets/prod/armors/captain_mk1/block_down.png", "armorFile": "block_down.png", "fallbackState": "idle_down", "frames": 2, "fps": 12, "loop": false },
         "block_up": { "sheet": "assets/prod/armors/captain_mk1/idle_up.png", "armorFile": "idle_up.png", "fallbackState": "idle_right", "frames": 1, "fps": 6, "loop": false },
         "stim_right": { "sheet": "assets/prod/armors/captain_mk1/stim_right.png", "armorFile": "stim_right.png", "fallbackState": "idle_right", "frames": 4, "fps": 10, "loop": false },
         "stim_left": { "sheet": "assets/prod/armors/captain_mk1/stim_right.png", "armorFile": "stim_right.png", "fallbackState": "idle_left", "frames": 4, "fps": 10, "loop": false, "flipX": true },

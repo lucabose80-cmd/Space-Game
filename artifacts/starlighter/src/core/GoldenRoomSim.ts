@@ -144,6 +144,7 @@ const HATCH_PLATFORM_POINT = { x: 320, y: 190 };
 const LIFT_ARRIVE_TICKS = 150;
 const LIFT_DROP_TICKS = 20;
 const LIFT_GETUP_TICKS = 84;
+const SECRET_DROP_TICKS = 26; // 2.2.1: Sturz ins Geheim-Unterdeck (startet nach der 14-Tick-Blende)
 const LIFT_LAND_POINT = { x: 320, y: 208 };
 const DOOR_OUT_VEC: Record<DoorDir, { x: number; y: number }> = {
   north: { x: 0, y: -1 }, south: { x: 0, y: 1 }, west: { x: -1, y: 0 }, east: { x: 1, y: 0 },
@@ -153,6 +154,8 @@ const DOOR_OUT_SPEED = 1.4;
  *  Render: pre-rendered depth frames (props/boss_lift_depth.png, armors/<set>/lift_ride.png), no 2D travel. */
 export const LIFT_UP_TICKS = 72;
 const HATCH_SINK_TICKS = 100;
+/** 2.2.1: Plattform hält auf halber Tiefe, ein Führungsschuh reißt, sie kippt, der Captain rutscht ab (Renderer: boss_lift_tilt). */
+export const HATCH_TILT_TICKS = 64;
 const HATCH_CLOSE_SPEED = 2; // openTicks per tick while closing (128 -> 0 in 64 ticks)
 export const DOOR_OPEN_TICKS = 22;
 
@@ -174,6 +177,8 @@ export class GoldenRoomSim {
   private readonly navDist = new Int16Array(NAV_COLS * NAV_ROWS);
   private readonly navQueue = new Int16Array(NAV_COLS * NAV_ROWS);
   private navTargetCell = -1;
+  /** 2.2.1: Ziel-Unterdeck, wenn der laufende Sturz in die Geheimschlucht führt (sonst null = normaler Abgrund). */
+  private pendingSecretDrop: string | null = null;
 
   constructor(bus: EventBus, initialSeed = 202601) {
     this.bus = bus;
@@ -767,6 +772,26 @@ export class GoldenRoomSim {
     if (seq.phase === 'sink') {
       cap.action = 'idle';
       if (seq.ticks > 0) return;
+      if (seq.kind === 'hatch') {
+        seq.phase = 'tilt'; seq.totalTicks = HATCH_TILT_TICKS; seq.ticks = HATCH_TILT_TICKS;
+        this.triggerShake(1.2);
+        this.bus.sound('sfx:door_lock');            // Ruck: Plattform bleibt hängen
+        return;
+      }
+      seq.phase = 'close';
+      seq.totalTicks = Math.ceil(HATCH_OPEN_TICKS / HATCH_CLOSE_SPEED) + 8;
+      seq.ticks = seq.totalTicks;
+      this.bus.sound('sfx:door_enter');
+      return;
+    }
+
+    if (seq.phase === 'tilt') {
+      // 2.2.1: Schuh reißt (t 10) -> Plattform kippt (t 30..44), Captain rutscht ab; danach schließt die Luke
+      cap.action = 'idle';
+      const t = seq.totalTicks - seq.ticks;
+      if (t === 10) { this.triggerShake(2.0); this.bus.sound('sfx:player_hit'); }
+      if (t === 30) { this.triggerShake(1.6); this.bus.sound('sfx:secret_drop'); }
+      if (seq.ticks > 0) return;
       seq.phase = 'close';
       seq.totalTicks = Math.ceil(HATCH_OPEN_TICKS / HATCH_CLOSE_SPEED) + 8;
       seq.ticks = seq.totalTicks;
@@ -1237,6 +1262,7 @@ export class GoldenRoomSim {
 
     // 2.1.4-G: door / hatch exit and arrival walk-in (input locked, enemies paused)
     if (this.state.floor.exitSequence) {
+      this.state.interactPrompt = null;   // 2.2.1: kein stehengebliebener [E]-Prompt während Luke/Tür/Ankunft
       this.updateExitSequence();
       this.updateVfx();
       return;
@@ -1355,18 +1381,35 @@ export class GoldenRoomSim {
     return true;
   }
 
+  /** 2.2.1: Ende des Sturzes in die Geheimschlucht -> Unterdeck betreten, dort von oben aufschlagen und aufstehen
+   *  (gleiche Phasen 'sink' -> 'getup' wie die Lift-Ankunft, ohne Schwarzbild). Kein Schaden: gewollter Weg. */
+  private landInSecretSubDeck(subDeckId: string): void {
+    this.pendingSecretDrop = null;
+    const node = this.getCurrentNode();
+    node.secretDiscovered = true;
+    node.secretShimmerTicks = 0;
+    const floor = this.state.floor;
+    const subNode = floor.rooms[subDeckId];
+    if (subNode) subNode.revealed = true;
+    this.setNotice('GEHEIMES UNTERDECK ENTDECKT!', 150);
+    this.enterRoom(subDeckId, 'down');
+    const cap = this.state.captain;
+    this.lockCaptainForSequence('down');
+    cap.action = 'idle';
+    cap.lastSafeX = cap.x; cap.lastSafeY = cap.y;
+    floor.exitSequence = {
+      kind: 'lift_arrive', dir: null, targetRoomId: subDeckId, phase: 'sink', ticks: SECRET_DROP_TICKS, totalTicks: SECRET_DROP_TICKS,
+      startX: cap.x, startY: cap.y, goalX: cap.x, goalY: cap.y, lockAfter: false,
+    };
+    this.roomEntryGraceTicks = SECRET_DROP_TICKS + LIFT_GETUP_TICKS + 24;
+  }
+
   private startPitFall(c: CaptainState, pit: Rect): void {
     const node = this.getCurrentNode();
     const pitIdx = this.state.room.pits.indexOf(pit);
-    if (node.secretPitIndex !== null && pitIdx === node.secretPitIndex && node.secretSubDeckId) {
-      node.secretDiscovered = true;
-      node.secretShimmerTicks = 0;
-      const subNode = this.state.floor.rooms[node.secretSubDeckId];
-      if (subNode) subNode.revealed = true;
-      this.setNotice('GEHEIMES UNTERDECK ENTDECKT!', 150);
-      this.enterRoom(node.secretSubDeckId, 'down');
-      return;
-    }
+    // 2.2.1: Geheimschlucht = sichtbarer Sturz wie beim normalen Abgrund, danach Absturz + Aufstehen im Unterdeck
+    this.pendingSecretDrop =
+      node.secretPitIndex !== null && pitIdx === node.secretPitIndex && node.secretSubDeckId ? node.secretSubDeckId : null;
     c.action = 'fall';
     c.fallTicks = PIT_FALL_TICKS;
     c.fallTotalTicks = PIT_FALL_TICKS;
@@ -1407,6 +1450,10 @@ export class GoldenRoomSim {
       c.fallTicks -= 1;
       c.action = 'fall';
       c.iFrameTicks = Math.max(c.iFrameTicks, 2);
+      if (c.fallTicks === 0 && this.pendingSecretDrop) {
+        this.landInSecretSubDeck(this.pendingSecretDrop);
+        return;
+      }
       if (c.fallTicks === 0) {
         c.hp = Math.max(0, c.hp - PIT_FALL_DAMAGE);
         c.x = c.lastSafeX;

@@ -4,6 +4,9 @@ import schottData from '../../data/schott.json';
 import { getRoomTemplate } from '../core/SectorGenerator.ts';
 const DOOR_WALL_FRAMES = doorWallData.n.frames;
 const LIFT_DEPTH_FRAMES = 16;
+/** 2.2.1: Kipp-Sheet (scripts/extract_p227_lift_tilt.py): Frame 0 = Tiefen-Frame bei LIFT_TILT_Z, dann zunehmend gekippt. */
+const LIFT_TILT_FRAMES = 6;
+const LIFT_TILT_Z = 0.6;
 const HATCH_RECT = { x: 250, y: 128, w: 142, h: 112 }; // 2.1.5-D: 12 frames per direction
 import { ColorMatrixFilter, Container, Graphics, Rectangle, RenderTexture, Sprite, Texture, type Renderer } from 'pixi.js';
 import {
@@ -344,6 +347,7 @@ export class PixelWorldLayer {
       ['heal_chamber_canopy', '/assets/prod/props/heal_chamber_canopy.png'],
       ['boss_hatch_shaft', '/assets/prod/props/boss_hatch_shaft.png'],
       ['boss_lift_depth', '/assets/prod/props/boss_lift_depth.png'],
+      ['boss_lift_tilt', '/assets/prod/props/boss_lift_tilt.png'],
       ['pit_broken_glow', '/assets/prod/props/pit_broken_glow.png'],
       ['boss_hatch_leaf_l', '/assets/prod/props/boss_hatch_leaf_l.png'],
       ['boss_hatch_leaf_r', '/assets/prod/props/boss_hatch_leaf_r.png'],
@@ -781,11 +785,24 @@ export class PixelWorldLayer {
     const seq = snapshot.floor.exitSequence;
     if (seq?.kind === 'hatch') {
       if (seq.phase === 'walk') return 0;
-      if (seq.phase === 'sink') return ease(1 - seq.ticks / Math.max(1, seq.totalTicks));
-      return 1;
+      if (seq.phase === 'sink') return LIFT_TILT_Z * ease(1 - seq.ticks / Math.max(1, seq.totalTicks));
+      return LIFT_TILT_Z;   // 2.2.1: hält auf halber Tiefe und kippt dort (tilt/close)
     }
 
     return 1 - ease(hatchLiftTicks / LIFT_UP_TICKS);
+  }
+
+  /** 2.2.1: Kipp-Frame (0..LIFT_TILT_FRAMES-1) während 'tilt'/'close' der Luken-Ausfahrt, sonst -1.
+   *  Ablauf (64 Ticks): Ruck (0) -> Schuh reißt bei t 10 (Frame 1, leichtes Nachwippen) -> Absacken t 30..48 (2..5) -> hängt schräg. */
+  private liftTiltFrame(snapshot: GoldenRoomSnapshot): number {
+    const seq = snapshot.floor.exitSequence;
+    if (seq?.kind !== 'hatch') return -1;
+    if (seq.phase === 'close') return LIFT_TILT_FRAMES - 1;
+    if (seq.phase !== 'tilt') return -1;
+    const t = seq.totalTicks - seq.ticks;
+    if (t < 10) return 0;
+    if (t < 30) return t < 14 || (t >= 20 && t < 24) ? 1 : t < 20 ? 2 : 1;
+    return Math.min(LIFT_TILT_FRAMES - 1, 2 + Math.floor((t - 30) / 6));
   }
 
   /** 2.1.6-C: depth frame index, scale and screen offset (matches scripts/extract_p216_lift.py: S_DEEP 0.42, DROP_DEEP 8). */
@@ -1167,7 +1184,10 @@ export class PixelWorldLayer {
             // 2.1.6-C: lift platform = pre-rendered depth frame (fills the opening exactly when flush; deep = small + dark,
             // vanishing point = shaft centre). Visible from the first unlock tick: the leaves slide open over the deep platform.
             const lf = this.liftFrame(this.liftDepth(snapshot, prop.liftTicks ?? LIFT_UP_TICKS));
-            const depthTex = this.sheetFrameTex('boss_lift_depth', LIFT_DEPTH_FRAMES, lf.k);
+            const tiltIdx = this.liftTiltFrame(snapshot);
+            const depthTex = tiltIdx >= 0
+              ? this.sheetFrameTex('boss_lift_tilt', LIFT_TILT_FRAMES, tiltIdx)
+              : this.sheetFrameTex('boss_lift_depth', LIFT_DEPTH_FRAMES, lf.k);
             if (depthTex) {
               const pl = new Sprite(depthTex);
               pl.position.set(HX, HY);
@@ -1297,7 +1317,7 @@ export class PixelWorldLayer {
     const hatchProp = snapshot.props.find((pp) => pp.kind === 'floor_hatch');
     // 2.1.7: the robot stays on the deep platform while the leaves close over him (leaves z 13 > ride z 12.7);
     // on the landing deck he rides up the same way.
-    const onLift = exitSeq?.kind === 'hatch' && (exitSeq.phase === 'sink' || exitSeq.phase === 'close');
+    const onLift = exitSeq?.kind === 'hatch' && (exitSeq.phase === 'sink' || exitSeq.phase === 'tilt' || exitSeq.phase === 'close');
     const hatchRide = onLift ? this.liftFrame(this.liftDepth(snapshot, hatchProp?.liftTicks ?? LIFT_UP_TICKS)) : null;
     // 2.1.3: Captain floats gently inside the Cryo-Med chamber (render-only, whole pixels; shadow stays on the floor)
     let hoverY = 0;
@@ -1437,8 +1457,13 @@ export class PixelWorldLayer {
           const cx = HATCH_RECT.x + HATCH_RECT.w / 2, cy = HATCH_RECT.y + HATCH_RECT.h / 2;
           const rs = new Sprite(ride.texture);
           rs.anchor.set(ride.clip.anchor[0], ride.clip.anchor[1]);
-          rs.position.set(Math.round(cx + (cap.x - cx) * hatchRide.s), Math.round(cy + 8 * hatchRide.z + (cap.y - cy) * hatchRide.s));
-          rs.tint = multiplyTint(envTint, hatchRide.shade);
+          // 2.2.1: kippt die Plattform, rutscht der Captain zur abgesackten Seite und stürzt ab (weg ab Frame 5 / Lukenschluss)
+          const ti = this.liftTiltFrame(snapshot);
+          const slideX = ti < 0 ? 0 : [0, 1, 3, 7, 12, 16][ti]!;
+          const slideY = ti < 0 ? 0 : [0, 0, 1, 2, 4, 7][ti]!;
+          rs.position.set(Math.round(cx + (cap.x - cx) * hatchRide.s) + slideX, Math.round(cy + 8 * hatchRide.z + (cap.y - cy) * hatchRide.s) + slideY);
+          rs.tint = multiplyTint(envTint, ti >= 3 ? multiplyTint(hatchRide.shade, ti === 3 ? 0xb0b0b0 : 0x707070) : hatchRide.shade);
+          rs.visible = ti < LIFT_TILT_FRAMES - 1;
           rs.zIndex = 12.7;
           this.ySortLayer.addChild(rs);
         }

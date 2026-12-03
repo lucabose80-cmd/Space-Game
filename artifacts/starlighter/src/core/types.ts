@@ -365,7 +365,7 @@ export interface ExitSequenceState {
   kind: 'door' | 'hatch' | 'arrive' | 'lift_arrive';
   dir: DoorDir | null;
   targetRoomId: string;
-  phase: 'walk' | 'sink' | 'close' | 'rise' | 'getup';
+  phase: 'walk' | 'sink' | 'tilt' | 'close' | 'rise' | 'getup';
   ticks: number;
   totalTicks: number;
   startX: number;

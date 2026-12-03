@@ -6,7 +6,8 @@ Neu:
                                    Frame K-1 = tief unten: klein (Fluchtpunkt Schachtmitte), Abdunkeln kommt zur Laufzeit.
   armors/<set>/lift_ride.png       K Frames 64x64: Roboter im gleichen Maßstab wie die Plattform (nur verkleinert, nie vergrößert).
 Jede Stufe wird aus dem hochauflösenden Art-Gen-Rohbild (bzw. dem 1x-Roboter) per Median-Downsample erzeugt -> keine
-Laufzeit-Skalierung, keine Interpolation. Rohbild: assets/staging/p216/lift_platform_raw.png."""
+Laufzeit-Skalierung, keine Interpolation. Rohbild: assets/staging/p216/lift_platform_raw.png (2.2.1: Art-Gen mit 4 Eck-Führungsschuhen, Quelle staging/p226/platform_2.png,
+auf 142:112 gestreckt; passt zu den Eckschienen in props/boss_hatch_shaft.png, siehe extract_p226_shaft.py)."""
 import json
 import sys
 from pathlib import Path
@@ -33,6 +34,7 @@ def platform():
     raw = np.array(Image.open(ROOT / "assets/staging/p216/lift_platform_raw.png").convert("RGBA"))
     rh, rw = raw.shape[:2]
     tw = int(round(rh * W / H))                          # auf 142:112 zuschneiden (mittig)
+    assert tw <= rw, 'Rohbild schmaler als 142:112 -> vorher auf das Seitenverhältnis bringen'
     x0 = (rw - tw) // 2
     raw = raw[:, x0:x0 + tw]
     # 2.1.10: Palette = Projekt + häufigste Farben des Boss-Raums (Plattform war „schärfer gepixelt“ als der Raum), Kontrast

@@ -1,7 +1,7 @@
 # STARLIGHTER — Aufgabenliste (Clean Reset)
 
 > **Status:** **Stufe 0**, **Stufe 1 (Golden Room V7.5)** und **Stufe 2 — Paket 2.1, 2.1.1 & 2.1.2 (`e2ed49d`)** sind auf `main` gepusht und grün gebaut (`tsc --noEmit && vite build`, 0 Fehler).
-> **Zuletzt:** 2.2.0 Captain-Größe in Angriffs-/Stim-Sheets an Idle angeglichen (`artifacts/starlighter/docs/FINDING_SPRITE_GROESSE_ANGRIFFE.md`).
+> **Zuletzt:** 2.2.1 Lift-Führungsschienen + Kippen vor Lukenschluss, Sturz in Geheimschlucht, Schild-Pose nach unten; davor 2.2.0 Captain-Größe in Angriffs-/Stim-Sheets (`artifacts/starlighter/HANDOFF.md`).
 > **Aktueller Schritt:** **Playtest Paket 2.1.12** (Fall-/Aufsteh-Animation, ganzer Art-Gen-Boden Kryo/Boss, Boss-Siegel unter Captain; vorher 2.1.11: (Ankunftsgang, Unterkante Kryo/Boss, Lift-Plattform; 2.1.10: Schott-Layouts; 2.1.9: Ankunft auf Landeplattform, Schnittkanten, neue Abgrund-Layouts; Plan: `artifacts/starlighter/docs/PAKET_2_1_9_PLAYTEST_FIXES.md`) → danach **Paket 2.2** (neue Sektor-1-Gegnerarchetypen, räumliche Relikt-Anomalien im `[I]`-Frachtraum & Notfall-Teleporter/Sprung-Bake).
 
 ---
