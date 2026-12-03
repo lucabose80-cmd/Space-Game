@@ -1,5 +1,7 @@
 # STARLIGHTER — aktuelle Übergabe (Einstieg für neue Chats)
 
+> **Neuere Pakete (2.1.13 ff., 2.2.0, 2.2.1) stehen in `artifacts/starlighter/HANDOFF.md` – dort zuerst weiterlesen.** Wiederkehrende Fallstricke: Abschnitt „Worauf man achten soll“ am Ende dieser Datei.
+
 ## Status
 
 **Stufe 0 (Fundament)**, **Stufe 1 (Golden Room V7.5 · Retro-Keramik-Roboter Variante C)** sowie **Stufe 2 — Paket 2.1, 2.1.1, 2.1.2 und 2.1.3 (`743a99f`, Raum-Integration)** sind auf `main`. **Playtest 2.1.3 ist erfolgt → nächster Schritt: Paket 2.1.4** (Plan: `artifacts/starlighter/docs/PAKET_2_1_4_PLAYTEST_FIXES.md`, Teilpakete A–J in 6 Sessions) **→ danach Paket 2.2.**
@@ -214,3 +216,25 @@ Damit Folge-Sprites (MK-II..IV-Rüstungen, neue Gegner, Bosse, Shop-NPCs) exakt 
 2. **Paket 2.2 (Sektor-1-Gegnerroster, Fracht-Anomalien & Rückkehr-Gadgets):** Neue Sektor-1-Gegnerarchetypen (`ENEMY_DESIGN_AI_GUIDELINE.md`, echte Art-Gen-Sprites), räumliche Relikt-Anomalien im `[I]`-Frachtraum, Notfall-Teleporter & 2-Wege-Sprung-Bake.
 3. **Paket 2.3 (Mina-Rettung, Miniboss + Corrupted-Ebene 2 & Sektor-1-Hauptboss).**
 4. **Optionale Rüstungs-Komplettierung:** Volle Walk-/Attack-Sheets für `captain_mk2_titan` sowie physische Designs für `captain_mk3_crystal` und `captain_mk4_elder`.
+
+
+---
+
+## Worauf man achten soll (Lehren aus 2.1.13 – 2.2.1, gilt für alle neuen Sprites & Sequenzen)
+
+1. **Captain-Größe:** Jedes neue/geänderte Captain-Sheet muss die Kuppelbreite des Idle derselben Blickrichtung haben (rechts 18 px, unten/oben 17 px, ±1). Nie per Nearest-Neighbor hochskalieren. Messen mit `python3 scripts/rescale_p224_captain.py measure`. Bekannte, bewusst belassene Abweichungen: `step_right`/`block_right` 19 px, `walk_up` 15–17 px; `attack_heavy_up` Frame 0/1 messen wegen Klinge/Bogen zu breit (Messartefakt).
+2. **Animationen per Art Gen NIE „neu erfinden“ lassen:** Vorlage = Original-Frames ×8 **weichgezeichnet** (`prep` in `rescale_p224_captain.py`), Prompt = „Bildbearbeitung, alles identisch, nur schärfer/hochaufgelöst, KEINE neuen Effekte“. Mit der scharfen Pixelvorlage malt Art Gen nur das grobe Raster ab; mit Idle-Anker im Bild erfindet es Schlag-Effekte. Pro Sheet 2 Varianten erzeugen und die posentreueste wählen (Kontaktbogen alt/neu ansehen).
+3. **Neue Posen (Heilen, Aufstehen, Schild unten):** immer Referenz = hochskalierter Original-Idle auf Weiß, ein gemeinsamer Maßstab, Median-Downsample, Palette des Idle-Sheets, Füße auf Idle-Basislinie (`extract_p223_heal.py`, `extract_p225_block_down.py`).
+4. **Zellgröße/Anker:** Ragt ein Effekt (Klinge) über die Zelle, Zelle vergrößern und in `animations.json` einen **State-Anker** setzen (`anchor: [0.5, 64/Höhe]`), damit die Füße an derselben Bildschirmstelle bleiben (siehe `attack_heavy_right/down`, 80×72).
+5. **Lift (Boss-Luke):** Plattform-Rohbild, Schacht und Kipp-Sheet gehören zusammen: Die Tiefen-Frames skalieren um die Schachtmitte, daher müssen die Eckschienen in `boss_hatch_shaft.png` auf den Diagonalen Öffnungsecke → Ecke des tiefsten Frames (41,40)–(101,87) liegen. Reihenfolge bei Änderung: `extract_p226_shaft.py` → `extract_p216_lift.py` → `extract_p227_lift_tilt.py`. Kippt die Plattform bei `LIFT_TILT_Z = 0.6` (Renderer) – Wert und `TILT_K = 9` im Skript müssen zusammenpassen.
+6. **Sequenzen (`exitSequence`):** Neue Phasen immer in `types.ts`, `GoldenRoomSim.updateExitSequence`, `liftDepth`/Renderer **und** `scripts/tests/exit.test.ts` nachziehen; während einer Sequenz wird der `[E]`-Prompt geleert. Die Geheimschlucht nutzt dieselben Phasen wie die Lift-Ankunft (`lift_arrive` → `sink` → `getup`).
+7. **Tests ohne tsx:** `esbuild` aus `node_modules/.pnpm/esbuild@*/` bündelt `scripts/tests/*.test.ts` (`--bundle --platform=node --loader:.json=json`), dann mit `node` starten. Relevante Tests: `secret_fall`, `descend`, `reach`, `blockers`, `exit`. Vor jedem Push zusätzlich `pnpm --filter @workspace/starlighter run build`.
+8. **Im Browser prüfen statt raten:** Dev-Hook `window.__sim` (nur DEV). Zum Aufnehmen/Anhalten `sim.step` umhüllen (Tick-Zähler), Eingaben per Merge in den Input-Snapshot einspeisen. Fertige Vorschau-GIFs: `artifacts/starlighter/docs/preview/` (`lift`, `secret`, `shield`, `index.html`).
+9. **Rohbilder** (`assets/staging/…`) sind gitignored und nach der Session weg; reproduzierbar sind die Sheets nur über die Skripte + neue Art-Gen-Läufe. Originale vor dem Überschreiben liegen in `assets/staging/p224/backup/` (nur lokal) – Rollback im Notfall über die Git-Historie (`git show 369d444:<pfad>`).
+10. **Push-Regel:** Nur auf ausdrückliche Anweisung des Nutzers pushen (`CLAUDE.md`), auch wenn ein Stop-Hook dazu auffordert.
+
+### Offene Punkte / bewusste Grenzen
+- `block_up` (Schild nach oben) ist noch das Idle-Sheet mit Kuppel über dem Kopf; `block_down` hat die neue Pose. Bei Bedarf mit `extract_p225_block_down.py` analog für oben bauen.
+- Rüstung `captain_mk2_titan` hat nur `idle_right`, `getup`, `lift_ride`; neue Posen (`heal`, `block_down`, Angriffe) fallen auf `captain_mk1`/Idle zurück.
+- Schwertspitze `attack_heavy_*`: bei 80×72-Zellen nichts mehr angeschnitten; wird die Klinge nochmal größer, `PAD_BOTTOM` in `rescale_p224_captain.py` und Zellhöhe in `animations.json` anpassen.
+- Lift-Kippen: der Captain verschwindet im letzten Kipp-Frame (Absturz); es gibt keinen eigenen Rutsch-/Fall-Frame des Roboters (er wird per `lift_ride`-Frame verschoben/abgedunkelt).

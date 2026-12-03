@@ -76,6 +76,9 @@
    mit **2 ausdrucksstarken leuchtenden Bio-Mint-Pixel-Augen** (volle Mimik im
    Kampf & Shop), gedämpftem Terrakotta-/Rost-Ocker-Poncho, erdigem Leder-/
    Messing-Rucksack und kurzen dunklen Bot-Beinen (niemals Warnwesten-Neon-Orange).
+   **Größen-Lock (2.2.0):** Jedes Captain-Sheet hat dieselbe Kuppelbreite wie `idle_<richtung>`
+   (rechts 18 px, unten/oben 17 px, ±1); Prüfung `scripts/rescale_p224_captain.py measure`,
+   Vorgehen bei Korrekturen siehe `HANDOFF.md` → „Worauf man achten soll“.
    Proportionen-Lock in allen Sheets (`48x48`/`64x64`-Zellen; 8-Frame-Laufzyklus
    mit `0/-1/-2/0 px` Bob, festgenageltem Bodenschatten und 1-Frame-Rucksack-
    Follow-Through). Rüstungs-Tiers (`data/armors.json`) nutzen **eigenständige

@@ -22,3 +22,4 @@
 - **Schild nach unten:** `block_down` nutzte das Idle-Sheet. Neu `armors/captain_mk1/block_down.png` (2 Frames, Arme heben → Fäuste vor dem Gesicht) per Art Gen, `scripts/extract_p225_block_down.py` (Verfahren wie Heil-Pose).
 - **[E]-Prompt** verschwindet während Tür-/Luken-/Ankunftssequenzen (blieb vorher über der Luke stehen).
 - Tests: `*.test.ts` ohne tsx mit dem esbuild aus `node_modules/.pnpm` bündeln und mit node starten.
+- Vorschau-GIFs der neuen Animationen (Lift mit Kippen, Geheimsturz, Schild unten): `docs/preview/{lift,secret,shield}.gif` + `index.html`. Allgemeine Fallstricke: Root-`HANDOFF.md` → „Worauf man achten soll“.
