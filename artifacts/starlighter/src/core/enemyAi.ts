@@ -30,7 +30,11 @@ export interface EnemyAiHost {
   hitCaptain(dmg: number, fromX: number, fromY: number, e: EnemyState): void;
   captainHurtbox(): Rect;
   spawnProjectile(p: Omit<ProjectileState, 'id'>): void;
+  /** Festes Hindernis (Wand, Raumrand, Trennwand, Truhe, Trümmer) an Fußposition x/y – Abgründe zählen NICHT. */
+  solidAt(x: number, y: number): boolean;
   dust(x: number, y: number): void;
+  /** Aufprall-Effekt (Funken + Bröckel) an x/y. */
+  impact(x: number, y: number): void;
   sound(id: string): void;
   shake(intensity: number): void;
   rand(): number;
@@ -169,8 +173,10 @@ export function updateSkitterCharger(e: EnemyState, def: EnemyAiDef, h: EnemyAiH
     }
   } else if (e.phase === 'plant_telegraph') {
     if (telegraphTick(e, def, h, true)) {
-      // Vorstoß würde sofort in Grube/Wand laufen (Spieler über Grube gerollt) → abbrechen statt hineinstürzen
-      if (!h.clearPath(e.x, e.y, e.x + e.lungeDirX * 24, e.y + e.lungeDirY * 24)) {
+      // Vorstoß würde sofort in einen Abgrund laufen (Spieler über Grube gerollt) → abbrechen statt hineinstürzen.
+      // Eine Wand direkt davor ist dagegen erlaubt: dann rammt sie sich fest (großes Konterfenster).
+      const ahead = { x: e.x + e.lungeDirX * 24, y: e.y + e.lungeDirY * 24 };
+      if (!h.clearPath(e.x, e.y, ahead.x, ahead.y) && !h.solidAt(ahead.x, ahead.y)) {
         e.phase = 'stalk';
         e.pauseTicks = 12;
         return;
@@ -181,22 +187,38 @@ export function updateSkitterCharger(e: EnemyState, def: EnemyAiDef, h: EnemyAiH
       e.vx = e.lungeDirX * sp;
       e.vy = e.lungeDirY * sp;
       e.lungeBlocked = false;
+      e.stuckDir = null;
       h.dust(e.x - e.lungeDirX * 10, e.y);
       h.sound('sfx:dash');
     }
   } else if (e.phase === 'lunge') {
-    if (lungeTick(e, def, h)) e.lungeBlocked = true;
-    if (e.phaseTicks <= 0 || e.lungeBlocked) {
-      if (e.lungeBlocked) h.shake(1.6);
+    if (lungeTick(e, def, h)) {
+      // Gestoppt: festes Hindernis → Bohrer steckt fest. Abgrundkante → nur abgebremst (normales Recover).
+      const probeX = e.x + e.lungeDirX * 6;
+      const probeY = e.y + e.lungeDirY * 6;
+      if (h.solidAt(probeX, probeY)) {
+        e.lungeBlocked = true;
+        e.stuckDir = Math.abs(e.lungeDirX) >= Math.abs(e.lungeDirY) ? (e.lungeDirX >= 0 ? 'right' : 'left') : e.lungeDirY >= 0 ? 'down' : 'up';
+        const ix = e.x + e.lungeDirX * 14;
+        const iy = e.y - 8 + (e.stuckDir === 'up' ? -10 : e.stuckDir === 'down' ? 6 : 0);
+        h.impact(ix, iy);
+        h.shake(2.2);
+        h.sound('sfx:hit_blocked');
+      }
       startRecover(e, e.lungeBlocked ? ai.stuckRecoverTicks ?? def.recoverTicks : def.recoverTicks);
+    } else if (e.phaseTicks <= 0) {
+      startRecover(e, def.recoverTicks);
     }
   } else if (e.phase === 'recover') {
     e.phaseTicks -= 1;
-    h.move(e, e.knockVx * DT, e.knockVy * DT);
+    // festgerammt: Rückstoß schiebt sie nicht aus der Wand
+    if (e.lungeBlocked) { e.knockVx = 0; e.knockVy = 0; }
+    else h.move(e, e.knockVx * DT, e.knockVy * DT);
     if (e.phaseTicks <= 0) {
       // Rückzugs-Etappe vom Spieler weg + Abklingzeit → klarer Rhythmus statt Dauer-Vorstoß auf Kontaktdistanz
       e.phase = 'stalk';
       e.lungeBlocked = false;
+      e.stuckDir = null;
       const away = Math.atan2(-dy, -dx) + (h.rand() * 2 - 1) * 40 * DEG;
       setAim(e, Math.cos(away), Math.sin(away));
       e.stepTicks = ai.retreatTicks ?? 14;
@@ -362,6 +384,17 @@ export function updateShieldBearer(e: EnemyState, def: EnemyAiDef, h: EnemyAiHos
       e.pauseTicks = ai.cooldownTicks ?? 40;
     }
   }
+}
+
+/**
+ * Treffer abgewehrt? (Leitlinie §5: 0 Schaden, Funken, `sfx:hit_blocked`)
+ * - `armored_until_recover` (Schrott-Spinne): Messingpanzer, nur in RECOVER (nach jedem Vorstoß; festgerammt länger) und im Stun verwundbar.
+ * - `front_shield` (Lade-Mech): siehe isFrontBlocked.
+ */
+export function isHitBlocked(e: EnemyState, def: EnemyAiDef, fromX: number, fromY: number): boolean {
+  if (e.phase === 'dead') return false;
+  if (def.defenseMode === 'armored_until_recover') return e.phase !== 'recover' && e.phase !== 'stunned';
+  return isFrontBlocked(e, def, fromX, fromY);
 }
 
 /** Front-Schild: blockt Treffer aus dem Kegel `shieldArcDeg` um die Blickrichtung, solange der Schild nicht offen ist. */

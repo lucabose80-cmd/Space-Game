@@ -65,7 +65,8 @@
         "vfx_shield_break_down": { "sheet": "assets/prod/vfx/vfx_energy_shield_down.png", "startFrame": 3, "frames": 1, "fps": 12, "loop": false, "cellWidth": 48, "cellHeight": 48 },
         "vfx_shield_break_up": { "sheet": "assets/prod/vfx/vfx_energy_shield_up.png", "startFrame": 3, "frames": 1, "fps": 12, "loop": false, "cellWidth": 48, "cellHeight": 48 },
         "dash_dust_overlay": { "sheet": "assets/prod/vfx/vfx_dash_dust.png", "placeholder": "vfx_dash_dust", "frames": 5, "fps": 18, "loop": false, "cellWidth": 32, "cellHeight": 24 },
-        "foot_dust_overlay": { "sheet": "assets/prod/vfx/vfx_foot_dust.png", "placeholder": "vfx_foot_dust", "frames": 4, "fps": 16, "loop": false, "cellWidth": 24, "cellHeight": 24 }
+        "foot_dust_overlay": { "sheet": "assets/prod/vfx/vfx_foot_dust.png", "placeholder": "vfx_foot_dust", "frames": 4, "fps": 16, "loop": false, "cellWidth": 24, "cellHeight": 24 },
+        "drill_sparks_overlay": { "sheet": "assets/prod/vfx/vfx_drill_sparks.png", "frames": 5, "fps": 14, "loop": false, "cellWidth": 24, "cellHeight": 24, "anchor": [0.5, 0.5] }
       }
     },
     "sector1_scrap_spider": {
@@ -86,7 +87,11 @@
         "hurt_right": { "sheet": "assets/prod/enemies/scrap_spider/hurt_right.png", "frames": 1, "fps": 1, "loop": false },
         "hurt_left": { "sheet": "assets/prod/enemies/scrap_spider/hurt_right.png", "frames": 1, "fps": 1, "loop": false, "flipX": true },
         "death_right": { "sheet": "assets/prod/enemies/scrap_spider/hurt_right.png", "frames": 1, "fps": 1, "loop": false },
-        "death_left": { "sheet": "assets/prod/enemies/scrap_spider/hurt_right.png", "frames": 1, "fps": 1, "loop": false, "flipX": true }
+        "death_left": { "sheet": "assets/prod/enemies/scrap_spider/hurt_right.png", "frames": 1, "fps": 1, "loop": false, "flipX": true },
+        "stuck_right": { "sheet": "assets/prod/enemies/scrap_spider/stuck_right.png", "frames": 4, "fps": 10, "loop": true },
+        "stuck_left": { "sheet": "assets/prod/enemies/scrap_spider/stuck_right.png", "frames": 4, "fps": 10, "loop": true, "flipX": true },
+        "stuck_up": { "sheet": "assets/prod/enemies/scrap_spider/stuck_up.png", "frames": 4, "fps": 10, "loop": true },
+        "stuck_down": { "sheet": "assets/prod/enemies/scrap_spider/stuck_down.png", "frames": 4, "fps": 10, "loop": true }
       }
     },
     "corvette_crawler": {

@@ -1626,6 +1626,8 @@ export class PixelWorldLayer {
 
       // 2.2-A1: neue Archetypen haben eigene recover/hurt-Sheets; idle vs. move über `moving` (Stop-and-Go-Pausen)
       const hasOwnStates = enemy.archetype !== 'crawler' && enemy.archetype !== 'phase_stalker';
+      // Bohrer steckt in fester Wand (nicht Abgrund): eigene Pose je Richtung, bleibt auch bei Treffern stehen
+      const stuck = enemy.phase === 'recover' && enemy.lungeBlocked && enemy.stuckDir !== null;
       const animPhase =
         enemy.phase === 'dead'
           ? 'death'
@@ -1642,7 +1644,7 @@ export class PixelWorldLayer {
                     : enemy.phase === 'stalk' && (enemy.moving || !hasOwnStates)
                       ? 'move'
                       : 'idle';
-      const stateKey = `${animPhase}_${enemy.facing}`;
+      const stateKey = stuck ? `stuck_${enemy.stuckDir}` : `${animPhase}_${enemy.facing}`;
       const tracker = this.enemyAnimState.get(enemy.id) ?? { key: '', elapsed: 0 };
       if (tracker.key !== stateKey) {
         tracker.key = stateKey;
@@ -1664,8 +1666,15 @@ export class PixelWorldLayer {
       if (sample) {
         const s = new Sprite(sample.texture);
         s.anchor.set(sample.clip.anchor[0], sample.clip.anchor[1]);
-        const jitterX = enemy.phase === 'plant_telegraph' ? (snapshot.tick % 2 === 0 ? -1 : 1) : 0;
-        const plantY = enemy.phase === 'plant_telegraph' ? 1 : 0;
+        let jitterX = enemy.phase === 'plant_telegraph' ? (snapshot.tick % 2 === 0 ? -1 : 1) : 0;
+        let plantY = enemy.phase === 'plant_telegraph' ? 1 : 0;
+        if (stuck) {
+          // Ruckeln beim Freizerren: entlang der Bohr-Achse, die ersten Ticks nach dem Aufprall stärker
+          const amp = tracker.elapsed < 0.22 ? 2 : 1;
+          const pull = Math.floor(snapshot.tick / 3) % 2 === 0 ? -amp : 0;
+          if (enemy.stuckDir === 'left' || enemy.stuckDir === 'right') jitterX = enemy.stuckDir === 'right' ? pull : -pull;
+          else plantY = enemy.stuckDir === 'down' ? pull : -pull;
+        }
         s.position.set(Math.round(enemy.x + jitterX), Math.round(enemy.y + plantY));
         s.scale.set(sample.clip.flipX ? -1 : 1, 1);
         s.zIndex = Math.round(enemy.y);

@@ -23,10 +23,18 @@ RAW = ROOT / "assets/staging/p22a/spider"
 OUT = ROOT / "assets/prod/enemies/scrap_spider"
 TARGET_H, CELL, FOOT = 26, 48, 46
 # Zustand -> (Rohbild, Frames). move/attack/recover in Runde 2 neu erzeugt (ohne schwarze Konturen, Recover/Hurt lesbar).
-STRIPS = {"idle": ("idle", 4), "move": ("move2_a", 6), "telegraph": ("telegraph", 3), "attack": ("attack2_b", 3), "recover": ("recover2_a", 3)}
+STRIPS = {"idle": ("idle", 4), "move": ("move2_a", 6), "telegraph": ("telegraph", 3), "attack": ("attack2_b", 3), "recover": ("recover2_a", 3),
+          # Festgerammt in eine Wand (nicht Abgrund): Seite (links = gespiegelt), Rückenansicht (oben), Frontansicht (unten)
+          "stuck_right": ("stuck_side_a", 4), "stuck_up": ("stuck_up_a", 4), "stuck_down": ("stuck_down_b", 4)}
 
 
 def strip_ground_line(rgba):
+    """Entfernt mitgezeichnete Boden-/Wandlinien: lange, dünne waagrechte UND senkrechte Läufe."""
+    out = _strip_h(rgba)
+    return np.ascontiguousarray(_strip_h(np.ascontiguousarray(out.transpose(1, 0, 2))).transpose(1, 0, 2))
+
+
+def _strip_h(rgba):
     a = rgba[..., 3] > 0
     out = rgba.copy()
     for y in range(a.shape[0]):
@@ -105,12 +113,12 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for k, fr in raw.items():
         eyes = [eye_diam(f) for f in fr]
-        bright = [e for e in eyes if e > 0.5 * max(eyes)]
-        sc_eye = eye_tgt / float(np.median(bright))
+        bright = [e for e in eyes if e > 0.5 * max(eyes)] if max(eyes) > 5 else []
+        sc_eye = eye_tgt / float(np.median(bright)) if bright else 0.0  # Rückenansicht: kein Auge
         area = float(np.median([(f[..., 3] > 0).sum() for f in fr]))
         sc_area = np.sqrt(area_tgt / area)
         # Auge ist in Recover/Hurt Spirale/Strich -> unzuverlässig; dann zählt die Fläche
-        sc = sc_eye if abs(sc_eye / sc_area - 1) < 0.12 else sc_area
+        sc = sc_eye if sc_eye and abs(sc_eye / sc_area - 1) < 0.12 else sc_area
         cells = []
         for f in fr:
             w, h = max(2, round(f.shape[1] * sc)), max(2, round(f.shape[0] * sc))
@@ -132,8 +140,43 @@ def main():
             Image.fromarray(np.concatenate(cells[:2], 1), "RGBA").save(OUT / "recover_right.png")
             Image.fromarray(cells[2], "RGBA").save(OUT / "hurt_right.png")
         else:
-            Image.fromarray(np.concatenate(cells, 1), "RGBA").save(OUT / f"{k}_right.png")
+            name = k if k.startswith("stuck_") else f"{k}_right"
+            Image.fromarray(np.concatenate(cells, 1), "RGBA").save(OUT / f"{name}.png")
+    extract_sparks()
     print("Palette", len(pal), "->", OUT)
+
+
+def extract_sparks():
+    """Aufprall-Funken + Bröckel (5 Frames, dunkler Hintergrund) -> assets/prod/vfx/vfx_drill_sparks.png (24x24-Zellen, Mitte = Aufprallpunkt)."""
+    from extract_v7_prod import remove_dark_bg
+    raw = remove_dark_bg(Image.open(RAW / "sparks_a.png"))
+    a = raw[..., 3] > 0
+    cols = segments(a.sum(0) > 0, 30)
+    # Frames liegen gleichmäßig verteilt: Streifen in 5 gleich breite Felder teilen (Frame 1 ist nur ein Punkt)
+    x0, x1 = cols[0][0], cols[-1][1]
+    W = (x1 - x0) / 5
+    pal = build_palette(raw[None, a][None], n=8, n_accent=3) if a.sum() > 200 else None
+    sc = 24 / (W * 1.0)
+    cells = []
+    for i in range(5):
+        fx0 = int(x0 + i * W); fx1 = int(x0 + (i + 1) * W)
+        if i == 0:  # Blitzpunkt: nur seine eigene Spaltengruppe (Funken aus Frame 2 ragen sonst hinein)
+            fx0, fx1 = cols[0]
+        ys, xs = np.nonzero(raw[:, fx0:fx1, 3] > 0)
+        # Mitte = Schwerpunkt der hellen Funken (Bröckel fallen nach unten und würden die Mitte verschieben)
+        lum = raw[ys, fx0 + xs, :3].astype(float) @ [0.3, 0.59, 0.11]
+        w8 = np.maximum(lum - 90, 1)
+        cy = int(np.average(ys, weights=w8)) if len(ys) else raw.shape[0] // 2
+        cx = fx0 + (int(np.average(xs, weights=w8)) if len(xs) else int(W / 2))
+        half = int(W / 2)
+        pad = np.zeros((raw.shape[0] + 2 * half, raw.shape[1] + 2 * half, 4), np.uint8)
+        pad[half:half + raw.shape[0], half:half + raw.shape[1]] = raw
+        crop = pad[cy:cy + 2 * half, cx:cx + 2 * half]
+        sm = mode_downsample(to_idx(crop, pal), pal, 24, 24, cov=0.12, thin_cov=0.12)
+        cells.append(sm)
+    vfx = ROOT / "assets/prod/vfx/vfx_drill_sparks.png"
+    Image.fromarray(np.concatenate(cells, 1), "RGBA").save(vfx)
+    print("sparks ->", vfx, "Pixel je Frame", [int((c[..., 3] > 0).sum()) for c in cells])
 
 
 if __name__ == "__main__":

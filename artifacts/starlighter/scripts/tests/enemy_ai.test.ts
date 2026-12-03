@@ -56,6 +56,60 @@ function place(sim: GoldenRoomSim, typeId: string, x: number, y: number): EnemyS
   if (/recover>plant_telegraph/.test(s)) errs.push(`spider chains attacks without stalk: ${s.slice(0, 160)}`);
 }
 
+// --- 1b) Spinne: Wand -> festgerammt (stuckDir, langes Fenster), Abgrund -> nur abgebremst; Panzer außerhalb Recover ----
+function lungeOnce(sim: GoldenRoomSim, e: EnemyState): { stuck: boolean; dir: string | null; recover: number } {
+  e.phase = 'plant_telegraph'; e.phaseTicks = 1; e.telegraphTotalTicks = 32; e.attackCooldownTicks = 0;
+  for (let t = 0; t < 120; t++) {
+    sim.state.captain.hp = 9999;
+    sim.step(idle);
+    if (e.phase === 'recover') return { stuck: e.lungeBlocked, dir: e.stuckDir, recover: e.phaseTicks };
+  }
+  return { stuck: false, dir: null, recover: -1 };
+}
+{
+  const sim = freshSim();
+  const b = sim.state.room.walkBounds;
+  sim.state.room.pits = [];
+  sim.state.room.blockers = [];
+  sim.state.debris = [];
+  sim.state.crates = [];
+  const c = sim.state.captain;
+  // rechte Wand
+  c.x = b.x + b.w - 18; c.y = b.y + 120;
+  let e = place(sim, 'sector1_scrap_spider', b.x + b.w - 42, b.y + 120);
+  e.lungeDirX = 1; e.lungeDirY = 0; e.aimX = 1; e.aimY = 0;
+  let r = lungeOnce(sim, e);
+  if (!r.stuck || r.dir !== 'right' || r.recover < 80) errs.push(`spider right wall: ${JSON.stringify(r)}`);
+  // obere Wand
+  sim.state.enemies = [];
+  c.x = b.x + 200; c.y = b.y + 22;
+  e = place(sim, 'sector1_scrap_spider', b.x + 200, b.y + 45);
+  e.lungeDirX = 0; e.lungeDirY = -1; e.aimX = 0; e.aimY = -1;
+  r = lungeOnce(sim, e);
+  if (!r.stuck || r.dir !== 'up') errs.push(`spider top wall: ${JSON.stringify(r)}`);
+  // Abgrund: Kante bremst nur ab (kein Festrammen, kurzes normales Recover)
+  sim.state.enemies = [];
+  const px = b.x + 260;
+  sim.state.room.pits = [{ x: px, y: b.y + 60, w: 80, h: 140 }];
+  c.x = px + 120; c.y = b.y + 130;
+  e = place(sim, 'sector1_scrap_spider', px - 40, b.y + 130);
+  e.lungeDirX = 1; e.lungeDirY = 0; e.aimX = 1; e.aimY = 0;
+  r = lungeOnce(sim, e);
+  if (r.stuck || r.recover > 60) errs.push(`spider pit edge got stuck: ${JSON.stringify(r)}`);
+  if (inPit(sim, e)) errs.push('spider fell into pit');
+  // Panzer: außerhalb Recover 0 Schaden, im Recover Schaden
+  sim.state.enemies = []; sim.state.room.pits = [];
+  e = place(sim, 'sector1_scrap_spider', 320, 200);
+  c.x = 300; c.y = 200;
+  const hit = () => (sim as unknown as { applyCaptainAttackHits(c: unknown, r: unknown): void }).applyCaptainAttackHits(c, { x: 300, y: 175, w: 40, h: 40 });
+  e.phase = 'stalk'; const hp0 = e.hp; hit();
+  if (e.hp !== hp0) errs.push(`spider armor: stalk hit dealt damage (${hp0}->${e.hp})`);
+  e.phase = 'lunge'; hit();
+  if (e.hp !== hp0) errs.push('spider armor: lunge hit dealt damage');
+  e.phase = 'recover'; hit();
+  if (e.hp >= hp0) errs.push('spider armor: recover hit dealt no damage');
+}
+
 // --- 2) Schienenläufer: Bewegung nur auf einer Achse, Schüsse achsparallel -------------------------------------
 {
   const sim = freshSim();
@@ -111,4 +165,4 @@ function place(sim: GoldenRoomSim, typeId: string, x: number, y: number): EnemyS
 }
 
 if (errs.length) { console.error('FAIL', errs); process.exit(1); }
-console.log('OK enemy_ai: Spinne Stop-and-Go/Telegraph/Lunge/Recover + aimLock, Schienenläufer achsgebunden, Lade-Mech Front-Schild, Pool nur spriteReady');
+console.log('OK enemy_ai: Spinne Stop-and-Go/Telegraph/Lunge/Recover + aimLock, Wand=fest/Abgrund=Bremsen, Panzer, Schienenläufer achsgebunden, Lade-Mech Front-Schild, Pool nur spriteReady');

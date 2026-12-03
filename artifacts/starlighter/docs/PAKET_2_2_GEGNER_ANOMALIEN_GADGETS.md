@@ -130,6 +130,11 @@ Grundlage: Blueprint §4 „Relikt-Anomalien“. In der alten Aufgabenliste stan
 - Move-Reihe 2 von Art Gen hatte schwarze Konturen → nur Frames 1–4 genutzt. Einbau ins Spiel folgt mit A1 (KI `stop_and_go` + `melee_lunge`).
 - Für Schienenläufer/Lade-Mech dasselbe Verfahren (vereinfachte Neuzeichnung → Streifen → Augen-/Merkmals-Maßstab).
 
+## A2b Spinne – Festhängen & Panzer (Nutzerwunsch)
+- Festhängen nur an Wand/Hindernis (4 Richtungen, eigene Animation, Funken/Bröckel, Ruckeln, 96 Ticks offen); Abgrundkante/ins Leere = normales Recover (54 Ticks).
+- Gepanzerter Rücken: Schaden nur im Recover/Stun, sonst Block-Feedback.
+- Vorschau: `docs/preview/p22a_spider_stuck.gif`.
+
 ## A1 Ergebnis
 Umgesetzt wie oben beschrieben, abweichend vom Plan: statt einer generischen Baustein-FSM ein **eigenes Verhaltensmodul je Archetyp** (Nutzerwunsch „eigene passende KI je Gegnertyp wie in der Vorlage“), gemeinsam sind nur Telegraph/aimLock, Vorstoß-Treffer und Recover. Details: `artifacts/starlighter/HANDOFF.md` → „2.2-A1/A2“.
 

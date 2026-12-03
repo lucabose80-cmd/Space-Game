@@ -90,7 +90,7 @@
       "name": "Schrott-Spinne",
       "archetype": "skitter_charger",
       "movementMode": "stop_and_go",
-      "defenseMode": "none",
+      "defenseMode": "armored_until_recover",
       "attackPattern": "melee_lunge",
       "canFlyOverPits": false,
       "sizeTier": "standard",
@@ -129,7 +129,7 @@
         "stepAngleDeg": 35,
         "lungeSpeed": 300,
         "lungeDrag": 0.94,
-        "stuckRecoverTicks": 84,
+        "stuckRecoverTicks": 96,
         "hitbox": {
           "w": 20,
           "h": 14,

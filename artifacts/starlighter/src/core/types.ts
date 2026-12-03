@@ -212,8 +212,10 @@ export interface EnemyState {
   shotsLeft: number;
   /** Front-Schild ist zur Seite genommen (Telegraph/Execute/Recover) -> Treffer gehen durch. */
   shieldOpen: boolean;
-  /** Vorstoß ist gegen ein Hindernis geprallt -> längeres Festhängen. */
+  /** Vorstoß ist gegen ein FESTES Hindernis geprallt (nicht Abgrund) -> Bohrer steckt fest, längeres Konterfenster. */
   lungeBlocked: boolean;
+  /** Richtung, in der der Bohrer feststeckt (Renderer: stuck_<dir>), sonst null. */
+  stuckDir: Direction4 | null;
   /** Bewegt sich gerade (Renderer: move statt idle). */
   moving: boolean;
   /** Abklingzeit bis zum nächsten Angriff (Spinne: kein Dauer-Vorstoß direkt neben dem Spieler). */

@@ -1,5 +1,5 @@
 import enemiesData from '../../data/enemies.json';
-import { ARCHETYPE_UPDATERS, isFrontBlocked, type EnemyAiHost } from './enemyAi';
+import { ARCHETYPE_UPDATERS, isHitBlocked, type EnemyAiHost } from './enemyAi';
 import itemsData from '../../data/items.json';
 import blockersData from '../../data/setpiece_blockers.json';
 import {
@@ -911,6 +911,7 @@ export class GoldenRoomSim {
       moving: false,
       blockFlashTicks: 0,
       attackCooldownTicks: 0,
+      stuckDir: null,
     };
   }
 
@@ -941,6 +942,12 @@ export class GoldenRoomSim {
       captainHurtbox: () => getCaptainHurtboxRect(this.state.captain),
       spawnProjectile: (p) => { this.state.projectiles.push({ id: this.nextId++, ...p }); },
       dust: (x, y) => this.spawnVfx('foot_dust_overlay', x, y, 0.22),
+      solidAt: (x, y) => {
+        const b = this.state.room.walkBounds;
+        if (x - ENEMY_FOOT_HALF_W < b.x || x + ENEMY_FOOT_HALF_W > b.x + b.w || y - ENEMY_FOOT_H < b.y || y > b.y + b.h) return true;
+        return this.collidesWithObstacles({ x: x - ENEMY_FOOT_HALF_W, y: y - ENEMY_FOOT_H, w: ENEMY_FOOT_HALF_W * 2, h: ENEMY_FOOT_H }, true);
+      },
+      impact: (x, y) => this.spawnVfx('drill_sparks_overlay', x, y, 0.36),
       sound: (id) => this.bus.sound(id),
       shake: (i) => this.triggerShake(i),
       rand: () => this.nextRand(),
@@ -1936,12 +1943,14 @@ export class GoldenRoomSim {
     }
   }
 
-  /** Front-Schild (Lade-Mech): 0 Schaden, graue/blaue Funken, Rückstoß für den Captain, `sfx:hit_blocked` (Leitlinie §5). */
+  /** Abgewehrter Treffer (Lade-Mech-Schild, Spinnen-Panzer): 0 Schaden, graue/blaue Funken, Rückstoß für den Captain, `sfx:hit_blocked` (Leitlinie §5). */
   private tryBlockHit(enemy: EnemyState, fromX: number, fromY: number): boolean {
-    if (!isFrontBlocked(enemy, getEnemyDef(enemy.typeId), fromX, fromY)) return false;
+    const def = getEnemyDef(enemy.typeId);
+    if (!isHitBlocked(enemy, def, fromX, fromY)) return false;
     const c = this.state.captain;
     enemy.blockFlashTicks = 8;
-    this.spawnImpactRing(enemy.x + enemy.aimX * 12, enemy.y - 14 + enemy.aimY * 8, 12, 0xb8c8e0, false);
+    const shield = def.defenseMode === 'front_shield';
+    this.spawnImpactRing(shield ? enemy.x + enemy.aimX * 12 : enemy.x, enemy.y - (shield ? 14 : 12) + (shield ? enemy.aimY * 8 : 0), 12, 0xb8c8e0, false);
     const dx = c.x - enemy.x;
     const dy = c.y - enemy.y;
     const d = Math.hypot(dx, dy) || 1;
