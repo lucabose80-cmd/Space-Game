@@ -60,7 +60,7 @@
   - [x] **A2d** Spinne KI/Kollision + Look: greift auch an, wenn Kiste/Schrott/Tonne dazwischen liegen oder der Spieler direkt davor steht (nur Abgrund verhindert den Stoß), nie mehr tatenlos auf der Stelle (blockierte Etappe weicht 90° aus, Flow-Field-Null → direkt), diagonaler Aufprall rammt fest (Fortschritt entlang Stoßrichtung), Schrott/Tonne/Kiste für Gegner 6 px höher (kein Durchfliegen); Sprites per Mittelwert statt Modus heruntergerechnet (weiche Verläufe wie Krabbler)
   - [x] **A2e** Spinne Farben kräftiger: Palette nach dem Mitteln in Kontrast (×1,45 um Helligkeit 0,22) und Sättigung (×1,3) gestreckt (`punch_palette`) – Mitteln hatte Schatten/Glanz weggespült
   - [x] **A2f** Spinne Farbwelt wie Krabbler: `match_house_palette` (Körper Blaugrau s≈0,24–0,34 statt Grau, Auge gedecktes Mint statt Neon, Gold s≤0,5, Schatten Richtung Pflaume)
-  - [x] **T1** Türen neu (Konzept B, Industrie-Schiebeschott): alle 4 Seiten per Art Gen (zu/offen) im Wandband, Deck-Patch (offen/Camp/Heil/Boss/Fracht), 12-Frame-Flügel an der Gelb-Schwarz-Fuge, Plugs/LED datengetrieben – `scripts/extract_p22_doors_b.py`
+  - [ ] **T1** Türen neu (Konzept B gewählt): Nord-Entwurf passt, Süd/West/Ost + offene Varianten neu erzeugen (blockiert: Gemini-Ausgabenlimit), dann Deck-Patch, Blatt-Sheets, Clip, Plugs
   - [ ] **A3–A4** Sensor-Schienenläufer, Lade-Mech (Sprites + Einbau)
   - [ ] **A5** Raum-Komposition (2–3 Archetypen je Raum, Ebenen-Skalierung)
   - [ ] **B** Fracht-Anomalien im `[I]`-Frachtraum (Rand-Bindung, Stabilisator, Fragil, Instabil, Unbekanntes Signal)

@@ -369,14 +369,10 @@ export class PixelWorldLayer {
       ['door_arch_w_half', '/assets/prod/props/door_arch_w_half.png'],
       ['door_arch_e_closed', '/assets/prod/props/door_arch_e_closed.png'],
       ['door_arch_e_half', '/assets/prod/props/door_arch_e_half.png'],
-      ['door_wall_boss_n', '/assets/prod/props/door_wall_boss_n.png'],
-      ['door_wall_boss_s', '/assets/prod/props/door_wall_boss_s.png'],
-      ['door_wall_boss_w', '/assets/prod/props/door_wall_boss_w.png'],
-      ['door_wall_boss_e', '/assets/prod/props/door_wall_boss_e.png'],
-      ['door_boss_lamp_n', '/assets/prod/props/door_boss_lamp_n.png'],
-      ['door_boss_lamp_s', '/assets/prod/props/door_boss_lamp_s.png'],
-      ['door_boss_lamp_w', '/assets/prod/props/door_boss_lamp_w.png'],
-      ['door_boss_lamp_e', '/assets/prod/props/door_boss_lamp_e.png'],
+      ['door_boss_n', '/assets/prod/props/door_boss_n.png'],
+      ['door_boss_s', '/assets/prod/props/door_boss_s.png'],
+      ['door_boss_w', '/assets/prod/props/door_boss_w.png'],
+      ['door_boss_e', '/assets/prod/props/door_boss_e.png'],
       ['pit_sparkle', '/assets/prod/props/pit_sparkle.png'],
       ...(['s', 'm', 'l'] as const).flatMap((sz) => [1, 2, 3].map((v) => [`rubble_${sz}${v}`, `/assets/prod/props/rubble_${sz}${v}.png`] as [string, string])),
       ['debris_barrel', '/assets/prod/props/debris_barrel.png'],
@@ -685,7 +681,7 @@ export class PixelWorldLayer {
     const doors = { north: !!doorLinks.north, south: !!doorLinks.south, west: !!doorLinks.west, east: !!doorLinks.east };
     const ctx = this.roomCtx;
     const X0 = 64, X1 = 576, Y0 = 76, Y1 = 304;
-    const DN = [282, 360], DW = [142, 226]; // door opening spans (x for N/S, y for W/E)
+    const DN = [290, 350], DW = [142, 226]; // door opening spans (x for N/S, y for W/E)
     const band = (x: number, y: number, w: number, h: number, a: number): void => {
       ctx.fillStyle = `rgba(40,30,34,${a})`;
       ctx.fillRect(x, y, w, h);
@@ -895,16 +891,16 @@ export class PixelWorldLayer {
       this.roomCtx.drawImage(baseRoomImg, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
       // Seal inactive doorways seamlessly with solid Sector-1 ship hull wall segments!
       if (!node.doors.north && this.wallPlugImgs.north) {
-        this.roomCtx.drawImage(this.wallPlugImgs.north, doorWallData.n.plug.x, doorWallData.n.plug.y);
+        this.roomCtx.drawImage(this.wallPlugImgs.north, 282, 12);
       }
       if (!node.doors.south && this.wallPlugImgs.south) {
-        this.roomCtx.drawImage(this.wallPlugImgs.south, doorWallData.s.plug.x, doorWallData.s.plug.y);
+        this.roomCtx.drawImage(this.wallPlugImgs.south, 282, 308);
       }
       if (!node.doors.west && this.wallPlugImgs.west) {
-        this.roomCtx.drawImage(this.wallPlugImgs.west, doorWallData.w.plug.x, doorWallData.w.plug.y);
+        this.roomCtx.drawImage(this.wallPlugImgs.west, 12, 136);
       }
       if (!node.doors.east && this.wallPlugImgs.east) {
-        this.roomCtx.drawImage(this.wallPlugImgs.east, doorWallData.e.plug.x, doorWallData.e.plug.y);
+        this.roomCtx.drawImage(this.wallPlugImgs.east, 574, 136);
       }
       // 2.1.3: stepped wall ambient-occlusion so the floor sits INSIDE the walls (no 'floor sticker' edge)
       this.stampWallOcclusion(node.doors);
@@ -985,12 +981,14 @@ export class PixelWorldLayer {
           bossX: number;
           bossY: number;
           horiz: boolean;
+          jamX: number;
+          jamY: number;
         }
       > = {
-        north: { code: 'n', x: 290, y: 32, z: 68, bossX: 320, bossY: 56, horiz: true },
-        south: { code: 's', x: 290, y: 308, z: WORLD_HEIGHT + 4, bossX: 320, bossY: 327, horiz: true },
-        west: { code: 'w', x: 22, y: 142, z: 12, bossX: 46, bossY: 185, horiz: false },
-        east: { code: 'e', x: 576, y: 142, z: 12, bossX: 594, bossY: 185, horiz: false },
+        north: { code: 'n', x: 290, y: 32, z: 68, bossX: 320, bossY: 56, horiz: true, jamX: 319, jamY: 55 },
+        south: { code: 's', x: 290, y: 308, z: WORLD_HEIGHT + 4, bossX: 320, bossY: 327, horiz: true, jamX: 319, jamY: 322 },
+        west: { code: 'w', x: 22, y: 142, z: 12, bossX: 46, bossY: 185, horiz: false, jamX: 41, jamY: 183 },
+        east: { code: 'e', x: 576, y: 142, z: 12, bossX: 594, bossY: 185, horiz: false, jamX: 598, jamY: 183 },
       };
 
       for (const dir of ['north', 'south', 'west', 'east'] as const) {
@@ -1003,7 +1001,7 @@ export class PixelWorldLayer {
         else if (exitSeq?.kind === 'arrive' && dir === exitSeq.dir) showThis = false;
         if (showThis) {
           // 2.1.3: wall-material bulkhead leaf that rises into the lintel (sub-rect texture, no mask)
-          const leafBase = this.propTextures.get(isBossDoor ? `door_wall_boss_${cfg.code}` : `door_wall_${cfg.code}`);
+          const leafBase = this.propTextures.get(`door_wall_${cfg.code}`);
           let openP = 0;
           if (doorMode === 'opening' && doorTicks > 0) {
             openP = Math.max(0, (22 - doorTicks - 4) / 18);
@@ -1024,25 +1022,18 @@ export class PixelWorldLayer {
           }
           // Subtle locked bulkhead status LED pulse right on the inner door seam
           if (jamBlink) {
-            const jm = doorWallData[cfg.code].jam; // 2.2-T1: LED sitzt auf der Gelb-Schwarz-Fuge des Schotts
-            this.vfxPixelGraphics.rect(jm.x, jm.y, 2, 2).fill({ color: isBossDoor ? 0xff3a2e : 0xf46a4e, alpha: 0.85 });
+            this.vfxPixelGraphics.rect(cfg.jamX, cfg.jamY, 2, 2).fill({ color: 0xf46a4e, alpha: 0.85 });
           }
-        }
-        if (isBossDoor) {
-          // 2.2-T1b Boss-Tür: Rahmenlampe + Reststreifen rot (Overlay über dem gemalten Deck, immer sichtbar), Lampe pulsiert,
-          // roter Schein im Durchgang; Bodenmarkierung entfällt (Schott selbst ist rot).
-          const lampTex = this.propTextures.get(`door_boss_lamp_${cfg.code}`);
-          const dm = doorWallData[cfg.code];
-          const pulse = 0.5 + 0.5 * Math.sin((snapshot.tick / 48) * Math.PI);
-          if (lampTex) {
-            const sp = new Sprite(lampTex);
-            sp.position.set(dm.lamp.x, dm.lamp.y);
-            sp.zIndex = cfg.code === 'w' || cfg.code === 'e' ? 13 : cfg.z;
-            sp.alpha = 0.78 + 0.22 * pulse;
+        } else if (isBossDoor) {
+          const bossTex = this.propTextures.get(`door_boss_${cfg.code}`);
+          if (bossTex) {
+            const sp = new Sprite(bossTex);
+            sp.anchor.set(0, 0);
+            sp.position.set(cfg.x, cfg.y);
+            sp.tint = envTint;
+            sp.zIndex = 6;   // 2.1.12: Boss-Siegel = Bodenmarkierung im Durchgang, nie über dem Captain
             this.ySortLayer.addChild(sp);
           }
-          const glowA = 0.05 + 0.07 * pulse;
-          if (!showThis) this.vfxPixelGraphics.rect(dm.x, dm.y, dm.w, dm.h).fill({ color: 0xff2a1e, alpha: glowA });
         }
       }
 
