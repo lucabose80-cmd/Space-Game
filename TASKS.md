@@ -1,7 +1,7 @@
 # STARLIGHTER — Aufgabenliste (Clean Reset)
 
 > **Status:** Stufe 0, Stufe 1 (Golden Room V7.5) und Stufe 2 bis einschließlich **2.1.14** sind umgesetzt, Build grün (`tsc --noEmit && vite build`).
-> **Aktueller Schritt:** **Paket 2.2** – Plan: [`artifacts/starlighter/docs/PAKET_2_2_GEGNER_ANOMALIEN_GADGETS.md`](artifacts/starlighter/docs/PAKET_2_2_GEGNER_ANOMALIEN_GADGETS.md). Start mit **2.2-A0: 4 Konzeptbilder je Gegner → Nutzer wählt**, erst dann Sprite-Sheets.
+> **Aktueller Schritt:** **Paket 2.2** – Plan: [`artifacts/starlighter/docs/PAKET_2_2_GEGNER_ANOMALIEN_GADGETS.md`](artifacts/starlighter/docs/PAKET_2_2_GEGNER_ANOMALIEN_GADGETS.md). A0 (Gegner-Auswahl) erledigt → als Nächstes **A1** (gemeinsame Gegner-KI) bzw. **A2** (Sprites erster Gegner).
 > Details zu allen erledigten Paketen (Was/Wie/Warum): Root-`HANDOFF.md` bis 2.1.12, `artifacts/starlighter/HANDOFF.md` ab 2.1.13.
 
 ---
