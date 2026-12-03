@@ -30,10 +30,19 @@
 - Was: Der Captain verliert auf der kippenden Plattform den Halt und stürzt sichtbar in den Schacht (vorher nur seitlich verschobenes `lift_ride`-Frame, dann weg). Wie: Art-Gen-Streifen mit 5 Posen (erschrocken · Gleichgewicht weg · rutscht · rollt über die Kante · fällt) → `scripts/extract_p228_lift_slide.py captain_mk1 2` → `armors/captain_mk1/lift_slide.png` (5×64×64, Rohbilder `assets/staging/p228/`; Maßstab = Kuppelbreite des `lift_ride`-Frames bei `TILT_K`, damit der Robo nicht „springt“). State `lift_slide` in `animations.json`; `PixelWorldLayer.liftSlide()` wählt Pose, Versatz und Abdunklung nach dem Tick der Phase `tilt` (0–9 normal · 10–15 erschrocken · 16–23 Halt weg · 24–31 rutscht · 32–39 rollt · 40–53 fällt, wird dunkler/tiefer · ab 54 weg). Warum: Nutzerwunsch, der Absturz soll nachvollziehbar sein. Vorschau: `docs/preview/lift_absturz.gif`.
 - Achten auf: Pose-Timing hängt am Kipp-Timing (`liftTiltFrame`, Plattform sackt ab t 30); wird `HATCH_TILT_TICKS` oder `LIFT_TILT_Z` geändert, Zeiten in `liftSlide()` mitziehen. Titan-Rüstung hat kein `lift_slide` → bleibt beim verschobenen `lift_ride`-Frame (kein Absturz-Frame).
 
+### 2.2-T1c Türen: gezielte Pixelfixes an den alten Türen
+- **Was/Warum:** Der Nutzer wollte die alten Türen behalten und nur die damals genannten Fehler beheben: oben „durch den Boden“, rechts „verzerrt“, unten „tiefer“.
+- **Gemessen und behoben** (`scripts/fix_p22_door_pixels.py`, wiederholbar, Originale in `assets/refs/p22fix/`):
+  - **N:** Das Blatt war unten schräg abgeschnitten (Zeilen 69–72) und unter der Tür fehlte die Wandfuß-Linie. Jetzt ist das Blatt unten gerade bis y 71, und die Kavität y 72–73 hat die Wandfuß-Farbe.
+  - **S:** Die helle Stufe unter der Tür lag 8 px tiefer als die Wandstufen daneben. Jetzt liegt sie bündig (Oberkante y 332), darunter Void. Das Blatt ist oben gerade ab y 312.
+  - **E:** Die raumseitige Blattkante kippte über 9 px, links (W) nur über 4. E ist jetzt die gespiegelte W-Tür (Deck-Ausschnitt, Sheet, Clip). W ist unverändert.
+  - Gilt für offenes, Camp-, Heil-, Boss- und Fracht-Deck. Plugs, Boss-Siegel und Renderer sind unverändert.
+- **Geprüft:** Browser – verriegelt, offen, Boss-Siegel, versiegelt, Durchgang S und E. 6 Tests und Build grün.
+
 ### Offen: Türen wirken verschoben/verzerrt (Analyse, noch nicht behoben)
 - **2.2-T1/T1b zurückgenommen (Nutzer-Abnahme negativ):** Das komplett neu gemalte Schott B (Commits 5752350, 55b4cdd) wirkte an allen Seiten wie ein Sticker. Seitentüren sahen verzerrt aus, unten schlecht, versiegelte Wände fremd. Per `git revert` ist der abgenommene Stand wieder aktiv.
   - Ursache: Die Art-Gen-Ausschnitte wurden roh ins Deck gesetzt, ohne die 2.1.3-Integrationsregeln (Deck-Palette, Tönung, Wand-AO, Kanten ins Wandmaterial). Außerdem wurden Rahmen und Wände ersetzt statt nur die konkreten Fehler zu beheben.
-  - **Regel:** Abgenommene Deck-Teile nicht neu erzeugen, sondern nur gezielt nachbessern.
+  - **Regel:** Abgenommene Deck-Teile nicht eigenmächtig neu erzeugen, sondern nur gezielt nachbessern. Ein Neuerzeugen ist nur erlaubt, wenn der Nutzer es ausdrücklich anordnet; dann gelten die 2.1.3-Integrationsregeln.
   - Einziges Positiv-Feedback: die geschlossenen Türflügel sahen besser aus als die alten.
 - Ursache liegt im gemalten Deck `assets/prod/sector1_open_deck_bg.png`, nicht im Code: **Nord** – Bogenöffnung reicht ~4 px unter die Wand-Unterkante, das Türblatt (`door_wall_n`, Clip bis y 72) endet damit vor der Wandebene auf dem Boden („zieht durch den Boden“). **Süd** – Öffnung ist ein Kasten in der Vorderwand mit vorstehender heller Schwellenplatte; das Blatt liegt wie eine Bodenluke darin („tiefer“). **Ost/West** – Rahmen und Blatt als schräges Parallelogramm in Perspektive, der Rahmen steht in den Raum hinein („verzerrt“). Vorschau: `docs/preview/tueren_analyse.png`.
 - Vorschlag: Türrahmen + Blätter je Seite per Art Gen neu (bündig in der Wandebene, Seiten frontal statt schräg, Moonlighter-Refs), erst Konzeptvarianten zur Auswahl.

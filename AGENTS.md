@@ -145,6 +145,11 @@
   (`gh release download art-references --repo lucabose80-cmd/Space-Game --dir /tmp/moonlighter-mp4`;
   in Claude-Code-Cloud-Sessions geht das nicht (GraphQL) → REST-Variante siehe
   `artifacts/starlighter/docs/PAKET_2_1_3_RAUM_INTEGRATION.md`, Abschnitt „Hinweis Referenz-Download“).
+- **Bestandsschutz für abgenommene Grafik:** Vom Nutzer abgenommene Deck-, Wand- und Tür-Grafik
+  nicht eigenmächtig neu erzeugen oder ersetzen. Kritik wird gezielt an den genannten Pixeln
+  nachgebessert. Ein Neuerzeugen ist nur erlaubt, wenn der Nutzer es ausdrücklich anordnet; dann
+  gelten die Integrationsregeln aus `PAKET_2_1_3_RAUM_INTEGRATION.md` (kein Sticker-Look).
+  Anlass: 2.2-T1, Schott B wirkte wie ein Sticker und wurde zurückgenommen.
 - **Re-Analyse-Regel:** Die vorhandene Analyse (`VISUAL_REFERENCE_ANALYSIS.md`) ist die
   Standardgrundlage; keine unnötige Neuanalyse. Bei Unschlüssigkeit oder wenn neue Infos
   nötig sind, das Referenzmaterial **erneut analysieren**. Dafür **bevorzugt auf die
