@@ -91,3 +91,4 @@
 - [ ] **Stufe 4:** Port Solaris Promenade (Kael mit Normal-/Elementarpfad, Lyra, Vex, Nyx, Kapitäns-Tafel), Kapitänsquartier (Kojen-Overheal & Schild-Ladungen), diskreter `TAG ↔ NACHT`-Automat, Raumhafen (Docks I–IV + Top-Down-Schiff + 5. Tor) & deterministisches Auto-Save.
 - [ ] **Stufe 5:** Sektoren 2–4 (inkl. Gefahrenpfützen & Multi-Segment-/Node-Bossen), Omega-Anomalie (2-Phasen-Endboss), Dimensionsspirale, Cutscenes & finales Balancing.
 - [ ] Offen (klein): `block_up` Schild-Pose (analog `block_down`), Titan-Rüstung Posen, `walk_up`/`step_right` Kuppelgröße ±2 px – Details `HANDOFF.md` → „Worauf man achten soll“.
+- [x] 2.2.2 Rutsch-/Absturz-Frames auf dem kippenden Lift (`artifacts/starlighter/HANDOFF.md` → „2.2.2“).

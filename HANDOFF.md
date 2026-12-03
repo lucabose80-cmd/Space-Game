@@ -237,4 +237,4 @@ Damit Folge-Sprites (MK-II..IV-Rüstungen, neue Gegner, Bosse, Shop-NPCs) exakt 
 - `block_up` (Schild nach oben) ist noch das Idle-Sheet mit Kuppel über dem Kopf; `block_down` hat die neue Pose. Bei Bedarf mit `extract_p225_block_down.py` analog für oben bauen.
 - Rüstung `captain_mk2_titan` hat nur `idle_right`, `getup`, `lift_ride`; neue Posen (`heal`, `block_down`, Angriffe) fallen auf `captain_mk1`/Idle zurück.
 - Schwertspitze `attack_heavy_*`: bei 80×72-Zellen nichts mehr angeschnitten; wird die Klinge nochmal größer, `PAD_BOTTOM` in `rescale_p224_captain.py` und Zellhöhe in `animations.json` anpassen.
-- Lift-Kippen: der Captain verschwindet im letzten Kipp-Frame (Absturz); es gibt keinen eigenen Rutsch-/Fall-Frame des Roboters (er wird per `lift_ride`-Frame verschoben/abgedunkelt).
+- Lift-Kippen: der Captain hat seit 2.2.2 eigene Rutsch-/Fall-Posen (`lift_slide.png`, nur `captain_mk1`); Titan fällt auf das verschobene `lift_ride`-Frame zurück.

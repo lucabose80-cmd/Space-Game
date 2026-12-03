@@ -805,6 +805,24 @@ export class PixelWorldLayer {
     return Math.min(LIFT_TILT_FRAMES - 1, 2 + Math.floor((t - 30) / 6));
   }
 
+  /** 2.2.2: Rutsch-/Absturz-Pose des Captains auf der kippenden Plattform (Tick t der Phase 'tilt', 64 Ticks):
+   *  0-9 normal auf der Plattform (f -1) · 10-15 erschrocken (0) · 16-23 Gleichgewicht weg (1) · 24-31 rutscht (2) · 32-39 rollt über die Kante (3)
+   *  · 40-53 fällt in den Schacht (4, wird dunkler und tiefer) · ab 54 weg (f -2). Offsets in px relativ zur Plattformposition. */
+  private liftSlide(snapshot: GoldenRoomSnapshot): { f: number; x: number; y: number; dark: number } | null {
+    const seq = snapshot.floor.exitSequence;
+    if (seq?.kind !== 'hatch') return null;
+    if (seq.phase === 'close') return { f: -2, x: 0, y: 0, dark: 0 };
+    if (seq.phase !== 'tilt') return null;
+    const t = seq.totalTicks - seq.ticks;
+    if (t < 10) return { f: -1, x: 0, y: 0, dark: 1 };
+    if (t < 16) return { f: 0, x: 0, y: 0, dark: 1 };
+    if (t < 24) return { f: 1, x: 1 + Math.floor((t - 16) / 3), y: 0, dark: 1 };
+    if (t < 32) return { f: 2, x: 4 + Math.floor((t - 24) / 2), y: 1 + Math.floor((t - 24) / 4), dark: 0.95 };
+    if (t < 40) return { f: 3, x: 8 + Math.floor((t - 32) / 2), y: 3 + Math.floor((t - 32) / 2), dark: 0.85 };
+    if (t < 54) return { f: 4, x: 12 + Math.floor((t - 40) / 4), y: 7 + Math.floor(((t - 40) * (t - 40)) / 10), dark: Math.max(0.2, 0.75 - (t - 40) * 0.04) };
+    return { f: -2, x: 0, y: 0, dark: 0 };
+  }
+
   /** 2.1.6-C: depth frame index, scale and screen offset (matches scripts/extract_p216_lift.py: S_DEEP 0.42, DROP_DEEP 8). */
   private liftFrame(z: number): { k: number; s: number; z: number; shade: number } {
     const k = Math.round(Math.max(0, Math.min(1, z)) * (LIFT_DEPTH_FRAMES - 1));
@@ -1457,13 +1475,17 @@ export class PixelWorldLayer {
           const cx = HATCH_RECT.x + HATCH_RECT.w / 2, cy = HATCH_RECT.y + HATCH_RECT.h / 2;
           const rs = new Sprite(ride.texture);
           rs.anchor.set(ride.clip.anchor[0], ride.clip.anchor[1]);
-          // 2.2.1: kippt die Plattform, rutscht der Captain zur abgesackten Seite und stürzt ab (weg ab Frame 5 / Lukenschluss)
+          // 2.2.2: kippt die Plattform, verliert der Captain den Halt (Art-Gen-Sheet lift_slide, 5 Posen) und stürzt in den Schacht
+          const slide = this.liftSlide(snapshot);
+          const sl = slide && slide.f >= 0 ? this.animator.sampleFrame('captain', 'lift_slide', slide.f) : null;
+          if (sl) rs.texture = sl.texture;
           const ti = this.liftTiltFrame(snapshot);
-          const slideX = ti < 0 ? 0 : [0, 1, 3, 7, 12, 16][ti]!;
-          const slideY = ti < 0 ? 0 : [0, 0, 1, 2, 4, 7][ti]!;
-          rs.position.set(Math.round(cx + (cap.x - cx) * hatchRide.s) + slideX, Math.round(cy + 8 * hatchRide.z + (cap.y - cy) * hatchRide.s) + slideY);
-          rs.tint = multiplyTint(envTint, ti >= 3 ? multiplyTint(hatchRide.shade, ti === 3 ? 0xb0b0b0 : 0x707070) : hatchRide.shade);
-          rs.visible = ti < LIFT_TILT_FRAMES - 1;
+          const ox = slide ? slide.x : 0, oy = slide ? slide.y : 0;
+          rs.position.set(Math.round(cx + (cap.x - cx) * hatchRide.s) + ox, Math.round(cy + 8 * hatchRide.z + (cap.y - cy) * hatchRide.s) + oy);
+          const dark = slide ? slide.dark : 1;
+          const dg = Math.round(255 * dark);
+          rs.tint = multiplyTint(envTint, multiplyTint(hatchRide.shade, (dg << 16) | (dg << 8) | dg));
+          rs.visible = ti < LIFT_TILT_FRAMES - 1 && (!slide || slide.f !== -2);
           rs.zIndex = 12.7;
           this.ySortLayer.addChild(rs);
         }
