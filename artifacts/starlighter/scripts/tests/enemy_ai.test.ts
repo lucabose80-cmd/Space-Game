@@ -119,6 +119,67 @@ function lungeOnce(sim: GoldenRoomSim, e: EnemyState): { stuck: boolean; dir: st
   if (e.hp >= hp0) errs.push('spider armor: recover hit dealt no damage');
 }
 
+// --- 1c) Spinne an Objekten: Kiste dazwischen -> greift trotzdem an und rammt sich fest; Spieler direkt vor Schrott/Tonne
+//         -> greift an; dicht neben Hindernis nie tatenlos; diagonaler Aufprall -> festgerammt; nicht durch Schrott ----------
+function runSpider(setup: (sim: GoldenRoomSim) => EnemyState, ticks: number) {
+  const sim = freshSim();
+  sim.state.room.pits = []; sim.state.room.blockers = []; sim.state.crates = []; sim.state.debris = [];
+  const e = setup(sim);
+  const c = sim.state.captain; const cx = c.x, cy = c.y;
+  let lunges = 0, stuck = 0, still = 0, maxStill = 0, lx = e.x, ly = e.y, prev = e.phase;
+  for (let t = 0; t < ticks; t++) {
+    c.hp = 9999; c.x = cx; c.y = cy; c.iFrameTicks = 0;
+    sim.step(idle);
+    if (e.phase === 'lunge' && prev !== 'lunge') lunges++;
+    if (e.phase === 'recover' && prev !== 'recover' && e.lungeBlocked) stuck++;
+    prev = e.phase;
+    if (e.phase === 'stalk' && Math.hypot(e.x - lx, e.y - ly) < 0.01) still++; else still = 0;
+    maxStill = Math.max(maxStill, still); lx = e.x; ly = e.y;
+  }
+  return { lunges, stuck, maxStill, sim, e };
+}
+const deb = (kind: 'rubble_s' | 'rubble_m' | 'barrel', x: number, y: number, w: number, h: number) =>
+  ({ id: 900 + Math.round(x), kind, x, y, w, h, destructible: kind !== 'rubble_m', broken: false, hitFlashTicks: 0 });
+{
+  // Kiste zwischen Spinne und Spieler
+  let r = runSpider((sim) => {
+    sim.state.crates = [{ id: 901, x: 320, y: 200, opened: false, openingTicks: 0, slots: [] }];
+    const c = sim.state.captain; c.x = 350; c.y = 196;
+    return place(sim, 'sector1_scrap_spider', 285, 196);
+  }, 600);
+  if (r.lunges < 2 || r.stuck < 1) errs.push(`spider vs crate in between: lunges=${r.lunges} stuck=${r.stuck}`);
+  // Spieler steht direkt vor Schrott / Tonne
+  for (const kind of ['rubble_m', 'barrel'] as const) {
+    r = runSpider((sim) => {
+      sim.state.debris = [deb(kind, 320, 200, kind === 'barrel' ? 18 : 26, kind === 'barrel' ? 12 : 14)];
+      const c = sim.state.captain; c.x = 320; c.y = 214;
+      return place(sim, 'sector1_scrap_spider', 260, 214);
+    }, 600);
+    if (r.lunges < 2) errs.push(`spider no attack with captain in front of ${kind}: lunges=${r.lunges}`);
+    if (r.maxStill > 90) errs.push(`spider frozen near ${kind}: ${r.maxStill} ticks`);
+  }
+  // dicht am Spieler neben einer Wand-Barriere: nie länger als 90 Ticks regungslos im stalk
+  r = runSpider((sim) => {
+    sim.state.room.blockers = [{ x: 300, y: 150, w: 40, h: 40 }];
+    const c = sim.state.captain; c.x = 320; c.y = 205;
+    return place(sim, 'sector1_scrap_spider', 334, 206);
+  }, 900);
+  if (r.maxStill > 90 || r.lunges < 2) errs.push(`spider close to captain near blocker: still=${r.maxStill} lunges=${r.lunges}`);
+  // diagonal in Schrott -> festgerammt, Fußbox nie im Schrott
+  {
+    const sim = freshSim();
+    sim.state.room.pits = []; sim.state.crates = []; sim.state.room.blockers = [];
+    sim.state.debris = [deb('rubble_m', 320, 200, 26, 14)];
+    const e = place(sim, 'sector1_scrap_spider', 280, 240);
+    sim.state.captain.x = 330; sim.state.captain.y = 160;
+    e.lungeDirX = 0.707; e.lungeDirY = -0.707;
+    const res = lungeOnce(sim, e);
+    if (!res.stuck) errs.push(`spider diagonal into scrap not stuck: ${JSON.stringify(res)}`);
+    const d = sim.state.debris[0]!;
+    if (e.x + 10 > d.x - d.w / 2 && e.x - 10 < d.x + d.w / 2 && e.y > d.y - d.h - 6 && e.y - 9 < d.y) errs.push('spider foot inside scrap');
+  }
+}
+
 // --- 2) Schienenläufer: Bewegung nur auf einer Achse, Schüsse achsparallel -------------------------------------
 {
   const sim = freshSim();

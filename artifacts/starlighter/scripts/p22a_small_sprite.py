@@ -108,3 +108,42 @@ def clean_sprite(sm, passes=2, keep_accent=True):
                     yy, xx = onb[ks.index(best)]
                     out[y, x] = src[yy, xx]
     return out
+
+
+def avg_downsample(rgba, dst_w, dst_h, cov=0.42, thin_cov=0.2):
+    """2.2-A2d: Mittelwert statt Modus je Zielpixel -> Textur/Kratzer des Rohbilds werden zu weichen Verläufen
+    (Krabbler-Look) statt zu Farbflecken. Dünne dunkle Teile (Beine) zählen schon ab `thin_cov` Deckung."""
+    H, W = rgba.shape[:2]
+    out = np.zeros((dst_h, dst_w, 4), np.uint8)
+    a = rgba[..., 3] > 0
+    rgb = rgba[..., :3].astype(float)
+    for dy in range(dst_h):
+        y0 = int(round(dy * H / dst_h)); y1 = max(y0 + 1, int(round((dy + 1) * H / dst_h)))
+        for dx in range(dst_w):
+            x0 = int(round(dx * W / dst_w)); x1 = max(x0 + 1, int(round((dx + 1) * W / dst_w)))
+            m = a[y0:y1, x0:x1]
+            f = m.mean() if m.size else 0
+            if f <= 0:
+                continue
+            px = rgb[y0:y1, x0:x1][m]
+            col = px.mean(0)
+            # Akzent (Auge) setzt sich durch, wenn deutlich vorhanden
+            s, v = sat_val(px)
+            acc = (s > 0.45) & (v > 150)
+            if acc.mean() > 0.3:
+                # Auge: helle Pixel (inkl. weißem Glanzpunkt) mitteln -> Glanzzelle bleibt heller als der Rand
+                col = px[v > 150].mean(0)
+            dark = col.max() < 110
+            if f >= cov or (f >= thin_cov and dark):
+                out[dy, dx, :3] = np.clip(col, 0, 255); out[dy, dx, 3] = 255
+    return out
+
+
+def quantize(sm, pal):
+    """Auf Palette abbilden (ohne Dithering), Alpha bleibt hart."""
+    out = sm.copy()
+    op = sm[..., 3] > 0
+    px = sm[op][:, :3].astype(float)
+    d = ((px[:, None, :] - pal[None]) ** 2).sum(-1)
+    out[op, :3] = pal[d.argmin(1)].astype(np.uint8)
+    return out

@@ -79,6 +79,8 @@ export const CAPTAIN_HURTBOX = { w: 16, h: 22 };
 export const CRATE_BOX = { w: 26, h: 18 };
 const ENEMY_FOOT_HALF_W = 10;
 const ENEMY_FOOT_H = 9;
+/** Gegner stoßen schon 6 px vor dem Bodenstreifen von Kiste/Schrott/Tonne an (sonst fliegt der Körper optisch hindurch). */
+const ENEMY_PROP_PAD = 6;
 
 function rectsOverlap(a: Rect, b: Rect): boolean {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -937,7 +939,18 @@ export class GoldenRoomSim {
     this.cachedAiHost = {
       get captain() { return sim.state.captain; },
       move: (e, dx, dy) => this.moveEnemyWithCollision(e, dx, dy),
-      clearPath: (x1, y1, x2, y2) => this.hasClearGroundPath(x1, y1, x2, y2),
+      clearPath: (x1, y1, x2, y2) => this.hasClearGroundPath(x1, y1, x2, y2, 12),
+      pitFreePath: (x1, y1, x2, y2) => {
+        const d = Math.hypot(x2 - x1, y2 - y1);
+        const n = Math.max(2, Math.ceil(d / 6));
+        for (let i = 1; i <= n; i++) {
+          const t = i / n;
+          if (d * (1 - t) < 10) break; // Spielerposition selbst nicht prüfen
+          const sx = x1 + (x2 - x1) * t, sy = y1 + (y2 - y1) * t;
+          if (this.state.room.pits.some((p) => sx > p.x && sx < p.x + p.w && sy - 3 > p.y && sy - 3 < p.y + p.h)) return false;
+        }
+        return true;
+      },
       flowDir: (x, y) => this.sampleNavFlowDir(x, y),
       hitCaptain: (dmg, fx, fy, e) => this.damageCaptain(dmg, fx, fy, e),
       captainHurtbox: () => getCaptainHurtboxRect(this.state.captain),
@@ -950,7 +963,7 @@ export class GoldenRoomSim {
       solidAt: (x, y) => {
         const b = this.state.room.walkBounds;
         if (x - ENEMY_FOOT_HALF_W < b.x || x + ENEMY_FOOT_HALF_W > b.x + b.w || y - ENEMY_FOOT_H < b.y || y > b.y + b.h) return true;
-        return this.collidesWithObstacles({ x: x - ENEMY_FOOT_HALF_W, y: y - ENEMY_FOOT_H, w: ENEMY_FOOT_HALF_W * 2, h: ENEMY_FOOT_H }, true);
+        return this.collidesWithObstacles({ x: x - ENEMY_FOOT_HALF_W, y: y - ENEMY_FOOT_H, w: ENEMY_FOOT_HALF_W * 2, h: ENEMY_FOOT_H }, true, ENEMY_PROP_PAD);
       },
       impact: (x, y) => this.spawnVfx('drill_sparks_overlay', x, y, 0.36),
       sound: (id) => this.bus.sound(id),
@@ -2970,11 +2983,14 @@ export class GoldenRoomSim {
     }
   }
 
-  private hasClearGroundPath(x1: number, y1: number, x2: number, y2: number): boolean {
+  /** `skipEnd`: die letzten px vor dem Ziel nicht prüfen (KI-Sicht: steht der Spieler direkt vor Kiste/Schrott, ragte
+   *  die Gegner-Fußbox am Zielpunkt ins Objekt -> Sicht galt fälschlich als verdeckt, Gegner blieb tatenlos stehen). */
+  private hasClearGroundPath(x1: number, y1: number, x2: number, y2: number, skipEnd = 0): boolean {
     const dist = Math.hypot(x2 - x1, y2 - y1);
     const steps = Math.max(2, Math.ceil(dist / 6));
     for (let i = 1; i <= steps; i++) {
       const t = i / steps;
+      if (skipEnd > 0 && dist * (1 - t) < skipEnd) break;
       const sx = x1 + (x2 - x1) * t;
       const sy = y1 + (y2 - y1) * t;
       const rect: Rect = {
@@ -3062,18 +3078,19 @@ export class GoldenRoomSim {
 
     const nextX = clamp(enemy.x + dx, b.x + halfW, b.x + b.w - halfW);
     const rectX: Rect = { x: nextX - halfW, y: enemy.y - h, w: halfW * 2, h };
-    if (!this.collidesWithObstacles(rectX, false)) {
+    if (!this.collidesWithObstacles(rectX, false, ENEMY_PROP_PAD)) {
       enemy.x = nextX;
     }
 
     const nextY = clamp(enemy.y + dy, b.y + h, b.y + b.h);
     const rectY: Rect = { x: enemy.x - halfW, y: nextY - h, w: halfW * 2, h };
-    if (!this.collidesWithObstacles(rectY, false)) {
+    if (!this.collidesWithObstacles(rectY, false, ENEMY_PROP_PAD)) {
       enemy.y = nextY;
     }
   }
 
-  private collidesWithObstacles(rect: Rect, ignorePits: boolean): boolean {
+  /** `propPad`: Kisten/Schrott/Tonnen nach oben verlängern (Gegner: Sprite ragt über den Bodenstreifen hinaus). */
+  private collidesWithObstacles(rect: Rect, ignorePits: boolean, propPad = 0): boolean {
     if (!ignorePits) {
       for (const pit of this.state.room.pits) {
         if (rectsOverlap(rect, pit)) return true;
@@ -3083,7 +3100,8 @@ export class GoldenRoomSim {
       if (rectsOverlap(rect, bl)) return true;
     }
     for (const crate of this.state.crates) {
-      if (rectsOverlap(rect, getCrateRect(crate))) return true;
+      const cr = getCrateRect(crate);
+      if (rectsOverlap(rect, propPad ? { x: cr.x, y: cr.y - propPad, w: cr.w, h: cr.h + propPad } : cr)) return true;
     }
     for (const prop of this.state.props) {
       if (prop.kind === 'wreck_terminal' || prop.kind === 'heal_spring') {
@@ -3093,7 +3111,7 @@ export class GoldenRoomSim {
     }
     for (const deb of this.state.debris) {
       if (deb.broken) continue;
-      const dRect: Rect = { x: deb.x - deb.w * 0.5, y: deb.y - deb.h, w: deb.w, h: deb.h };
+      const dRect: Rect = { x: deb.x - deb.w * 0.5, y: deb.y - deb.h - propPad, w: deb.w, h: deb.h + propPad };
       if (rectsOverlap(rect, dRect)) return true;
     }
     return false;

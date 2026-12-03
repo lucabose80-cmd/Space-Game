@@ -4,7 +4,8 @@ Referenz = simple_1.png (vereinfachte Neuzeichnung des gewählten Konzepts `asse
 - Maßstab: über den Augen-Durchmesser (türkise Fläche) – in jedem Streifen gleich groß -> kein Größensprung zwischen Animationen.
   Weicht er >12 % vom Flächen-Maßstab (Median-Fläche wie Idle) ab, gilt die Fläche (Recover/Hurt: Auge als Spirale/Strich).
   Ziel: Idle-Frame 1 ist TARGET_H px hoch.
-- Herunterrechnen: p22a_small_sprite (gemeinsame k-means-Palette über alle Streifen, Modus statt Median, Akzent-Bonus).
+- Herunterrechnen (2.2-A2d): Mittelwert je Zielpixel (weiche Verläufe), dann gemeinsame 14-Farben-Palette über alle
+  Frames, quantisieren ohne Dithering, clean_sprite gegen Einzelpixel. (Vorher Modus -> fleckig/„verpixelt“.)
 - Bodenlinie, die Art Gen manchmal mitzeichnet, wird entfernt (lange flache waagrechte Läufe).
 - recover.png: Frames 1-2 = recover, Frame 3 = hurt.
 Aufruf: python3 scripts/extract_p22a_spider.py"""
@@ -16,7 +17,7 @@ from scipy import ndimage as ndi
 sys.path.insert(0, str(Path(__file__).parent))
 from extract_v7_prod import flood_remove_white_bg
 import p213_common as C
-from p22a_small_sprite import build_palette, to_idx, mode_downsample, clean_sprite
+from p22a_small_sprite import build_palette, to_idx, mode_downsample, avg_downsample, quantize, clean_sprite
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "assets/staging/p22a/spider"
@@ -112,6 +113,7 @@ def main():
     eye_tgt = eye_diam(idle0) * sc_idle
     area_tgt = float(np.median([(f[..., 3] > 0).sum() for f in raw["idle"]])) * sc_idle ** 2
     OUT.mkdir(parents=True, exist_ok=True)
+    results = {}
     for k, fr in raw.items():
         eyes = [eye_diam(f) for f in fr]
         bright = [e for e in eyes if e > 0.5 * max(eyes)] if max(eyes) > 5 else []
@@ -123,9 +125,9 @@ def main():
         cells = []
         for f in fr:
             w, h = max(2, round(f.shape[1] * sc)), max(2, round(f.shape[0] * sc))
-            sm = mode_downsample(to_idx(f, pal), pal, w, h)
+            sm = avg_downsample(f, w, h)  # 2.2-A2d: Mittelwert -> weiche Verläufe (Krabbler-Look) statt Modus-Flecken
             ys, xs = np.nonzero(sm[..., 3] > 0)
-            sm = clean_sprite(C.lineless_top(sm[ys.min():ys.max() + 1, xs.min():xs.max() + 1]))  # 2.2-A2c: entrauschen
+            sm = C.lineless_top(sm[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
             lum = sm[..., :3].astype(float) @ [0.3, 0.59, 0.11]
             sm[(sm[..., 3] > 0) & (lum < 38), :3] = (40, 30, 34)  # nie Schwarz: warmes Pflaume #281e22
             h, w = sm.shape[:2]
@@ -139,6 +141,15 @@ def main():
             if h > CELL - 2 or w > CELL:
                 print("  WARN Frame zu groß", k, w, h)
         print(f"{k}: Maßstab {sc:.4f}, Frames {[c.shape for c in cells][0]}, Größen", [tuple(int(np.ptp(np.nonzero(c[..., 3])[i])) + 1 for i in (1, 0)) for c in cells])
+        results[k] = cells
+    # gemeinsame Palette (14 Farben, 3 Akzente) über alle gemittelten Frames -> quantisieren -> entrauschen
+    allpx = np.concatenate([c.reshape(-1, 4) for cells in results.values() for c in cells])
+    qpal = build_palette(allpx[None], n=14, n_accent=3)
+    for k, cells in results.items():
+        cells = [clean_sprite(quantize(c, qpal)) for c in cells]
+        for c in cells:
+            lum = c[..., :3].astype(float) @ [0.3, 0.59, 0.11]
+            c[(c[..., 3] > 0) & (lum < 38), :3] = (40, 30, 34)  # nie Schwarz: warmes Pflaume #281e22
         if k == "recover":
             Image.fromarray(np.concatenate(cells[:2], 1), "RGBA").save(OUT / "recover_right.png")
             Image.fromarray(cells[2], "RGBA").save(OUT / "hurt_right.png")

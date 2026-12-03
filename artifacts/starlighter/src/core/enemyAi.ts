@@ -26,6 +26,8 @@ export interface EnemyAiHost {
   captain: CaptainState;
   move(e: EnemyState, dx: number, dy: number): void;
   clearPath(x1: number, y1: number, x2: number, y2: number): boolean;
+  /** Linie ohne Abgrund (feste Hindernisse sind erlaubt – die Spinne rammt sich dann fest). Endpunkt-Nähe zählt nicht. */
+  pitFreePath(x1: number, y1: number, x2: number, y2: number): boolean;
   flowDir(x: number, y: number): { x: number; y: number };
   hitCaptain(dmg: number, fromX: number, fromY: number, e: EnemyState): void;
   captainHurtbox(): Rect;
@@ -108,9 +110,11 @@ function lungeTick(e: EnemyState, def: EnemyAiDef, h: EnemyAiHost): boolean {
   const px = e.x;
   const py = e.y;
   h.move(e, e.vx * DT, e.vy * DT);
-  const moved = Math.hypot(e.x - px, e.y - py);
   const expected = Math.hypot(e.vx, e.vy) * DT;
-  const blocked = expected > 1 && moved < expected * 0.3;
+  // Fortschritt entlang der Stoßrichtung: rutscht ein diagonaler Vorstoß nur noch an einer Kante entlang (eine Achse
+  // gesperrt), sind das ~50 % -> zählt als Aufprall statt als stilles Vorbeischlittern.
+  const along = (e.x - px) * e.lungeDirX + (e.y - py) * e.lungeDirY;
+  const blocked = expected > 1 && along < expected * 0.6;
   const drag = def.ai?.lungeDrag ?? 0.9;
   e.vx = blocked ? 0 : e.vx * drag;
   e.vy = blocked ? 0 : e.vy * drag;
@@ -139,7 +143,9 @@ export function updateSkitterCharger(e: EnemyState, def: EnemyAiDef, h: EnemyAiH
     const engage = ai.engageRange ?? 80;
     if (e.attackCooldownTicks > 0) e.attackCooldownTicks -= 1;
     // Angriff nur aus einer Pause heraus (Stop → Telegraph), nie mitten aus der Etappe und nicht während der Abklingzeit
-    if (e.stepTicks <= 0 && e.attackCooldownTicks <= 0 && dist <= engage && cap.fallTicks === 0 && h.clearPath(e.x, e.y, cap.x, cap.y)) {
+    // Kiste/Tonne/Schrott zwischen Spinne und Spieler hält sie NICHT ab: sie stößt trotzdem und rammt sich ggf. fest.
+    // Nur ein Abgrund in der Bahn verhindert den Angriff.
+    if (e.stepTicks <= 0 && e.attackCooldownTicks <= 0 && dist <= engage && cap.fallTicks === 0 && h.pitFreePath(e.x, e.y, cap.x, cap.y)) {
       startTelegraph(e, def, h, dx, dy);
       return;
     }
@@ -151,12 +157,19 @@ export function updateSkitterCharger(e: EnemyState, def: EnemyAiDef, h: EnemyAiH
       let dirY = e.aimY;
       if (!h.clearPath(e.x, e.y, cap.x, cap.y)) {
         const f = h.flowDir(e.x, e.y);
-        dirX = f.x;
-        dirY = f.y;
+        // Flow-Field kennt in Spielernähe keine Richtung (gleiche Zelle) -> direkt weiter statt stehen zu bleiben
+        if (Math.hypot(f.x, f.y) > 0.1) { dirX = f.x; dirY = f.y; }
       }
       faceX(e, dirX);
       const sp = ai.stepSpeed ?? def.speed;
+      const bx = e.x, by = e.y;
       h.move(e, (dirX * sp + e.knockVx) * DT, (dirY * sp + e.knockVy) * DT);
+      if (Math.hypot(e.x - bx, e.y - by) < sp * DT * 0.3) {
+        // Etappe läuft gegen ein Hindernis -> um 90° drehen (freie Seite), damit sie nie auf der Stelle hängt
+        const side = h.rand() < 0.5 ? 1 : -1;
+        const ok = !h.solidAt(e.x - dirY * side * 6, e.y + dirX * side * 6);
+        setAim(e, -dirY * (ok ? side : -side), dirX * (ok ? side : -side));
+      }
       if (e.stepTicks === 0) {
         const [a = 16, b = 28] = ai.pauseTicks ?? [];
         e.pauseTicks = Math.round(a + h.rand() * (b - a));
@@ -196,11 +209,15 @@ export function updateSkitterCharger(e: EnemyState, def: EnemyAiDef, h: EnemyAiH
   } else if (e.phase === 'lunge') {
     if (lungeTick(e, def, h)) {
       // Gestoppt: festes Hindernis → Bohrer steckt fest. Abgrundkante → nur abgebremst (normales Recover).
-      const probeX = e.x + e.lungeDirX * 6;
-      const probeY = e.y + e.lungeDirY * 6;
-      if (h.solidAt(probeX, probeY)) {
+      // Welche Achse ist zu? (diagonal: nur die gesperrte Achse zählt; beide zu -> die dominante)
+      const sgx = Math.abs(e.lungeDirX) > 0.2 ? Math.sign(e.lungeDirX) : 0;
+      const sgy = Math.abs(e.lungeDirY) > 0.2 ? Math.sign(e.lungeDirY) : 0;
+      const xHit = sgx !== 0 && h.solidAt(e.x + sgx * 8, e.y); // 8 px > ein Vorstoß-Tick (~5,7 px): Bewegung stoppt evtl. vor der Kante
+      const yHit = sgy !== 0 && h.solidAt(e.x, e.y + sgy * 8);
+      if (xHit || yHit) {
         e.lungeBlocked = true;
-        e.stuckDir = Math.abs(e.lungeDirX) >= Math.abs(e.lungeDirY) ? (e.lungeDirX >= 0 ? 'right' : 'left') : e.lungeDirY >= 0 ? 'down' : 'up';
+        const useX = xHit && (!yHit || Math.abs(e.lungeDirX) >= Math.abs(e.lungeDirY));
+        e.stuckDir = useX ? (sgx > 0 ? 'right' : 'left') : sgy > 0 ? 'down' : 'up';
         // bündig an die Kante (Fußbox berührt das Hindernis) -> Renderer kann den Bohrer exakt an der Kante enden lassen
         const sx = e.stuckDir === 'right' ? 1 : e.stuckDir === 'left' ? -1 : 0;
         const sy = e.stuckDir === 'down' ? 1 : e.stuckDir === 'up' ? -1 : 0;

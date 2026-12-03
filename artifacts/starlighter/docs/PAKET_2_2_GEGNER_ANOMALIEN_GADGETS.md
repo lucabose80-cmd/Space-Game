@@ -138,6 +138,9 @@ Grundlage: Blueprint §4 „Relikt-Anomalien“. In der alten Aufgabenliste stan
 ## A2c Spinne – Playtest-Fixes
 - Entrauschen (`clean_sprite`), Bohrer endet an der Hindernis-/Wandkante, Vorstoß ~103 px (doppelt).
 
+## A2d Spinne – Objekte, Festfrieren, diagonal, Look
+- Stoß auch durch Kiste/Schrott hindurch (nur Abgrund verhindert), kein Festfrieren, diagonal → fest, nicht durch Schrott, Mittelwert-Downsampling.
+
 ## A1 Ergebnis
 Umgesetzt wie oben beschrieben, abweichend vom Plan: statt einer generischen Baustein-FSM ein **eigenes Verhaltensmodul je Archetyp** (Nutzerwunsch „eigene passende KI je Gegnertyp wie in der Vorlage“), gemeinsam sind nur Telegraph/aimLock, Vorstoß-Treffer und Recover. Details: `artifacts/starlighter/HANDOFF.md` → „2.2-A1/A2“.
 
