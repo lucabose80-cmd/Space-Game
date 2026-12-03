@@ -17,7 +17,7 @@ from scipy import ndimage as ndi
 sys.path.insert(0, str(Path(__file__).parent))
 from extract_v7_prod import flood_remove_white_bg
 import p213_common as C
-from p22a_small_sprite import build_palette, to_idx, mode_downsample, avg_downsample, quantize, clean_sprite, punch_palette
+from p22a_small_sprite import build_palette, to_idx, mode_downsample, avg_downsample, quantize, clean_sprite, punch_palette, match_house_palette
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "assets/staging/p22a/spider"
@@ -146,6 +146,7 @@ def main():
     allpx = np.concatenate([c.reshape(-1, 4) for cells in results.values() for c in cells])
     qpal = build_palette(allpx[None], n=14, n_accent=3)
     qpal = punch_palette(qpal, contrast=1.45, sat=1.3, pivot=0.22)  # 2.2-A2e: Mitteln dämpft -> Kontrast/Sättigung wie Krabbler
+    qpal = match_house_palette(qpal)  # 2.2-A2f: Farbwelt wie Krabbler/Kapitän (Körper blau statt grau, Akzente gedeckt)
     for k, cells in results.items():
         cells = [clean_sprite(quantize(c, qpal)) for c in cells]
         for c in cells:

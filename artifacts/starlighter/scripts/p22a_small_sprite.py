@@ -159,3 +159,26 @@ def punch_palette(pal, contrast=1.35, sat=1.25, pivot=None):
     hsv[:, 2] = np.clip(piv + (hsv[:, 2] - piv) * contrast, 0, 1)
     hsv[:, 1] = np.clip(hsv[:, 1] * sat, 0, 1)
     return np.round(np.array([colorsys.hsv_to_rgb(*c) for c in hsv]) * 255)
+
+
+def match_house_palette(pal):
+    """2.2-A2f: Palette an die Farbwelt der fertigen Gegner/des Kapitäns angleichen (gemessen am Krabbler
+    v7_mob_corvette: Körper Blau s≈0.26–0.33, Auge gedecktes Mint s≈0.32 v≈0.80, Schatten Pflaume v≈0.14).
+    Ohne Angleichung: Körper fast grau (s≈0.15) und Akzente neon (Auge s 0.78 v 1.0, Gold s 0.65 v 0.88) ->
+    wirkt gleichzeitig blass und grell. Regeln in HSV, je Farbton-Gruppe."""
+    import colorsys
+    out = []
+    for c in np.asarray(pal, float) / 255:
+        h, s, v = colorsys.rgb_to_hsv(*c)
+        hd = h * 360
+        if 140 <= hd <= 200 and s > 0.35:           # Auge/Leuchten: Mint wie Krabbler-Auge
+            s, v = min(s, 0.42), min(v, 0.84)
+        elif 15 <= hd <= 60 and s > 0.3:            # Gold/Messing: warm, aber nicht grell
+            s, v = min(s * 0.78, 0.5), min(v, 0.8)
+        elif 190 <= hd <= 300 or s < 0.2:           # Körper/Beine: kühles Blaugrau mit Farbe statt Grau
+            h = (225 if s < 0.2 and v > 0.28 else hd) / 360 if (s >= 0.2 or v > 0.28) else h
+            s = min(max(s * 1.7, 0.22 if v > 0.28 else s), 0.34)
+        if v < 0.32:                                # Schatten tiefer, Richtung Pflaume
+            v = v * 0.72
+        out.append(colorsys.hsv_to_rgb(h, s, v))
+    return np.round(np.array(out) * 255)

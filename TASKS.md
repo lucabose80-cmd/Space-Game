@@ -59,6 +59,7 @@
   - [x] **A2c** Playtest-Fixes Spinne: Sprites entrauscht (`clean_sprite`: Einzelpixel/Kerben → ruhige Farbflächen), Bohrer endet sichtbar **an** der Hindernis-/Wandkante statt darüber (bündig schieben + Wand/Hindernis-Versatz, `stuck_up` Spitze abgeschnitten, Seite = `stuck_side_b`), Mahl-Bröckel statt Dauerfunken, Vorstoß doppelt so weit (~52 → ~103 px)
   - [x] **A2d** Spinne KI/Kollision + Look: greift auch an, wenn Kiste/Schrott/Tonne dazwischen liegen oder der Spieler direkt davor steht (nur Abgrund verhindert den Stoß), nie mehr tatenlos auf der Stelle (blockierte Etappe weicht 90° aus, Flow-Field-Null → direkt), diagonaler Aufprall rammt fest (Fortschritt entlang Stoßrichtung), Schrott/Tonne/Kiste für Gegner 6 px höher (kein Durchfliegen); Sprites per Mittelwert statt Modus heruntergerechnet (weiche Verläufe wie Krabbler)
   - [x] **A2e** Spinne Farben kräftiger: Palette nach dem Mitteln in Kontrast (×1,45 um Helligkeit 0,22) und Sättigung (×1,3) gestreckt (`punch_palette`) – Mitteln hatte Schatten/Glanz weggespült
+  - [x] **A2f** Spinne Farbwelt wie Krabbler: `match_house_palette` (Körper Blaugrau s≈0,24–0,34 statt Grau, Auge gedecktes Mint statt Neon, Gold s≤0,5, Schatten Richtung Pflaume)
   - [ ] **A3–A4** Sensor-Schienenläufer, Lade-Mech (Sprites + Einbau)
   - [ ] **A5** Raum-Komposition (2–3 Archetypen je Raum, Ebenen-Skalierung)
   - [ ] **B** Fracht-Anomalien im `[I]`-Frachtraum (Rand-Bindung, Stabilisator, Fragil, Instabil, Unbekanntes Signal)
