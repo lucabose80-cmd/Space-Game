@@ -4,12 +4,13 @@ Lies vor jeder Aufgabe **zwingend** zuerst die folgenden Dateien (in dieser Reih
 
 1. **[AGENTS.md](AGENTS.md)** — Alle verbindlichen Projekt-, Render-, Stil-, Sicherheits- und Zusammenarbeitsregeln (uneingeschränkt bindend).
 2. **[HANDOFF.md](HANDOFF.md)** — Aktueller Projektstand, umgesetzte Pakete (Was, Wie & Warum), V7-Asset-Rezept und verbindliche Architektur-Muster (inkl. Spezialraum-Splicing, Kavität-geclippte Türen, 1:1-Kammer-Interaktionen, Union-Masken-Schluchten & Debris).
-3. **[TASKS.md](TASKS.md)** — Abgeschlossene Stufen (`0`, `1`, `2.1–2.1.3`) und nächste offene Pakete (`2.2`, `2.3`, Stufen `3–5`).
+3. **[TASKS.md](TASKS.md)** — Abgeschlossene Stufen (`0`, `1`, `2.1–2.1.14`), laufendes Paket `2.2` (A1–A2f, T1 erledigt; A3–A5, B, C offen), dann `2.3`, Stufen `3–5`.
 
 ## Verbindliche Spezifikationen & Referenz-Analysen (gezielt benötigte Abschnitte lesen)
 
 - **[Master-Spezifikation](artifacts/starlighter/docs/STARLIGHTER_MASTER_SPEC.md)** — Komplettes Game-Design, Helden-Kanon (Variante C · Retro-Keramik-Bergungsroboter), 3 Render-Schichten, 4-Ecken-HUD, Wirtschaft, Sektoren & Story.
-- **[Paket 2.1.9 Playtest-Fixes (aktueller Stand)](artifacts/starlighter/docs/PAKET_2_1_9_PLAYTEST_FIXES.md)** — Ankunft auf Landeplattform-Insel mit Beam-Animation, Schnittkanten-Fix, neue Abgrund-Layouts.
+- **[Paket 2.2 Gegner, Anomalien, Gadgets (laufend)](artifacts/starlighter/docs/PAKET_2_2_GEGNER_ANOMALIEN_GADGETS.md)** — Archetypen-Roster, Spinne (A2–A2f), Türen-Nachbesserung (T1), Plan für Anomalien & Gadgets.
+- **[Paket 2.1.9 Playtest-Fixes](artifacts/starlighter/docs/PAKET_2_1_9_PLAYTEST_FIXES.md)** — Ankunft auf Landeplattform-Insel mit Beam-Animation, Schnittkanten-Fix, neue Abgrund-Layouts.
 - **[Paket 2.1.7 Playtest-Fixes (abgeschlossen)](artifacts/starlighter/docs/PAKET_2_1_7_PLAYTEST_FIXES.md)** — Roboter-Clip in Türen + W/E-Mittelplatte, Rohrnetz als ein Art-Gen-Bild (Enden in mitgemalten Bodenschächten), Lift bis Lukenschluss + Ankunftsdeck auf neuer Ebene.
 - **[Paket 2.1.6 Playtest-Fixes (abgeschlossen)](artifacts/starlighter/docs/PAKET_2_1_6_PLAYTEST_FIXES.md)** — Truhe (Moonlighter-Bauweise), Rohrenden in echten Rosten + Schadensanzeigen, Lift aus der Tiefe, Türen per Art-Gen auf dem Deck.
 - **[Paket 2.1.5 Integrations-Fixes (abgeschlossen)](artifacts/starlighter/docs/PAKET_2_1_5_INTEGRATION_FIXES.md)** — Teilpakete A–G (Decals raus, Rohr-Enden, Kiste, Türen als Wandsegmente, Boss-Lift, Trümmer, Geheimschlucht).

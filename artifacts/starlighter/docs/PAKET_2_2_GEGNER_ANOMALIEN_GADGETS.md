@@ -141,6 +141,12 @@ Grundlage: Blueprint §4 „Relikt-Anomalien“. In der alten Aufgabenliste stan
 ## A2d Spinne – Objekte, Festfrieren, diagonal, Look
 - Stoß auch durch Kiste/Schrott hindurch (nur Abgrund verhindert), kein Festfrieren, diagonal → fest, nicht durch Schrott, Mittelwert-Downsampling.
 
+## A2e/A2f Spinne – Farben
+- A2e: `punch_palette` streckt Kontrast (×1,45) und Sättigung (×1,3) nach dem Mitteln. A2f: `match_house_palette` – Körper Blaugrau, Auge gedecktes Mint, Gold gedeckt, Schatten Richtung Pflaume (wie Krabbler). Auch für A3/A4 anwenden. Vergleich: `docs/preview/p22a_spider_vs_crawler.png`.
+
+## T1 Türen (Nebenpaket, Playtest)
+- Neues Schott (Konzept B) wurde probiert und vom Nutzer verworfen (Sticker-Look) → zurückgenommen; stattdessen gezielte Pixelfixes an den alten Türen (N Blatt/Wandfuß, S Stufe bündig, E = gespiegelte W): `scripts/fix_p22_door_pixels.py`, Details und Lehren im `HANDOFF.md` (2.2-T1/T1c) und Regel in `AGENTS.md`. Vorschau: `docs/preview/tueren_fix_vorher_nachher.png`.
+
 ## A1 Ergebnis
 Umgesetzt wie oben beschrieben, abweichend vom Plan: statt einer generischen Baustein-FSM ein **eigenes Verhaltensmodul je Archetyp** (Nutzerwunsch „eigene passende KI je Gegnertyp wie in der Vorlage“), gemeinsam sind nur Telegraph/aimLock, Vorstoß-Treffer und Recover. Details: `artifacts/starlighter/HANDOFF.md` → „2.2-A1/A2“.
 

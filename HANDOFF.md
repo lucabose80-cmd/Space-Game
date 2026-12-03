@@ -1,6 +1,6 @@
 # STARLIGHTER — aktuelle Übergabe (Einstieg für neue Chats)
 
-> **Neuere Pakete (2.1.13, 2.1.14a–c) stehen in `artifacts/starlighter/HANDOFF.md` – dort zuerst weiterlesen.** Nächstes Paket: **2.2** (Plan: `artifacts/starlighter/docs/PAKET_2_2_GEGNER_ANOMALIEN_GADGETS.md`). Wiederkehrende Fallstricke: Abschnitt „Worauf man achten soll“ am Ende dieser Datei.
+> **Neuere Pakete (2.1.13, 2.1.14a–c, 2.2-A1…A2f Gegner-KI/Spinne, 2.2-T1/T1c Türen) stehen in `artifacts/starlighter/HANDOFF.md` – dort zuerst weiterlesen.** Laufendes Paket: **2.2** (A3–A5, B, C offen) (Plan: `artifacts/starlighter/docs/PAKET_2_2_GEGNER_ANOMALIEN_GADGETS.md`). Wiederkehrende Fallstricke: Abschnitt „Worauf man achten soll“ am Ende dieser Datei.
 
 ## Status
 
