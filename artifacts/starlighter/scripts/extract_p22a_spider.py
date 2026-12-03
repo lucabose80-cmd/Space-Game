@@ -1,7 +1,8 @@
 """2.2-A2: Schrott-Spinne (`sector1_scrap_spider`) -> assets/prod/enemies/scrap_spider/<state>_right.png (Zellen 48x48, Fußlinie y=46).
-Rohbilder (gitignored): assets/staging/p22a/spider/{idle,move,telegraph,attack,recover}.png = Art-Gen-Posen-Streifen auf Weiß,
+Rohbilder (gitignored): assets/staging/p22a/spider/{idle,move2_a,telegraph,attack2_b,recover2_a}.png = Art-Gen-Posen-Streifen auf Weiß,
 Referenz = simple_1.png (vereinfachte Neuzeichnung des gewählten Konzepts `assets/refs/mob_sector1_scrap_spider_master.png`).
 - Maßstab: über den Augen-Durchmesser (türkise Fläche) – in jedem Streifen gleich groß -> kein Größensprung zwischen Animationen.
+  Weicht er >12 % vom Flächen-Maßstab (Median-Fläche wie Idle) ab, gilt die Fläche (Recover/Hurt: Auge als Spirale/Strich).
   Ziel: Idle-Frame 1 ist TARGET_H px hoch.
 - Herunterrechnen: p22a_small_sprite (gemeinsame k-means-Palette über alle Streifen, Modus statt Median, Akzent-Bonus).
 - Bodenlinie, die Art Gen manchmal mitzeichnet, wird entfernt (lange flache waagrechte Läufe).
@@ -21,8 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "assets/staging/p22a/spider"
 OUT = ROOT / "assets/prod/enemies/scrap_spider"
 TARGET_H, CELL, FOOT = 26, 48, 46
-USE = {"move": 4}  # Reihe 2 des Move-Streifens hat schwarze Konturen -> nur Frames 1-4
-STRIPS = {"idle": 4, "move": 8, "telegraph": 3, "attack": 3, "recover": 3}
+# Zustand -> (Rohbild, Frames). move/attack/recover in Runde 2 neu erzeugt (ohne schwarze Konturen, Recover/Hurt lesbar).
+STRIPS = {"idle": ("idle", 4), "move": ("move2_a", 6), "telegraph": ("telegraph", 3), "attack": ("attack2_b", 3), "recover": ("recover2_a", 3)}
 
 
 def strip_ground_line(rgba):
@@ -92,7 +93,7 @@ def eye_diam(rgba):
 
 
 def main():
-    raw = {k: frames_of(k, n)[:USE.get(k, n)] for k, n in STRIPS.items()}
+    raw = {k: frames_of(f, n) for k, (f, n) in STRIPS.items()}
     for k, fr in raw.items():
         print(k, [f.shape[:2] for f in fr])
     sample = np.concatenate([f.reshape(-1, 4) for fr in raw.values() for f in fr])
@@ -100,11 +101,16 @@ def main():
     idle0 = raw["idle"][0]
     sc_idle = TARGET_H / idle0.shape[0]
     eye_tgt = eye_diam(idle0) * sc_idle
+    area_tgt = float(np.median([(f[..., 3] > 0).sum() for f in raw["idle"]])) * sc_idle ** 2
     OUT.mkdir(parents=True, exist_ok=True)
     for k, fr in raw.items():
         eyes = [eye_diam(f) for f in fr]
         bright = [e for e in eyes if e > 0.5 * max(eyes)]
-        sc = eye_tgt / float(np.median(bright))
+        sc_eye = eye_tgt / float(np.median(bright))
+        area = float(np.median([(f[..., 3] > 0).sum() for f in fr]))
+        sc_area = np.sqrt(area_tgt / area)
+        # Auge ist in Recover/Hurt Spirale/Strich -> unzuverlässig; dann zählt die Fläche
+        sc = sc_eye if abs(sc_eye / sc_area - 1) < 0.12 else sc_area
         cells = []
         for f in fr:
             w, h = max(2, round(f.shape[1] * sc)), max(2, round(f.shape[0] * sc))
