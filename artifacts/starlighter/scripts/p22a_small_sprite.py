@@ -1,0 +1,71 @@
+"""2.2-A: Herunterrechnen kleiner Gegner-Sprites (16–40 px) aus hochaufgelösten Art-Gen-Bildern.
+Warum nicht nur crisp_median_downsample: Median + nachträgliche Quantisierung mischt kleine Akzente (Auge, Lichter)
+in die Körperfarbe und lässt 1-px-Beine verschwinden -> Sprite wirkt matschig/„gepresst“.
+Hier: (1) Palette per k-means aus dem Rohbild (Akzentfarben = hohe Sättigung/Helligkeit bekommen eigene Cluster),
+(2) Rohbild auf Palette abbilden, (3) je Zielpixel die häufigste Palettenfarbe mit Akzent-Bonus (Modus statt Median),
+(4) Deckung: Zelle zählt ab `cov`, dunkle dünne Strukturen (Beine) schon ab `thin_cov`."""
+import sys
+from pathlib import Path
+import numpy as np
+from PIL import Image
+from scipy.cluster.vq import kmeans2
+sys.path.insert(0, str(Path(__file__).parent))
+from extract_v7_prod import flood_remove_white_bg
+
+
+def sat_val(rgb):
+    mx = rgb.max(-1).astype(float); mn = rgb.min(-1).astype(float)
+    return np.where(mx > 0, (mx - mn) / np.maximum(mx, 1), 0), mx
+
+
+def build_palette(rgba, n=12, n_accent=3, seed=7):
+    px = rgba[rgba[..., 3] > 0][:, :3].astype(float)
+    s, v = sat_val(px)
+    acc = px[(s > 0.45) & (v > 150)]
+    rng = np.random.default_rng(seed)
+    base = px[rng.choice(len(px), min(len(px), 40000), replace=False)]
+    pal, _ = kmeans2(base, n - (n_accent if len(acc) > 50 else 0), seed=seed, minit='++')
+    if len(acc) > 50:
+        ap, _ = kmeans2(acc[rng.choice(len(acc), min(len(acc), 8000), replace=False)], n_accent, seed=seed, minit='++')
+        pal = np.vstack([pal, ap])
+    return np.clip(np.round(pal), 0, 255)
+
+
+def to_idx(rgba, pal):
+    rgb = rgba[..., :3].astype(float)
+    d = ((rgb[..., None, :] - pal[None, None]) ** 2).sum(-1)
+    idx = d.argmin(-1); idx[rgba[..., 3] == 0] = -1
+    return idx
+
+
+def mode_downsample(idx, pal, dst_w, dst_h, cov=0.42, thin_cov=0.22, accent_w=2.2):
+    s, v = sat_val(pal)
+    wgt = np.where((s > 0.45) & (v > 150), accent_w, 1.0)
+    dark = v < 110
+    H, W = idx.shape
+    out = np.zeros((dst_h, dst_w, 4), np.uint8)
+    for dy in range(dst_h):
+        y0 = int(round(dy * H / dst_h)); y1 = max(y0 + 1, int(round((dy + 1) * H / dst_h)))
+        for dx in range(dst_w):
+            x0 = int(round(dx * W / dst_w)); x1 = max(x0 + 1, int(round((dx + 1) * W / dst_w)))
+            c = idx[y0:y1, x0:x1].ravel(); op = c[c >= 0]
+            if not len(op):
+                continue
+            f = len(op) / len(c)
+            cnt = np.bincount(op, minlength=len(pal)).astype(float)
+            best = int((cnt * wgt).argmax())
+            if f >= cov or (f >= thin_cov and dark[best]):
+                out[dy, dx, :3] = pal[best]; out[dy, dx, 3] = 255
+    return out
+
+
+def crop_alpha(rgba):
+    ys, xs = np.nonzero(rgba[..., 3] > 0)
+    return rgba[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+
+def still(path, h, n=12):
+    raw = crop_alpha(flood_remove_white_bg(Image.open(path)))
+    pal = build_palette(raw, n)
+    w = max(2, round(raw.shape[1] * h / raw.shape[0]))
+    return mode_downsample(to_idx(raw, pal), pal, w, h), pal

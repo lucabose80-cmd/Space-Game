@@ -123,6 +123,13 @@ Grundlage: Blueprint §4 „Relikt-Anomalien“. In der alten Aufgabenliste stan
 ## A0 Ergebnis
 12 Konzepte erzeugt (`assets/staging/p22a/concepts/{shooter,shield,skitter}_{1..4}.png`, gitignored; Prompts in Session-Skript, Stil-Anker Krabbe + Captain). Vergleichstafel: `docs/preview/p22a_concepts.png` (oben groß, darunter grob auf Spielgröße neben dem Captain – nur Größen-/Lesbarkeits-Eindruck, noch kein fertiges Pixel-Sheet). Auffällig: Bio-Assel wird bei 32 px Höhe ~60 px breit (zu wuchtig für Taktik-Mob → bei Wahl auf ~26 px Höhe setzen); Energie-Wachposten-Schild ist ein Leuchteffekt (müsste matt/flach bleiben).
 
+## A2 Schrott-Spinne – Sprites (Stand: wartet auf Nutzer-Abnahme)
+- **Problem „gepresst/matschig“:** Das detailreiche Konzept direkt auf 24–26 px zu rechnen (Lanczos oder Median + Quantisierung) verschmiert Akzente (Auge) und lässt 1-px-Beine zerfallen. Art Gen kann **kein** echtes 32×32-Raster liefern (malt nur Gitterlinien über feine Zeichnung) – Versuch verworfen.
+- **Lösung:** (1) Art Gen zeichnet das Konzept **vereinfacht** neu (große Formen, wenige Farben; `staging/p22a/spider/simple_1.png`) und dient als Referenz für alle Posen-Streifen; (2) neues Herunterrechnen `scripts/p22a_small_sprite.py`: gemeinsame k-means-Palette über alle Streifen mit eigenen Akzent-Clustern, je Zielpixel **häufigste** Farbe mit Akzent-Bonus (statt Median), dünne dunkle Strukturen ab 22 % Deckung; (3) `scripts/extract_p22a_spider.py`: Frames über Zeilen-/Spaltenlücken trennen, mitgemalte Bodenlinie und eingeschlossene Weißreste entfernen, **Maßstab je Streifen über den Augendurchmesser** (kein Größensprung zwischen Animationen), Fußlinie y=46 in 48×48-Zellen, `lineless_top`, Tiefen → Pflaume `#281e22`.
+- **Ergebnis:** `assets/prod/enemies/scrap_spider/{idle(4),move(4),telegraph(3),attack(3),recover(2),hurt(1)}_right.png`, Idle 27×26 px, links per `flipX`. Vorschau: `docs/preview/p22a_spider.gif`, `docs/preview/p22a_spider_sheets.png`.
+- Move-Reihe 2 von Art Gen hatte schwarze Konturen → nur Frames 1–4 genutzt. Einbau ins Spiel folgt mit A1 (KI `stop_and_go` + `melee_lunge`).
+- Für Schienenläufer/Lade-Mech dasselbe Verfahren (vereinfachte Neuzeichnung → Streifen → Augen-/Merkmals-Maßstab).
+
 ## Entscheidungen (vom Nutzer)
 - **A0 gewählt** (Stil-Anker unter `assets/refs/`):
   | Rolle | Entwurf | ID | Ziel-Höhe | Stil-Anker |

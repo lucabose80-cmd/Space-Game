@@ -54,7 +54,8 @@
 - [ ] **2.2 Gegner-Roster, Fracht-Anomalien & Rückkehr-Gadgets** – Plan: [`PAKET_2_2_GEGNER_ANOMALIEN_GADGETS.md`](artifacts/starlighter/docs/PAKET_2_2_GEGNER_ANOMALIEN_GADGETS.md)
   - [x] **A0** Konzeptbilder: 4 unterschiedliche Entwürfe je Gegner (Achsen-Schütze, Schildträger, Huscher) → **Nutzer wählt** ✅ gewählt: Sensor-Schienenläufer (~32 px), Lade-Mech (~40 px), Schrott-Spinne (~24 px)
   - [ ] **A1** Gemeinsame Gegner-KI (4-Phasen-FSM datengetrieben, Projektile, Front-Schild, Hit-Feedback `sfx:hit_blocked`)
-  - [ ] **A2–A4** Sprite-Sheets + Einbau je gewähltem Gegner (erst nach A0-Freigabe)
+  - [ ] **A2** Schrott-Spinne: Sprites fertig (`assets/prod/enemies/scrap_spider/`, Vorschau `docs/preview/p22a_spider.gif`) → Nutzer-Abnahme, Einbau mit A1
+  - [ ] **A3–A4** Sensor-Schienenläufer, Lade-Mech (Sprites + Einbau)
   - [ ] **A5** Raum-Komposition (2–3 Archetypen je Raum, Ebenen-Skalierung)
   - [ ] **B** Fracht-Anomalien im `[I]`-Frachtraum (Rand-Bindung, Stabilisator, Fragil, Instabil, Unbekanntes Signal)
   - [ ] **C** Notfall-Teleporter (1-Weg, `[E]` halten) & 2-Wege-Sprung-Bake
