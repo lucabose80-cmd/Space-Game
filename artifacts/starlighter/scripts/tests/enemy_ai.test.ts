@@ -1,0 +1,114 @@
+// 2.2-A1: Archetyp-KI (src/core/enemyAi.ts) – Phasenfolge, aimLock, Achsen-Schütze, Front-Schild, Spawn-Pool.
+import { EventBus } from '../../src/core/EventBus';
+import { GoldenRoomSim, getEnemyDef } from '../../src/core/GoldenRoomSim';
+import { isFrontBlocked } from '../../src/core/enemyAi';
+import type { EnemyState, InputSnapshot } from '../../src/core/types';
+
+const idle: InputSnapshot = { moveX: 0, moveY: 0, attackPressed: false, dashPressed: false, shieldHeld: false, shieldJustPressed: false, stimPressed: false, swapWeaponPressed: false, interactPressed: false };
+const errs: string[] = [];
+
+function freshSim(): GoldenRoomSim {
+  const sim = new GoldenRoomSim(new EventBus());
+  for (let i = 0; i < 30; i++) sim.step(idle);
+  sim.state.enemies = [];
+  return sim;
+}
+function inPit(sim: GoldenRoomSim, e: EnemyState): boolean {
+  return sim.state.room.pits.some((p) => e.x > p.x && e.x < p.x + p.w && e.y > p.y && e.y < p.y + p.h);
+}
+function place(sim: GoldenRoomSim, typeId: string, x: number, y: number): EnemyState {
+  sim.spawnEnemyDebug(typeId);
+  const e = sim.state.enemies[sim.state.enemies.length - 1]!;
+  e.x = x; e.y = y;
+  return e;
+}
+
+// --- 1) Schrott-Spinne: Stop-and-Go -> Telegraph -> Lunge -> Recover, aimLock hält -----------------------------
+{
+  const sim = freshSim();
+  const c = sim.state.captain;
+  c.x = 200; c.y = 200; c.hp = c.maxHp = 9999;
+  const e = place(sim, 'sector1_scrap_spider', 330, 200);
+  const seq: string[] = [];
+  let paused = 0, moved = 0, lockedDir: [number, number] | null = null, lockBroken = false, telegraphTicks = 0;
+  for (let t = 0; t < 900; t++) {
+    sim.state.captain.hp = 9999;
+    if (e.phase === 'plant_telegraph') {
+      telegraphTicks++;
+      const elapsed = 1 - e.phaseTicks / e.telegraphTotalTicks;
+      if (elapsed > 0.5) {
+        if (!lockedDir) { lockedDir = [e.lungeDirX, e.lungeDirY]; c.y += 30; } // Spieler weicht seitlich aus
+        else if (Math.abs(lockedDir[0] - e.lungeDirX) > 1e-6 || Math.abs(lockedDir[1] - e.lungeDirY) > 1e-6) lockBroken = true;
+      }
+    } else if (lockedDir && e.phase !== 'lunge') lockedDir = null;
+    if (e.phase === 'stalk') (e.moving ? moved++ : paused++);
+    if (seq[seq.length - 1] !== e.phase) seq.push(e.phase);
+    if (inPit(sim, e)) errs.push(`spider in pit at t=${t}`);
+    sim.step(idle);
+    if (e.phase === 'dead') break;
+  }
+  const s = seq.join('>');
+  if (!s.includes('stalk>plant_telegraph>lunge>recover>stalk')) errs.push(`spider phase order: ${s.slice(0, 120)}`);
+  if (paused < 30 || moved < 30) errs.push(`spider stop-and-go missing: paused=${paused} moved=${moved}`);
+  if (lockBroken) errs.push('spider aimLock changed after lock point');
+  if (telegraphTicks === 0) errs.push('spider never telegraphed');
+  // kein Dauer-Vorstoß: zwischen zwei Recover-Phasen muss immer eine stalk-Phase liegen
+  if (/recover>plant_telegraph/.test(s)) errs.push(`spider chains attacks without stalk: ${s.slice(0, 160)}`);
+}
+
+// --- 2) Schienenläufer: Bewegung nur auf einer Achse, Schüsse achsparallel -------------------------------------
+{
+  const sim = freshSim();
+  const c = sim.state.captain;
+  c.x = 220; c.y = 170; c.hp = c.maxHp = 9999;
+  const e = place(sim, 'sector1_rail_runner', 420, 230);
+  let diagonal = 0, shots = 0, bad = 0;
+  for (let t = 0; t < 600; t++) {
+    sim.state.captain.hp = 9999;
+    const px = e.x, py = e.y, ph = e.phase;
+    sim.step(idle);
+    if (ph === 'stalk' && e.phase === 'stalk' && Math.abs(e.x - px) > 0.05 && Math.abs(e.y - py) > 0.05 && e.knockVx === 0) diagonal++;
+    for (const p of sim.state.projectiles) {
+      if (p.fromPlayer || (p as { _seen?: boolean })._seen) continue;
+      (p as { _seen?: boolean })._seen = true;
+      shots++;
+      if (Math.abs(p.vx) > 1e-6 && Math.abs(p.vy) > 1e-6) bad++;
+    }
+  }
+  if (shots < 3) errs.push(`rail runner fired ${shots} shots`);
+  if (bad) errs.push(`rail runner fired ${bad} diagonal shots`);
+  if (diagonal > 6) errs.push(`rail runner moved diagonally ${diagonal} ticks`);
+}
+
+// --- 3) Lade-Mech: Front blockt, Rücken und offener Schild nicht ---------------------------------------------------
+{
+  const sim = freshSim();
+  const e = place(sim, 'sector1_loader_mech', 320, 200);
+  const def = getEnemyDef(e.typeId);
+  e.aimX = 1; e.aimY = 0; e.shieldOpen = false;
+  if (!isFrontBlocked(e, def, 360, 190)) errs.push('mech: frontal hit not blocked');
+  if (isFrontBlocked(e, def, 280, 190)) errs.push('mech: hit from behind blocked');
+  e.shieldOpen = true;
+  if (isFrontBlocked(e, def, 360, 190)) errs.push('mech: open shield still blocks');
+  // über die echte Trefferlogik: Schwerthieb von vorne -> 0 Schaden
+  e.shieldOpen = false; e.phase = 'stalk';
+  const hp0 = e.hp;
+  const c = sim.state.captain; c.x = 350; c.y = 200;
+  (sim as unknown as { applyCaptainAttackHits(c: unknown, r: unknown): void }).applyCaptainAttackHits(c, { x: 320, y: 170, w: 40, h: 40 });
+  if (e.hp !== hp0) errs.push(`mech: frontal sword hit dealt damage (${hp0}->${e.hp})`);
+  c.x = 290;
+  (sim as unknown as { applyCaptainAttackHits(c: unknown, r: unknown): void }).applyCaptainAttackHits(c, { x: 290, y: 170, w: 40, h: 40 });
+  if (e.hp >= hp0) errs.push('mech: hit from behind dealt no damage');
+}
+
+// --- 4) Spawn-Pool: nur Gegner mit fertigen Sprites ------------------------------------------------------------------
+{
+  const sim = freshSim();
+  const seen = new Set<string>();
+  for (let i = 0; i < 400; i++) seen.add((sim as unknown as { pickEnemyType(f: number): string }).pickEnemyType(1 + (i % 3)));
+  for (const id of seen) if (getEnemyDef(id).spriteReady === false) errs.push(`pool spawned ${id} without sprites`);
+  if (!seen.has('sector1_scrap_spider')) errs.push('pool never spawns the spider');
+}
+
+if (errs.length) { console.error('FAIL', errs); process.exit(1); }
+console.log('OK enemy_ai: Spinne Stop-and-Go/Telegraph/Lunge/Recover + aimLock, Schienenläufer achsgebunden, Lade-Mech Front-Schild, Pool nur spriteReady');

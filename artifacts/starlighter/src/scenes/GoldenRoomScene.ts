@@ -51,6 +51,7 @@ export class GoldenRoomScene {
         this.sim.state.debug.showControlHint = !this.sim.state.debug.showControlHint;
       },
       onRespawnEnemies: () => this.sim.respawnEnemies(),
+      onSpawnSpider: () => this.sim.spawnEnemyDebug('sector1_scrap_spider'),
       onResetScene: () => this.sim.resetRoom(),
       onAddCredits: () => this.sim.addDebugCredits(10000),
       onDebugDamage: () => this.sim.debugDamageCaptain(35),

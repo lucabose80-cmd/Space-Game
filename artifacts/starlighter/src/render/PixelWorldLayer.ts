@@ -17,6 +17,7 @@ import {
   getCaptainHurtboxRect,
   getCrateRect,
   getEnemyHurtboxRect,
+  getEnemyDef,
 } from '../core/GoldenRoomSim.ts';
 import {
   TILE_SIZE,
@@ -1623,18 +1624,24 @@ export class PixelWorldLayer {
         continue;
       }
 
+      // 2.2-A1: neue Archetypen haben eigene recover/hurt-Sheets; idle vs. move über `moving` (Stop-and-Go-Pausen)
+      const hasOwnStates = enemy.archetype !== 'crawler' && enemy.archetype !== 'phase_stalker';
       const animPhase =
         enemy.phase === 'dead'
           ? 'death'
-          : enemy.phase === 'plant_telegraph'
-            ? 'telegraph'
-            : enemy.phase === 'lunge'
-              ? 'attack'
-              : enemy.phase === 'recover' && enemy.archetype === 'phase_stalker'
-                ? 'recover'
-                : enemy.phase === 'stalk'
-                  ? 'move'
-                  : 'idle';
+          : hasOwnStates && enemy.hitFlashTicks > 0
+            ? 'hurt'
+            : enemy.phase === 'plant_telegraph'
+              ? 'telegraph'
+              : enemy.phase === 'lunge'
+                ? 'attack'
+                : enemy.phase === 'recover' && (hasOwnStates || enemy.archetype === 'phase_stalker')
+                  ? 'recover'
+                  : enemy.phase === 'stunned' && hasOwnStates
+                    ? 'hurt'
+                    : enemy.phase === 'stalk' && (enemy.moving || !hasOwnStates)
+                      ? 'move'
+                      : 'idle';
       const stateKey = `${animPhase}_${enemy.facing}`;
       const tracker = this.enemyAnimState.get(enemy.id) ?? { key: '', elapsed: 0 };
       if (tracker.key !== stateKey) {
@@ -1645,7 +1652,8 @@ export class PixelWorldLayer {
       }
       this.enemyAnimState.set(enemy.id, tracker);
 
-      const eShadow = new Sprite(enemy.archetype === 'crawler' ? this.mobShadowTex : this.captainShadowTex);
+      const eDef = getEnemyDef(enemy.typeId);
+      const eShadow = new Sprite(eDef.targetHeightPx <= 26 ? this.mobShadowTex : this.captainShadowTex);
       eShadow.anchor.set(0.5, 0.5);
       eShadow.alpha = enemy.phase === 'dead' ? 0.2 : 0.42;
       eShadow.position.set(Math.round(enemy.x), Math.round(enemy.y - 1));
@@ -1670,6 +1678,8 @@ export class PixelWorldLayer {
           s.tint = 0xff6b5b;
         } else if (enemy.phase === 'stunned') {
           s.tint = 0x6be3eb;
+        } else if (enemy.blockFlashTicks > 0) {
+          s.tint = 0xc8d4e8; // geblockt: kurzer kühler Metall-Schimmer statt White-Flash
         }
         this.ySortLayer.addChild(s);
       }
@@ -1678,7 +1688,7 @@ export class PixelWorldLayer {
       if (enemy.phase !== 'dead' && enemy.hp < enemy.maxHp) {
         const barW = 18;
         const bx = Math.round(enemy.x - barW * 0.5);
-        const by = Math.round(enemy.y - (enemy.archetype === 'crawler' ? 24 : 34));
+        const by = Math.round(enemy.y - (enemy.archetype === 'crawler' ? 24 : eDef.targetHeightPx + 6));
         const trailW = Math.max(0, Math.round((enemy.displayHp / enemy.maxHp) * barW));
         const fillW = Math.max(1, Math.round((enemy.hp / enemy.maxHp) * barW));
 

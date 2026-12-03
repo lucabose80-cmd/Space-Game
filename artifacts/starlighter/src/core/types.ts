@@ -124,7 +124,69 @@ export type ContainerSlotRef =
   | { container: 'cargo'; index: number }
   | { container: 'chest'; chestId: number; index: number };
 
-export type EnemyArchetype = 'crawler' | 'phase_stalker';
+export type EnemyArchetype =
+  | 'crawler'
+  | 'phase_stalker'
+  | 'skitter_charger'
+  | 'axis_patrol_shooter'
+  | 'directional_shield_bearer';
+
+/** Eintrag in data/enemies.json (Schema siehe ENEMY_DESIGN_AI_GUIDELINE.md §7; Zeiten in Ticks à 1/60 s). */
+export interface EnemyDef {
+  id: string;
+  name: string;
+  archetype: EnemyArchetype;
+  movementMode?: string;
+  defenseMode?: 'none' | 'front_shield' | 'armored_until_recover';
+  shieldArcDeg?: number;
+  attackPattern?: string;
+  canFlyOverPits?: boolean;
+  sizeTier: string;
+  targetHeightPx: number;
+  sector: number;
+  /** false = Sprites fehlen noch -> wird nicht gespawnt (kein Programmer Art). */
+  spriteReady?: boolean;
+  maxHp: number;
+  speed: number;
+  preferredRange: number;
+  meleeRange: number;
+  rangedRange: number;
+  phaseVanishTicks?: number;
+  telegraphTicks: number;
+  attackTicks: number;
+  recoverTicks: number;
+  meleeDamage: number;
+  projectileDamage: number;
+  projectileSpeed: number;
+  knockbackResist: number;
+  hurtbox: { width: number; height: number };
+  dropTable: string[];
+  ai?: EnemyAiParams;
+}
+
+/** Archetyp-Parameter (`ai`-Block in data/enemies.json), gelesen von src/core/enemyAi.ts. */
+export interface EnemyAiParams {
+  engageRange?: number;
+  /** Anteil der Telegraph-Phase, ab dem die Richtung eingefroren ist (0..1). */
+  aimLockAt?: number;
+  stepTicks?: number;
+  pauseTicks?: number[];
+  stepSpeed?: number;
+  stepAngleDeg?: number;
+  /** Länge der Rückzugs-Etappe nach dem Erholen (Ticks). */
+  retreatTicks?: number;
+  lungeSpeed?: number;
+  lungeDrag?: number;
+  stuckRecoverTicks?: number;
+  hitbox?: { w: number; h: number; reach: number };
+  minRange?: number;
+  alignTolerance?: number;
+  burst?: number;
+  burstGapTicks?: number;
+  cooldownTicks?: number;
+  projectileRadius?: number;
+  turnDegPerTick?: number;
+}
 
 export type EnemyPhase =
   | 'stalk'
@@ -138,8 +200,26 @@ export type EnemyPhase =
 
 export interface EnemyState {
   id: string;
-  typeId: 'corvette_crawler' | 'phase_stalker';
+  typeId: string;
   archetype: EnemyArchetype;
+  /** Blick-/Schildrichtung (Einheitsvektor) – Lade-Mech dreht sie träge nach, Telegraph friert sie ein. */
+  aimX: number;
+  aimY: number;
+  /** Stop-and-Go: verbleibende Ticks der aktuellen Etappe bzw. Pause / Abklingzeit. */
+  stepTicks: number;
+  pauseTicks: number;
+  /** Achsen-Schütze: verbleibende Schüsse der Salve. */
+  shotsLeft: number;
+  /** Front-Schild ist zur Seite genommen (Telegraph/Execute/Recover) -> Treffer gehen durch. */
+  shieldOpen: boolean;
+  /** Vorstoß ist gegen ein Hindernis geprallt -> längeres Festhängen. */
+  lungeBlocked: boolean;
+  /** Bewegt sich gerade (Renderer: move statt idle). */
+  moving: boolean;
+  /** Abklingzeit bis zum nächsten Angriff (Spinne: kein Dauer-Vorstoß direkt neben dem Spieler). */
+  attackCooldownTicks: number;
+  /** Ticks des Abprall-Funkens nach einem geblockten Treffer. */
+  blockFlashTicks: number;
   x: number;
   y: number;
   vx: number;

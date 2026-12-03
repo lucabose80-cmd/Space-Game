@@ -130,6 +130,9 @@ Grundlage: Blueprint §4 „Relikt-Anomalien“. In der alten Aufgabenliste stan
 - Move-Reihe 2 von Art Gen hatte schwarze Konturen → nur Frames 1–4 genutzt. Einbau ins Spiel folgt mit A1 (KI `stop_and_go` + `melee_lunge`).
 - Für Schienenläufer/Lade-Mech dasselbe Verfahren (vereinfachte Neuzeichnung → Streifen → Augen-/Merkmals-Maßstab).
 
+## A1 Ergebnis
+Umgesetzt wie oben beschrieben, abweichend vom Plan: statt einer generischen Baustein-FSM ein **eigenes Verhaltensmodul je Archetyp** (Nutzerwunsch „eigene passende KI je Gegnertyp wie in der Vorlage“), gemeinsam sind nur Telegraph/aimLock, Vorstoß-Treffer und Recover. Details: `artifacts/starlighter/HANDOFF.md` → „2.2-A1/A2“.
+
 ## Entscheidungen (vom Nutzer)
 - **A0 gewählt** (Stil-Anker unter `assets/refs/`):
   | Rolle | Entwurf | ID | Ziel-Höhe | Stil-Anker |

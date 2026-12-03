@@ -1,4 +1,5 @@
 import enemiesData from '../../data/enemies.json';
+import { ARCHETYPE_UPDATERS, isFrontBlocked, type EnemyAiHost } from './enemyAi';
 import itemsData from '../../data/items.json';
 import blockersData from '../../data/setpiece_blockers.json';
 import {
@@ -19,6 +20,7 @@ import {
   getRoomTemplate,
 } from './SectorGenerator.ts';
 import type {
+  EnemyDef,
   ActiveModal,
   ArmorId,
   CaptainState,
@@ -95,6 +97,12 @@ export function getCaptainFootRect(c: CaptainState): Rect {
   };
 }
 
+const ENEMY_DEFS = enemiesData.enemies as unknown as Record<string, EnemyDef>;
+/** Gegner-Definition aus data/enemies.json (unbekannte IDs fallen auf die Krabbeldrohne zurück). */
+export function getEnemyDef(typeId: string): EnemyDef {
+  return ENEMY_DEFS[typeId] ?? ENEMY_DEFS.corvette_crawler!;
+}
+
 export function getCaptainHurtboxRect(c: CaptainState): Rect {
   return {
     x: c.x - CAPTAIN_HURTBOX.w * 0.5,
@@ -105,7 +113,7 @@ export function getCaptainHurtboxRect(c: CaptainState): Rect {
 }
 
 export function getEnemyHurtboxRect(e: EnemyState): Rect {
-  const def = enemiesData.enemies[e.typeId];
+  const def = getEnemyDef(e.typeId);
   return {
     x: e.x - def.hurtbox.width * 0.5,
     y: e.y - def.hurtbox.height - 2,
@@ -607,7 +615,7 @@ export class GoldenRoomSim {
         .concat(template.enemySpawns.filter((pt) => Math.hypot(pt.x - c.x, pt.y - c.y) < 88));
       for (let i = 0; i < desiredCount && i < safeSpawns.length; i++) {
         const sp = safeSpawns[i]!;
-        const e = this.spawnEnemy('corvette_crawler', sp.x, sp.y);
+        const e = this.spawnEnemy(this.pickEnemyType(floor.floor), sp.x, sp.y);
         if (node.kind === 'boss') {
           e.maxHp = Math.round(e.maxHp * (1.25 + floor.floor * 0.15));
           e.hp = e.maxHp;
@@ -861,12 +869,12 @@ export class GoldenRoomSim {
     this.setNotice(`Abstieg auf Sektor 1 · Ebene ${nextFloor}/3`, 150);
   }
 
-  private spawnEnemy(typeId: 'corvette_crawler' | 'phase_stalker', x: number, y: number): EnemyState {
-    const def = enemiesData.enemies[typeId];
+  private spawnEnemy(typeId: string, x: number, y: number): EnemyState {
+    const def = getEnemyDef(typeId);
     return {
       id: `${typeId}_${this.nextId++}`,
       typeId,
-      archetype: def.archetype as 'crawler' | 'phase_stalker',
+      archetype: def.archetype,
       x,
       y,
       vx: 0,
@@ -893,7 +901,64 @@ export class GoldenRoomSim {
       knockVy: 0,
       deathAnimTicks: 0,
       remove: false,
+      aimX: -1,
+      aimY: 0,
+      stepTicks: 0,
+      pauseTicks: 20 + Math.floor(this.nextRand() * 20),
+      shotsLeft: 0,
+      shieldOpen: false,
+      lungeBlocked: false,
+      moving: false,
+      blockFlashTicks: 0,
+      attackCooldownTicks: 0,
     };
+  }
+
+  /** Gewichtete Gegnerwahl aus `spawnPools` (nur spriteReady, ab minFloor). */
+  private pickEnemyType(floorNo: number): string {
+    const pool = (enemiesData as unknown as { spawnPools?: Record<string, { id: string; weight: number; minFloor: number }[]> }).spawnPools?.sector1 ?? [];
+    const ok = pool.filter((p) => floorNo >= p.minFloor && getEnemyDef(p.id).spriteReady !== false && ENEMY_DEFS[p.id]);
+    const total = ok.reduce((a, p) => a + p.weight, 0);
+    if (!total) return 'corvette_crawler';
+    let r = this.nextRand() * total;
+    for (const p of ok) {
+      r -= p.weight;
+      if (r <= 0) return p.id;
+    }
+    return ok[ok.length - 1]!.id;
+  }
+
+  /** Dienste für die Archetyp-KI (src/core/enemyAi.ts). */
+  private aiHost(): EnemyAiHost {
+    if (this.cachedAiHost) return this.cachedAiHost;
+    const sim = this;
+    this.cachedAiHost = {
+      get captain() { return sim.state.captain; },
+      move: (e, dx, dy) => this.moveEnemyWithCollision(e, dx, dy),
+      clearPath: (x1, y1, x2, y2) => this.hasClearGroundPath(x1, y1, x2, y2),
+      flowDir: (x, y) => this.sampleNavFlowDir(x, y),
+      hitCaptain: (dmg, fx, fy, e) => this.damageCaptain(dmg, fx, fy, e),
+      captainHurtbox: () => getCaptainHurtboxRect(this.state.captain),
+      spawnProjectile: (p) => { this.state.projectiles.push({ id: this.nextId++, ...p }); },
+      dust: (x, y) => this.spawnVfx('foot_dust_overlay', x, y, 0.22),
+      sound: (id) => this.bus.sound(id),
+      shake: (i) => this.triggerShake(i),
+      rand: () => this.nextRand(),
+    };
+    return this.cachedAiHost;
+  }
+  private cachedAiHost: EnemyAiHost | null = null;
+
+  /** F9: einen Gegner eines Typs neben dem Captain spawnen (Abnahme einzelner Gegner). */
+  spawnEnemyDebug(typeId: string): void {
+    const c = this.state.captain;
+    const spot = this.findSafeEmergenceSpot(c.x + 90, c.y);
+    const e = this.spawnEnemy(typeId, spot.x, spot.y);
+    this.state.enemies.push(e);
+    this.getCurrentNode().cleared = false;
+    this.state.floor.doorsLocked = true;
+    this.getCurrentNode().hasLiveEnemies = true;
+    this.setNotice(`${getEnemyDef(typeId).name} gespawnt (F9)`, 90);
   }
 
   // Modal API ([I] Cargo Inventory, [M] Sector Map, [E] Chest Split-Screen Menu & Echo-Log)
@@ -1844,6 +1909,7 @@ export class GoldenRoomSim {
       if (enemy.phase === 'dead' || enemy.invulnerable) continue;
       if (rectsOverlap(hitbox, getEnemyHurtboxRect(enemy))) {
         landed = true;
+        if (this.tryBlockHit(enemy, c.x, c.y - 12)) continue;
         this.damageEnemy(enemy, dmg, c.x, c.y, kb, isFinisher || isHeavy);
       }
     }
@@ -1870,6 +1936,22 @@ export class GoldenRoomSim {
     }
   }
 
+  /** Front-Schild (Lade-Mech): 0 Schaden, graue/blaue Funken, Rückstoß für den Captain, `sfx:hit_blocked` (Leitlinie §5). */
+  private tryBlockHit(enemy: EnemyState, fromX: number, fromY: number): boolean {
+    if (!isFrontBlocked(enemy, getEnemyDef(enemy.typeId), fromX, fromY)) return false;
+    const c = this.state.captain;
+    enemy.blockFlashTicks = 8;
+    this.spawnImpactRing(enemy.x + enemy.aimX * 12, enemy.y - 14 + enemy.aimY * 8, 12, 0xb8c8e0, false);
+    const dx = c.x - enemy.x;
+    const dy = c.y - enemy.y;
+    const d = Math.hypot(dx, dy) || 1;
+    c.knockVx = (dx / d) * 150;
+    c.knockVy = (dy / d) * 150;
+    this.triggerShake(1.4);
+    this.bus.sound('sfx:hit_blocked');
+    return true;
+  }
+
   private damageEnemy(
     enemy: EnemyState,
     dmg: number,
@@ -1878,7 +1960,7 @@ export class GoldenRoomSim {
     knockback: number,
     isCrit = false,
   ): void {
-    const def = enemiesData.enemies[enemy.typeId];
+    const def = getEnemyDef(enemy.typeId);
     enemy.hp = Math.max(0, enemy.hp - dmg);
     enemy.hpTrailDelayTicks = 10;
     enemy.hitFlashTicks = 7;
@@ -1973,13 +2055,20 @@ export class GoldenRoomSim {
         if (enemy.phaseTicks <= 0) {
           enemy.phase = 'stalk';
           enemy.phaseTicks = enemy.archetype === 'phase_stalker' ? 85 : 0;
+          enemy.stepTicks = 0;
+          enemy.pauseTicks = 12;
         }
         continue;
       }
 
-      if (enemy.archetype === 'phase_stalker') {
+      if (enemy.blockFlashTicks > 0) enemy.blockFlashTicks -= 1;
+      const archetypeUpdate = ARCHETYPE_UPDATERS[enemy.archetype];
+      if (archetypeUpdate) {
+        archetypeUpdate(enemy, getEnemyDef(enemy.typeId), this.aiHost());
+      } else if (enemy.archetype === 'phase_stalker') {
         this.updatePhaseStalker(enemy, cap);
       } else {
+        enemy.moving = enemy.phase === 'stalk';
         this.updateCrawler(enemy, cap);
       }
 
@@ -2235,6 +2324,7 @@ export class GoldenRoomSim {
           if (enemy.phase === 'dead' || enemy.invulnerable) continue;
           if (rectsOverlap(pRect, getEnemyHurtboxRect(enemy))) {
             p.lifeTicks = 0;
+            if (this.tryBlockHit(enemy, p.x - p.vx, p.y - p.vy)) break;
             this.damageEnemy(enemy, p.damage, p.x, p.y, 175, true);
             this.triggerHitStop(4);
             this.triggerShake(4.5);

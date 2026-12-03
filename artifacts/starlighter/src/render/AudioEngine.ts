@@ -120,6 +120,12 @@ export class AudioEngine {
         this.sweep('sine', 520, 820, 0.11, 0.11, now + 0.07);
         this.sweep('sine', 820, 1180, 0.14, 0.1, now + 0.14);
         break;
+      case 'sfx:hit_blocked':
+        // metallisches Abprallen: kurzer heller Klick + abfallender Klang (Schild/Panzer, 0 Schaden)
+        this.noise(0.04, 0.12, now);
+        this.sweep('square', 1400, 900, 0.06, 0.1, now);
+        this.sweep('triangle', 1900, 1300, 0.12, 0.07, now + 0.02);
+        break;
       case 'sfx:shield_break':
         this.noise(0.16, 0.2, now);
         this.sweep('sawtooth', 420, 75, 0.22, 0.18, now);

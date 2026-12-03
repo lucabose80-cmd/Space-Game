@@ -68,6 +68,27 @@
         "foot_dust_overlay": { "sheet": "assets/prod/vfx/vfx_foot_dust.png", "placeholder": "vfx_foot_dust", "frames": 4, "fps": 16, "loop": false, "cellWidth": 24, "cellHeight": 24 }
       }
     },
+    "sector1_scrap_spider": {
+      "cellWidth": 48,
+      "cellHeight": 48,
+      "anchor": [0.5, 0.9583],
+      "states": {
+        "idle_right": { "sheet": "assets/prod/enemies/scrap_spider/idle_right.png", "frames": 4, "fps": 8, "loop": true },
+        "idle_left": { "sheet": "assets/prod/enemies/scrap_spider/idle_right.png", "frames": 4, "fps": 8, "loop": true, "flipX": true },
+        "move_right": { "sheet": "assets/prod/enemies/scrap_spider/move_right.png", "frames": 6, "fps": 12, "loop": true },
+        "move_left": { "sheet": "assets/prod/enemies/scrap_spider/move_right.png", "frames": 6, "fps": 12, "loop": true, "flipX": true },
+        "telegraph_right": { "sheet": "assets/prod/enemies/scrap_spider/telegraph_right.png", "frames": 3, "fps": 10, "loop": false },
+        "telegraph_left": { "sheet": "assets/prod/enemies/scrap_spider/telegraph_right.png", "frames": 3, "fps": 10, "loop": false, "flipX": true },
+        "attack_right": { "sheet": "assets/prod/enemies/scrap_spider/attack_right.png", "frames": 3, "fps": 14, "loop": false },
+        "attack_left": { "sheet": "assets/prod/enemies/scrap_spider/attack_right.png", "frames": 3, "fps": 14, "loop": false, "flipX": true },
+        "recover_right": { "sheet": "assets/prod/enemies/scrap_spider/recover_right.png", "frames": 2, "fps": 4, "loop": true },
+        "recover_left": { "sheet": "assets/prod/enemies/scrap_spider/recover_right.png", "frames": 2, "fps": 4, "loop": true, "flipX": true },
+        "hurt_right": { "sheet": "assets/prod/enemies/scrap_spider/hurt_right.png", "frames": 1, "fps": 1, "loop": false },
+        "hurt_left": { "sheet": "assets/prod/enemies/scrap_spider/hurt_right.png", "frames": 1, "fps": 1, "loop": false, "flipX": true },
+        "death_right": { "sheet": "assets/prod/enemies/scrap_spider/hurt_right.png", "frames": 1, "fps": 1, "loop": false },
+        "death_left": { "sheet": "assets/prod/enemies/scrap_spider/hurt_right.png", "frames": 1, "fps": 1, "loop": false, "flipX": true }
+      }
+    },
     "corvette_crawler": {
       "cellWidth": 32,
       "cellHeight": 32,

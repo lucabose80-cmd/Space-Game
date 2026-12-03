@@ -1,11 +1,23 @@
 {
-  "version": 4,
+  "version": 5,
   "sizeHierarchy": {
     "playerRefPx": 34,
-    "standardMobRatio": [0.55, 0.68],
-    "tacticalMobRatio": [0.85, 1.0],
-    "eliteMinibossRatio": [1.35, 1.65],
-    "sectorBossRatio": [3.5, 4.8]
+    "standardMobRatio": [
+      0.55,
+      0.68
+    ],
+    "tacticalMobRatio": [
+      0.85,
+      1.0
+    ],
+    "eliteMinibossRatio": [
+      1.35,
+      1.65
+    ],
+    "sectorBossRatio": [
+      3.5,
+      4.8
+    ]
   },
   "enemies": {
     "corvette_crawler": {
@@ -27,8 +39,18 @@
       "projectileDamage": 0,
       "projectileSpeed": 0,
       "knockbackResist": 0.12,
-      "hurtbox": { "width": 20, "height": 16 },
-      "dropTable": ["corvette_cell", "bio_spore_vial"]
+      "hurtbox": {
+        "width": 20,
+        "height": 16
+      },
+      "dropTable": [
+        "corvette_cell",
+        "bio_spore_vial"
+      ],
+      "movementMode": "stalker_chase",
+      "defenseMode": "none",
+      "attackPattern": "melee_lunge",
+      "spriteReady": true
     },
     "phase_stalker": {
       "id": "phase_stalker",
@@ -50,8 +72,185 @@
       "projectileDamage": 0,
       "projectileSpeed": 0,
       "knockbackResist": 0.25,
-      "hurtbox": { "width": 20, "height": 22 },
-      "dropTable": ["bio_spore_vial", "brass_gyro"]
+      "hurtbox": {
+        "width": 20,
+        "height": 22
+      },
+      "dropTable": [
+        "bio_spore_vial",
+        "brass_gyro"
+      ],
+      "movementMode": "phase_ambush",
+      "defenseMode": "none",
+      "attackPattern": "ambush_strike",
+      "spriteReady": false
+    },
+    "sector1_scrap_spider": {
+      "id": "sector1_scrap_spider",
+      "name": "Schrott-Spinne",
+      "archetype": "skitter_charger",
+      "movementMode": "stop_and_go",
+      "defenseMode": "none",
+      "attackPattern": "melee_lunge",
+      "canFlyOverPits": false,
+      "sizeTier": "standard",
+      "targetHeightPx": 26,
+      "sector": 1,
+      "spriteReady": true,
+      "maxHp": 55,
+      "speed": 110,
+      "preferredRange": 70,
+      "meleeRange": 70,
+      "rangedRange": 0,
+      "telegraphTicks": 32,
+      "attackTicks": 16,
+      "recoverTicks": 54,
+      "meleeDamage": 12,
+      "projectileDamage": 0,
+      "projectileSpeed": 0,
+      "knockbackResist": 0.05,
+      "hurtbox": {
+        "width": 22,
+        "height": 16
+      },
+      "dropTable": [
+        "corvette_cell",
+        "brass_gyro"
+      ],
+      "ai": {
+        "engageRange": 70,
+        "aimLockAt": 0.45,
+        "stepTicks": 16,
+        "pauseTicks": [
+          18,
+          32
+        ],
+        "stepSpeed": 110,
+        "stepAngleDeg": 35,
+        "lungeSpeed": 300,
+        "lungeDrag": 0.94,
+        "stuckRecoverTicks": 84,
+        "hitbox": {
+          "w": 20,
+          "h": 14,
+          "reach": 12
+        },
+        "retreatTicks": 14,
+        "cooldownTicks": 60
+      }
+    },
+    "sector1_rail_runner": {
+      "id": "sector1_rail_runner",
+      "name": "Sensor-Schienenläufer",
+      "archetype": "axis_patrol_shooter",
+      "movementMode": "axis_smart",
+      "defenseMode": "none",
+      "attackPattern": "axis_shot",
+      "canFlyOverPits": false,
+      "sizeTier": "tactical",
+      "targetHeightPx": 32,
+      "sector": 1,
+      "spriteReady": false,
+      "maxHp": 70,
+      "speed": 58,
+      "preferredRange": 140,
+      "meleeRange": 0,
+      "rangedRange": 220,
+      "telegraphTicks": 36,
+      "attackTicks": 0,
+      "recoverTicks": 50,
+      "meleeDamage": 0,
+      "projectileDamage": 10,
+      "projectileSpeed": 150,
+      "knockbackResist": 0.3,
+      "hurtbox": {
+        "width": 26,
+        "height": 18
+      },
+      "dropTable": [
+        "corvette_cell",
+        "bio_spore_vial"
+      ],
+      "ai": {
+        "alignTolerance": 5,
+        "minRange": 90,
+        "burst": 3,
+        "burstGapTicks": 10,
+        "cooldownTicks": 50,
+        "projectileRadius": 3
+      }
+    },
+    "sector1_loader_mech": {
+      "id": "sector1_loader_mech",
+      "name": "Lade-Mech",
+      "archetype": "directional_shield_bearer",
+      "movementMode": "shield_advance",
+      "defenseMode": "front_shield",
+      "shieldArcDeg": 140,
+      "attackPattern": "shield_bash",
+      "canFlyOverPits": false,
+      "sizeTier": "tactical",
+      "targetHeightPx": 40,
+      "sector": 1,
+      "spriteReady": false,
+      "maxHp": 150,
+      "speed": 30,
+      "preferredRange": 50,
+      "meleeRange": 58,
+      "rangedRange": 0,
+      "telegraphTicks": 42,
+      "attackTicks": 18,
+      "recoverTicks": 66,
+      "meleeDamage": 18,
+      "projectileDamage": 0,
+      "projectileSpeed": 0,
+      "knockbackResist": 0.75,
+      "hurtbox": {
+        "width": 28,
+        "height": 26
+      },
+      "dropTable": [
+        "brass_gyro",
+        "corvette_cell"
+      ],
+      "ai": {
+        "engageRange": 58,
+        "aimLockAt": 0.5,
+        "lungeSpeed": 170,
+        "lungeDrag": 0.9,
+        "hitbox": {
+          "w": 28,
+          "h": 22,
+          "reach": 16
+        },
+        "turnDegPerTick": 1.6,
+        "cooldownTicks": 40
+      }
     }
+  },
+  "spawnPools": {
+    "_doc": "Gewichtete Auswahl je Sektor; nur Gegner mit spriteReady=true werden gespawnt (kein Programmer Art).",
+    "sector1": [
+      {
+        "id": "corvette_crawler",
+        "weight": 2,
+        "minFloor": 1
+      },
+      {
+        "id": "sector1_scrap_spider",
+        "weight": 3,
+        "minFloor": 1
+      },
+      {
+        "id": "sector1_rail_runner",
+        "weight": 2,
+        "minFloor": 1
+      },
+      {
+        "id": "sector1_loader_mech",
+        "weight": 1,
+        "minFloor": 2
+      }
+    ]
   }
 }
