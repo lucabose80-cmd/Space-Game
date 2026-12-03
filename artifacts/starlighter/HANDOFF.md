@@ -39,7 +39,9 @@
   - `door_wall.json`: Rechteck, Clip-Zeilen (rechteckig), neu `plug` und `jam`. Der Renderer liest Plug-Position und Verriegelungs-LED daraus. Wand-AO-Lücke N/S ist jetzt 282–360.
 - **Versiegelte Seiten:** Plug = alte Wand plus alter Plug (bisheriger, abgenommener Look), vergrößert auf den neuen Rahmen. Art-Gen-Varianten „Tür entfernt“ malten die ganze Wand neu → verworfen.
 - **Geprüft:** Browser – verriegelt, offen, versiegelt, Durchgang N, Ankunft S. Alle 6 Tests grün, Build grün.
-- **Vorschau:** `docs/preview/tueren_b_zustaende.png` (offen / zu / halb / versiegelt je Seite), `docs/preview/tueren_b_vorher_nachher.png`.
+- **2.2-T1b Nachbesserung (Playtest):** Nord war mit 73 px Öffnung riesig, Süd mit 44 px winzig. `RESIZE` in `extract_p22_doors_b.py` streicht (N) bzw. verdoppelt (S) ganze Spalten in glatten Flächen (nie skalieren, Vielfache der 8-px-Streifenperiode): N 90 px breit/57 px Öffnung, S 86 px/60 px. Der alte Rahmenbereich wird mit der glatten Art-Gen-Wand (`wall_n1/wall_s2`) gefüllt, die auch als Wandverschluss (Plug) dient. W/E unverändert (für gut befunden).
+- **Boss-Türen angepasst:** Rotes Blatt-Sheet `door_wall_boss_<c>.png` (Gelb→Alarmrot, Metall leicht dunkelrot) und Overlay `door_boss_lamp_<c>.png` (Rahmenlampe + Reststreifen rot, pulsiert). Der Renderer nimmt sie für `isBossRoomDoor`; rote Verriegelungs-LED, roter Schein im offenen Durchgang. Die alte Bodenmarkierung `door_boss_*` entfällt. `door_wall.json` hat dafür `lamp`.
+- **Vorschau:** `docs/preview/tueren_b2_normal_boss.png` (normal links / Boss rechts), `docs/preview/tueren_b_zustaende.png` (offen / zu / halb / versiegelt je Seite), `docs/preview/tueren_b_vorher_nachher.png`.
 
 ### 2.2-A2f Spinne: Farbwelt an Krabbler angeglichen
 - **Ursache (gemessen, Palette nach Helligkeit sortiert):** Spinne = Körper fast grau (s≈0,13–0,16), Auge neon (s 0,78, v 1,0), Gold grell (s 0,65, v 0,88), kein Schatten unter v 0,24. Krabbler = Körper Blau s≈0,26–0,33, Auge Mint s 0,32 v 0,80, Pflaume-Schatten v 0,14. Daher „blass und grell zugleich“.

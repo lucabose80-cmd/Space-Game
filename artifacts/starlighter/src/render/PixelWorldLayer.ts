@@ -369,10 +369,14 @@ export class PixelWorldLayer {
       ['door_arch_w_half', '/assets/prod/props/door_arch_w_half.png'],
       ['door_arch_e_closed', '/assets/prod/props/door_arch_e_closed.png'],
       ['door_arch_e_half', '/assets/prod/props/door_arch_e_half.png'],
-      ['door_boss_n', '/assets/prod/props/door_boss_n.png'],
-      ['door_boss_s', '/assets/prod/props/door_boss_s.png'],
-      ['door_boss_w', '/assets/prod/props/door_boss_w.png'],
-      ['door_boss_e', '/assets/prod/props/door_boss_e.png'],
+      ['door_wall_boss_n', '/assets/prod/props/door_wall_boss_n.png'],
+      ['door_wall_boss_s', '/assets/prod/props/door_wall_boss_s.png'],
+      ['door_wall_boss_w', '/assets/prod/props/door_wall_boss_w.png'],
+      ['door_wall_boss_e', '/assets/prod/props/door_wall_boss_e.png'],
+      ['door_boss_lamp_n', '/assets/prod/props/door_boss_lamp_n.png'],
+      ['door_boss_lamp_s', '/assets/prod/props/door_boss_lamp_s.png'],
+      ['door_boss_lamp_w', '/assets/prod/props/door_boss_lamp_w.png'],
+      ['door_boss_lamp_e', '/assets/prod/props/door_boss_lamp_e.png'],
       ['pit_sparkle', '/assets/prod/props/pit_sparkle.png'],
       ...(['s', 'm', 'l'] as const).flatMap((sz) => [1, 2, 3].map((v) => [`rubble_${sz}${v}`, `/assets/prod/props/rubble_${sz}${v}.png`] as [string, string])),
       ['debris_barrel', '/assets/prod/props/debris_barrel.png'],
@@ -999,7 +1003,7 @@ export class PixelWorldLayer {
         else if (exitSeq?.kind === 'arrive' && dir === exitSeq.dir) showThis = false;
         if (showThis) {
           // 2.1.3: wall-material bulkhead leaf that rises into the lintel (sub-rect texture, no mask)
-          const leafBase = this.propTextures.get(`door_wall_${cfg.code}`);
+          const leafBase = this.propTextures.get(isBossDoor ? `door_wall_boss_${cfg.code}` : `door_wall_${cfg.code}`);
           let openP = 0;
           if (doorMode === 'opening' && doorTicks > 0) {
             openP = Math.max(0, (22 - doorTicks - 4) / 18);
@@ -1021,18 +1025,24 @@ export class PixelWorldLayer {
           // Subtle locked bulkhead status LED pulse right on the inner door seam
           if (jamBlink) {
             const jm = doorWallData[cfg.code].jam; // 2.2-T1: LED sitzt auf der Gelb-Schwarz-Fuge des Schotts
-            this.vfxPixelGraphics.rect(jm.x, jm.y, 2, 2).fill({ color: 0xf46a4e, alpha: 0.85 });
+            this.vfxPixelGraphics.rect(jm.x, jm.y, 2, 2).fill({ color: isBossDoor ? 0xff3a2e : 0xf46a4e, alpha: 0.85 });
           }
-        } else if (isBossDoor) {
-          const bossTex = this.propTextures.get(`door_boss_${cfg.code}`);
-          if (bossTex) {
-            const sp = new Sprite(bossTex);
-            sp.anchor.set(0, 0);
-            sp.position.set(cfg.x, cfg.y);
-            sp.tint = envTint;
-            sp.zIndex = 6;   // 2.1.12: Boss-Siegel = Bodenmarkierung im Durchgang, nie über dem Captain
+        }
+        if (isBossDoor) {
+          // 2.2-T1b Boss-Tür: Rahmenlampe + Reststreifen rot (Overlay über dem gemalten Deck, immer sichtbar), Lampe pulsiert,
+          // roter Schein im Durchgang; Bodenmarkierung entfällt (Schott selbst ist rot).
+          const lampTex = this.propTextures.get(`door_boss_lamp_${cfg.code}`);
+          const dm = doorWallData[cfg.code];
+          const pulse = 0.5 + 0.5 * Math.sin((snapshot.tick / 48) * Math.PI);
+          if (lampTex) {
+            const sp = new Sprite(lampTex);
+            sp.position.set(dm.lamp.x, dm.lamp.y);
+            sp.zIndex = cfg.code === 'w' || cfg.code === 'e' ? 13 : cfg.z;
+            sp.alpha = 0.78 + 0.22 * pulse;
             this.ySortLayer.addChild(sp);
           }
+          const glowA = 0.05 + 0.07 * pulse;
+          if (!showThis) this.vfxPixelGraphics.rect(dm.x, dm.y, dm.w, dm.h).fill({ color: 0xff2a1e, alpha: glowA });
         }
       }
 
