@@ -1,5 +1,5 @@
 import enemiesData from '../../data/enemies.json';
-import { ARCHETYPE_UPDATERS, isHitBlocked, type EnemyAiHost } from './enemyAi';
+import { ARCHETYPE_UPDATERS, enemySfx, isHitBlocked, type EnemyAiHost } from './enemyAi';
 import itemsData from '../../data/items.json';
 import blockersData from '../../data/setpiece_blockers.json';
 import {
@@ -1991,6 +1991,7 @@ export class GoldenRoomSim {
     enemy.hp = Math.max(0, enemy.hp - dmg);
     enemy.hpTrailDelayTicks = 10;
     enemy.hitFlashTicks = 7;
+    if (enemy.hp > 0) this.bus.sound(enemySfx(def, 'hurt', '')); // 2.2-S: Material-Ton des Gegners zusätzlich zum Waffen-Treffer
     const dx = enemy.x - fromX;
     const dy = enemy.y - fromY;
     const dist = Math.hypot(dx, dy) || 1;
@@ -2009,7 +2010,7 @@ export class GoldenRoomSim {
       this.spawnSmokeBurst(enemy.x, enemy.y - 9, 5);
       this.spawnImpactRing(enemy.x, enemy.y - 10, 26, 0xfffaf0, false);
       this.triggerShake(5.0);
-      this.bus.sound('sfx:enemy_death');
+      this.bus.sound(enemySfx(def, 'death', 'sfx:enemy_death'));
       this.bus.emit({ type: 'enemy_death', enemyId: enemy.id, x: enemy.x, y: enemy.y });
       const dropId = def.dropTable[0] ?? 'bio_spore_vial';
       this.spawnRelicDrop(dropId, enemy.x, enemy.y);
@@ -2127,7 +2128,7 @@ export class GoldenRoomSim {
         enemy.lungeDirX = dx / dist;
         enemy.lungeDirY = dy / dist;
         enemy.attackHitApplied = false;
-        this.bus.sound('sfx:telegraph');
+        this.bus.sound(enemySfx(def, 'telegraph', 'sfx:telegraph'));
       } else {
         let dirX = dx / dist;
         let dirY = dy / dist;
@@ -2156,6 +2157,7 @@ export class GoldenRoomSim {
         enemy.phase = 'lunge';
         enemy.phaseTicks = def.attackTicks;
         this.spawnVfx('foot_dust_overlay', enemy.x - enemy.lungeDirX * 10, enemy.y, 0.22);
+        this.bus.sound(enemySfx(def, 'attack', ''));
         enemy.vx = enemy.lungeDirX * 215;
         enemy.vy = enemy.lungeDirY * 215;
       }

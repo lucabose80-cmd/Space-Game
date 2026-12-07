@@ -23,6 +23,7 @@ export class EventBus {
   }
 
   sound(name: string): void {
+    if (!name) return; // 2.2-S: kein gegner-eigener Ton und kein Ersatz -> stumm
     this.emit({ type: 'sound', name });
   }
 

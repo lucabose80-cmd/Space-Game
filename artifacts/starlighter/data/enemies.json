@@ -50,7 +50,13 @@
       "movementMode": "stalker_chase",
       "defenseMode": "none",
       "attackPattern": "melee_lunge",
-      "spriteReady": true
+      "spriteReady": true,
+      "sfx": {
+        "telegraph": "crawler_telegraph",
+        "attack": "crawler_attack",
+        "hurt": "crawler_hurt",
+        "death": "crawler_death"
+      }
     },
     "phase_stalker": {
       "id": "phase_stalker",
@@ -137,6 +143,14 @@
         },
         "retreatTicks": 14,
         "cooldownTicks": 60
+      },
+      "sfx": {
+        "telegraph": "spider_telegraph",
+        "attack": "spider_lunge",
+        "hurt": "spider_hurt",
+        "death": "spider_death",
+        "step": "spider_skitter",
+        "stuck": "spider_stuck"
       }
     },
     "sector1_rail_runner": {
@@ -178,6 +192,13 @@
         "burstGapTicks": 10,
         "cooldownTicks": 50,
         "projectileRadius": 3
+      },
+      "sfx": {
+        "telegraph": "rail_telegraph",
+        "attack": "projectile",
+        "hurt": "crawler_hurt",
+        "death": "crawler_death",
+        "step": "rail_move"
       }
     },
     "sector1_loader_mech": {
@@ -226,6 +247,14 @@
         "turnDegPerTick": 1.1,
         "cooldownTicks": 45,
         "footstepTicks": 36
+      },
+      "sfx": {
+        "telegraph": "mech_windup",
+        "attack": "mech_charge",
+        "hurt": "mech_hurt",
+        "death": "mech_death",
+        "step": "mech_step",
+        "stuck": "mech_slam"
       }
     }
   },

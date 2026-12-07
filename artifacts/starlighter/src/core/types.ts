@@ -162,6 +162,17 @@ export interface EnemyDef {
   hurtbox: { width: number; height: number };
   dropTable: string[];
   ai?: EnemyAiParams;
+  /** 2.2-S: gegner-eigene Töne (Schlüssel aus data/sfx.json, ohne „sfx:“). Fehlt ein Eintrag -> allgemeiner Ton. */
+  sfx?: EnemySfx;
+}
+
+export interface EnemySfx {
+  telegraph?: string;
+  attack?: string;
+  hurt?: string;
+  death?: string;
+  step?: string;
+  stuck?: string;
 }
 
 /** Archetyp-Parameter (`ai`-Block in data/enemies.json), gelesen von src/core/enemyAi.ts. */

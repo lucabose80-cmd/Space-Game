@@ -1,7 +1,26 @@
 import type { EventBus } from '../core/EventBus.ts';
+import sfxData from '../../data/sfx.json';
+
+/** 2.2-S Sound-Rework: Sample-Töne (assets/prod/audio/<key>.wav, `ready` in data/sfx.json) mit Tonhöhen-Streuung und
+ *  Stimmen-Grenze je Ton; alles über einen Master-Bus mit Kompressor (gleichmäßige Lautheit, nichts übersteuert).
+ *  Töne ohne Datei spielen weiter den alten Synth-Ton (Fallback), bis der Nutzer auf der Vorhörseite einen auswählt. */
+interface SfxDef { gain: number; pitchJitter: number; maxVoices: number; ready?: boolean }
+/** Übergang: neue Schlüssel ohne Datei -> passender alter Synth-Ton (alias in sfx.json gilt umgekehrt). */
+const SYNTH_FALLBACK: Record<string, string> = {
+  crawler_telegraph: 'telegraph', crawler_attack: 'dash', crawler_hurt: 'hit', crawler_death: 'enemy_death',
+  spider_telegraph: 'telegraph', spider_lunge: 'dash', spider_hurt: 'hit', spider_death: 'enemy_death', spider_stuck: 'hit_blocked',
+  mech_hurt: 'heavy_hit', mech_death: 'enemy_death', rail_telegraph: 'telegraph', blade_swing: 'slash', blade_finisher: 'slash_heavy',
+  blade_hit: 'hit', greatsword_windup: 'heavy_windup', greatsword_swing: 'heavy_swing', greatsword_hit: 'heavy_hit',
+};
+const SFX = sfxData as unknown as { alias: Record<string, string>; sounds: Record<string, SfxDef> };
 
 export class AudioEngine {
   private ctx: AudioContext | null = null;
+  private master: GainNode | null = null;
+  private buffers = new Map<string, AudioBuffer>();
+  private voices = new Map<string, number>();
+  private lastStart = new Map<string, number>();
+  private loading = false;
   private muted = false;
   private unsubscribe: (() => void) | null = null;
 
@@ -27,6 +46,17 @@ export class AudioEngine {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx) {
         this.ctx = new AudioCtx();
+        const comp = this.ctx.createDynamicsCompressor();
+        comp.threshold.value = -14;
+        comp.knee.value = 10;
+        comp.ratio.value = 4;
+        comp.attack.value = 0.003;
+        comp.release.value = 0.18;
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.9;
+        this.master.connect(comp);
+        comp.connect(this.ctx.destination);
+        this.loadSamples();
       }
     }
     if (this.ctx && this.ctx.state === 'suspended') {
@@ -40,6 +70,49 @@ export class AudioEngine {
     if (!this.ctx || this.ctx.state !== 'running') return;
 
     const now = this.ctx.currentTime;
+    const raw = name.startsWith('sfx:') ? name.slice(4) : name;
+    const key = SFX.alias[raw] ?? raw;
+    if (this.playSample(key, now)) return;
+    const fb = SYNTH_FALLBACK[raw];
+    this.synth(fb ? `sfx:${fb}` : name, now);
+  }
+
+  private loadSamples(): void {
+    if (this.loading || !this.ctx) return;
+    this.loading = true;
+    const base = (import.meta.env?.BASE_URL ?? '/').replace(/\/?$/, '/');
+    for (const [key, def] of Object.entries(SFX.sounds)) {
+      if (!def.ready) continue;
+      fetch(`${base}assets/prod/audio/${key}.wav`)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+        .then((b) => this.ctx!.decodeAudioData(b))
+        .then((buf) => this.buffers.set(key, buf))
+        .catch(() => undefined);
+    }
+  }
+
+  private playSample(key: string, now: number): boolean {
+    const buf = this.buffers.get(key);
+    const def = SFX.sounds[key];
+    if (!buf || !def || !this.ctx || !this.master) return false;
+    // gleicher Ton binnen 35 ms (z. B. Mehrfachtreffer) -> nur einmal; Stimmen-Grenze je Ton
+    if (now - (this.lastStart.get(key) ?? -1) < 0.035) return true;
+    if ((this.voices.get(key) ?? 0) >= def.maxVoices) return true;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = 1 + (Math.random() * 2 - 1) * def.pitchJitter;
+    const g = this.ctx.createGain();
+    g.gain.value = def.gain;
+    src.connect(g);
+    g.connect(this.master);
+    this.voices.set(key, (this.voices.get(key) ?? 0) + 1);
+    this.lastStart.set(key, now);
+    src.onended = () => this.voices.set(key, Math.max(0, (this.voices.get(key) ?? 1) - 1));
+    src.start(now);
+    return true;
+  }
+
+  private synth(name: string, now: number): void {
     switch (name) {
       case 'sfx:slash':
         this.sweep('sawtooth', 520, 140, 0.08, 0.12, now);
@@ -215,7 +288,7 @@ export class AudioEngine {
     gain.gain.setValueAtTime(volume, startTime);
     gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.master ?? this.ctx.destination);
     osc.start(startTime);
     osc.stop(startTime + duration + 0.01);
   }
@@ -235,7 +308,7 @@ export class AudioEngine {
     gain.gain.setValueAtTime(volume, startTime);
     gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
     source.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.master ?? this.ctx.destination);
     source.start(startTime);
   }
 

@@ -21,6 +21,12 @@ import type { CaptainState, EnemyDef, EnemyState, ProjectileState, Rect } from '
 
 type EnemyAiDef = EnemyDef;
 
+/** 2.2-S: gegner-eigener Ton (enemies.json `sfx`) oder allgemeiner Ersatz. */
+export function enemySfx(def: { sfx?: EnemyAiDef['sfx'] }, slot: keyof NonNullable<EnemyAiDef['sfx']>, fallback: string): string {
+  const k = def.sfx?.[slot];
+  return k ? `sfx:${k}` : fallback;
+}
+
 /** Dienste der Simulation, die ein Archetyp benutzen darf (hält die KI frei von Sim-Interna). */
 export interface EnemyAiHost {
   captain: CaptainState;
@@ -76,7 +82,7 @@ function telegraphTick(e: EnemyState, def: EnemyAiDef, h: EnemyAiHost, track: bo
   return e.phaseTicks <= 0;
 }
 
-function startTelegraph(e: EnemyState, def: EnemyAiDef, h: EnemyAiHost, dirX: number, dirY: number, sound = 'sfx:telegraph'): void {
+function startTelegraph(e: EnemyState, def: EnemyAiDef, h: EnemyAiHost, dirX: number, dirY: number): void {
   e.phase = 'plant_telegraph';
   e.phaseTicks = def.telegraphTicks;
   e.telegraphTotalTicks = def.telegraphTicks;
@@ -85,7 +91,7 @@ function startTelegraph(e: EnemyState, def: EnemyAiDef, h: EnemyAiHost, dirX: nu
   e.lungeDirY = e.aimY;
   e.attackHitApplied = false;
   e.moving = false;
-  h.sound(sound);
+  h.sound(enemySfx(def, 'telegraph', 'sfx:telegraph'));
 }
 
 function startRecover(e: EnemyState, ticks: number): void {
@@ -184,6 +190,7 @@ export function updateSkitterCharger(e: EnemyState, def: EnemyAiDef, h: EnemyAiH
         const base = Math.atan2(dy, dx);
         setAim(e, Math.cos(base + off), Math.sin(base + off));
         e.stepTicks = ai.stepTicks ?? 16;
+        h.sound(enemySfx(def, 'step', ''));
       }
     }
   } else if (e.phase === 'plant_telegraph') {
@@ -204,7 +211,7 @@ export function updateSkitterCharger(e: EnemyState, def: EnemyAiDef, h: EnemyAiH
       e.lungeBlocked = false;
       e.stuckDir = null;
       h.dust(e.x - e.lungeDirX * 10, e.y);
-      h.sound('sfx:dash');
+      h.sound(enemySfx(def, 'attack', 'sfx:dash'));
     }
   } else if (e.phase === 'lunge') {
     if (lungeTick(e, def, h)) {
@@ -223,6 +230,7 @@ export function updateSkitterCharger(e: EnemyState, def: EnemyAiDef, h: EnemyAiH
         const sy = e.stuckDir === 'down' ? 1 : e.stuckDir === 'up' ? -1 : 0;
         for (let i = 0; i < 8 && !h.solidAt(e.x + sx, e.y + sy); i++) { e.x += sx; e.y += sy; }
         e.stuckOnWall = h.wallAt(e.x + sx, e.y + sy);
+        h.sound(enemySfx(def, 'stuck', 'sfx:hit_blocked'));
         const ix = e.x + sx * 10;
         const iy = e.stuckDir === 'up' ? e.y - 26 : e.stuckDir === 'down' ? e.y : e.y - 10;
         h.impact(ix, iy);
@@ -329,7 +337,7 @@ export function updateAxisShooter(e: EnemyState, def: EnemyAiDef, h: EnemyAiHost
         lifeTicks: Math.ceil((def.rangedRange + 40) / Math.max(1, def.projectileSpeed) * 60),
         color: 'bio',
       });
-      h.sound('sfx:projectile');
+      h.sound(enemySfx(def, 'attack', 'sfx:projectile'));
     }
     if (e.shotsLeft <= 0 && e.phaseTicks <= 0) {
       startRecover(e, def.recoverTicks);
@@ -374,7 +382,7 @@ export function updateShieldBearer(e: EnemyState, def: EnemyAiDef, h: EnemyAiHos
     const engage = ai.engageRange ?? 56;
     const facingPlayer = Math.abs(diff) < 30 * DEG;
     if (dist <= engage && facingPlayer && e.pauseTicks <= 0 && cap.fallTicks === 0 && h.clearPath(e.x, e.y, cap.x, cap.y)) {
-      startTelegraph(e, def, h, e.aimX, e.aimY, 'sfx:mech_windup');
+      startTelegraph(e, def, h, e.aimX, e.aimY);
       return;
     }
     // langsam vorrücken, aber nur grob in Blickrichtung (kein seitliches Gleiten)
@@ -395,7 +403,7 @@ export function updateShieldBearer(e: EnemyState, def: EnemyAiDef, h: EnemyAiHos
         e.stepTicks = ai.footstepTicks ?? 36;
         h.dust(e.x, e.y);
         h.shake(0.7);
-        h.sound('sfx:mech_step');
+        h.sound(enemySfx(def, 'step', ''));
       }
     } else {
       e.stepTicks = Math.min(e.stepTicks, 8);
@@ -412,7 +420,7 @@ export function updateShieldBearer(e: EnemyState, def: EnemyAiDef, h: EnemyAiHos
       setAim(e, e.lungeDirX, e.lungeDirY);
       h.dust(e.x, e.y);
       h.shake(3.6);
-      h.sound('sfx:mech_charge');
+      h.sound(enemySfx(def, 'attack', 'sfx:heavy_swing'));
     }
   } else if (e.phase === 'lunge') {
     e.shieldOpen = true;
@@ -421,7 +429,7 @@ export function updateShieldBearer(e: EnemyState, def: EnemyAiDef, h: EnemyAiHos
       // 2.2-A4c: Schild schlägt auf (Ende des Vorstoßes oder Wand) -> Staub + Wackeln, auch ohne Treffer spürbar
       h.dust(e.x + e.lungeDirX * 14, e.y + e.lungeDirY * 8);
       h.shake(blocked ? 4.2 : 2.8);
-      h.sound('sfx:mech_slam');
+      h.sound(enemySfx(def, 'stuck', 'sfx:heavy_hit'));
       startRecover(e, def.recoverTicks);
     }
   } else if (e.phase === 'recover') {

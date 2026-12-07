@@ -1,0 +1,250 @@
+{
+ "_doc": "2.2-S Sound-Rework: Sample-Töne. Datei = assets/prod/audio/<key>.wav (Auswahl über die Vorhörseite, scripts/gen_sfx.py pick). Fehlt die Datei, spielt AudioEngine den alten Synth-Ton (Fallback). alias = alte Ereignis-Namen -> neuer Schlüssel; Gegner-eigene Töne stehen in enemies.json (sfx).",
+ "alias": {
+  "slash": "blade_swing",
+  "slash_heavy": "blade_finisher",
+  "hit": "blade_hit",
+  "heavy_windup": "greatsword_windup",
+  "heavy_swing": "greatsword_swing",
+  "heavy_hit": "greatsword_hit",
+  "telegraph": "crawler_telegraph",
+  "enemy_death": "crawler_death"
+ },
+ "sounds": {
+  "blade_swing": {
+   "gain": 0.7,
+   "pitchJitter": 0.06,
+   "maxVoices": 2
+  },
+  "blade_finisher": {
+   "gain": 0.7,
+   "pitchJitter": 0.06,
+   "maxVoices": 2
+  },
+  "blade_hit": {
+   "gain": 0.85,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "greatsword_windup": {
+   "gain": 0.7,
+   "pitchJitter": 0.05,
+   "maxVoices": 2
+  },
+  "greatsword_swing": {
+   "gain": 0.7,
+   "pitchJitter": 0.06,
+   "maxVoices": 2
+  },
+  "greatsword_hit": {
+   "gain": 0.85,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "dash": {
+   "gain": 0.7,
+   "pitchJitter": 0.06,
+   "maxVoices": 2
+  },
+  "shield_up": {
+   "gain": 0.6,
+   "pitchJitter": 0.02,
+   "maxVoices": 2
+  },
+  "block": {
+   "gain": 0.85,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "parry_perfect": {
+   "gain": 0.6,
+   "pitchJitter": 0.02,
+   "maxVoices": 2
+  },
+  "shield_break": {
+   "gain": 0.85,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "player_hit": {
+   "gain": 0.85,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "stim": {
+   "gain": 0.6,
+   "pitchJitter": 0.02,
+   "maxVoices": 2
+  },
+  "weapon_swap": {
+   "gain": 0.85,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "pit_fall": {
+   "gain": 0.7,
+   "pitchJitter": 0.06,
+   "maxVoices": 2
+  },
+  "hit_blocked": {
+   "gain": 0.85,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "crawler_telegraph": {
+   "gain": 0.7,
+   "pitchJitter": 0.05,
+   "maxVoices": 2
+  },
+  "crawler_attack": {
+   "gain": 0.7,
+   "pitchJitter": 0.06,
+   "maxVoices": 2
+  },
+  "crawler_hurt": {
+   "gain": 0.85,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "crawler_death": {
+   "gain": 0.85,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "spider_skitter": {
+   "gain": 0.5,
+   "pitchJitter": 0.05,
+   "maxVoices": 2
+  },
+  "spider_telegraph": {
+   "gain": 0.7,
+   "pitchJitter": 0.05,
+   "maxVoices": 2
+  },
+  "spider_lunge": {
+   "gain": 0.7,
+   "pitchJitter": 0.06,
+   "maxVoices": 2
+  },
+  "spider_stuck": {
+   "gain": 0.85,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "spider_hurt": {
+   "gain": 0.85,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "spider_death": {
+   "gain": 0.85,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "mech_step": {
+   "gain": 0.5,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "mech_windup": {
+   "gain": 0.7,
+   "pitchJitter": 0.05,
+   "maxVoices": 2
+  },
+  "mech_charge": {
+   "gain": 0.7,
+   "pitchJitter": 0.06,
+   "maxVoices": 2
+  },
+  "mech_slam": {
+   "gain": 0.85,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "mech_hurt": {
+   "gain": 0.85,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "mech_death": {
+   "gain": 0.85,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "rail_move": {
+   "gain": 0.5,
+   "pitchJitter": 0.05,
+   "maxVoices": 2
+  },
+  "rail_telegraph": {
+   "gain": 0.6,
+   "pitchJitter": 0.02,
+   "maxVoices": 2
+  },
+  "projectile": {
+   "gain": 0.85,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "door_enter": {
+   "gain": 0.7,
+   "pitchJitter": 0.06,
+   "maxVoices": 2
+  },
+  "door_lock": {
+   "gain": 0.85,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "door_unlock": {
+   "gain": 0.7,
+   "pitchJitter": 0.05,
+   "maxVoices": 2
+  },
+  "chest_open": {
+   "gain": 0.6,
+   "pitchJitter": 0.02,
+   "maxVoices": 2
+  },
+  "crate_break": {
+   "gain": 0.85,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "relic_pickup": {
+   "gain": 0.6,
+   "pitchJitter": 0.02,
+   "maxVoices": 2
+  },
+  "disintegrate": {
+   "gain": 0.7,
+   "pitchJitter": 0.06,
+   "maxVoices": 2
+  },
+  "secret_drop": {
+   "gain": 0.85,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "secret_shimmer": {
+   "gain": 0.6,
+   "pitchJitter": 0.02,
+   "maxVoices": 2
+  },
+  "heal_spring": {
+   "gain": 0.6,
+   "pitchJitter": 0.02,
+   "maxVoices": 2
+  },
+  "ui_toggle": {
+   "gain": 0.5,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  },
+  "ui_hover": {
+   "gain": 0.3,
+   "pitchJitter": 0.07,
+   "maxVoices": 3
+  }
+ }
+}
