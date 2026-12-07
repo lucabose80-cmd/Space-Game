@@ -1657,6 +1657,7 @@ export class PixelWorldLayer {
       const eDef = getEnemyDef(enemy.typeId);
       const eShadow = new Sprite(eDef.targetHeightPx <= 26 ? this.mobShadowTex : this.captainShadowTex);
       eShadow.anchor.set(0.5, 0.5);
+      if (eDef.targetHeightPx > 44) eShadow.scale.set(1.45, 1.25); // 2.2-A4c: großer Lade-Mech -> breiterer Schatten
       eShadow.alpha = enemy.phase === 'dead' ? 0.2 : 0.42;
       eShadow.position.set(Math.round(enemy.x), Math.round(enemy.y - 1));
       eShadow.zIndex = Math.round(enemy.y - 1);

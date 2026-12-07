@@ -76,7 +76,7 @@ function telegraphTick(e: EnemyState, def: EnemyAiDef, h: EnemyAiHost, track: bo
   return e.phaseTicks <= 0;
 }
 
-function startTelegraph(e: EnemyState, def: EnemyAiDef, h: EnemyAiHost, dirX: number, dirY: number): void {
+function startTelegraph(e: EnemyState, def: EnemyAiDef, h: EnemyAiHost, dirX: number, dirY: number, sound = 'sfx:telegraph'): void {
   e.phase = 'plant_telegraph';
   e.phaseTicks = def.telegraphTicks;
   e.telegraphTotalTicks = def.telegraphTicks;
@@ -85,7 +85,7 @@ function startTelegraph(e: EnemyState, def: EnemyAiDef, h: EnemyAiHost, dirX: nu
   e.lungeDirY = e.aimY;
   e.attackHitApplied = false;
   e.moving = false;
-  h.sound('sfx:telegraph');
+  h.sound(sound);
 }
 
 function startRecover(e: EnemyState, ticks: number): void {
@@ -374,7 +374,7 @@ export function updateShieldBearer(e: EnemyState, def: EnemyAiDef, h: EnemyAiHos
     const engage = ai.engageRange ?? 56;
     const facingPlayer = Math.abs(diff) < 30 * DEG;
     if (dist <= engage && facingPlayer && e.pauseTicks <= 0 && cap.fallTicks === 0 && h.clearPath(e.x, e.y, cap.x, cap.y)) {
-      startTelegraph(e, def, h, e.aimX, e.aimY);
+      startTelegraph(e, def, h, e.aimX, e.aimY, 'sfx:mech_windup');
       return;
     }
     // langsam vorrücken, aber nur grob in Blickrichtung (kein seitliches Gleiten)
@@ -388,6 +388,18 @@ export function updateShieldBearer(e: EnemyState, def: EnemyAiDef, h: EnemyAiHos
     const step = dist > engage * 0.8 ? def.speed : 0;
     e.moving = step > 0;
     h.move(e, (mx * step + e.knockVx) * DT, (my * step + e.knockVy) * DT);
+    // 2.2-A4c: schwere Stampfschritte (träge, bedrohlich) – im Laufen alle footstepTicks ein Schritt
+    if (e.moving) {
+      e.stepTicks -= 1;
+      if (e.stepTicks <= 0) {
+        e.stepTicks = ai.footstepTicks ?? 36;
+        h.dust(e.x, e.y);
+        h.shake(0.7);
+        h.sound('sfx:mech_step');
+      }
+    } else {
+      e.stepTicks = Math.min(e.stepTicks, 8);
+    }
   } else if (e.phase === 'plant_telegraph') {
     // Ausholen: Schild geht zur Seite (offen), Richtung rastet bei aimLockAt ein
     e.shieldOpen = true;
@@ -399,13 +411,19 @@ export function updateShieldBearer(e: EnemyState, def: EnemyAiDef, h: EnemyAiHos
       e.vy = e.lungeDirY * sp;
       setAim(e, e.lungeDirX, e.lungeDirY);
       h.dust(e.x, e.y);
-      h.shake(2.4);
-      h.sound('sfx:heavy_swing');
+      h.shake(3.6);
+      h.sound('sfx:mech_charge');
     }
   } else if (e.phase === 'lunge') {
     e.shieldOpen = true;
-    lungeTick(e, def, h);
-    if (e.phaseTicks <= 0) startRecover(e, def.recoverTicks);
+    const blocked = lungeTick(e, def, h);
+    if (e.phaseTicks <= 0 || blocked) {
+      // 2.2-A4c: Schild schlägt auf (Ende des Vorstoßes oder Wand) -> Staub + Wackeln, auch ohne Treffer spürbar
+      h.dust(e.x + e.lungeDirX * 14, e.y + e.lungeDirY * 8);
+      h.shake(blocked ? 4.2 : 2.8);
+      h.sound('sfx:mech_slam');
+      startRecover(e, def.recoverTicks);
+    }
   } else if (e.phase === 'recover') {
     e.shieldOpen = true; // Konterfenster: Schild zur Seite
     e.phaseTicks -= 1;

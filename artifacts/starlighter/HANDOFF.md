@@ -35,6 +35,7 @@
 - **Wie:** `scripts/extract_p22a_mech.py` (Streifen → gleiche Zellen, Visier-Skalierung, Modus-Downsampling, `clean_sprite`, Silhouetten-Umriss).
 - **A4b (Nutzer: „unscharf, nicht wie der Rest; gleiche Farbe nicht nötig“):** Mitteln + 3×3-Median + Hausfarben-Umfärbung machten den Mech matschig. Jetzt Modus-Downsampling auf 16-Farben-Palette aus dem Rohbild (dunkle Linienfarben nur bei ≥60 % Zellanteil), `clean_sprite`, 1-px-Umriss nur an der Silhouette. Messing/Moos/Rost bleiben als Abwechslung. Vergleich `docs/preview/p22a_mech_vs_team.png`.
 - **Regel:** Für detailreiche Art-Gen-Gegner Modus statt Mittelwert; kein Median-Glätten.
+- **A4c (Nutzer: „zu klein, nicht träge/gefährlich genug, Reichweite zu klein“):** Sprite 40 → 52 px (Zelle 80×80, Anker 0.5/0.95, ~150 % Kapitän), breiterer Schatten. Träge: speed 22, Drehung 1,1°/Tick, Lauf 5 fps, Idle 4 fps, Stampfschritt alle 36 Ticks (Staub, Wackeln 0,7, `sfx:mech_step`). Gefährlich: Ausholen 50 Ticks (`sfx:mech_windup`), Vorstoß 280 px/s · Drag 0,93 · 22 Ticks = ~53 px (vorher ~24), Trefferzone 36×30 / reach 22, engage 84, Schaden 24, Wackeln 3,6 beim Losstoßen, Aufschlag am Ende mit Staub + Wackeln (`sfx:mech_slam`). Test `enemy_ai` prüft Treffer aus ~80 px, Vorstoß ≥ 45 px, Stampfschritte.
 - **Offen:** Nutzer-Abnahme; Schild hoch/runter (nur links/rechts-Sprites). Vorschau `docs/preview/p22a_mech_ingame.gif`.
 
 ### 2.2-T1c Türen: gezielte Pixelfixes an den alten Türen

@@ -1,4 +1,4 @@
-"""2.2-A4: Lade-Mech (`sector1_loader_mech`) -> assets/prod/enemies/loader_mech/<state>_right.png (Zellen 64x64, Fußlinie y=60).
+"""2.2-A4: Lade-Mech (`sector1_loader_mech`) -> assets/prod/enemies/loader_mech/<state>_right.png (Zellen 80x80, Fußlinie y=76).
 Rohbilder (gitignored): assets/staging/p22a/mech/{idle_b,move_a,telegraph_a,attack_a,recover_a}.png = Art-Gen-Posen-Streifen auf Weiß,
 Referenz = simple_1.png (vereinfachte Neuzeichnung des gewählten Konzepts `assets/refs/mob_sector1_loader_mech_master.png`, Blick nach rechts).
 Verfahren (2.2-A4b, scharf): Maßstab über den Visier-Durchmesser (türkis), Modus-Downsampling auf eine 16-Farben-Palette aus dem Rohbild
@@ -18,7 +18,7 @@ from p22a_small_sprite import build_palette, to_idx, clean_sprite
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "assets/staging/p22a/mech"
 OUT = ROOT / "assets/prod/enemies/loader_mech"
-TARGET_H, CELL, FOOT = 40, 64, 60
+TARGET_H, CELL, FOOT = 52, 80, 76  # 2.2-A4c: Nutzer „zu klein“ -> ~150 % des Kapitäns (34 px)
 STRIPS = {"idle": ("idle_b", 4), "move": ("move_a", 6), "telegraph": ("telegraph_a", 3), "attack": ("attack_a", 3), "recover": ("recover_a", 3)}
 
 

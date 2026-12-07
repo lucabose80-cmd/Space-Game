@@ -190,41 +190,42 @@
       "attackPattern": "shield_bash",
       "canFlyOverPits": false,
       "sizeTier": "tactical",
-      "targetHeightPx": 40,
+      "targetHeightPx": 52,
       "sector": 1,
       "spriteReady": true,
-      "maxHp": 150,
-      "speed": 30,
-      "preferredRange": 50,
-      "meleeRange": 58,
+      "maxHp": 170,
+      "speed": 22,
+      "preferredRange": 70,
+      "meleeRange": 84,
       "rangedRange": 0,
-      "telegraphTicks": 42,
-      "attackTicks": 18,
-      "recoverTicks": 66,
-      "meleeDamage": 18,
+      "telegraphTicks": 50,
+      "attackTicks": 22,
+      "recoverTicks": 60,
+      "meleeDamage": 24,
       "projectileDamage": 0,
       "projectileSpeed": 0,
-      "knockbackResist": 0.75,
+      "knockbackResist": 0.9,
       "hurtbox": {
-        "width": 28,
-        "height": 26
+        "width": 34,
+        "height": 32
       },
       "dropTable": [
         "brass_gyro",
         "corvette_cell"
       ],
       "ai": {
-        "engageRange": 58,
+        "engageRange": 84,
         "aimLockAt": 0.5,
-        "lungeSpeed": 170,
-        "lungeDrag": 0.9,
+        "lungeSpeed": 280,
+        "lungeDrag": 0.93,
         "hitbox": {
-          "w": 28,
-          "h": 22,
-          "reach": 16
+          "w": 36,
+          "h": 30,
+          "reach": 22
         },
-        "turnDegPerTick": 1.6,
-        "cooldownTicks": 40
+        "turnDegPerTick": 1.1,
+        "cooldownTicks": 45,
+        "footstepTicks": 36
       }
     }
   },

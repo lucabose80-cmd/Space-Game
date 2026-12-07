@@ -186,6 +186,8 @@ export interface EnemyAiParams {
   cooldownTicks?: number;
   projectileRadius?: number;
   turnDegPerTick?: number;
+  /** 2.2-A4c Lade-Mech: Ticks zwischen zwei Stampfschritten (Staub, Ton, leichtes Wackeln) */
+  footstepTicks?: number;
 }
 
 export type EnemyPhase =

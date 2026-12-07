@@ -225,6 +225,48 @@ const deb = (kind: 'rubble_s' | 'rubble_m' | 'barrel', x: number, y: number, w: 
   if (e.hp >= hp0) errs.push('mech: hit from behind dealt no damage');
 }
 
+// --- 3b) Lade-Mech (2.2-A4c): Vorstoß trifft auf ~70 px, Schritte stampfen ------------------------------------------
+{
+  const sim = freshSim();
+  const c = sim.state.captain;
+  c.x = 250; c.y = 200; c.hp = c.maxHp = 9999;
+  const e = place(sim, 'sector1_loader_mech', 330, 200);
+  e.aimX = -1; e.aimY = 0;
+  let lungeX0 = 0, lungeDist = 0, steps = 0, hit = false;
+  void lungeX0;
+  const hp0 = c.hp;
+  const origSound = (sim as unknown as { bus: EventBus }).bus;
+  origSound.subscribe((ev) => { if (ev.type === 'sound' && ev.name === 'sfx:mech_step') steps++; });
+  for (let t = 0; t < 400 && !hit; t++) {
+    sim.step(idle);
+    if (c.hp < hp0) hit = true;
+  }
+  if (!hit) errs.push('mech: lunge from 80 px did not hit');
+  // Vorstoß-Weite im freien Raum: Kapitän weicht beim Losstoßen weit aus
+  {
+    const s3 = freshSim();
+    const c3 = s3.state.captain; c3.x = 250; c3.y = 200; c3.hp = c3.maxHp = 9999;
+    const m = place(s3, 'sector1_loader_mech', 330, 200);
+    m.aimX = -1; m.aimY = 0;
+    for (let t = 0; t < 300; t++) {
+      const before = m.phase;
+      s3.step(idle);
+      if (before !== 'lunge' && m.phase === 'lunge') { lungeX0 = m.x; c3.x = 60; }
+      if (before === 'lunge' && m.phase !== 'lunge') { lungeDist = lungeX0 - m.x; break; }
+    }
+  }
+  if (lungeDist < 45) errs.push(`mech: lunge only ${lungeDist.toFixed(1)} px`);
+  // weit weg -> läuft -> Stampfschritte
+  const sim2 = freshSim();
+  const c2 = sim2.state.captain; c2.x = 120; c2.y = 200; c2.hp = c2.maxHp = 9999;
+  place(sim2, 'sector1_loader_mech', 420, 200);
+  let st2 = 0;
+  (sim2 as unknown as { bus: EventBus }).bus.subscribe((ev) => { if (ev.type === 'sound' && ev.name === 'sfx:mech_step') st2++; });
+  for (let t = 0; t < 240; t++) sim2.step(idle);
+  if (st2 < 4) errs.push(`mech: only ${st2} footsteps in 4 s of walking`);
+  void steps;
+}
+
 // --- 4) Spawn-Pool: nur Gegner mit fertigen Sprites ------------------------------------------------------------------
 {
   const sim = freshSim();

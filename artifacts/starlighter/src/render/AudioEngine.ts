@@ -74,6 +74,23 @@ export class AudioEngine {
         this.noise(0.12, 0.14, now);
         this.sweep('sawtooth', 620, 140, 0.16, 0.14, now);
         break;
+      // 2.2-A4c Lade-Mech (vorläufig; Sound-Rework folgt)
+      case 'sfx:mech_step':
+        this.sweep('sine', 70, 38, 0.18, 0.22, now);
+        this.noise(0.06, 0.08, now);
+        break;
+      case 'sfx:mech_windup':
+        this.sweep('sawtooth', 60, 140, 0.7, 0.08, now);
+        this.sweep('triangle', 90, 220, 0.7, 0.06, now);
+        break;
+      case 'sfx:mech_charge':
+        this.noise(0.22, 0.16, now);
+        this.sweep('sawtooth', 160, 50, 0.3, 0.16, now);
+        break;
+      case 'sfx:mech_slam':
+        this.sweep('square', 90, 30, 0.22, 0.24, now);
+        this.noise(0.16, 0.2, now);
+        break;
       case 'sfx:hit':
         this.sweep('square', 180, 55, 0.08, 0.16, now);
         this.noise(0.055, 0.12, now);
