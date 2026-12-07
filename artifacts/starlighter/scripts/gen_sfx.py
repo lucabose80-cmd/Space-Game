@@ -1,4 +1,8 @@
-"""2.2-S Sound-Rework: Kandidaten je Ton per Lyria (Gemini-API) erzeugen und in Einzel-Effekte schneiden.
+"""2.2-S Sound-Rework. STAND: Lyria-Weg vom Nutzer verworfen („klingt nach Musik, nicht nach passenden Sounds“) ->
+Kandidaten kommen nur noch aus scripts/synth_sfx.py (A-D); hier wird davon nur noch `pick` benutzt. gen/slice bleiben als
+Dokumentation des Versuchs.
+
+Ursprünglich: Kandidaten je Ton per Lyria (Gemini-API) erzeugen und in Einzel-Effekte schneiden.
 
 Ablauf:
   python3 scripts/gen_sfx.py gen   [key ...]   -> assets/staging/sfx/raw/<key>.mp3   (Lyria Pro, ~60 s je Ton, gitignored)
@@ -220,7 +224,7 @@ def cmd_slice(keys):
 
 # ------------------------------------------------------------------------------------------------ übernehmen
 def cmd_pick(pairs):
-    """Auswahl-Text der Vorhörseite übernehmen: key=L2 | key=S1 | key=keiner (L = Lyria 1-4, S = Synth s1/s2)."""
+    """Auswahl-Text der Vorhörseite übernehmen: key=A..D | key=keiner (A-D = Varianten aus synth_sfx.py)."""
     PROD.mkdir(parents=True, exist_ok=True)
     man_p = ROOT / "data/sfx.json"
     man = json.loads(man_p.read_text())
@@ -232,7 +236,7 @@ def cmd_pick(pairs):
             (PROD / f"{k}.wav").unlink(missing_ok=True)
             print(k, "-> kein Sample (Synth-Ersatz)")
             continue
-        n = n[1:] if n[0] in "Ll" else ("s" + n[1:] if n[0] in "Ss" else n)
+        n = n.lower()  # A-D = Synth-Varianten (synth_sfx.py)
         src = CAND / k / f"{n}.wav"
         sr, x = wavfile.read(src)
         x = x.astype(np.float32) / 32768

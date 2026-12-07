@@ -6,8 +6,9 @@ Rauschen mit Hüllkurve: Wusch, Zischen, Knirschen), modal (unharmonische Metall
 (gefilterter Sägezahn mit Tonhöhen-Verlauf: Motoren), chime (weiche Glocken-Teiltöne), crackle (Körnchen: Bersten,
 Funken). Danach Tiefpass für Wärme, kleiner Raumhall, Normalisierung auf −1 dBFS.
 
-Aufruf: python3 scripts/synth_sfx.py [key ...] -> assets/staging/sfx/cand/<key>/s1|s2.{wav,mp3}"""
+Aufruf: python3 scripts/synth_sfx.py [key ...] -> assets/staging/sfx/cand/<key>/{a,b,c,d}.wav"""
 import json
+import zlib
 import subprocess
 import sys
 from pathlib import Path
@@ -206,6 +207,19 @@ RECIPES = {
 WARM = {"impact": 7000, "whoosh": 9000, "tonal": 11000, "mech": 7500}
 
 
+# Charakter-Varianten (Nutzer: „Lyria klingt nach Musik“ -> nur noch Synthese, dafür 4 klar verschiedene Varianten):
+# A warm (Grundrezept), B weicher/dumpfer, C tiefer + schwerer (langsamer abgespielt), D heller + knackiger (schneller).
+VARIANTS = {"a": dict(v=0, rate=1.0, lp=1.0, room=0.10), "b": dict(v=1, rate=1.0, lp=0.7, room=0.14),
+            "c": dict(v=0, rate=0.8, lp=0.8, room=0.16), "d": dict(v=1, rate=1.22, lp=1.3, room=0.06)}
+
+
+def resample(x, rate):
+    if abs(rate - 1) < 1e-3:
+        return x
+    n = int(len(x) / rate)
+    return np.interp(np.arange(n) * rate, np.arange(len(x)), x)
+
+
 def main(keys):
     cat = {s["key"]: s for s in json.loads((ROOT / "scripts/sfx_catalog.json").read_text())["sounds"]}
     for k in keys or list(cat):
@@ -213,10 +227,11 @@ def main(keys):
             print("kein Rezept", k); continue
         d = CAND / k
         d.mkdir(parents=True, exist_ok=True)
-        for v in (0, 1):
-            x = master(RECIPES[k](v).astype(np.float64), lp=WARM[cat[k]["kind"]] * (1 - 0.15 * v), room=0.1 + 0.05 * v)
-            wavfile.write(d / f"s{v + 1}.wav", SR, (x * 32767).astype(np.int16))
-            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(d / f"s{v + 1}.wav"), "-b:a", "128k", str(d / f"s{v + 1}.mp3")], check=True)
+        for name, p in VARIANTS.items():
+            rng.bit_generator.state = np.random.default_rng(zlib.crc32(f"{k}:{name}".encode())).bit_generator.state
+            x = resample(RECIPES[k](p["v"]).astype(np.float64), p["rate"])
+            x = master(x, lp=min(16000, WARM[cat[k]["kind"]] * p["lp"]), room=p["room"])
+            wavfile.write(d / f"{name}.wav", SR, (x * 32767).astype(np.int16))
         print(k, "ok")
 
 

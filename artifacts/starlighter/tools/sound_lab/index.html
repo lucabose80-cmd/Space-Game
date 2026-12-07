@@ -68,7 +68,7 @@ h2{font-size:24px;margin:28px 0 10px;color:var(--gold)}
   </div>
   <div class="count" id="count">0/0<small>Töne ausgewählt</small></div>
   <div class="bar"><i id="prog"></i></div>
-  <div class="legend"><span><b>L1–L4</b> per KI (Lyria) erzeugt, automatisch geschnitten</span><span><b>S1, S2</b> neu synthetisiert (warm, dumpf)</span><span><b>✕</b> keiner passt</span><span>Tasten: Leertaste spielt den gewählten Ton erneut</span></div>
+  <div class="legend"><span><b>A</b> warm</span><span><b>B</b> weicher, dumpfer</span><span><b>C</b> tiefer, schwerer</span><span><b>D</b> heller, knackiger</span><span><b>✕</b> keiner passt</span><span>Tasten: Leertaste spielt den gewählten Ton erneut</span></div>
   <nav class="nav" id="nav"></nav>
 </header>
 <main class="band" id="list" style="padding-top:4px"><p>Lade Töne …</p></main>
@@ -85,8 +85,8 @@ h2{font-size:24px;margin:28px 0 10px;color:var(--gold)}
   const listEl = document.getElementById('list');
   let DATA = [];
   let state = {};
-  try { state = JSON.parse(localStorage.getItem('sl_state') || '{}'); } catch (e) { state = {}; }
-  const save = () => { try { localStorage.setItem('sl_state', JSON.stringify(state)); } catch (e) {} };
+  try { state = JSON.parse(localStorage.getItem('sl_state_v2') || '{}'); } catch (e) { state = {}; }
+  const save = () => { try { localStorage.setItem('sl_state_v2', JSON.stringify(state)); } catch (e) {} };
   let playingBtn = null;
   let lastKey = null;
 
@@ -99,9 +99,8 @@ h2{font-size:24px;margin:28px 0 10px;color:var(--gold)}
     listEl.innerHTML = groups.map((g) => `<h2 id="${slug(g)}">${esc(g)}</h2>` + DATA.filter((s) => s.group === g).map((s) => {
       const st = state[s.key] || {};
       const btns = s.cands.map((c) => {
-        const syn = c.n.startsWith('s');
-        const name = syn ? 'S' + c.n.slice(1) : 'L' + c.n;
-        return `<button type="button" class="btn${syn ? ' syn' : ''}${st.pick === name ? ' sel' : ''}" data-k="${esc(s.key)}" data-n="${esc(c.n)}" data-name="${name}" aria-label="${esc(s.label)} Kandidat ${name}">${name}<span class="dur">${c.dur.toFixed(2)}s</span></button>` + (c.n === String(s.cands.filter((x) => !x.n.startsWith('s')).length) ? '<span class="sep"></span>' : '');
+        const name = c.n.toUpperCase();
+        return `<button type="button" class="btn${st.pick === name ? ' sel' : ''}" data-k="${esc(s.key)}" data-n="${esc(c.n)}" data-name="${name}" aria-label="${esc(s.label)} Variante ${name}">${name}<span class="dur">${c.dur.toFixed(2)}s</span></button>`;
       }).join('');
       return `<section class="slot${st.pick ? ' done' : ''}" id="slot-${esc(s.key)}">
         <div><div class="lbl">${esc(s.label)}</div><div class="where">${esc(s.where)}</div><div class="key">${esc(s.key)}</div></div>
