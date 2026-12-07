@@ -319,6 +319,18 @@
    "gain": 0.166,
    "ready": true,
    "loop": true
+  },
+  "rail_hurt": {
+   "gain": 0.589,
+   "pitchJitter": 0.06,
+   "maxVoices": 2,
+   "ready": true
+  },
+  "rail_death": {
+   "gain": 0.832,
+   "pitchJitter": 0.06,
+   "maxVoices": 2,
+   "ready": true
   }
  }
 }

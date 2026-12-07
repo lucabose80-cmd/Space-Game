@@ -62,7 +62,7 @@
   - [x] **A2f** Spinne Farbwelt wie Krabbler: `match_house_palette` (Körper Blaugrau s≈0,24–0,34 statt Grau, Auge gedecktes Mint statt Neon, Gold s≤0,5, Schatten Richtung Pflaume)
   - [x] **T1** Türen: Konzept B verworfen (Sticker-Look, zurückgenommen); alte Türen gezielt nachgebessert (N Blatt-/Wandfuß, S Stufe bündig, E = gespiegelte W) – `scripts/fix_p22_door_pixels.py`
   - [~] **S** Sound-Rework: 47 Töne selbst synthetisiert als Klang-Familien (Klinge/Großschwert/Schild/Kapitän, je Gegner ein Material), Set A eingebaut, Abprallen spielt keinen Treffer-Ton mehr; 4. Runde nach Referenz-Messung: leiser/dunkler/Resonatoren statt Pings, gemeinsamer Raumhall, neu Schritte + Rolle + Raum-Atmo → **Nutzer hört im Spiel ab**, dann Lautstärken/Einzeltöne nachbessern
-  - [ ] **A3** Sensor-Schienenläufer (Sprites + Einbau)
+  - [~] **A3** Sensor-Schienenläufer: Sprites (Art Gen + `extract_p22a_rail.py`), Animationen, eigene Töne, im Raum-Pool + Debug-Knopf → **Nutzer-Abnahme** (mit Lade-Mech)
   - [~] **A4** Lade-Mech: Sprites, Animationen, Debug-Button; A4b scharf, A4c 52 px / träge / Vorstoß ~53 px → **Nutzer-Abnahme**, Schildrichtung hoch/runter offen
   - [ ] **A5** Raum-Komposition (2–3 Archetypen je Raum, Ebenen-Skalierung)
   - [ ] **B** Fracht-Anomalien im `[I]`-Frachtraum (Rand-Bindung, Stabilisator, Fragil, Instabil, Unbekanntes Signal)

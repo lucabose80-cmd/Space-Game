@@ -388,6 +388,30 @@
    "prompt": "a big loader robot collapsing: a power-down groan, heavy metal parts crashing to the floor"
   },
   {
+   "key": "rail_hurt",
+   "group": "Gegner · Schienenläufer",
+   "label": "Treffer (Material)",
+   "where": "Schienenläufer bekommt Schaden (zusätzlich zum Waffen-Treffer)",
+   "kind": "impact",
+   "len": [
+    0.15,
+    0.3
+   ],
+   "prompt": "thin hollow metal dome hit plus small glass lens tick"
+  },
+  {
+   "key": "rail_death",
+   "group": "Gegner · Schienenläufer",
+   "label": "Zerstört",
+   "where": "Schienenläufer wird zerstört",
+   "kind": "mech",
+   "len": [
+    0.6,
+    1.0
+   ],
+   "prompt": "servo winds down, lens pops, dome parts clatter"
+  },
+  {
    "key": "rail_move",
    "group": "Gegner · Schienenläufer",
    "label": "Fahren",

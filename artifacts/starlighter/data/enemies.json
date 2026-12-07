@@ -164,7 +164,7 @@
       "sizeTier": "tactical",
       "targetHeightPx": 32,
       "sector": 1,
-      "spriteReady": false,
+      "spriteReady": true,
       "maxHp": 70,
       "speed": 58,
       "preferredRange": 140,
@@ -191,13 +191,14 @@
         "burst": 3,
         "burstGapTicks": 10,
         "cooldownTicks": 50,
-        "projectileRadius": 3
+        "projectileRadius": 3,
+        "footstepTicks": 26
       },
       "sfx": {
         "telegraph": "rail_telegraph",
         "attack": "projectile",
-        "hurt": "crawler_hurt",
-        "death": "crawler_death",
+        "hurt": "rail_hurt",
+        "death": "rail_death",
         "step": "rail_move"
       }
     },

@@ -161,6 +161,14 @@ Umgesetzt wie oben beschrieben, abweichend vom Plan: statt einer generischen Bau
 - B Korrosiv/Magnetisch/Verflucht: _offen_
 - B Anomalien in der Sicherheitsreihe aktiv? _offen_ (Empfehlung: ja)
 
+### A3 – Sensor-Schienenläufer (Sprites & Einbau, wartet auf Nutzer-Abnahme)
+- **Was:** `assets/prod/enemies/rail_runner/{idle(4),move(6),telegraph(3),attack(3),recover(2),hurt(1)}_right.png` (48×48-Zellen, ~32 px hoch ≈ Kapitän, Anker 0.5/0.9375, links per flipX); Block `sector1_rail_runner` in `animations.json`; `enemies.json` `spriteReady: true` (damit auch im Raum-Pool, Gewicht 2 ab Ebene 1); Debug-Knopf `+ SCHIENENLÄUFER`.
+- **Wie:** Art Gen vereinfachte Neuzeichnung des gewählten Konzepts (`staging/p22a/rail/simple_1.png`) → Posen-Streifen (`gen.sh`: Idle a, Fahren b, Aufladen b, Salve a, Erholen/Treffer a) → `scripts/extract_p22a_rail.py` (Kopie des Mech-Verfahrens: Modus-Downsampling, Maßstab über die Linse, Umriss, Pflaume statt Schwarz). Neu: weiß glühende Linse beim Aufladen bleibt erhalten (Weiß-Inseln an Mint = Licht), Palette 20 Farben, dunkle Rillen ab 42 % (Räder). Aufladen per Flächen-Maßstab (glühende Linse verfälscht das Augen-Maß).
+- **KI** (stand schon, A1): fährt nur quer zur Schussachse in die Spieler-Zeile/-Spalte, weicht bei < 90 px zurück, lädt 36 Ticks auf, Salve 3 Schuss (Abstand 10 Ticks), 50 Ticks Erholung. Neu: Schuss kommt aus der Linse (15 px vor, 12 px hoch), Fahrgeräusch `rail_move` alle 26 Ticks.
+- **Sound:** eigene Material-Familie (dünne Blechkuppel `dome` + Glaslinse `lens`): `rail_hurt`, `rail_death` (Servo läuft aus, Linse platzt, Kuppel-Teile klappern); dazu `rail_telegraph`, `projectile`, `rail_move`.
+- **Prüfung:** Build + 6 Tests grün; im Spiel stalk → plant_telegraph → lunge (Salve) → recover, Schüsse treffen, keine Fehler. Vorschau `docs/preview/p22a_rail_ingame.gif`.
+- **Offen:** Abnahme (zusammen mit dem Lade-Mech). Räder sind im Spielmaßstab dunkel-bronze ohne sichtbare Naben.
+
 ### A4 – Lade-Mech (Sprites & Einbau, wartet auf Nutzer-Abnahme)
 - **Was:** `assets/prod/enemies/loader_mech/{idle,move,telegraph,attack,recover,hurt}_right.png` (64×64-Zellen, ~40 px hoch, Anker 0.5/0.9375); Animationsblock `sector1_loader_mech` in `data/animations.json` (links per flipX); `enemies.json` `spriteReady: true`; Debug-Button `+ LADE-MECH`.
 - **Wie:** Art Gen (Streifen je Animation) → `scripts/extract_p22a_mech.py`: Weiß-Freistellung, gleiche Zellen mit Schnitt an der dünnsten Spalte, Skalierung über Visier, Modus-Downsampling (siehe A4b), `clean_sprite`, Silhouetten-Umriss, Pflaume statt Schwarz.

@@ -304,6 +304,16 @@ export function updateAxisShooter(e: EnemyState, def: EnemyAiDef, h: EnemyAiHost
       else my = -Math.sign(along);
     }
     e.moving = mx !== 0 || my !== 0;
+    if (e.moving) {
+      // 2.2-A3: Magnet-Rollen surren beim Fahren (Takt = Länge von rail_move)
+      e.stepTicks -= 1;
+      if (e.stepTicks <= 0) {
+        h.sound(enemySfx(def, 'step', ''));
+        e.stepTicks = ai.footstepTicks ?? 26;
+      }
+    } else {
+      e.stepTicks = 0;
+    }
     faceX(e, dx); // Linse schaut zum Spieler, auch beim Zurückweichen
     const px = e.x;
     const py = e.y;
@@ -325,10 +335,10 @@ export function updateAxisShooter(e: EnemyState, def: EnemyAiDef, h: EnemyAiHost
     if (e.phaseTicks <= 0 && e.shotsLeft > 0) {
       e.shotsLeft -= 1;
       e.phaseTicks = ai.burstGapTicks ?? 9;
-      const muzzle = 12;
+      const muzzle = 15; // 2.2-A3: Schuss kommt aus der Linse (Sprite: ~15 px vor, ~12 px über der Radlinie)
       h.spawnProjectile({
         x: e.x + e.lungeDirX * muzzle,
-        y: e.y - 10 + e.lungeDirY * muzzle,
+        y: e.y - 12 + e.lungeDirY * muzzle,
         vx: e.lungeDirX * def.projectileSpeed,
         vy: e.lungeDirY * def.projectileSpeed,
         radius: ai.projectileRadius ?? 3,

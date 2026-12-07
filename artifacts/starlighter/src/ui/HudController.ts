@@ -21,6 +21,7 @@ export interface HudActions {
   onRespawnEnemies: () => void;
   onSpawnSpider?: () => void;
   onSpawnMech?: () => void;
+  onSpawnRail?: () => void;
   onResetScene: () => void;
   onAddCredits: () => void;
   onDebugDamage: () => void;
@@ -133,6 +134,7 @@ export class HudController {
   private readonly debugRespawn = document.getElementById('debug-respawn') as HTMLButtonElement;
   private readonly debugSpawnSpider = document.getElementById('debug-spawn-spider') as HTMLButtonElement | null;
   private readonly debugSpawnMech = document.getElementById('debug-spawn-mech') as HTMLButtonElement | null;
+  private readonly debugSpawnRail = document.getElementById('debug-spawn-rail') as HTMLButtonElement | null;
   private readonly debugDamage = document.getElementById('debug-damage') as HTMLButtonElement;
   private readonly debugScene = document.getElementById('debug-scene') as HTMLButtonElement;
   private readonly debugNewSeed = document.getElementById('debug-new-seed') as HTMLButtonElement;
@@ -295,6 +297,7 @@ export class HudController {
     this.debugRespawn.addEventListener('click', () => actions.onRespawnEnemies());
     this.debugSpawnSpider?.addEventListener('click', () => actions.onSpawnSpider?.());
     this.debugSpawnMech?.addEventListener('click', () => actions.onSpawnMech?.());
+    this.debugSpawnRail?.addEventListener('click', () => actions.onSpawnRail?.());
     this.debugDamage.addEventListener('click', () => actions.onDebugDamage());
     this.debugScene.addEventListener('click', () => actions.onResetScene());
     this.debugNewSeed.addEventListener('click', () => actions.onNewSeed());

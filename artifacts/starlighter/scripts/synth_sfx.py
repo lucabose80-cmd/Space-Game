@@ -229,6 +229,14 @@ def steel(dur, amp, v=0):               # Lade-Mech: schwerer Stahl
     return modal(dur, 260 * (1 - 0.05 * v), (1, 2.76, 5.4, 8.93), (0.35, 0.2, 0.1, 0.06), (1, 0.55, 0.3, 0.15), amp, 0.004)
 
 
+def dome(dur, amp, v=0):              # Schienenläufer: dünne, hohle Blech-Kuppel
+    return modal(dur, 620 * (1 + 0.05 * v), (1, 1.72, 2.61, 3.4), (0.07, 0.05, 0.035, 0.02), (1, 0.6, 0.4, 0.2), amp, 0.0015)
+
+
+def lens(dur, amp, v=0):               # Schienenläufer: Glaslinse (kurzes, gedämpftes Glas-Tick)
+    return modal(dur, 1650 * (1 + 0.04 * v), (1, 2.45), (0.03, 0.018), (1, 0.4), amp, 0.001)
+
+
 def hydraulic(dur, amp, attack=0.02, decay=0.12):  # Lade-Mech: Hydraulik-Zischen
     return noise_band(dur, 1500, 6000, attack, decay, amp)
 
@@ -319,6 +327,8 @@ RECIPES = {
     "mech_hurt": lambda v: mix(0.4, (HURT_DELAY, steel(0.35, 0.8, v)), (HURT_DELAY, thump(0.25, 160, 60, 0.08, 0.5)), (HURT_DELAY + 0.01, crackle(0.15, 400, 0.3, 3000))),
     "mech_death": lambda v: mix(1.4, (0, servo(1.0, 220, 40, 0.6, 900, attack=0.01, decay=0.7)), (0, hydraulic(0.6, 0.4, 0.01, 0.3)), (0.35, mix(0.9, (0, thump(0.9, 90, 30, 0.3, 1.0)), (0, steel(0.9, 0.5, v)))), (0.7, clatter(0.7, lambda d, a: steel(d, a, v), 4, 0.4))),
     # Schienenläufer · Elektro-Servo
+    "rail_hurt": lambda v: mix(0.3, (HURT_DELAY, dome(0.2, 0.9, v)), (HURT_DELAY + 0.004, lens(0.08, 0.35, v)), (HURT_DELAY, thump(0.1, 300, 160, 0.03, 0.35)), (0.03, servo(0.2, 520, 300, 0.18, 1800, attack=0.005, decay=0.1))),
+    "rail_death": lambda v: mix(1.0, (0, servo(0.7, 480, 60, 0.45, 1500, attack=0.005, decay=0.45)), (0.05, lens(0.1, 0.6, v)), (0.06, crackle(0.25, 400, 0.45, 1500)), (0.1, thump(0.3, 220, 70, 0.08, 0.7)), (0.12, clatter(0.6, lambda d, a: dome(d, a, v), 4, 0.4))),
     "rail_move": lambda v: mix(0.45, (0, servo(0.45, 260 + 40 * v, 300, 0.4, 1500, vib=0.01, attack=0.05, decay=0.3)), *[(i * 0.07, click(0.006, 0.25, 2500)) for i in range(6)]),
     "rail_telegraph": lambda v: mix(0.7, (0, servo(0.7, 400, 1600 + 300 * v, 0.45, 5000, attack=0.1, decay=0.6)), (0.1, chime(0.08, 1100, 0.25, decay=0.03)), (0.35, chime(0.08, 1100, 0.25, decay=0.03))),
     "projectile": lambda v: mix(0.3, (0, servo(0.25, 1400 + 200 * v, 350, 0.6, 5000, attack=0.003, decay=0.1)), (0, click(0.01, 0.4, 3000))),
