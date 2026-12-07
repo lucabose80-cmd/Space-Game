@@ -1929,12 +1929,14 @@ export class GoldenRoomSim {
     const isFinisher = c.comboStep === weapon.comboSteps;
     const isHeavy = weapon.weaponClass === 'heavy_greatsword';
     let landed = false;
+    let damaged = false;
 
     for (const enemy of this.state.enemies) {
       if (enemy.phase === 'dead' || enemy.invulnerable) continue;
       if (rectsOverlap(hitbox, getEnemyHurtboxRect(enemy))) {
         landed = true;
         if (this.tryBlockHit(enemy, c.x, c.y - 12)) continue;
+        damaged = true;
         this.damageEnemy(enemy, dmg, c.x, c.y, kb, isFinisher || isHeavy);
       }
     }
@@ -1957,7 +1959,9 @@ export class GoldenRoomSim {
       c.attackHitApplied = true;
       this.triggerHitStop(weapon.hitStopFrames);
       this.triggerShake(isFinisher ? weapon.finisherShakeIntensity : weapon.shakeIntensity);
-      this.bus.sound(weapon.sfx.hit);
+      // 2.2-S3: Treffer-Ton nur bei echtem Schaden. Nur abgeprallt -> allein `sfx:hit_blocked` (vorher klangen
+      // Abprallen und Treffer gleichzeitig = widersprüchlich).
+      if (damaged) this.bus.sound(weapon.sfx.hit);
     }
   }
 

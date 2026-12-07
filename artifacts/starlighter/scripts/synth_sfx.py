@@ -155,45 +155,109 @@ def r_impact(dur, f0, f1, v, metal=0.0, mf=420, crunch=0.0, click_amp=0.5, decay
     return mix(dur, *layers)
 
 
+# ---- Klang-Familien (2.2-S3, Nutzer: „Schwerthieb, der abprallt oder trifft, muss sauber zusammenpassen“) -----------
+# Jede Familie teilt Bausteine, damit Schwung/Treffer/Abprallen bzw. alle Töne eines Gegners wie EIN Objekt klingen.
+# Treffer-Schichten der Gegner (hurt) beginnen 12 ms später als der Waffen-Anschlag (Waffe führt, Material antwortet).
+HURT_DELAY = 0.012
+
+
+def blade_ring(dur, amp, v=0):          # Plasmaklinge: helles „Shing“ (gemeinsam in allen Klingen-Tönen)
+    return modal(dur, 2250 * (1 + 0.04 * v), (1, 2.32, 3.9), (0.12, 0.07, 0.04), (1, 0.5, 0.25), amp, 0.002)
+
+
+def blade_edge(amp, v=0):               # Anschlag der Klinge: Klick + kurzer Klingen-Ring
+    return mix(0.2, (0, click(0.01, 0.7 * amp, 3000)), (0, blade_ring(0.2, 0.45 * amp, v)))
+
+
+def great_ring(dur, amp, v=0):          # Gravo-Großschwert: tiefer, dunkler Stahl
+    return modal(dur, 300 * (1 - 0.06 * v), (1, 2.76, 5.4), (0.25, 0.14, 0.07), (1, 0.45, 0.2), amp, 0.004)
+
+
+def armor_clang(dur, amp, v=0):         # Panzer/Schild der Gegner beim Abprallen: hell, lang nachklingend
+    return modal(dur, 520 * (1 + 0.05 * v), (1, 2.76, 5.4, 8.93), (0.3, 0.18, 0.09, 0.05), (1, 0.6, 0.35, 0.2), amp, 0.002)
+
+
+def shield_ping(dur, f, amp):           # Energieschild des Kapitäns: glasiges Ping
+    return chime(dur, f, amp, partials=(1, 2.0, 2.98), decay=0.18)
+
+
+def ceramic(dur, amp):                  # Kapitän: hohler Keramik-Klonk
+    return modal(dur, 680, (1, 2.1, 3.7), (0.07, 0.04, 0.025), (1, 0.5, 0.3), amp, 0.002)
+
+
+def shell(dur, amp, v=0):               # Krabbler: dünner Blechpanzer
+    return modal(dur, 1100 * (1 + 0.05 * v), (1, 1.59, 2.14, 2.65), (0.06, 0.045, 0.03, 0.02), (1, 0.7, 0.5, 0.3), amp, 0.001)
+
+
+def brass(dur, amp, v=0):               # Spinne: helles Messing
+    return modal(dur, 1500 * (1 + 0.04 * v), (1, 2.76, 5.4), (0.09, 0.05, 0.03), (1, 0.5, 0.25), amp, 0.001)
+
+
+def drill(dur, f0, f1, amp, decay=None):  # Spinne: Bohrer-Motor
+    return servo(dur, f0, f1, amp, 4200, vib=0.04, attack=0.01, decay=decay)
+
+
+def steel(dur, amp, v=0):               # Lade-Mech: schwerer Stahl
+    return modal(dur, 260 * (1 - 0.05 * v), (1, 2.76, 5.4, 8.93), (0.35, 0.2, 0.1, 0.06), (1, 0.55, 0.3, 0.15), amp, 0.004)
+
+
+def hydraulic(dur, amp, attack=0.02, decay=0.12):  # Lade-Mech: Hydraulik-Zischen
+    return noise_band(dur, 1500, 6000, attack, decay, amp)
+
+
+def clatter(dur, part, n, amp):         # Einzelteile fallen: mehrere Material-Anschläge, leiser werdend
+    return mix(dur, *[(0.04 + i * dur / (n + 1) + rng.uniform(-0.02, 0.02), part(0.15, amp * (0.9 ** i))) for i in range(n)])
+
+
 RECIPES = {
-    "blade_swing": lambda v: mix(0.28, (0, r_whoosh(0.26, 700, 3200, v)), (0.1, noise_band(0.12, 6000, 11000, 0.05, 0.04, 0.25))),
-    "blade_finisher": lambda v: mix(0.45, (0, r_whoosh(0.4, 400, 2600, v, body=0.35)), (0.26, crackle(0.18, 400, 0.4, 3000))),
-    "blade_hit": lambda v: mix(0.32, (0, r_impact(0.3, 170, 60, v, metal=0.35, mf=650, decay=0.09)), (0.0, noise_band(0.16, 3000, 8000, 0.002, 0.05, 0.35))),
-    "greatsword_windup": lambda v: mix(0.6, (0, servo(0.6, 70, 140 + 30 * v, 0.7, 700, attack=0.25, decay=0.4)), (0.1, modal(0.4, 240, (1, 2.3, 3.9), (0.12, 0.08, 0.05), (1, 0.4, 0.2), 0.2, 0.05))),
-    "greatsword_swing": lambda v: r_whoosh(0.5, 220, 1300, v, body=0.5),
-    "greatsword_hit": lambda v: mix(0.6, (0, r_impact(0.6, 120, 38, v, metal=0.4, mf=300, crunch=0.5, decay=0.18))),
+    # Spieler · Plasmaklinge: Schwung (Wusch + Hauch Klingen-Ring) -> Treffer (Klingen-Anschlag + dumpfer Körper)
+    #                                                              -> Abprallen (gleicher Anschlag + Panzer-Klang, kein Körper)
+    "blade_swing": lambda v: mix(0.3, (0, r_whoosh(0.26, 700, 3200, v)), (0.08, blade_ring(0.2, 0.12, v))),
+    "blade_finisher": lambda v: mix(0.5, (0, r_whoosh(0.42, 450, 2600, v, body=0.3)), (0.1, blade_ring(0.35, 0.3, v)), (0.28, crackle(0.16, 380, 0.3, 3000))),
+    "blade_hit": lambda v: mix(0.32, (0, blade_edge(1.0, v)), (0, thump(0.28, 170 - 15 * v, 60, 0.08, 0.95)), (0.01, noise_band(0.14, 3500, 8000, 0.002, 0.04, 0.25))),
+    "hit_blocked": lambda v: mix(0.55, (0, blade_edge(1.0, v)), (0, armor_clang(0.55, 0.85, v)), (0, thump(0.12, 240, 140, 0.03, 0.25))),
+    # Spieler · Großschwert: gleiche Logik, tiefer und schwerer
+    "greatsword_windup": lambda v: mix(0.6, (0, servo(0.6, 70, 140 + 30 * v, 0.7, 700, attack=0.25, decay=0.4)), (0.15, great_ring(0.4, 0.15, v))),
+    "greatsword_swing": lambda v: mix(0.55, (0, r_whoosh(0.5, 220, 1300, v, body=0.5)), (0.15, great_ring(0.35, 0.12, v))),
+    "greatsword_hit": lambda v: mix(0.6, (0, thump(0.55, 120 - 10 * v, 38, 0.17, 1.0)), (0, click(0.014, 0.6, 2000)), (0, great_ring(0.5, 0.35, v)), (0.005, crackle(0.22, 300, 0.45, 1200))),
+    # Spieler · Schild (Energie, glasig): gemeinsames Ping 1400 Hz
+    "shield_up": lambda v: mix(0.3, (0, servo(0.3, 180, 420 + 80 * v, 0.45, 2500, attack=0.03, decay=0.15)), (0.03, shield_ping(0.25, 1400, 0.3))),
+    "block": lambda v: mix(0.4, (0, thump(0.3, 200, 90, 0.08, 0.8)), (0, click(0.01, 0.5, 2200)), (0.004, shield_ping(0.35, 1400, 0.45))),
+    "parry_perfect": lambda v: mix(0.7, (0, click(0.01, 0.7, 3000)), (0, shield_ping(0.6, 2800, 0.7)), (0, blade_ring(0.6, 0.5, v)), (0.05, shield_ping(0.45, 1400, 0.3))),
+    "shield_break": lambda v: mix(0.6, (0, crackle(0.5, 600, 0.8, 2500)), (0, thump(0.3, 220, 60, 0.1, 0.6)), (0, shield_ping(0.2, 1400, 0.4)), (0.05, servo(0.5, 1400, 120, 0.25, 3000, attack=0.005, decay=0.25))),
+    # Spieler · Körper (Keramik)
+    "player_hit": lambda v: mix(0.4, (0, thump(0.3, 260, 110, 0.07, 0.8)), (0, ceramic(0.25, 0.6)), (0.02, servo(0.2, 160, 90, 0.22, 2500, vib=0.05, attack=0.005, decay=0.1))),
     "dash": lambda v: mix(0.3, (0, r_whoosh(0.28, 500, 2000, v)), (0.02, noise_band(0.1, 1500, 5000, 0.004, 0.04, 0.3))),
-    "shield_up": lambda v: mix(0.3, (0, servo(0.3, 180, 420 + 80 * v, 0.5, 2500, attack=0.03, decay=0.15)), (0.02, click(0.01, 0.5))),
-    "block": lambda v: mix(0.4, (0, r_impact(0.4, 200, 90, v, metal=0.25, mf=900, decay=0.1)), (0.005, chime(0.3, 1400 + 200 * v, 0.25, decay=0.15))),
-    "parry_perfect": lambda v: mix(0.7, (0, modal(0.7, 1180 + 120 * v, (1, 2.76, 5.4), (0.4, 0.2, 0.1), (1, 0.4, 0.2), 0.9)), (0, click(0.01, 0.6, 3000)), (0.04, chime(0.5, 2350, 0.35, decay=0.25))),
-    "shield_break": lambda v: mix(0.6, (0, crackle(0.5, 600, 0.8, 2500)), (0, thump(0.3, 220, 60, 0.1, 0.6)), (0.05, servo(0.5, 900, 120, 0.25, 3000, attack=0.005, decay=0.25))),
-    "player_hit": lambda v: mix(0.4, (0, r_impact(0.35, 260, 110, v, metal=0.3, mf=520, decay=0.08)), (0.02, servo(0.2, 160, 90, 0.25, 2500, vib=0.05, attack=0.005, decay=0.1))),
     "stim": lambda v: mix(0.9, (0, noise_band(0.3, 2500, 9000, 0.01, 0.12, 0.6)), (0.22, chime(0.6, 660 + 60 * v, 0.6, decay=0.3)), (0.32, chime(0.5, 990 + 90 * v, 0.45, decay=0.25))),
-    "weapon_swap": lambda v: mix(0.3, (0, click(0.012, 0.8, 2500)), (0.06, noise_band(0.12, 1500, 5000, 0.02, 0.05, 0.35)), (0.15, click(0.012, 0.6, 1800 + 600 * v))),
+    "weapon_swap": lambda v: mix(0.32, (0, click(0.012, 0.8, 2500)), (0.06, noise_band(0.12, 1500, 5000, 0.02, 0.05, 0.35)), (0.15, click(0.012, 0.6, 1800 + 600 * v)), (0.16, blade_ring(0.15, 0.15, v))),
     "pit_fall": lambda v: mix(1.1, (0, r_whoosh(1.0, 1400, 180, v)), (0, servo(1.0, 520, 90, 0.25, 1200, attack=0.05, decay=0.6))),
-    "hit_blocked": lambda v: mix(0.45, (0, r_impact(0.45, 150, 70, v, metal=0.7, mf=520, decay=0.12)), (0, click(0.01, 0.7, 2500))),
-    "crawler_telegraph": lambda v: mix(0.45, *[(i * 0.045, click(0.01, 0.6, 2500 + 400 * v)) for i in range(5)], (0.1, servo(0.35, 300, 900, 0.3, 3000, attack=0.05, decay=0.3))),
+    # Krabbler · Blechpanzer
+    "crawler_telegraph": lambda v: mix(0.45, *[(i * 0.045, mix(0.06, (0, click(0.008, 0.5, 2500)), (0, shell(0.05, 0.25, v)))) for i in range(5)], (0.1, servo(0.35, 300, 900, 0.28, 3000, attack=0.05, decay=0.3))),
     "crawler_attack": lambda v: mix(0.3, (0, r_whoosh(0.22, 800, 2600, v)), *[(i * 0.03, click(0.008, 0.4, 3000)) for i in range(4)]),
-    "crawler_hurt": lambda v: mix(0.25, (0, r_impact(0.22, 420 + 60 * v, 200, v, metal=0.4, mf=1100, decay=0.05))),
-    "crawler_death": lambda v: mix(0.8, (0, thump(0.3, 300, 80, 0.08, 0.8)), (0.03, crackle(0.5, 120, 0.7, 2000)), (0.05, servo(0.6, 600, 80, 0.3, 2500, attack=0.005, decay=0.35))),
-    "spider_skitter": lambda v: mix(0.35, *[(i * (0.035 + 0.008 * v) + rng.uniform(0, 0.01), click(0.008, rng.uniform(0.3, 0.7), 2200)) for i in range(8)]),
-    "spider_telegraph": lambda v: mix(0.75, (0, servo(0.75, 220, 1100 + 200 * v, 0.6, 4000, vib=0.03, attack=0.2, decay=0.6)), (0, noise_band(0.75, 2500, 7000, 0.3, 0.5, 0.2))),
-    "spider_lunge": lambda v: mix(0.45, (0, servo(0.45, 1200, 800, 0.5, 4500, vib=0.04, attack=0.01, decay=0.3)), (0, r_whoosh(0.4, 900, 2400, v))),
-    "spider_stuck": lambda v: mix(0.6, (0, r_impact(0.4, 200, 80, v, metal=0.5, mf=700, crunch=0.6, decay=0.1)), (0.05, servo(0.5, 900, 200, 0.35, 3500, vib=0.06, attack=0.005, decay=0.25))),
-    "spider_hurt": lambda v: mix(0.28, (0, r_impact(0.26, 380, 180, v, metal=0.6, mf=1500, decay=0.06)), (0.02, crackle(0.1, 300, 0.3, 3000))),
-    "spider_death": lambda v: mix(0.9, (0, thump(0.3, 280, 70, 0.08, 0.8)), (0.03, crackle(0.6, 160, 0.7, 2200)), (0.04, servo(0.8, 1100, 90, 0.35, 3500, vib=0.05, attack=0.005, decay=0.4))),
-    "mech_step": lambda v: mix(0.45, (0, thump(0.4, 95 - 10 * v, 38, 0.14, 1.0)), (0, click(0.015, 0.35, 1200)), (0.05, noise_band(0.25, 2000, 7000, 0.02, 0.09, 0.18))),
-    "mech_windup": lambda v: mix(1.0, (0, servo(1.0, 55, 120 + 20 * v, 0.8, 600, vib=0.02, attack=0.4, decay=0.7)), (0.2, modal(0.7, 180, (1, 2.4, 4.1), (0.2, 0.12, 0.07), (1, 0.5, 0.25), 0.2, 0.1)), (0.6, noise_band(0.4, 1500, 6000, 0.1, 0.15, 0.25))),
-    "mech_charge": lambda v: mix(0.6, (0, noise_band(0.3, 1500, 7000, 0.005, 0.12, 0.7)), (0, r_whoosh(0.55, 180, 900, v, body=0.6))),
-    "mech_slam": lambda v: mix(0.8, (0, r_impact(0.8, 85, 30, v, metal=0.45, mf=240, crunch=0.35, decay=0.25)), (0.02, noise_band(0.6, 60, 300, 0.01, 0.3, 0.5))),
-    "mech_hurt": lambda v: mix(0.4, (0, r_impact(0.38, 160, 60, v, metal=0.5, mf=380, decay=0.12)), (0.01, crackle(0.15, 400, 0.35, 3000))),
-    "mech_death": lambda v: mix(1.4, (0, servo(1.0, 220, 40, 0.6, 900, attack=0.01, decay=0.7)), (0.35, r_impact(0.9, 90, 30, v, metal=0.4, mf=260, crunch=0.6, decay=0.3)), (0.7, r_impact(0.6, 120, 40, v, metal=0.3, mf=420, decay=0.2))),
+    "crawler_hurt": lambda v: mix(0.2, (HURT_DELAY, shell(0.15, 0.9, v)), (HURT_DELAY, thump(0.12, 420, 220, 0.04, 0.4))),
+    "crawler_death": lambda v: mix(0.8, (0, thump(0.3, 300, 80, 0.08, 0.8)), (0, shell(0.2, 0.7, v)), (0.03, clatter(0.6, lambda d, a: shell(d, a, v), 5, 0.5)), (0.05, servo(0.5, 600, 80, 0.25, 2500, attack=0.005, decay=0.3))),
+    # Spinne · Messing + Bohrer
+    "spider_skitter": lambda v: mix(0.35, *[(i * (0.035 + 0.008 * v) + rng.uniform(0, 0.01), mix(0.05, (0, click(0.008, rng.uniform(0.3, 0.6), 2200)), (0, brass(0.04, 0.15, v)))) for i in range(8)]),
+    "spider_telegraph": lambda v: mix(0.75, (0, drill(0.75, 220, 1100 + 150 * v, 0.6, 0.6)), (0, noise_band(0.75, 2500, 7000, 0.3, 0.5, 0.18))),
+    "spider_lunge": lambda v: mix(0.45, (0, drill(0.45, 1150, 900, 0.5, 0.3)), (0, r_whoosh(0.4, 900, 2400, v))),
+    "spider_stuck": lambda v: mix(0.6, (0, thump(0.3, 200, 80, 0.08, 0.8)), (0, brass(0.3, 0.7, v)), (0, crackle(0.25, 300, 0.6, 1200)), (0.03, drill(0.5, 1100, 200, 0.35, 0.25))),
+    "spider_hurt": lambda v: mix(0.25, (HURT_DELAY, brass(0.18, 0.9, v)), (HURT_DELAY + 0.01, crackle(0.1, 300, 0.3, 3000))),
+    "spider_death": lambda v: mix(0.9, (0, thump(0.3, 280, 70, 0.08, 0.8)), (0, brass(0.25, 0.7, v)), (0.03, clatter(0.7, lambda d, a: brass(d, a, v), 6, 0.45)), (0.04, drill(0.8, 1100, 90, 0.35, 0.4))),
+    # Lade-Mech · schwerer Stahl + Hydraulik
+    "mech_step": lambda v: mix(0.45, (0, thump(0.4, 95 - 10 * v, 38, 0.14, 1.0)), (0, click(0.015, 0.3, 1200)), (0, steel(0.3, 0.12, v)), (0.05, hydraulic(0.25, 0.16, 0.02, 0.09))),
+    "mech_windup": lambda v: mix(1.0, (0, servo(1.0, 55, 120 + 20 * v, 0.8, 600, vib=0.02, attack=0.4, decay=0.7)), (0.2, steel(0.6, 0.2, v)), (0.55, hydraulic(0.45, 0.3, 0.15, 0.15))),
+    "mech_charge": lambda v: mix(0.6, (0, hydraulic(0.3, 0.75, 0.005, 0.12)), (0, r_whoosh(0.55, 180, 900, v, body=0.6))),
+    "mech_slam": lambda v: mix(0.8, (0, thump(0.8, 85 - 8 * v, 30, 0.25, 1.0)), (0, click(0.015, 0.5, 1500)), (0, steel(0.7, 0.5, v)), (0, crackle(0.22, 300, 0.35, 1200)), (0.02, noise_band(0.6, 60, 300, 0.01, 0.3, 0.5))),
+    "mech_hurt": lambda v: mix(0.4, (HURT_DELAY, steel(0.35, 0.8, v)), (HURT_DELAY, thump(0.25, 160, 60, 0.08, 0.5)), (HURT_DELAY + 0.01, crackle(0.15, 400, 0.3, 3000))),
+    "mech_death": lambda v: mix(1.4, (0, servo(1.0, 220, 40, 0.6, 900, attack=0.01, decay=0.7)), (0, hydraulic(0.6, 0.4, 0.01, 0.3)), (0.35, mix(0.9, (0, thump(0.9, 90, 30, 0.3, 1.0)), (0, steel(0.9, 0.5, v)))), (0.7, clatter(0.7, lambda d, a: steel(d, a, v), 4, 0.4))),
+    # Schienenläufer · Elektro-Servo
     "rail_move": lambda v: mix(0.45, (0, servo(0.45, 260 + 40 * v, 300, 0.4, 1500, vib=0.01, attack=0.05, decay=0.3)), *[(i * 0.07, click(0.006, 0.25, 2500)) for i in range(6)]),
     "rail_telegraph": lambda v: mix(0.7, (0, servo(0.7, 400, 1600 + 300 * v, 0.45, 5000, attack=0.1, decay=0.6)), (0.1, chime(0.08, 1800, 0.3, decay=0.03)), (0.35, chime(0.08, 1800, 0.3, decay=0.03))),
     "projectile": lambda v: mix(0.3, (0, servo(0.25, 1400 + 200 * v, 350, 0.6, 5000, attack=0.003, decay=0.1)), (0, click(0.01, 0.4, 3000))),
+    # Welt
     "door_enter": lambda v: mix(0.5, (0, noise_band(0.45, 800, 5000, 0.05, 0.15, 0.8)), (0.02, thump(0.2, 140, 80, 0.06, 0.25))),
-    "door_lock": lambda v: mix(0.55, (0, r_impact(0.55, 110, 40, v, metal=0.4, mf=300, decay=0.15)), (0.12, click(0.015, 0.7, 1800)), (0.16, modal(0.2, 900, (1, 2.7), (0.05, 0.03), (1, 0.4), 0.3))),
-    "door_unlock": lambda v: mix(0.8, (0, click(0.015, 0.7, 1800)), (0.04, modal(0.2, 800 + 100 * v, (1, 2.7), (0.05, 0.03), (1, 0.4), 0.3)), (0.12, noise_band(0.6, 2000, 8000, 0.05, 0.2, 0.55))),
+    "door_lock": lambda v: mix(0.55, (0, thump(0.5, 110, 40, 0.15, 1.0)), (0, great_ring(0.45, 0.35, v)), (0.12, click(0.015, 0.7, 1800)), (0.16, modal(0.2, 900, (1, 2.7), (0.05, 0.03), (1, 0.4), 0.3))),
+    "door_unlock": lambda v: mix(0.8, (0, click(0.015, 0.7, 1800)), (0.04, modal(0.2, 900, (1, 2.7), (0.05, 0.03), (1, 0.4), 0.3)), (0.12, noise_band(0.6, 2000, 8000, 0.05, 0.2, 0.55))),
     "chest_open": lambda v: mix(0.9, (0, servo(0.35, 180, 260, 0.25, 1200, vib=0.08, attack=0.05, decay=0.2)), (0.32, chime(0.55, 880 + 80 * v, 0.5, decay=0.3)), (0.4, chime(0.5, 1320 + 120 * v, 0.4, decay=0.25)), (0.48, chime(0.45, 1760, 0.3, decay=0.2))),
     "crate_break": lambda v: mix(0.6, (0, thump(0.3, 180, 70, 0.08, 0.7)), (0, crackle(0.45, 500, 0.9, 900 + 400 * v)), (0.03, noise_band(0.3, 300, 2500, 0.005, 0.08, 0.4))),
     "relic_pickup": lambda v: mix(0.45, (0, chime(0.35, 1046 + 100 * v, 0.6, decay=0.15)), (0.07, chime(0.38, 1568 + 150 * v, 0.6, decay=0.18))),

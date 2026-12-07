@@ -53,7 +53,7 @@ export class AudioEngine {
         comp.attack.value = 0.003;
         comp.release.value = 0.18;
         this.master = this.ctx.createGain();
-        this.master.gain.value = 0.9;
+        this.master.gain.value = 0.8; // Szenen-Summen bis ~1,2 (Großschwert + Material) -> Luft vor dem Kompressor
         this.master.connect(comp);
         comp.connect(this.ctx.destination);
         this.loadSamples();
