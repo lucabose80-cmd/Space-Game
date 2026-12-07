@@ -1,5 +1,5 @@
 {
- "_doc": "2.2-S Sound-Rework: Sample-Töne. Datei = assets/prod/audio/<key>.wav (Auswahl über die Vorhörseite, scripts/gen_sfx.py pick). Fehlt die Datei, spielt AudioEngine den alten Synth-Ton (Fallback). alias = alte Ereignis-Namen -> neuer Schlüssel; Gegner-eigene Töne stehen in enemies.json (sfx). gain = Rolle im Mix (Dateien sind auf −1 dBFS normalisiert): Waffen-Treffer/Abprallen vorn, Gegner-Material (hurt) als zweite Schicht ~0,45–0,5, häufige Töne (Schwung, Schritte) leise.",
+ "_doc": "2.2-S Sound-Rework (4. Runde): Sample-Töne aus scripts/synth_sfx.py --prod (assets/prod/audio/<key>.wav, bei files=n <key>_0..n-1). Dateien sind auf gleiche Lautheit normiert (lautestes 50-ms-Fenster = −14 dBFS); gain = Rolle im Mix, berechnet aus Ziel-Kurzzeitpegeln (Treffer ~−18 dBFS, Schwung ~−25, Schritte ~−31, Atmo ~−34; Referenz-Analyse Moonlighter: Effekte nur wenige dB über dem Klangbett). reverb = Anteil in den gemeinsamen Stationsraum-Hall (Standard 0,22); loop = Atmo-Schleife; gainJitter = Pegelstreuung. alias = alte Ereignis-Namen.",
  "alias": {
   "slash": "blade_swing",
   "slash_heavy": "blade_finisher",
@@ -12,286 +12,313 @@
  },
  "sounds": {
   "blade_swing": {
-   "gain": 0.5,
+   "gain": 0.468,
    "pitchJitter": 0.06,
    "maxVoices": 2,
    "ready": true
   },
   "blade_finisher": {
-   "gain": 0.65,
+   "gain": 0.661,
    "pitchJitter": 0.06,
    "maxVoices": 2,
    "ready": true
   },
   "blade_hit": {
-   "gain": 0.85,
+   "gain": 1.047,
    "pitchJitter": 0.07,
    "maxVoices": 3,
    "ready": true
   },
   "greatsword_windup": {
-   "gain": 0.5,
+   "gain": 0.417,
    "pitchJitter": 0.05,
    "maxVoices": 2,
    "ready": true
   },
   "greatsword_swing": {
-   "gain": 0.6,
+   "gain": 0.589,
    "pitchJitter": 0.06,
    "maxVoices": 2,
    "ready": true
   },
   "greatsword_hit": {
-   "gain": 0.95,
+   "gain": 1.175,
    "pitchJitter": 0.07,
    "maxVoices": 3,
-   "ready": true
+   "ready": true,
+   "reverb": 0.32
   },
   "dash": {
-   "gain": 0.45,
+   "gain": 0.417,
    "pitchJitter": 0.06,
    "maxVoices": 2,
-   "ready": true
+   "ready": true,
+   "reverb": 0.15
   },
   "shield_up": {
-   "gain": 0.4,
+   "gain": 0.372,
    "pitchJitter": 0.02,
    "maxVoices": 2,
    "ready": true
   },
   "block": {
-   "gain": 0.75,
+   "gain": 0.832,
    "pitchJitter": 0.07,
    "maxVoices": 3,
    "ready": true
   },
   "parry_perfect": {
-   "gain": 0.8,
+   "gain": 0.933,
    "pitchJitter": 0.02,
    "maxVoices": 2,
    "ready": true
   },
   "shield_break": {
-   "gain": 0.8,
+   "gain": 0.933,
    "pitchJitter": 0.07,
    "maxVoices": 3,
    "ready": true
   },
   "player_hit": {
-   "gain": 0.85,
+   "gain": 1.047,
    "pitchJitter": 0.07,
    "maxVoices": 3,
    "ready": true
   },
   "stim": {
-   "gain": 0.6,
+   "gain": 0.589,
    "pitchJitter": 0.02,
    "maxVoices": 2,
    "ready": true
   },
   "weapon_swap": {
-   "gain": 0.45,
+   "gain": 0.417,
    "pitchJitter": 0.07,
    "maxVoices": 3,
    "ready": true
   },
   "pit_fall": {
-   "gain": 0.6,
+   "gain": 0.661,
    "pitchJitter": 0.06,
    "maxVoices": 2,
    "ready": true
   },
   "hit_blocked": {
-   "gain": 0.85,
+   "gain": 0.933,
    "pitchJitter": 0.07,
    "maxVoices": 3,
    "ready": true
   },
   "crawler_telegraph": {
-   "gain": 0.5,
+   "gain": 0.525,
    "pitchJitter": 0.05,
    "maxVoices": 2,
    "ready": true
   },
   "crawler_attack": {
-   "gain": 0.5,
+   "gain": 0.468,
    "pitchJitter": 0.06,
    "maxVoices": 2,
    "ready": true
   },
   "crawler_hurt": {
-   "gain": 0.45,
+   "gain": 0.589,
    "pitchJitter": 0.07,
    "maxVoices": 3,
    "ready": true
   },
   "crawler_death": {
-   "gain": 0.75,
+   "gain": 0.741,
    "pitchJitter": 0.07,
    "maxVoices": 3,
    "ready": true
   },
   "spider_skitter": {
-   "gain": 0.3,
+   "gain": 0.234,
    "pitchJitter": 0.05,
    "maxVoices": 2,
-   "ready": true
+   "ready": true,
+   "reverb": 0.15
   },
   "spider_telegraph": {
-   "gain": 0.55,
+   "gain": 0.525,
    "pitchJitter": 0.05,
    "maxVoices": 2,
    "ready": true
   },
   "spider_lunge": {
-   "gain": 0.6,
+   "gain": 0.525,
    "pitchJitter": 0.06,
    "maxVoices": 2,
    "ready": true
   },
   "spider_stuck": {
-   "gain": 0.7,
+   "gain": 0.741,
    "pitchJitter": 0.07,
    "maxVoices": 3,
    "ready": true
   },
   "spider_hurt": {
-   "gain": 0.45,
+   "gain": 0.589,
    "pitchJitter": 0.07,
    "maxVoices": 3,
    "ready": true
   },
   "spider_death": {
-   "gain": 0.75,
+   "gain": 0.741,
    "pitchJitter": 0.07,
    "maxVoices": 3,
    "ready": true
   },
   "mech_step": {
-   "gain": 0.55,
+   "gain": 0.417,
    "pitchJitter": 0.07,
    "maxVoices": 3,
-   "ready": true
+   "ready": true,
+   "reverb": 0.15
   },
   "mech_windup": {
-   "gain": 0.65,
+   "gain": 0.589,
    "pitchJitter": 0.05,
    "maxVoices": 2,
    "ready": true
   },
   "mech_charge": {
-   "gain": 0.7,
+   "gain": 0.661,
    "pitchJitter": 0.06,
    "maxVoices": 2,
    "ready": true
   },
   "mech_slam": {
-   "gain": 0.85,
+   "gain": 0.933,
    "pitchJitter": 0.07,
    "maxVoices": 3,
-   "ready": true
+   "ready": true,
+   "reverb": 0.32
   },
   "mech_hurt": {
-   "gain": 0.5,
+   "gain": 0.661,
    "pitchJitter": 0.07,
    "maxVoices": 3,
    "ready": true
   },
   "mech_death": {
-   "gain": 0.85,
+   "gain": 0.933,
    "pitchJitter": 0.07,
    "maxVoices": 3,
-   "ready": true
+   "ready": true,
+   "reverb": 0.32
   },
   "rail_move": {
-   "gain": 0.3,
+   "gain": 0.263,
    "pitchJitter": 0.05,
    "maxVoices": 2,
-   "ready": true
+   "ready": true,
+   "reverb": 0.15
   },
   "rail_telegraph": {
-   "gain": 0.5,
+   "gain": 0.468,
    "pitchJitter": 0.02,
    "maxVoices": 2,
    "ready": true
   },
   "projectile": {
-   "gain": 0.55,
+   "gain": 0.468,
    "pitchJitter": 0.07,
    "maxVoices": 3,
    "ready": true
   },
   "door_enter": {
-   "gain": 0.45,
+   "gain": 0.468,
    "pitchJitter": 0.06,
    "maxVoices": 2,
    "ready": true
   },
   "door_lock": {
-   "gain": 0.7,
+   "gain": 0.661,
    "pitchJitter": 0.07,
    "maxVoices": 3,
-   "ready": true
+   "ready": true,
+   "reverb": 0.32
   },
   "door_unlock": {
-   "gain": 0.6,
+   "gain": 0.525,
    "pitchJitter": 0.05,
    "maxVoices": 2,
    "ready": true
   },
   "chest_open": {
-   "gain": 0.6,
+   "gain": 0.661,
    "pitchJitter": 0.02,
    "maxVoices": 2,
    "ready": true
   },
   "crate_break": {
-   "gain": 0.7,
+   "gain": 0.661,
    "pitchJitter": 0.07,
    "maxVoices": 3,
    "ready": true
   },
   "relic_pickup": {
-   "gain": 0.55,
+   "gain": 0.589,
    "pitchJitter": 0.02,
    "maxVoices": 2,
    "ready": true
   },
   "disintegrate": {
-   "gain": 0.6,
+   "gain": 0.525,
    "pitchJitter": 0.06,
    "maxVoices": 2,
    "ready": true
   },
   "secret_drop": {
-   "gain": 0.7,
+   "gain": 0.661,
    "pitchJitter": 0.07,
    "maxVoices": 3,
-   "ready": true
+   "ready": true,
+   "reverb": 0.32
   },
   "secret_shimmer": {
-   "gain": 0.45,
+   "gain": 0.468,
    "pitchJitter": 0.02,
    "maxVoices": 2,
    "ready": true
   },
   "heal_spring": {
-   "gain": 0.6,
+   "gain": 0.525,
    "pitchJitter": 0.02,
    "maxVoices": 2,
    "ready": true
   },
   "ui_toggle": {
-   "gain": 0.4,
+   "gain": 0.295,
    "pitchJitter": 0.07,
    "maxVoices": 3,
-   "ready": true
+   "ready": true,
+   "reverb": 0
   },
   "ui_hover": {
-   "gain": 0.25,
+   "gain": 0.186,
    "pitchJitter": 0.07,
    "maxVoices": 3,
-   "ready": true
+   "ready": true,
+   "reverb": 0
+  },
+  "step": {
+   "pitchJitter": 0.05,
+   "maxVoices": 2,
+   "gain": 0.234,
+   "ready": true,
+   "files": 6,
+   "gainJitter": 0.15,
+   "reverb": 0.12
+  },
+  "amb_station": {
+   "pitchJitter": 0,
+   "maxVoices": 1,
+   "gain": 0.166,
+   "ready": true,
+   "loop": true
   }
  }
 }

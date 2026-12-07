@@ -114,6 +114,8 @@ export interface CaptainState {
   prevMoveY: number;
   moveHoldTicks: number;
   footDustCooldownTicks: number;
+  /** 2.2-S4: Ticks bis zum nächsten Schritt-Geräusch (Takt passend zur Lauf-/Geh-Animation). */
+  stepSoundTicks?: number;
 
   // Cargo (24 fixed slots: 0..3 quick-belt, 4..23 backpack — preserves exact drag-and-drop placement!)
   cargoSlots: (CargoEntry | null)[];

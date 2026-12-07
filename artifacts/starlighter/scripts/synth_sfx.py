@@ -43,7 +43,8 @@ def thump(dur, f0, f1, decay, amp=1.0):
 
 def click(dur=0.012, amp=0.6, hp=2000):
     n = rng.standard_normal(int(dur * SR))
-    b, a = sg.butter(2, hp / (SR / 2), "high")
+    hp = hp * 0.55                               # 4. Runde: Anschlag dumpfer (Referenz: kaum Energie über 5 kHz)
+    b, a = sg.butter(2, [hp / (SR / 2), min(hp * 3.5, 5200) / (SR / 2)], "band")
     return amp * sg.lfilter(b, a, n) * env(dur, 0.0005, dur / 3)
 
 
@@ -53,7 +54,7 @@ def noise_band(dur, f_lo, f_hi, attack, decay, amp=1.0, sweep=None):
     if sweep:
         out = np.zeros_like(n)
         seg = int(0.01 * SR)
-        fc = np.geomspace(sweep[0], sweep[1], max(1, len(n) // seg + 1))
+        fc = np.geomspace(min(sweep[0], 3600), min(sweep[1], 3600), max(1, len(n) // seg + 1))
         zi = None
         for i in range(0, len(n), seg):
             c = fc[i // seg]
@@ -64,18 +65,30 @@ def noise_band(dur, f_lo, f_hi, attack, decay, amp=1.0, sweep=None):
             out[i:i + seg], zi = sg.lfilter(b, a, n[i:i + seg], zi=zi)
         n = out
     else:
-        b, a = sg.butter(2, [max(30, f_lo) / (SR / 2), min(f_hi, SR / 2 - 100) / (SR / 2)], "band")
+        f_hi = min(f_hi, 5200); f_lo = min(max(30, f_lo), f_hi * 0.7)
+        b, a = sg.butter(2, [f_lo / (SR / 2), f_hi / (SR / 2)], "band")
         n = sg.lfilter(b, a, n)
     n /= np.abs(n).max() + 1e-9
     return amp * n * env(dur, attack, decay)
 
 
+def resonator(x, f, decay):
+    """Zwei-Pol-Resonator: eine Materialschwingung, angeregt von einem kurzen Rauschstoß (statt reinem Sinus)."""
+    r = np.exp(-1.0 / (max(decay, 1e-3) * SR))
+    w = 2 * np.pi * min(f, SR / 2 - 200) / SR
+    return sg.lfilter([1 - r], [1, -2 * r * np.cos(w), r * r], x)
+
+
 def modal(dur, f0, ratios, decays, amps, amp=1.0, strike=0.003):
-    t = t_(dur)
-    out = np.zeros_like(t)
-    for r, d, a in zip(ratios, decays, amps):
-        out += a * np.sin(2 * np.pi * f0 * r * t + rng.uniform(0, 6.28)) * np.exp(-t / d)
-    out *= np.clip(t / strike, 0, 1)
+    """4. Runde: Anschlag = gefilterter Rauschstoß durch Resonatoren (klingt nach Gegenstand statt nach Piepton);
+    Nachklang auf 70 % gekürzt (Referenz-Analyse: Effekte 50–150 ms, keine stehenden Töne)."""
+    n = int(dur * SR)
+    exc = np.zeros(n)
+    k = max(24, int(max(strike, 0.0015) * SR))
+    exc[:k] = rng.standard_normal(k) * np.exp(-np.arange(k) / (k / 3))
+    out = np.zeros(n)
+    for r_, d, a in zip(ratios, decays, amps):
+        out += a * resonator(exc, f0 * r_, d * 0.7) / (1.0 + 0.15 * r_)
     return amp * out / (np.abs(out).max() + 1e-9)
 
 
@@ -84,7 +97,9 @@ def servo(dur, f0, f1, amp=1.0, bright=1800, vib=0.0, attack=0.04, decay=None):
     f = np.geomspace(f0, f1, len(t)) * (1 + vib * np.sin(2 * np.pi * 9 * t))
     ph = np.cumsum(f) / SR
     saw = 2 * (ph % 1) - 1
-    b, a = sg.butter(2, bright / (SR / 2), "low")
+    tri = 2 * np.abs(saw) - 1                     # 4. Runde: Dreieck statt Sägezahn (weicher, kein Summer)
+    saw = 0.35 * saw + 0.65 * tri
+    b, a = sg.butter(2, min(bright, 2200) / (SR / 2), "low")
     s = sg.lfilter(b, a, saw)
     e = env(dur, attack, decay or dur * 0.8)
     return amp * s / (np.abs(s).max() + 1e-9) * e
@@ -92,7 +107,7 @@ def servo(dur, f0, f1, amp=1.0, bright=1800, vib=0.0, attack=0.04, decay=None):
 
 def chime(dur, f0, amp=1.0, partials=(1, 2.0, 3.01, 4.2), decay=0.35):
     t = t_(dur)
-    out = sum((0.6 ** i) * np.sin(2 * np.pi * f0 * p * t) * np.exp(-t / (decay / (1 + i * 0.6))) for i, p in enumerate(partials))
+    out = sum((0.4 ** i) * np.sin(2 * np.pi * f0 * p * t) * np.exp(-t / (decay / (1 + i * 0.6))) for i, p in enumerate(partials))
     return amp * out * np.clip(t / 0.004, 0, 1) / len(partials)
 
 
@@ -103,7 +118,7 @@ def crackle(dur, density, amp=1.0, hp=1500, decay=None):
     for p in pos:
         g = rng.standard_normal(80) * np.exp(-np.arange(80) / 15) * rng.uniform(0.3, 1)
         n[p:p + 80] += g
-    b, a = sg.butter(2, hp / (SR / 2), "high")
+    b, a = sg.butter(2, [min(hp, 2200) * 0.6 / (SR / 2), 4800 / (SR / 2)], "band")
     n = sg.lfilter(b, a, n)
     return amp * n / (np.abs(n).max() + 1e-9) * env(dur, 0.002, decay or dur * 0.5)
 
@@ -123,19 +138,32 @@ def mix(total, *layers):
     return out
 
 
-def master(x, lp=9000, room=0.12):
+def master(x, lp=5000, room=0.06, target_db=-14.0):
+    """4. Runde (Nutzer: „zu laut, billiges Web-Game“): dunkler Tiefpass, Hochpass gegen Rumpeln, sanfte Sättigung,
+    Normalisierung auf gleiche *Lautheit* (lautestes 50-ms-Fenster = target_db) statt auf Spitze −1 dBFS.
+    Der gemeinsame Hall kommt im Spiel aus der AudioEngine (alle Töne im selben Raum)."""
     b, a = sg.butter(2, lp / (SR / 2), "low")
+    x = sg.lfilter(b, a, x)
+    b, a = sg.butter(1, 45 / (SR / 2), "high")
     x = sg.lfilter(b, a, x)
     if room > 0:
         ir_t = t_(0.22)
         ir = rng.standard_normal(len(ir_t)) * np.exp(-ir_t / 0.06)
-        b2, a2 = sg.butter(2, 3500 / (SR / 2), "low")
+        b2, a2 = sg.butter(2, 2500 / (SR / 2), "low")
         ir = sg.lfilter(b2, a2, ir)
         wet = sg.fftconvolve(x, ir)[: len(x)]
         x = x + room * wet / (np.abs(wet).max() + 1e-9) * np.abs(x).max()
+    x = x / (np.abs(x).max() + 1e-9)
+    x = np.tanh(1.6 * x) / np.tanh(1.6)          # weiche Sättigung: rundere Anschläge
+    w = int(0.05 * SR)
+    rms = np.sqrt(np.convolve(x * x, np.ones(w) / w, "same").max() + 1e-12)
+    x = x * (10 ** (target_db / 20) / rms)
+    peak = np.abs(x).max()
+    if peak > 0.7:                                # Spitzen max. −3 dBFS
+        x = 0.7 * np.tanh(x / 0.7)
     fade = int(0.01 * SR)
     x[-fade:] *= np.linspace(1, 0, fade)
-    return x / (np.abs(x).max() + 1e-9) * 0.89
+    return x
 
 
 # ----------------------------------------------------------------------------------------------- Rezepte (v = 0 | 1)
@@ -162,7 +190,7 @@ HURT_DELAY = 0.012
 
 
 def blade_ring(dur, amp, v=0):          # Plasmaklinge: helles „Shing“ (gemeinsam in allen Klingen-Tönen)
-    return modal(dur, 2250 * (1 + 0.04 * v), (1, 2.32, 3.9), (0.12, 0.07, 0.04), (1, 0.5, 0.25), amp, 0.002)
+    return modal(dur, 1450 * (1 + 0.04 * v), (1, 2.32, 3.9), (0.08, 0.05, 0.03), (1, 0.35, 0.15), amp, 0.002)
 
 
 def blade_edge(amp, v=0):               # Anschlag der Klinge: Klick + kurzer Klingen-Ring
@@ -174,7 +202,7 @@ def great_ring(dur, amp, v=0):          # Gravo-Großschwert: tiefer, dunkler St
 
 
 def armor_clang(dur, amp, v=0):         # Panzer/Schild der Gegner beim Abprallen: hell, lang nachklingend
-    return modal(dur, 520 * (1 + 0.05 * v), (1, 2.76, 5.4, 8.93), (0.3, 0.18, 0.09, 0.05), (1, 0.6, 0.35, 0.2), amp, 0.002)
+    return modal(dur, 480 * (1 + 0.05 * v), (1, 2.76, 5.4, 8.93), (0.2, 0.12, 0.06, 0.04), (1, 0.5, 0.25, 0.1), amp, 0.002)
 
 
 def shield_ping(dur, f, amp):           # Energieschild des Kapitäns: glasiges Ping
@@ -186,15 +214,15 @@ def ceramic(dur, amp):                  # Kapitän: hohler Keramik-Klonk
 
 
 def shell(dur, amp, v=0):               # Krabbler: dünner Blechpanzer
-    return modal(dur, 1100 * (1 + 0.05 * v), (1, 1.59, 2.14, 2.65), (0.06, 0.045, 0.03, 0.02), (1, 0.7, 0.5, 0.3), amp, 0.001)
+    return modal(dur, 760 * (1 + 0.05 * v), (1, 1.59, 2.14, 2.65), (0.06, 0.045, 0.03, 0.02), (1, 0.7, 0.5, 0.3), amp, 0.001)
 
 
 def brass(dur, amp, v=0):               # Spinne: helles Messing
-    return modal(dur, 1500 * (1 + 0.04 * v), (1, 2.76, 5.4), (0.09, 0.05, 0.03), (1, 0.5, 0.25), amp, 0.001)
+    return modal(dur, 1050 * (1 + 0.04 * v), (1, 2.76, 5.4), (0.07, 0.04, 0.025), (1, 0.5, 0.25), amp, 0.001)
 
 
 def drill(dur, f0, f1, amp, decay=None):  # Spinne: Bohrer-Motor
-    return servo(dur, f0, f1, amp, 4200, vib=0.04, attack=0.01, decay=decay)
+    return servo(dur, f0, f1, amp, 2400, vib=0.04, attack=0.01, decay=decay)
 
 
 def steel(dur, amp, v=0):               # Lade-Mech: schwerer Stahl
@@ -209,27 +237,67 @@ def clatter(dur, part, n, amp):         # Einzelteile fallen: mehrere Material-A
     return mix(dur, *[(0.04 + i * dur / (n + 1) + rng.uniform(-0.02, 0.02), part(0.15, amp * (0.9 ** i))) for i in range(n)])
 
 
+def ambience(dur):
+    """Raum-Atmo der Station (Schleife): tiefes Brummen der Anlage, Luft im Schacht, ferne Ächzer und Tropfen.
+    Referenz-Analyse: in Moonlighter liegt immer ein Klangbett unter den Effekten (Effekte nur ~6 dB darüber)."""
+    t = t_(dur)
+    hum = 0.25 * np.sin(2 * np.pi * 50 * t) + 0.12 * np.sin(2 * np.pi * 100 * t + 1) + 0.04 * np.sin(2 * np.pi * 150.4 * t)
+    hum *= 1 + 0.15 * np.sin(2 * np.pi * 0.11 * t)
+    brown = np.cumsum(rng.standard_normal(len(t))); brown -= np.convolve(brown, np.ones(4410) / 4410, "same")
+    b, a = sg.butter(2, [70 / (SR / 2), 700 / (SR / 2)], "band")
+    air = sg.lfilter(b, a, brown); air /= np.abs(air).max() + 1e-9
+    air *= 0.5 * (1 + 0.3 * np.sin(2 * np.pi * 0.07 * t + 2))
+    out = hum + air
+    for k in range(9):                                   # ferne Metall-Ächzer (tief, weich)
+        o = rng.uniform(0.5, dur - 2.0)
+        cr = servo(1.4, rng.uniform(70, 110), rng.uniform(55, 90), 0.18, 500, vib=0.03, attack=0.4, decay=0.6)
+        out += at(cr, o, dur)
+    for k in range(7):                                   # Tropfen / Ticken in der Ferne
+        o = rng.uniform(0.2, dur - 0.5)
+        out += at(modal(0.25, rng.uniform(500, 900), (1, 2.4), (0.06, 0.03), (1, 0.3), 0.12), o, dur)
+    x = fade_loop(out, 1.5)
+    return x
+
+
+def fade_loop(x, xf):
+    """Nahtlose Schleife: Ende in den Anfang überblenden."""
+    n = int(xf * SR)
+    head, tail = x[:n], x[-n:]
+    w = np.linspace(0, 1, n)
+    y = x[:-n].copy()
+    y[:n] = head * w + tail * (1 - w)
+    return y
+
+
 RECIPES = {
     # Spieler · Plasmaklinge: Schwung (Wusch + Hauch Klingen-Ring) -> Treffer (Klingen-Anschlag + dumpfer Körper)
     #                                                              -> Abprallen (gleicher Anschlag + Panzer-Klang, kein Körper)
-    "blade_swing": lambda v: mix(0.3, (0, r_whoosh(0.26, 700, 3200, v)), (0.08, blade_ring(0.2, 0.12, v))),
+    "blade_swing": lambda v: mix(0.3, (0, r_whoosh(0.24, 420, 2000, v, body=0.12)), (0.08, blade_ring(0.16, 0.05, v))),
     "blade_finisher": lambda v: mix(0.5, (0, r_whoosh(0.42, 450, 2600, v, body=0.3)), (0.1, blade_ring(0.35, 0.3, v)), (0.28, crackle(0.16, 380, 0.3, 3000))),
-    "blade_hit": lambda v: mix(0.32, (0, blade_edge(1.0, v)), (0, thump(0.28, 170 - 15 * v, 60, 0.08, 0.95)), (0.01, noise_band(0.14, 3500, 8000, 0.002, 0.04, 0.25))),
-    "hit_blocked": lambda v: mix(0.55, (0, blade_edge(1.0, v)), (0, armor_clang(0.55, 0.85, v)), (0, thump(0.12, 240, 140, 0.03, 0.25))),
+    "blade_hit": lambda v: mix(0.32, (0, blade_edge(1.0, v)), (0, thump(0.28, 170 - 15 * v, 60, 0.08, 0.95)), (0.01, noise_band(0.1, 1200, 3800, 0.002, 0.03, 0.2))),
+    "hit_blocked": lambda v: mix(0.55, (0, blade_edge(1.0, v)), (0, armor_clang(0.4, 0.6, v)), (0, thump(0.12, 240, 140, 0.03, 0.3))),
     # Spieler · Großschwert: gleiche Logik, tiefer und schwerer
     "greatsword_windup": lambda v: mix(0.6, (0, servo(0.6, 70, 140 + 30 * v, 0.7, 700, attack=0.25, decay=0.4)), (0.15, great_ring(0.4, 0.15, v))),
     "greatsword_swing": lambda v: mix(0.55, (0, r_whoosh(0.5, 220, 1300, v, body=0.5)), (0.15, great_ring(0.35, 0.12, v))),
     "greatsword_hit": lambda v: mix(0.6, (0, thump(0.55, 120 - 10 * v, 38, 0.17, 1.0)), (0, click(0.014, 0.6, 2000)), (0, great_ring(0.5, 0.35, v)), (0.005, crackle(0.22, 300, 0.45, 1200))),
     # Spieler · Schild (Energie, glasig): gemeinsames Ping 1400 Hz
-    "shield_up": lambda v: mix(0.3, (0, servo(0.3, 180, 420 + 80 * v, 0.45, 2500, attack=0.03, decay=0.15)), (0.03, shield_ping(0.25, 1400, 0.3))),
-    "block": lambda v: mix(0.4, (0, thump(0.3, 200, 90, 0.08, 0.8)), (0, click(0.01, 0.5, 2200)), (0.004, shield_ping(0.35, 1400, 0.45))),
-    "parry_perfect": lambda v: mix(0.7, (0, click(0.01, 0.7, 3000)), (0, shield_ping(0.6, 2800, 0.7)), (0, blade_ring(0.6, 0.5, v)), (0.05, shield_ping(0.45, 1400, 0.3))),
-    "shield_break": lambda v: mix(0.6, (0, crackle(0.5, 600, 0.8, 2500)), (0, thump(0.3, 220, 60, 0.1, 0.6)), (0, shield_ping(0.2, 1400, 0.4)), (0.05, servo(0.5, 1400, 120, 0.25, 3000, attack=0.005, decay=0.25))),
+    "shield_up": lambda v: mix(0.3, (0, servo(0.3, 180, 420 + 80 * v, 0.45, 2500, attack=0.03, decay=0.15)), (0.03, shield_ping(0.22, 880, 0.3))),
+    "block": lambda v: mix(0.4, (0, thump(0.3, 200, 90, 0.08, 0.8)), (0, click(0.01, 0.5, 2200)), (0.004, shield_ping(0.3, 880, 0.4))),
+    "parry_perfect": lambda v: mix(0.7, (0, click(0.01, 0.7, 3000)), (0, shield_ping(0.5, 1760, 0.55)), (0, blade_ring(0.6, 0.5, v)), (0.05, shield_ping(0.4, 880, 0.3))),
+    "shield_break": lambda v: mix(0.6, (0, crackle(0.5, 600, 0.8, 2500)), (0, thump(0.3, 220, 60, 0.1, 0.6)), (0, shield_ping(0.2, 880, 0.4)), (0.05, servo(0.5, 1400, 120, 0.25, 3000, attack=0.005, decay=0.25))),
     # Spieler · Körper (Keramik)
     "player_hit": lambda v: mix(0.4, (0, thump(0.3, 260, 110, 0.07, 0.8)), (0, ceramic(0.25, 0.6)), (0.02, servo(0.2, 160, 90, 0.22, 2500, vib=0.05, attack=0.005, decay=0.1))),
-    "dash": lambda v: mix(0.3, (0, r_whoosh(0.28, 500, 2000, v)), (0.02, noise_band(0.1, 1500, 5000, 0.004, 0.04, 0.3))),
-    "stim": lambda v: mix(0.9, (0, noise_band(0.3, 2500, 9000, 0.01, 0.12, 0.6)), (0.22, chime(0.6, 660 + 60 * v, 0.6, decay=0.3)), (0.32, chime(0.5, 990 + 90 * v, 0.45, decay=0.25))),
-    "weapon_swap": lambda v: mix(0.32, (0, click(0.012, 0.8, 2500)), (0.06, noise_band(0.12, 1500, 5000, 0.02, 0.05, 0.35)), (0.15, click(0.012, 0.6, 1800 + 600 * v)), (0.16, blade_ring(0.15, 0.15, v))),
+    # 4. Runde: Ausweichrolle statt Wusch = Körper rollt über das Deck (Rascheln, zwei gedämpfte Keramik-Kontakte, Landung)
+    "dash": lambda v: mix(0.42, (0, noise_band(0.3, 220, 1400, 0.05, 0.09, 0.55)), (0.02, thump(0.1, 150, 90, 0.025, 0.45)),
+                          (0.04, ceramic(0.06, 0.12)), (0.13, thump(0.12, 120, 70, 0.03, 0.6)), (0.15, noise_band(0.18, 260, 1200, 0.01, 0.05, 0.35)),
+                          (0.27, thump(0.12, 110, 60, 0.035, 0.75)), (0.27, click(0.01, 0.25, 900)), (0.28, noise_band(0.12, 300, 1600, 0.004, 0.04, 0.3))),
+    # 4. Runde: Schritte des Kapitäns (Keramikfuß auf Metall-Deckplatte): weicher Tritt, Hauch Platten-Resonanz, Körnchen
+    "step": lambda v: mix(0.16, (0, thump(0.12, 150 + 12 * v, 80, 0.022, 0.9)), (0, click(0.008, 0.3, 900 + 150 * v)),
+                          (0.002, modal(0.12, 300 * (1 + 0.07 * v), (1, 2.3), (0.04, 0.025), (1, 0.4), 0.22)),
+                          (0.004, noise_band(0.06, 400, 1800, 0.002, 0.018, 0.22))),
+    "amb_station": lambda v: ambience(20.0),
+    "stim": lambda v: mix(0.9, (0, noise_band(0.3, 1500, 4500, 0.01, 0.12, 0.45)), (0.22, chime(0.6, 523 + 40 * v, 0.6, decay=0.3)), (0.32, chime(0.5, 784 + 60 * v, 0.4, decay=0.25))),
+    "weapon_swap": lambda v: mix(0.32, (0, click(0.012, 0.6, 1600)), (0.06, noise_band(0.12, 600, 2200, 0.02, 0.05, 0.3)), (0.15, click(0.012, 0.6, 1800 + 600 * v)), (0.16, blade_ring(0.15, 0.15, v))),
     "pit_fall": lambda v: mix(1.1, (0, r_whoosh(1.0, 1400, 180, v)), (0, servo(1.0, 520, 90, 0.25, 1200, attack=0.05, decay=0.6))),
     # Krabbler · Blechpanzer
     "crawler_telegraph": lambda v: mix(0.45, *[(i * 0.045, mix(0.06, (0, click(0.008, 0.5, 2500)), (0, shell(0.05, 0.25, v)))) for i in range(5)], (0.1, servo(0.35, 300, 900, 0.28, 3000, attack=0.05, decay=0.3))),
@@ -252,23 +320,23 @@ RECIPES = {
     "mech_death": lambda v: mix(1.4, (0, servo(1.0, 220, 40, 0.6, 900, attack=0.01, decay=0.7)), (0, hydraulic(0.6, 0.4, 0.01, 0.3)), (0.35, mix(0.9, (0, thump(0.9, 90, 30, 0.3, 1.0)), (0, steel(0.9, 0.5, v)))), (0.7, clatter(0.7, lambda d, a: steel(d, a, v), 4, 0.4))),
     # Schienenläufer · Elektro-Servo
     "rail_move": lambda v: mix(0.45, (0, servo(0.45, 260 + 40 * v, 300, 0.4, 1500, vib=0.01, attack=0.05, decay=0.3)), *[(i * 0.07, click(0.006, 0.25, 2500)) for i in range(6)]),
-    "rail_telegraph": lambda v: mix(0.7, (0, servo(0.7, 400, 1600 + 300 * v, 0.45, 5000, attack=0.1, decay=0.6)), (0.1, chime(0.08, 1800, 0.3, decay=0.03)), (0.35, chime(0.08, 1800, 0.3, decay=0.03))),
+    "rail_telegraph": lambda v: mix(0.7, (0, servo(0.7, 400, 1600 + 300 * v, 0.45, 5000, attack=0.1, decay=0.6)), (0.1, chime(0.08, 1100, 0.25, decay=0.03)), (0.35, chime(0.08, 1100, 0.25, decay=0.03))),
     "projectile": lambda v: mix(0.3, (0, servo(0.25, 1400 + 200 * v, 350, 0.6, 5000, attack=0.003, decay=0.1)), (0, click(0.01, 0.4, 3000))),
     # Welt
-    "door_enter": lambda v: mix(0.5, (0, noise_band(0.45, 800, 5000, 0.05, 0.15, 0.8)), (0.02, thump(0.2, 140, 80, 0.06, 0.25))),
+    "door_enter": lambda v: mix(0.5, (0, noise_band(0.45, 300, 1800, 0.05, 0.15, 0.6)), (0.02, thump(0.2, 140, 80, 0.06, 0.25))),
     "door_lock": lambda v: mix(0.55, (0, thump(0.5, 110, 40, 0.15, 1.0)), (0, great_ring(0.45, 0.35, v)), (0.12, click(0.015, 0.7, 1800)), (0.16, modal(0.2, 900, (1, 2.7), (0.05, 0.03), (1, 0.4), 0.3))),
-    "door_unlock": lambda v: mix(0.8, (0, click(0.015, 0.7, 1800)), (0.04, modal(0.2, 900, (1, 2.7), (0.05, 0.03), (1, 0.4), 0.3)), (0.12, noise_band(0.6, 2000, 8000, 0.05, 0.2, 0.55))),
-    "chest_open": lambda v: mix(0.9, (0, servo(0.35, 180, 260, 0.25, 1200, vib=0.08, attack=0.05, decay=0.2)), (0.32, chime(0.55, 880 + 80 * v, 0.5, decay=0.3)), (0.4, chime(0.5, 1320 + 120 * v, 0.4, decay=0.25)), (0.48, chime(0.45, 1760, 0.3, decay=0.2))),
+    "door_unlock": lambda v: mix(0.8, (0, click(0.015, 0.7, 1800)), (0.04, modal(0.2, 900, (1, 2.7), (0.05, 0.03), (1, 0.4), 0.3)), (0.12, noise_band(0.6, 500, 2200, 0.05, 0.2, 0.4))),
+    "chest_open": lambda v: mix(0.9, (0, servo(0.35, 180, 260, 0.25, 1200, vib=0.08, attack=0.05, decay=0.2)), (0.32, chime(0.55, 523 + 40 * v, 0.5, decay=0.3)), (0.4, chime(0.5, 659 + 50 * v, 0.4, decay=0.25)), (0.48, chime(0.45, 784, 0.3, decay=0.22))),
     "crate_break": lambda v: mix(0.6, (0, thump(0.3, 180, 70, 0.08, 0.7)), (0, crackle(0.45, 500, 0.9, 900 + 400 * v)), (0.03, noise_band(0.3, 300, 2500, 0.005, 0.08, 0.4))),
-    "relic_pickup": lambda v: mix(0.45, (0, chime(0.35, 1046 + 100 * v, 0.6, decay=0.15)), (0.07, chime(0.38, 1568 + 150 * v, 0.6, decay=0.18))),
-    "disintegrate": lambda v: mix(0.9, (0, crackle(0.85, 260, 0.6, 2500, decay=0.4)), (0, noise_band(0.85, 1500, 8000, 0.05, 0.35, 0.6))),
+    "relic_pickup": lambda v: mix(0.45, (0, chime(0.35, 784 + 60 * v, 0.6, decay=0.15)), (0.07, chime(0.38, 1175 + 90 * v, 0.5, decay=0.18))),
+    "disintegrate": lambda v: mix(0.9, (0, crackle(0.85, 260, 0.5, 1200, decay=0.4)), (0, noise_band(0.85, 500, 2400, 0.05, 0.35, 0.5))),
     "secret_drop": lambda v: mix(1.0, (0, noise_band(0.7, 60, 400, 0.2, 0.3, 0.7)), (0.6, thump(0.4, 90, 35, 0.15, 1.0)), (0.6, click(0.015, 0.4, 1200))),
-    "secret_shimmer": lambda v: mix(1.2, *[(i * 0.09, chime(0.6, f, 0.35, decay=0.3)) for i, f in enumerate((1318, 1568, 1976, 2637) if v == 0 else (1175, 1397, 1760, 2349))], (0, noise_band(1.1, 5000, 10000, 0.3, 0.4, 0.15))),
-    "heal_spring": lambda v: mix(1.3, (0, noise_band(0.5, 2000, 8000, 0.02, 0.2, 0.5)), (0.3, chime(0.9, 523 + 50 * v, 0.6, decay=0.45)), (0.45, chime(0.8, 784 + 70 * v, 0.5, decay=0.4)), (0.6, chime(0.7, 1046, 0.35, decay=0.35))),
-    "ui_toggle": lambda v: mix(0.12, (0, click(0.01, 0.6, 1500 + 600 * v)), (0, chime(0.08, 900 + 150 * v, 0.25, decay=0.025))),
-    "ui_hover": lambda v: mix(0.08, (0, chime(0.06, 1400 + 200 * v, 0.4, decay=0.015))),
+    "secret_shimmer": lambda v: mix(1.2, *[(i * 0.09, chime(0.6, f, 0.35, decay=0.3)) for i, f in enumerate((659, 784, 988, 1319) if v == 0 else (587, 698, 880, 1175))], (0, noise_band(1.1, 2500, 5000, 0.3, 0.4, 0.08))),
+    "heal_spring": lambda v: mix(1.3, (0, noise_band(0.5, 500, 2000, 0.05, 0.2, 0.3)), (0.3, chime(0.9, 392 + 30 * v, 0.6, decay=0.45)), (0.45, chime(0.8, 523 + 40 * v, 0.5, decay=0.4)), (0.6, chime(0.7, 659, 0.35, decay=0.35))),
+    "ui_toggle": lambda v: mix(0.12, (0, click(0.01, 0.6, 1500 + 600 * v)), (0, chime(0.08, 660 + 80 * v, 0.2, decay=0.025))),
+    "ui_hover": lambda v: mix(0.08, (0, chime(0.06, 880 + 100 * v, 0.35, decay=0.015))),
 }
-WARM = {"impact": 7000, "whoosh": 9000, "tonal": 11000, "mech": 7500}
+WARM = {"impact": 4200, "whoosh": 4800, "tonal": 6000, "mech": 3800, "foley": 3600, "amb": 2600}
 
 
 # Charakter-Varianten (Nutzer: „Lyria klingt nach Musik“ -> nur noch Synthese, dafür 4 klar verschiedene Varianten):
@@ -284,17 +352,38 @@ def resample(x, rate):
     return np.interp(np.arange(n) * rate, np.arange(len(x)), x)
 
 
+# Mehrere Dateien je Ton (zufällig abgewechselt): <key>_0..n-1.wav – Schritte dürfen nie gleich klingen.
+FILES = {"step": 6}
+PROD = ROOT / "assets/prod/audio"
+PROD_SR = 22050
+
+
+def render(k, kind, v, rate, lp_mul=1.0, room=0.06):
+    x = resample(RECIPES[k](v).astype(np.float64), rate)
+    return master(x, lp=min(16000, WARM[kind] * lp_mul), room=0 if kind == "amb" else room)
+
+
 def main(keys):
+    prod = "--prod" in keys
+    keys = [k for k in keys if not k.startswith("--")]
     cat = {s["key"]: s for s in json.loads((ROOT / "scripts/sfx_catalog.json").read_text())["sounds"]}
     for k in keys or list(cat):
         if k not in RECIPES:
             print("kein Rezept", k); continue
+        kind = cat[k]["kind"]
+        if prod:   # 4. Runde: direkt ins Spiel (eine Fassung je Ton; Variante = v/Tempo je Datei)
+            n = FILES.get(k, 0)
+            for i in range(max(1, n)):
+                rng.bit_generator.state = np.random.default_rng(zlib.crc32(f"{k}:prod:{i}".encode())).bit_generator.state
+                x = render(k, kind, i % 2, 1.0 + 0.05 * (i - n / 2) / max(1, n) if n else 1.0)
+                y = sg.resample_poly(x, 1, 2)
+                wavfile.write(PROD / (f"{k}_{i}.wav" if n else f"{k}.wav"), PROD_SR, (np.clip(y, -1, 1) * 32767).astype(np.int16))
+            print(k, "prod", max(1, n)); continue
         d = CAND / k
         d.mkdir(parents=True, exist_ok=True)
         for name, p in VARIANTS.items():
             rng.bit_generator.state = np.random.default_rng(zlib.crc32(f"{k}:{name}".encode())).bit_generator.state
-            x = resample(RECIPES[k](p["v"]).astype(np.float64), p["rate"])
-            x = master(x, lp=min(16000, WARM[cat[k]["kind"]] * p["lp"]), room=p["room"])
+            x = render(k, kind, p["v"], p["rate"], p["lp"], p["room"])
             wavfile.write(d / f"{name}.wav", SR, (x * 32767).astype(np.int16))
         print(k, "ok")
 

@@ -4,7 +4,7 @@ import sfxData from '../../data/sfx.json';
 /** 2.2-S Sound-Rework: Sample-Töne (assets/prod/audio/<key>.wav, `ready` in data/sfx.json) mit Tonhöhen-Streuung und
  *  Stimmen-Grenze je Ton; alles über einen Master-Bus mit Kompressor (gleichmäßige Lautheit, nichts übersteuert).
  *  Töne ohne Datei spielen weiter den alten Synth-Ton (Fallback), bis der Nutzer auf der Vorhörseite einen auswählt. */
-interface SfxDef { gain: number; pitchJitter: number; maxVoices: number; ready?: boolean }
+interface SfxDef { gain: number; pitchJitter: number; maxVoices: number; ready?: boolean; files?: number; loop?: boolean; reverb?: number; gainJitter?: number }
 /** Übergang: neue Schlüssel ohne Datei -> passender alter Synth-Ton (alias in sfx.json gilt umgekehrt). */
 const SYNTH_FALLBACK: Record<string, string> = {
   crawler_telegraph: 'telegraph', crawler_attack: 'dash', crawler_hurt: 'hit', crawler_death: 'enemy_death',
@@ -12,12 +12,42 @@ const SYNTH_FALLBACK: Record<string, string> = {
   mech_hurt: 'heavy_hit', mech_death: 'enemy_death', rail_telegraph: 'telegraph', blade_swing: 'slash', blade_finisher: 'slash_heavy',
   blade_hit: 'hit', greatsword_windup: 'heavy_windup', greatsword_swing: 'heavy_swing', greatsword_hit: 'heavy_hit',
 };
+const MASTER_GAIN = 0.9; // Gesamtpegel einer Kampfszene ≈ −24 LUFS (Referenz-Gameplay mit Musik: −21 LUFS)
+
+/** Kleiner Stationsraum (Metallwände, ~0,45 s): dunkles, abklingendes Rauschen mit ein paar frühen Reflexionen. */
+function makeRoomIr(ctx: BaseAudioContext): AudioBuffer {
+  const len = Math.floor(ctx.sampleRate * 0.45);
+  const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = ir.getChannelData(ch);
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      const t = i / ctx.sampleRate;
+      lp += 0.18 * ((Math.random() * 2 - 1) - lp); // Tiefpass: dumpfe Wände
+      d[i] = lp * Math.exp(-t / 0.11) * 2.2;
+    }
+    for (const [ms, a] of [[7, 0.5], [13, 0.35], [21, 0.25], [29, 0.18]] as const) {
+      const k = Math.floor((ms + ch * 1.7) * ctx.sampleRate / 1000);
+      if (k < len) d[k] += ch ? -a : a;
+    }
+    // auf Energie 1 normieren (Hall so laut wie das Signal, Anteil regeln Send + wet) – unabhängig von der Abtastrate
+    let e = 0;
+    for (let i = 0; i < len; i++) e += d[i]! * d[i]!;
+    const k = 1 / Math.sqrt(e || 1);
+    for (let i = 0; i < len; i++) d[i] = d[i]! * k;
+  }
+  return ir;
+}
+
 const SFX = sfxData as unknown as { alias: Record<string, string>; sounds: Record<string, SfxDef> };
 
 export class AudioEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
-  private buffers = new Map<string, AudioBuffer>();
+  private buffers = new Map<string, AudioBuffer[]>();
+  private lastFile = new Map<string, number>();
+  private reverbIn: GainNode | null = null;
+  private ambience: AudioBufferSourceNode | null = null;
   private voices = new Map<string, number>();
   private lastStart = new Map<string, number>();
   private loading = false;
@@ -38,6 +68,7 @@ export class AudioEngine {
 
   toggleMute(): boolean {
     this.muted = !this.muted;
+    if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : MASTER_GAIN, this.ctx.currentTime, 0.05);
     return this.muted;
   }
 
@@ -46,16 +77,34 @@ export class AudioEngine {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx) {
         this.ctx = new AudioCtx();
-        const comp = this.ctx.createDynamicsCompressor();
-        comp.threshold.value = -14;
-        comp.knee.value = 10;
-        comp.ratio.value = 4;
-        comp.attack.value = 0.003;
-        comp.release.value = 0.18;
-        this.master = this.ctx.createGain();
-        this.master.gain.value = 0.8; // Szenen-Summen bis ~1,2 (Großschwert + Material) -> Luft vor dem Kompressor
-        this.master.connect(comp);
-        comp.connect(this.ctx.destination);
+        // 4. Runde (Referenz-Analyse Moonlighter): leiser Gesamtpegel, dunkler Master (kaum Energie über 6 kHz),
+        // alle Töne im selben kleinen Stationsraum (gemeinsamer Hall) -> wirken eingebettet statt „aufgeklebt“.
+        const ctx = this.ctx;
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -18;
+        comp.knee.value = 12;
+        comp.ratio.value = 3;
+        comp.attack.value = 0.006;
+        comp.release.value = 0.25;
+        const tone = ctx.createBiquadFilter();
+        tone.type = 'lowpass';
+        tone.frequency.value = 6500;
+        tone.Q.value = 0.5;
+        this.master = ctx.createGain();
+        this.master.gain.value = MASTER_GAIN;
+        this.master.connect(tone);
+        tone.connect(comp);
+        comp.connect(ctx.destination);
+        const verb = ctx.createConvolver();
+        verb.normalize = false;
+        verb.buffer = makeRoomIr(ctx);
+        this.reverbIn = ctx.createGain();
+        this.reverbIn.gain.value = 1;
+        const wet = ctx.createGain();
+        wet.gain.value = 0.55;
+        this.reverbIn.connect(verb);
+        verb.connect(wet);
+        wet.connect(this.master);
         this.loadSamples();
       }
     }
@@ -83,28 +132,64 @@ export class AudioEngine {
     const base = (import.meta.env?.BASE_URL ?? '/').replace(/\/?$/, '/');
     for (const [key, def] of Object.entries(SFX.sounds)) {
       if (!def.ready) continue;
-      fetch(`${base}assets/prod/audio/${key}.wav`)
-        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
-        .then((b) => this.ctx!.decodeAudioData(b))
-        .then((buf) => this.buffers.set(key, buf))
+      const names = def.files ? Array.from({ length: def.files }, (_, i) => `${key}_${i}`) : [key];
+      void Promise.all(
+        names.map((n) =>
+          fetch(`${base}assets/prod/audio/${n}.wav`)
+            .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+            .then((b) => this.ctx!.decodeAudioData(b)),
+        ),
+      )
+        .then((bufs) => {
+          this.buffers.set(key, bufs);
+          if (def.loop) this.startLoop(key);
+        })
         .catch(() => undefined);
     }
   }
 
-  private playSample(key: string, now: number): boolean {
-    const buf = this.buffers.get(key);
+  /** Raum-Atmo: läuft leise als Schleife unter allem (Effekte liegen nur wenige dB darüber, wie in der Referenz). */
+  private startLoop(key: string): void {
+    const buf = this.buffers.get(key)?.[0];
     const def = SFX.sounds[key];
-    if (!buf || !def || !this.ctx || !this.master) return false;
+    if (!buf || !def || !this.ctx || !this.master || this.ambience) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0, this.ctx.currentTime);
+    g.gain.linearRampToValueAtTime(def.gain, this.ctx.currentTime + 2.5);
+    src.connect(g);
+    g.connect(this.master);
+    src.start();
+    this.ambience = src;
+  }
+
+  private playSample(key: string, now: number): boolean {
+    const bufs = this.buffers.get(key);
+    const def = SFX.sounds[key];
+    if (!bufs || !bufs.length || !def || def.loop || !this.ctx || !this.master) return false;
     // gleicher Ton binnen 35 ms (z. B. Mehrfachtreffer) -> nur einmal; Stimmen-Grenze je Ton
     if (now - (this.lastStart.get(key) ?? -1) < 0.035) return true;
     if ((this.voices.get(key) ?? 0) >= def.maxVoices) return true;
+    // mehrere Fassungen (Schritte): zufällig, aber nie zweimal dieselbe hintereinander
+    let idx = Math.floor(Math.random() * bufs.length);
+    if (bufs.length > 1 && idx === this.lastFile.get(key)) idx = (idx + 1) % bufs.length;
+    this.lastFile.set(key, idx);
+    const buf = bufs[idx]!;
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
     src.playbackRate.value = 1 + (Math.random() * 2 - 1) * def.pitchJitter;
     const g = this.ctx.createGain();
-    g.gain.value = def.gain;
+    g.gain.value = def.gain * (1 + (Math.random() * 2 - 1) * (def.gainJitter ?? 0));
     src.connect(g);
     g.connect(this.master);
+    if (this.reverbIn) {
+      const send = this.ctx.createGain();
+      send.gain.value = def.reverb ?? 0.22;
+      g.connect(send);
+      send.connect(this.reverbIn);
+    }
     this.voices.set(key, (this.voices.get(key) ?? 0) + 1);
     this.lastStart.set(key, now);
     src.onended = () => this.voices.set(key, Math.max(0, (this.voices.get(key) ?? 1) - 1));
@@ -314,6 +399,8 @@ export class AudioEngine {
 
   destroy(): void {
     this.unsubscribe?.();
+    this.ambience?.stop();
+    this.ambience = null;
     this.unsubscribe = null;
     if (this.ctx) {
       void this.ctx.close();

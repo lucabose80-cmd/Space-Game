@@ -341,6 +341,7 @@ export class GoldenRoomSim {
       prevMoveY: 0,
       moveHoldTicks: 0,
       footDustCooldownTicks: 0,
+      stepSoundTicks: 0,
       cargoSlots: Array.from({ length: 24 }, () => null),
       maxCargoSlots: 24,
     };
@@ -1822,6 +1823,16 @@ export class GoldenRoomSim {
       } else {
         isSprinting = true;
         moveSpeed = CAPTAIN_RUN_SPEED;
+      }
+
+      // 2.2-S4 Schritte: Takt = Animation (Laufen 6 Bilder @15 fps -> Schritt alle 0,2 s = 12 Ticks;
+      // Gehen 8 Bilder @12 fps -> alle 0,33 s = 20 Ticks, hoch/runter 6 Bilder -> 15 Ticks). Erster Schritt kurz nach dem Losgehen.
+      if (!wasMoving) c.stepSoundTicks = 5;
+      c.stepSoundTicks = (c.stepSoundTicks ?? 0) - 1;
+      if (c.stepSoundTicks <= 0) {
+        this.bus.sound('sfx:step');
+        const vertical = Math.abs(my) > Math.abs(mx);
+        c.stepSoundTicks = isSprinting ? 12 : vertical ? 15 : 20;
       }
 
       if (c.footDustCooldownTicks === 0) {
