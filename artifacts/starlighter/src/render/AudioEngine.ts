@@ -88,7 +88,7 @@ export class AudioEngine {
         comp.release.value = 0.25;
         const tone = ctx.createBiquadFilter();
         tone.type = 'lowpass';
-        tone.frequency.value = 6500;
+        tone.frequency.value = 4200;
         tone.Q.value = 0.5;
         this.master = ctx.createGain();
         this.master.gain.value = MASTER_GAIN;
