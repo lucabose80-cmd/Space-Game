@@ -24,7 +24,12 @@ RAW = ROOT / "assets/staging/p22a/rail"
 OUT = ROOT / "assets/prod/enemies/rail_runner"
 TARGET_H, CELL, FOOT = 32, 48, 45  # ~Kapitänsgröße (Nutzer-Entscheid A0)
 DARK_SHARE = 0.42  # Räder: dunkle Rillen früher durchlassen, sonst verschwimmt das Fahrwerk zum Klumpen
-STRIPS = {"idle": ("idle_a", 4), "move": ("move_b", 6), "telegraph": ("telegraph_b", 3), "attack": ("attack_a", 3), "recover": ("recover_a", 3)}
+STRIPS = {"idle": ("idle_a", 4), "move": ("move_b", 6), "telegraph": ("telegraph_b", 3), "attack": ("attack_a", 3), "recover": ("recover_a", 3),
+          # 2.2-A3b (Nutzer: „fährt hoch/runter wie ein verschobenes PNG“): Front-/Rückansicht für Fahren und Schießen in der Senkrechten.
+          # Bildgenerierung war beim Nachbessern gesperrt (Ausgabenlimit) -> Fahren hoch/runter aus den Idle-Bildern + Reifen-Profil-Lauf,
+          # Aufladen/Schuss nach oben aus den Rücken-Idle-Bildern mit aufhellendem Linsen-Schein (siehe POST).
+          "idle_down": ("idle_down", 4), "telegraph_down": ("telegraph_down", 3), "attack_down": ("attack_down", 3),
+          "idle_up": ("idle_up", 4)}
 
 
 def mode_down(f, w, h, pal, dark_lum=70, dark_share=0.6):
@@ -101,7 +106,29 @@ def segments(occ, gap):
     return segs
 
 
+GRID = {"move_c"}  # Streifen, die Art Gen als Raster (mehrere Reihen) gemalt hat
+
+
+def frames_grid(name, n):
+    """Raster-Schnitt: erst Reihen an waagrechten Lücken, dann je Reihe Frames an senkrechten Lücken; n größte, Lesereihenfolge."""
+    raw = strip_ground_line(flood_remove_white_bg(Image.open(RAW / f"{name}.png")))
+    a = ndi.binary_opening(raw[..., 3] > 0, iterations=1)
+    raw[~a] = 0
+    fr = []
+    for y0, y1 in segments(a.sum(1) > 0, 20):
+        row = a[y0:y1]
+        for x0, x1 in segments(row.sum(0) > 0, 12):
+            sub = raw[y0:y1, x0:x1]
+            ys, xs = np.nonzero(sub[..., 3] > 0)
+            fr.append((y0, x0, sub[ys.min():ys.max() + 1, xs.min():xs.max() + 1]))
+    area = [int((f[..., 3] > 0).sum()) for _, _, f in fr]
+    keep = sorted(sorted(range(len(fr)), key=lambda i: -area[i])[:n], key=lambda i: (fr[i][0] // 50, fr[i][1]))
+    return [fr[i][2] for i in keep]
+
+
 def frames_of(name, n):
+    if name in GRID:
+        return frames_grid(name, n)
     raw = strip_ground_line(flood_remove_white_bg(Image.open(RAW / f"{name}.png")))
     rgb = raw[..., :3].astype(int)
     white = (raw[..., 3] > 0) & (rgb.min(-1) >= 222) & (rgb.max(-1) - rgb.min(-1) < 26)
@@ -144,6 +171,64 @@ def eye_diam(rgba):
     return 2 * np.sqrt(m.sum() / np.pi)
 
 
+def tire_mask(c):
+    """Reifen/Fahrwerk: bräunliche, mittel-dunkle Pixel im unteren Teil der Figur (Kuppel ist blau, Linse mint)."""
+    a = c[..., 3] > 0
+    ys = np.nonzero(a.any(1))[0]
+    top, bot = ys.min(), ys.max()
+    rgb = c[..., :3].astype(int)
+    lum = rgb @ np.array([0.3, 0.59, 0.11])
+    yy = np.arange(c.shape[0])[:, None]
+    m = a & (yy > top + 0.55 * (bot - top)) & (rgb[..., 0] >= rgb[..., 2] + 8) & (lum > 34) & (lum < 105)
+    lab, n = ndi.label(m)
+    if n == 0:
+        return m
+    sizes = ndi.sum(m, lab, range(1, n + 1))
+    keep = [i + 1 for i, sz in enumerate(sizes) if sz >= 0.25 * sizes.max()]   # nur die Radblöcke, keine Kabelreste
+    return np.isin(lab, keep)
+
+
+def tread(c, phase, axis):
+    """Profil-Lauf: helle Rillen wandern pro Bild um 1 px in Fahrtrichtung -> Räder rollen sichtbar.
+    axis 'x' = Seitenansicht (Rillen senkrecht, wandern waagrecht), 'y' = Front/Rücken (Rillen waagrecht, wandern senkrecht)."""
+    o = c.copy()
+    m = tire_mask(c)
+    yy, xx = np.mgrid[0:c.shape[0], 0:c.shape[1]]
+    k = (xx if axis == "x" else yy) - phase
+    hi = m & ((k % 4) == 0) & ~ndi.binary_erosion(m, iterations=2) | m & ((k % 4) == 0) & ((xx + yy) % 2 == 0)
+    o[hi, :3] = (o[hi, :3] * 0.62 + np.array([168, 142, 98]) * 0.38).astype(np.uint8)
+    return o
+
+
+def glow(c, amt):
+    """Linsen-Schein aufhellen (Aufladen/Schuss nach oben aus der Rückansicht)."""
+    o = c.copy()
+    rgb = o[..., :3].astype(int)
+    m = (o[..., 3] > 0) & (rgb[..., 1] > 140) & (rgb[..., 2] > 120) & (rgb[..., 1] - rgb[..., 0] > 40)
+    m = ndi.binary_dilation(m, iterations=1 if amt > 0.6 else 0) & (o[..., 3] > 0) if amt > 0.6 else m
+    o[m, :3] = (o[m, :3] * (1 - amt) + np.array([226, 255, 242]) * amt).astype(np.uint8)
+    return o
+
+
+def shift(c, dy):
+    o = np.zeros_like(c)
+    if dy >= 0:
+        o[dy:] = c[:c.shape[0] - dy]
+    else:
+        o[:dy] = c[-dy:]
+    return o
+
+
+def post(results):
+    """2.2-A3b: Räder rollen sichtbar (Profil-Lauf in Fahrtrichtung, Takt = 1 px/Bild); Fahren/Schießen hoch/runter."""
+    results["move"] = [tread(c, i, "x") for i, c in enumerate(results["move"])]
+    dn, up = results["idle_down"], results["idle_up"]
+    results["move_down"] = [tread(dn[j], i, "y") for i, j in enumerate([0, 1, 0, 1, 0, 1])]
+    results["move_up"] = [tread(up[j], -i, "y") for i, j in enumerate([0, 1, 0, 1, 0, 1])]
+    results["telegraph_up"] = [glow(up[0], 0.25), glow(up[2], 0.55), glow(shift(up[1], 1), 0.85)]
+    results["attack_up"] = [glow(shift(up[2], 1), 0.95), glow(shift(up[2], 2), 0.8), glow(up[0], 0.4)]
+
+
 def main():
     raw = {k: frames_of(f, n) for k, (f, n) in STRIPS.items()}
     for k, fr in raw.items():
@@ -164,7 +249,7 @@ def main():
         sc_area = np.sqrt(area_tgt / area)
         # Auge ist in Recover/Hurt Spirale/Strich -> unzuverlässig; dann zählt die Fläche
         sc = sc_eye if sc_eye and abs(sc_eye / sc_area - 1) < 0.12 else sc_area
-        if k == "telegraph":  # Linse glüht -> Augen-Maß zu groß, Fläche ist verlässlicher
+        if k in ("telegraph", "telegraph_down", "attack_down", "idle_down", "idle_up"):  # Linse glüht / andere Ansicht -> Augen-Maß zu groß, Fläche ist verlässlicher
             sc = sc_area
         cells = []
         for f in fr:
@@ -189,11 +274,14 @@ def main():
         for c in cells:
             lum = c[..., :3].astype(float) @ [0.3, 0.59, 0.11]
             c[(c[..., 3] > 0) & (lum < 38), :3] = (40, 30, 34)  # nie Schwarz: warmes Pflaume #281e22
+        results[k] = cells
+    post(results)
+    for k, cells in results.items():
         if k == "recover":
             Image.fromarray(np.concatenate(cells[:2], 1), "RGBA").save(OUT / "recover_right.png")
             Image.fromarray(cells[2], "RGBA").save(OUT / "hurt_right.png")
         else:
-            name = f"{k}_right"
+            name = k if "_" in k else f"{k}_right"
             Image.fromarray(np.concatenate(cells, 1), "RGBA").save(OUT / f"{name}.png")
     print("Palette", len(pal), "->", OUT)
 

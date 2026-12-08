@@ -260,7 +260,7 @@
    "ready": true
   },
   "relic_pickup": {
-   "gain": 0.589,
+   "gain": 0.525,
    "pitchJitter": 0.02,
    "maxVoices": 2,
    "ready": true
@@ -279,26 +279,26 @@
    "reverb": 0.32
   },
   "secret_shimmer": {
-   "gain": 0.468,
+   "gain": 0.589,
    "pitchJitter": 0.02,
    "maxVoices": 2,
    "ready": true
   },
   "heal_spring": {
-   "gain": 0.525,
+   "gain": 0.589,
    "pitchJitter": 0.02,
    "maxVoices": 2,
    "ready": true
   },
   "ui_toggle": {
-   "gain": 0.295,
+   "gain": 0.263,
    "pitchJitter": 0.07,
    "maxVoices": 3,
    "ready": true,
    "reverb": 0
   },
   "ui_hover": {
-   "gain": 0.186,
+   "gain": 0.166,
    "pitchJitter": 0.07,
    "maxVoices": 3,
    "ready": true,
@@ -316,7 +316,7 @@
   "amb_station": {
    "pitchJitter": 0,
    "maxVoices": 1,
-   "gain": 0.166,
+   "gain": 0.234,
    "ready": true,
    "loop": true
   },

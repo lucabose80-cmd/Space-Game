@@ -244,6 +244,8 @@ export interface EnemyState {
   vx: number;
   vy: number;
   facing: Direction2;
+  /** 2.2-A3b: senkrechte Ansicht (Schienenläufer fährt/schießt hoch/runter); null = Seitenansicht nach `facing`. */
+  view?: 'down' | 'up' | null;
   hp: number;
   displayHp: number;
   hpTrailDelayTicks: number;

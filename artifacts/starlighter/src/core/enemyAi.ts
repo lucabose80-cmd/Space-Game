@@ -289,6 +289,8 @@ export function updateAxisShooter(e: EnemyState, def: EnemyAiDef, h: EnemyAiHost
     const aligned = Math.abs(off) <= tol;
     const range = Math.abs(along);
     if (aligned && e.pauseTicks <= 0 && range <= def.rangedRange && cap.fallTicks === 0 && h.clearPath(e.x, e.y, cap.x, cap.y)) {
+      e.view = alignRow ? null : dy > 0 ? 'down' : 'up';
+      if (alignRow) faceX(e, dx);
       startTelegraph(e, def, h, alignRow ? Math.sign(dx) || 1 : 0, alignRow ? 0 : Math.sign(dy) || 1);
       return;
     }
@@ -314,7 +316,12 @@ export function updateAxisShooter(e: EnemyState, def: EnemyAiDef, h: EnemyAiHost
     } else {
       e.stepTicks = 0;
     }
-    faceX(e, dx); // Linse schaut zum Spieler, auch beim Zurückweichen
+    // 2.2-A3b: in Fahrtrichtung drehen (senkrecht -> Front-/Rückansicht, Räder rollen sichtbar); steht er, schaut die Linse
+    // auf der Schussachse zum Spieler (bei senkrechter Achse also hoch/runter).
+    if (my !== 0) e.view = my > 0 ? 'down' : 'up';
+    else if (mx !== 0) { e.view = null; faceX(e, mx); }
+    else if (!alignRow && aligned) e.view = dy > 0 ? 'down' : 'up';
+    else { e.view = null; faceX(e, dx); }
     const px = e.x;
     const py = e.y;
     h.move(e, (mx * def.speed + e.knockVx) * DT, (my * def.speed + e.knockVy) * DT);
@@ -325,6 +332,8 @@ export function updateAxisShooter(e: EnemyState, def: EnemyAiDef, h: EnemyAiHost
     }
   } else if (e.phase === 'plant_telegraph') {
     // Richtung ist achsgebunden und steht von Beginn an fest (aimLock)
+    if (e.lungeDirY !== 0) e.view = e.lungeDirY > 0 ? 'down' : 'up';
+    else { e.view = null; faceX(e, e.lungeDirX); }
     if (telegraphTick(e, def, h, false)) {
       e.phase = 'lunge';
       e.shotsLeft = ai.burst ?? 3;

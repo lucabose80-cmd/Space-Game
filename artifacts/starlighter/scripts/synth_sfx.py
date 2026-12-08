@@ -205,8 +205,35 @@ def armor_clang(dur, amp, v=0):         # Panzer/Schild der Gegner beim Abpralle
     return modal(dur, 480 * (1 + 0.05 * v), (1, 2.76, 5.4, 8.93), (0.2, 0.12, 0.06, 0.04), (1, 0.5, 0.25, 0.1), amp, 0.002)
 
 
+def swell(dur, attack, release):
+    t = t_(dur)
+    a = np.clip(t / max(attack, 1e-3), 0, 1) ** 2
+    r = np.clip((dur - t) / max(release, 1e-3), 0, 1) ** 1.5
+    return a * r
+
+
+def drone(dur, freqs, amp=1.0, attack=0.3, release=0.5, beat=0.6, bright=900):
+    """5. Runde (Nutzer: „klingt fröhlich wie Spielhalle/Glücksspielautomat, nicht nach Geheimnis, Gefahr, Abgrund“):
+    dunkler, leicht schwebender Klang aus wenigen tiefen Teiltönen (leicht verstimmt -> Schwebung), sanft ein-/ausgeblendet,
+    statt heller Glocken-Arpeggien in Dur."""
+    t = t_(dur)
+    out = np.zeros_like(t)
+    for i, f in enumerate(freqs):
+        for d in (-beat / 2, beat / 2):
+            out += np.sin(2 * np.pi * (f + d) * t + rng.uniform(0, 6.28)) / (1 + 0.4 * i)
+        out += 0.25 * np.sin(2 * np.pi * 2 * f * t) / (1 + i)
+    b, a = sg.butter(2, bright / (SR / 2), "low")
+    out = sg.lfilter(b, a, out)
+    return amp * out / (np.abs(out).max() + 1e-9) * swell(dur, attack, release)
+
+
+def bowl(dur, f, amp=1.0, decay=0.5):
+    """Gedämpfte, unharmonische Metallschale (rostiges Stations-Metall statt Glocke): Rauschanschlag + Resonatoren."""
+    return modal(dur, f, (1, 2.32, 4.25, 6.63), (decay, decay * 0.55, decay * 0.3, decay * 0.18), (1, 0.45, 0.22, 0.1), amp, 0.004)
+
+
 def shield_ping(dur, f, amp):           # Energieschild des Kapitäns: glasiges Ping
-    return chime(dur, f, amp, partials=(1, 2.0, 2.98), decay=0.18)
+    return modal(dur, f * 0.8, (1, 2.41, 3.93), (0.12, 0.07, 0.04), (1, 0.35, 0.15), amp, 0.002)  # 5. Runde: Energie-Summen statt Glas-Glocke
 
 
 def ceramic(dur, amp):                  # Kapitän: hohler Keramik-Klonk
@@ -260,9 +287,18 @@ def ambience(dur):
         o = rng.uniform(0.5, dur - 2.0)
         cr = servo(1.4, rng.uniform(70, 110), rng.uniform(55, 90), 0.18, 500, vib=0.03, attack=0.4, decay=0.6)
         out += at(cr, o, dur)
-    for k in range(7):                                   # Tropfen / Ticken in der Ferne
+    for k in range(5):                                   # Tropfen / Ticken in der Ferne (tief, gedämpft)
         o = rng.uniform(0.2, dur - 0.5)
-        out += at(modal(0.25, rng.uniform(500, 900), (1, 2.4), (0.06, 0.03), (1, 0.3), 0.12), o, dur)
+        out += at(modal(0.25, rng.uniform(380, 620), (1, 2.4), (0.05, 0.03), (1, 0.3), 0.08), o, dur)
+    # 5. Runde (Nutzer: „Geheimnisse, Gefahr, Abgrund“): Abgrund-Drone (tief, schwebend), Wind aus der Tiefe, ferne Schläge
+    out += 0.55 * drone(dur, (41.2, 61.7), 1.0, 3.0, 3.0, beat=0.25, bright=180)
+    wind = rng.standard_normal(len(t))
+    wind = noise_band(dur, 140, 420, 2.0, dur, 1.0) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.045 * t + 1.3)) ** 2
+    out += 0.35 * wind
+    for k in range(3):
+        o = rng.uniform(1.0, dur - 3.0)
+        out += at(mix(2.5, (0, thump(2.5, 48, 30, 0.6, 0.5)), (0.02, noise_band(2.0, 40, 160, 0.05, 0.8, 0.35))), o, dur)
+    out += 0.12 * drone(dur, (277.2, 293.7), 1.0, 4.0, 4.0, beat=0.8, bright=600) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.03 * t))
     x = fade_loop(out, 1.5)
     return x
 
@@ -291,7 +327,7 @@ RECIPES = {
     # Spieler · Schild (Energie, glasig): gemeinsames Ping 1400 Hz
     "shield_up": lambda v: mix(0.3, (0, servo(0.3, 180, 420 + 80 * v, 0.45, 2500, attack=0.03, decay=0.15)), (0.03, shield_ping(0.22, 880, 0.3))),
     "block": lambda v: mix(0.4, (0, thump(0.3, 200, 90, 0.08, 0.8)), (0, click(0.01, 0.5, 2200)), (0.004, shield_ping(0.3, 880, 0.4))),
-    "parry_perfect": lambda v: mix(0.7, (0, click(0.01, 0.7, 3000)), (0, shield_ping(0.5, 1760, 0.55)), (0, blade_ring(0.6, 0.5, v)), (0.05, shield_ping(0.4, 880, 0.3))),
+    "parry_perfect": lambda v: mix(0.8, (0, click(0.01, 0.7, 2400)), (0, blade_ring(0.5, 0.45, v)), (0, shield_ping(0.45, 1100, 0.5)), (0, thump(0.3, 160, 60, 0.08, 0.6)), (0.03, noise_band(0.5, 300, 1500, 0.004, 0.18, 0.35, sweep=(1500, 300)))),
     "shield_break": lambda v: mix(0.6, (0, crackle(0.5, 600, 0.8, 2500)), (0, thump(0.3, 220, 60, 0.1, 0.6)), (0, shield_ping(0.2, 880, 0.4)), (0.05, servo(0.5, 1400, 120, 0.25, 3000, attack=0.005, decay=0.25))),
     # Spieler · Körper (Keramik)
     "player_hit": lambda v: mix(0.4, (0, thump(0.3, 260, 110, 0.07, 0.8)), (0, ceramic(0.25, 0.6)), (0.02, servo(0.2, 160, 90, 0.22, 2500, vib=0.05, attack=0.005, decay=0.1))),
@@ -304,7 +340,7 @@ RECIPES = {
                           (0.002, modal(0.12, 300 * (1 + 0.07 * v), (1, 2.3), (0.04, 0.025), (1, 0.4), 0.22)),
                           (0.004, noise_band(0.06, 400, 1800, 0.002, 0.018, 0.22))),
     "amb_station": lambda v: ambience(20.0),
-    "stim": lambda v: mix(0.9, (0, noise_band(0.3, 1500, 4500, 0.01, 0.12, 0.45)), (0.22, chime(0.6, 523 + 40 * v, 0.6, decay=0.3)), (0.32, chime(0.5, 784 + 60 * v, 0.4, decay=0.25))),
+    "stim": lambda v: mix(1.0, (0, noise_band(0.35, 600, 2600, 0.01, 0.12, 0.5)), (0.12, thump(0.2, 90, 50, 0.06, 0.7)), (0.42, thump(0.2, 90, 50, 0.06, 0.5)), (0.15, drone(0.8, (110, 164.8), 0.5, 0.15, 0.5))),
     "weapon_swap": lambda v: mix(0.32, (0, click(0.012, 0.6, 1600)), (0.06, noise_band(0.12, 600, 2200, 0.02, 0.05, 0.3)), (0.15, click(0.012, 0.6, 1800 + 600 * v)), (0.16, blade_ring(0.15, 0.15, v))),
     "pit_fall": lambda v: mix(1.1, (0, r_whoosh(1.0, 1400, 180, v)), (0, servo(1.0, 520, 90, 0.25, 1200, attack=0.05, decay=0.6))),
     # Krabbler · Blechpanzer
@@ -330,21 +366,23 @@ RECIPES = {
     "rail_hurt": lambda v: mix(0.3, (HURT_DELAY, dome(0.2, 0.9, v)), (HURT_DELAY + 0.004, lens(0.08, 0.35, v)), (HURT_DELAY, thump(0.1, 300, 160, 0.03, 0.35)), (0.03, servo(0.2, 520, 300, 0.18, 1800, attack=0.005, decay=0.1))),
     "rail_death": lambda v: mix(1.0, (0, servo(0.7, 480, 60, 0.45, 1500, attack=0.005, decay=0.45)), (0.05, lens(0.1, 0.6, v)), (0.06, crackle(0.25, 400, 0.45, 1500)), (0.1, thump(0.3, 220, 70, 0.08, 0.7)), (0.12, clatter(0.6, lambda d, a: dome(d, a, v), 4, 0.4))),
     "rail_move": lambda v: mix(0.45, (0, servo(0.45, 260 + 40 * v, 300, 0.4, 1500, vib=0.01, attack=0.05, decay=0.3)), *[(i * 0.07, click(0.006, 0.25, 2500)) for i in range(6)]),
-    "rail_telegraph": lambda v: mix(0.7, (0, servo(0.7, 400, 1600 + 300 * v, 0.45, 5000, attack=0.1, decay=0.6)), (0.1, chime(0.08, 1100, 0.25, decay=0.03)), (0.35, chime(0.08, 1100, 0.25, decay=0.03))),
+    "rail_telegraph": lambda v: mix(0.75, (0, servo(0.7, 160, 520 + 60 * v, 0.55, 1400, vib=0.03, attack=0.25, decay=0.6)), (0.1, noise_band(0.6, 400, 1800, 0.35, 0.2, 0.25)), (0.45, crackle(0.3, 260, 0.25, 1500))),
     "projectile": lambda v: mix(0.3, (0, servo(0.25, 1400 + 200 * v, 350, 0.6, 5000, attack=0.003, decay=0.1)), (0, click(0.01, 0.4, 3000))),
     # Welt
     "door_enter": lambda v: mix(0.5, (0, noise_band(0.45, 300, 1800, 0.05, 0.15, 0.6)), (0.02, thump(0.2, 140, 80, 0.06, 0.25))),
     "door_lock": lambda v: mix(0.55, (0, thump(0.5, 110, 40, 0.15, 1.0)), (0, great_ring(0.45, 0.35, v)), (0.12, click(0.015, 0.7, 1800)), (0.16, modal(0.2, 900, (1, 2.7), (0.05, 0.03), (1, 0.4), 0.3))),
     "door_unlock": lambda v: mix(0.8, (0, click(0.015, 0.7, 1800)), (0.04, modal(0.2, 900, (1, 2.7), (0.05, 0.03), (1, 0.4), 0.3)), (0.12, noise_band(0.6, 500, 2200, 0.05, 0.2, 0.4))),
-    "chest_open": lambda v: mix(0.9, (0, servo(0.35, 180, 260, 0.25, 1200, vib=0.08, attack=0.05, decay=0.2)), (0.32, chime(0.55, 523 + 40 * v, 0.5, decay=0.3)), (0.4, chime(0.5, 659 + 50 * v, 0.4, decay=0.25)), (0.48, chime(0.45, 784, 0.3, decay=0.22))),
+    # 5. Runde: Truhe = schwerer Riegel, knarrender Deckel, dumpfes Aufliegen, darunter ein leiser, dunkler Ton (Moll-Terz) statt Dur-Arpeggio
+    "chest_open": lambda v: mix(1.3, (0, click(0.015, 0.6, 1200)), (0.02, bowl(0.3, 330, 0.35)), (0.1, servo(0.45, 95, 150, 0.4, 700, vib=0.12, attack=0.06, decay=0.25)), (0.5, thump(0.35, 110, 45, 0.12, 0.8)), (0.5, great_ring(0.5, 0.25, v)), (0.55, drone(0.75, (110, 130.8 + 2 * v), 0.4, 0.2, 0.45))),
     "crate_break": lambda v: mix(0.6, (0, thump(0.3, 180, 70, 0.08, 0.7)), (0, crackle(0.45, 500, 0.9, 900 + 400 * v)), (0.03, noise_band(0.3, 300, 2500, 0.005, 0.08, 0.4))),
-    "relic_pickup": lambda v: mix(0.45, (0, chime(0.35, 784 + 60 * v, 0.6, decay=0.15)), (0.07, chime(0.38, 1175 + 90 * v, 0.5, decay=0.18))),
+    "relic_pickup": lambda v: mix(0.6, (0, click(0.01, 0.4, 1600)), (0, bowl(0.5, 660 + 30 * v, 0.55, 0.3)), (0.02, drone(0.55, (220, 261.6), 0.35, 0.03, 0.45))),
     "disintegrate": lambda v: mix(0.9, (0, crackle(0.85, 260, 0.5, 1200, decay=0.4)), (0, noise_band(0.85, 500, 2400, 0.05, 0.35, 0.5))),
     "secret_drop": lambda v: mix(1.0, (0, noise_band(0.7, 60, 400, 0.2, 0.3, 0.7)), (0.6, thump(0.4, 90, 35, 0.15, 1.0)), (0.6, click(0.015, 0.4, 1200))),
-    "secret_shimmer": lambda v: mix(1.2, *[(i * 0.09, chime(0.6, f, 0.35, decay=0.3)) for i, f in enumerate((659, 784, 988, 1319) if v == 0 else (587, 698, 880, 1175))], (0, noise_band(1.1, 2500, 5000, 0.3, 0.4, 0.08))),
-    "heal_spring": lambda v: mix(1.3, (0, noise_band(0.5, 500, 2000, 0.05, 0.2, 0.3)), (0.3, chime(0.9, 392 + 30 * v, 0.6, decay=0.45)), (0.45, chime(0.8, 523 + 40 * v, 0.5, decay=0.4)), (0.6, chime(0.7, 659, 0.35, decay=0.35))),
-    "ui_toggle": lambda v: mix(0.12, (0, click(0.01, 0.6, 1500 + 600 * v)), (0, chime(0.08, 660 + 80 * v, 0.2, decay=0.025))),
-    "ui_hover": lambda v: mix(0.08, (0, chime(0.06, 880 + 100 * v, 0.35, decay=0.015))),
+    # Geheimnis: tiefes Grollen + schwebender, dissonanter Klang (kleine Sekunde/Tritonus) – unheimlich statt Fanfare
+    "secret_shimmer": lambda v: mix(1.8, (0, drone(1.8, (55, 82.4), 0.8, 0.5, 0.8, beat=0.4, bright=300)), (0.15, drone(1.6, (220, 233.1, 311.1), 0.45, 0.6, 0.8, beat=1.2, bright=1200)), (0.2, noise_band(1.4, 300, 1400, 0.6, 0.5, 0.18))),
+    "heal_spring": lambda v: mix(1.4, (0, noise_band(0.9, 300, 1400, 0.3, 0.4, 0.35)), (0.1, drone(1.3, (98, 146.8), 0.6, 0.4, 0.7, bright=700)), (0.35, bowl(0.8, 392, 0.2, 0.5))),
+    "ui_toggle": lambda v: mix(0.12, (0, click(0.01, 0.7, 1300 + 300 * v)), (0.025, click(0.008, 0.4, 900)), (0, thump(0.06, 260, 160, 0.015, 0.3))),
+    "ui_hover": lambda v: mix(0.07, (0, click(0.008, 0.5, 1100 + 200 * v)), (0, thump(0.05, 300, 200, 0.012, 0.2))),
 }
 WARM = {"impact": 4200, "whoosh": 4800, "tonal": 6000, "mech": 3800, "foley": 3600, "amb": 2600}
 

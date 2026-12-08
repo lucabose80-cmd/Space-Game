@@ -1644,7 +1644,12 @@ export class PixelWorldLayer {
                     : enemy.phase === 'stalk' && (enemy.moving || !hasOwnStates)
                       ? 'move'
                       : 'idle';
-      const stateKey = stuck ? `stuck_${enemy.stuckDir}` : `${animPhase}_${enemy.facing}`;
+      let stateKey = stuck ? `stuck_${enemy.stuckDir}` : `${animPhase}_${enemy.facing}`;
+      if (!stuck && enemy.view) {
+        // 2.2-A3b: Front-/Rückansicht, falls der Gegner sie hat (sonst Seitenansicht); Rückansicht schräg -> links gespiegelt
+        const vKey = `${animPhase}_${enemy.view}${enemy.facing === 'left' ? '_left' : ''}`;
+        if (this.animator.getClip(enemy.typeId, vKey)) stateKey = vKey;
+      }
       const tracker = this.enemyAnimState.get(enemy.id) ?? { key: '', elapsed: 0 };
       if (tracker.key !== stateKey) {
         tracker.key = stateKey;
@@ -1725,8 +1730,12 @@ export class PixelWorldLayer {
 
     // 6) Projectiles
     for (const p of snapshot.projectiles) {
-      const s = new Sprite(p.color === 'parried' ? this.projParriedTex : this.projBioTex);
+      // 2.2-A3b: echtes Pixel-Art-Projektil (Plasma-Kugel mit Schweif, 4 Bilder), in Flugrichtung gedreht (Achsen -> 90°-Schritte)
+      const dir = Math.abs(p.vx) >= Math.abs(p.vy) ? (p.vx >= 0 ? 'right' : 'left') : p.vy >= 0 ? 'down' : 'up';
+      const bolt = this.animator.sample('captain', `vfx_rail_bolt${p.color === 'parried' ? '_parried' : ''}_${dir}`, (snapshot.tick + p.id * 7) / 60);
+      const s = new Sprite(bolt ? bolt.texture : p.color === 'parried' ? this.projParriedTex : this.projBioTex);
       s.anchor.set(0.5, 0.5);
+      if (bolt) s.scale.set(bolt.clip.flipX ? -1 : 1, 1);
       s.position.set(Math.round(p.x), Math.round(p.y));
       s.zIndex = Math.round(p.y + 4);
       this.ySortLayer.addChild(s);

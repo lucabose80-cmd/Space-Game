@@ -2326,6 +2326,7 @@ export class GoldenRoomSim {
         p.y > bounds.y + bounds.h + 4
       ) {
         p.lifeTicks = 0;
+        this.boltImpact(p);
         continue;
       }
 
@@ -2350,6 +2351,7 @@ export class GoldenRoomSim {
             this.setNotice('PERFEKT-PARADE! Projektil reflektiert (+35 EN)', 110);
           } else if (cap.shieldHeld) {
             p.lifeTicks = 0;
+            this.boltImpact(p);
             cap.en = Math.max(0, cap.en - 14);
             if (cap.en <= 0) {
               this.triggerShieldBreak(cap);
@@ -2360,6 +2362,7 @@ export class GoldenRoomSim {
             }
           } else if (cap.iFrameTicks === 0) {
             p.lifeTicks = 0;
+            this.boltImpact(p);
             this.damageCaptain(p.damage, p.x, p.y);
           }
         }
@@ -2368,6 +2371,7 @@ export class GoldenRoomSim {
           if (enemy.phase === 'dead' || enemy.invulnerable) continue;
           if (rectsOverlap(pRect, getEnemyHurtboxRect(enemy))) {
             p.lifeTicks = 0;
+            this.boltImpact(p);
             if (this.tryBlockHit(enemy, p.x - p.vx, p.y - p.vy)) break;
             this.damageEnemy(enemy, p.damage, p.x, p.y, 175, true);
             this.triggerHitStop(4);
@@ -2805,6 +2809,11 @@ export class GoldenRoomSim {
     this.bus.sound('sfx:relic_pickup');
     this.bus.emit({ type: 'relic_pickup', itemId, name, count: totalCount });
     this.setNotice(`Relikt geborgen: ${name}`, 130);
+  }
+
+  /** 2.2-A3b: Einschlag des Plasma-Projektils (Kugel bläht auf, zerfällt als Ring). Overlay-VFX werden 15 px höher gezeichnet. */
+  private boltImpact(p: { x: number; y: number; color: 'bio' | 'parried' }): void {
+    this.spawnVfx(p.color === 'parried' ? 'vfx_rail_bolt_hit_parried' : 'vfx_rail_bolt_hit', p.x, p.y + 15, 0.14);
   }
 
   private spawnVfx(
